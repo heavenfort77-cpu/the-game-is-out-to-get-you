@@ -563,7 +563,58 @@ const CONFIG = {
   // art: E4a atlases in the climb; off = the old box drawing line for line (lead brief 2026-12-02 11:45, default on)
   // deathCard: death and boss-retry cards explain the fatal blow (what pushed you, curse, a tip, this climb's hits by source) (batch 8a, panel review 2026-12-02 03:25)
   // rangers: 5 Sentai rangers by cycle, colour on the boss, roll call (owner 2026-12-01 21:13); learning: hits feed the next ranger's bags (batch 7d1)
-  FEATURES: { phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, menu: true, art: true, ui: true },
+  // scenes: E4d ambush scene after Lock & Arm and the ending monologue (E2 approved 2026-12-02 10:35-10:51), tutorial: E4d (owner 11:27),
+  // both need the front end (menu) on; off = the old betrayal and end cards line for line, no tutorial
+  FEATURES: { phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
+  // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
+  SCENE: {
+    // script data and the seated ranger (either missing = the old card text)
+    DATA: 'assets/scene/ambush_scripts.json', RANGER_SIT: 'assets/scene/ranger_sit.png',
+    // load cap, seconds
+    LOAD_CAP: 8,
+    // storage key: scripts seen (one bit each); a seen script skips to its caption on tap or Enter
+    KEY_SEEN: 'tgiootgy.scenes',
+    // room.py: throne ground point, carpet width, trapdoor [x, y, w, h]
+    THRONE_AT: [208, 116], CARPET_W: 40, TRAP: [208, 150, 30, 16],
+    // the gem Yellow takes: ambush_player_ref.py GEM_PX = throne pixels of the glow ramp in the throne's top 40 rows, a flat x, y list in the
+    // room; with the approved throne (E4c1, 42 colours) there are none (its glow pixels are the two side orbs, rows 60-66: E4d writer,
+    // room.py check), so the gem step changes nothing, as in the preview; gem-removed colour
+    GEM_PX: [], GEM_OFF: '#2e2430',
+    // room.py: pillar x centres, pillar width, torch top y (torch frame = (int(t * FPS) / 2 + pillar x) % 3)
+    PILLARS: [34, 132, 284, 382], PILLAR_W: 18, TORCH_Y: 26,
+    // feet ground rows in the 32 px frames: Kaymuse, ranger (ambush_player_ref.py GROUND)
+    GROUND_K: 27.62, GROUND_R: 28.27,
+    // hit flash length, s, and solid start, s (ambush_player_ref.py: 1.6 s, first 0.1 s on, then 12 Hz)
+    HIT_T: 1.6, HIT_SOLID: 0.1, HIT_HZ: 12,
+    // not in the reference player (team choices, E4d): shake roll px and rate, splash life (s), bubble pop ring life (s),
+    // kaylook dots colour and rate; bubble centre above her feet, px; dizzy stars above her feet, px
+    SHAKE_PX: 2, SHAKE_HZ: 24, SPLASH_T: 0.6, POP_T: 0.3, LOOK_COL: '#b4acbe', LOOK_HZ: 4, BUBBLE_DY: 13, DIZZY_DY: 30,
+    // ending: typing speed as a share of TYPE_CPS; colour of the cut and the fade
+    END_CPS: 0.55, CUT_COL: '#000000',
+    // the card under a scene is built after this much scene time, s (E4d entry gate: not on the scene's first frames)
+    CARD_AFTER: 1.0
+  },
+  // E4d tutorial (owner 2026-12-02 11:27): her box and the flashing frame on what she names
+  TUT: {
+    // storage key: parts done (1 build screen, 2 first chamber)
+    KEY: 'tgiootgy.tut',
+    // target frame flash: on / off changes per second (12 = 6 Hz, like the other warnings), colour, thickness px
+    FLASH_RATE: 12, FLASH_COL: '#fff2a8', FLASH_W: 2,
+    // box top on the build screen when the target is in the upper half (box low) / lower half (box high); box top in the chamber
+    // (below the chamber banner, which stays up while her lines hold the time)
+    BOX_LOW: 120, BOX_HIGH: 37, BOX_ROOM: 42,
+    // her text: widest line in the box, px (a line wraps once: two lines at most)
+    TEXT_W: 380,
+    // the bonfire's strip at the room's left edge, tiles wide
+    FIRE_W: 2,
+    // desktop key cap size, px; route dots size, px
+    CAP: 13, DOT: 3,
+    // key cap widths, px: W A S D, slash (Click), dash (Space) (owner 2026-12-02 23:12: PC layout, left click slash, Space dash)
+    CAP_W: [13, 13, 13, 13, 30, 32],
+    // stick travel that counts as walking (0..1)
+    MOVE_MIN: 0.5
+  },
   // menu: E4c2 V logo splash, start menu (START / OPTIONS / CREDITS), intro and music; off = the old title line for line (E4 plan 2026-12-02 11:15)
   // E4c2 front end: files, layout and timings (start screen E1 approved 10:29, intro E2 approved 10:35, V logo v2 approved 15:00, music level 13:42)
   FE: {
@@ -647,6 +698,22 @@ const TEXT = {
     "Music: 'Smile for the Spikes', 'A Hollow Coronation'", 'made by the developer with Google Gemini (Lyria)', 'Made by heavenfort77'],
   introName: 'Kaymuse',
   intro: ['Another Hero. Another "chosen one". How original.', "Fine. I'll build him a dungeon so cruel he begs to be un-chosen."],
+  // E4d tutorial (owner 2026-12-02 11:27; lines approved 12:09): she talks to herself, build screen tut1-8, first chamber tut9-13
+  tut1: 'Four rooms. Four chances for the Hero to trip on something I paid for.',
+  tut2: 'Spikes, minions, machines. Pick one. Choice is an illusion, but go on.',
+  tut3: 'He walks this line. Put pain on it. Anywhere else is interior decorating.',
+  tut4: 'Red frame: it threatens nothing. Like my last three Heroes.',
+  tut5: "Cruelty has a budget. I'm evil, not made of money.",
+  tut6: 'The tiles flash where it hurts. Memorise them. Someone will need to.',
+  tut7: "Test it on a dummy Hero. He won't complain. The real one never shuts up.",
+  tut8: 'Lock and Arm. Then he arrives, and everything goes perfectly. Ha.',
+  tut9: "My own dungeon. Fine. I'll walk.",
+  tut10: 'Slash. Works on minions, projectile and my last shred of dignity.',
+  tut11: 'Dash through the worst of it. Gracefully. Mostly.',
+  tut12: "The fire doesn't care who built the place. Neither do I. Keep moving.",
+  tut13: 'The door opens on the beat. Miss it, wait for the next one. Story of my life.',
+  // E4d desktop key caps the tutorial shows where the touch controls would be: move (W A S D), slash, dash
+  tutCaps: ['W', 'A', 'S', 'D', 'Click', 'Space'],
   title3: 'Tap or press Enter to begin',
   lock: 'LOCK & ARM',
   room: 'Room',
@@ -968,6 +1035,9 @@ function createGame(cfg, text, seed) {
     climbHits: [0, 0, 0],
     onDamage: null, onEvent: null,
     testHits: 0, testT: 0,
+    // E4d: the cutscene playing on the card (script index, -1 none), its game time, taps that finished a typed line (first view),
+    // tutorial line up (-1 none), its time, the value its action changes, switched on by the shell, parts done (1 build, 2 chamber)
+    scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutRef: 0, tutOn: false, tutDone: 0,
     stats: { moved: 0, damage: 0, rooms: 0, cycles: 0, bossDeaths: 0, kills: 0, deaths: 0, hazHits: 0, hazKills: 0, grabs: 0, herds: 0, wallPushes: 0, wallBreaks: 0, rips: 0, charms: 0 }
   };
 
@@ -1186,6 +1256,9 @@ function createGame(cfg, text, seed) {
     G.tool = 0; G.cat = 0; G.buildRoom = 0; G.buildMsg = ''; G.buildMsgT = 0; G.hc = -1; G.hr = -1;
     layoutBuild();
     recalcCruelty();
+    // E4d tutorial, build part: the first build screen of a new player (the shell sets tutOn and the parts done from storage)
+    G.tut = -1;
+    if (G.tutOn && cfg.FEATURES.tutorial && !(G.tutDone & 1) && G.cycle === 1) tutStart(0);
     G.uiVersion++;
     emit('build', G.cycle);
   }
@@ -1216,28 +1289,50 @@ function createGame(cfg, text, seed) {
     else G.ghostOk = (DIRECTED[t] && occupiedBy(L, c, r) >= 0 && L.pieces[occupiedBy(L, c, r)].type === t) ||
       (fits(L, t, c, r) && L.np < cfg.MAX_PIECES && G.cruelty + cfg.CRUELTY[t] <= G.budget);
   }
+  // E4d: Lock & Arm in three parts: start (checks, tutorial part done; with the ambush on, the scene starts at once), the Hero's fill one
+  // room at a time (lockRoom), then greed, chambers and the card lines (lockFinish). With the ambush on, the fill runs one room per logic
+  // step under the scene (lockStep from updateScene; E4d entry gate: the Lock & Arm frame took 4.1-5.0 ms with the fill in it); the same
+  // calls run in the same order as one call did, so the random draws and the result are unchanged. Without it, all in one call as before.
+  const lockFill = [];
+  let lockI = 0;
   function lockBuild() {
     if (!allLayoutsOk()) { buildMsg('msgFixRed'); return; }
-    const filled = [];
-    for (let i = 0; i < G.nRooms; i++) {
-      const L = layouts[i];
-      while (L.np < cfg.MIN_PIECES) {
-        const type = bagDraw(fillBag);
-        if (!heroPlace(L, type)) break;
-        filled.push(text.names[type] + ' (' + text.room + ' ' + (i + 1) + ')');
-      }
+    if (G.tut >= 0) { G.tutDone |= 1; G.tut = -1; }
+    const amb = sceneFor(G.cycle);
+    lockFill.length = 0; lockI = 0;
+    if (amb < 0) { while (lockI < G.nRooms) lockRoom(lockI++); lockFinish(false); return; }
+    showCard([text.noFill], 'climb');
+    startScene(amb);
+    G.lockPend = true;
+  }
+  function lockRoom(i) {
+    const L = layouts[i];
+    while (L.np < cfg.MIN_PIECES) {
+      const type = bagDraw(fillBag);
+      if (!heroPlace(L, type)) break;
+      lockFill.push(text.names[type] + ' (' + text.room + ' ' + (i + 1) + ')');
     }
+  }
+  // one part per logic step while the ambush plays (and all that is left when the scene or the card is left early)
+  function lockStep() { if (lockI < G.nRooms) lockRoom(lockI++); else lockFinish(true); }
+  // 7c item 4: greed teaches the Hero (the most cruelty spent on one type)
+  function greedBest() {
+    let best = '', bestC = 0;
+    for (let t = 0; t < TYPES.length; t++) {
+      let c = 0;
+      for (let i = 0; i < G.nRooms; i++) c += typeCruelty(layouts[i], TYPES[t]);
+      if (c > bestC) { bestC = c; best = TYPES[t]; }
+    }
+    return best;
+  }
+  function typeCruelty(L, type) { let c = 0; for (let j = 0; j < L.np; j++) if (!L.pieces[j].hero && L.pieces[j].type === type) c += cfg.CRUELTY[type]; return c; }
+  function lockFinish(underScene) {
+    const filled = lockFill;
+    G.lockPend = false;
     recalcCruelty();
-    // 7c item 4: greed teaches the Hero
     let greedK = '', greedN = 0;
     if (cfg.FEATURES.greed && cfg.FEATURES.learning && G.cruelty >= cfg.GREED_STEP) {
-      let best = '', bestC = 0;
-      for (let t = 0; t < TYPES.length; t++) {
-        let c = 0;
-        for (let i = 0; i < G.nRooms; i++) { const L = layouts[i]; for (let j = 0; j < L.np; j++) if (!L.pieces[j].hero && L.pieces[j].type === TYPES[t]) c += cfg.CRUELTY[TYPES[t]]; }
-        if (c > bestC) { bestC = c; best = TYPES[t]; }
-      }
-      greedK = MATCH[best];
+      greedK = MATCH[greedBest()];
       const before = learnBag[greedK];
       learnBag[greedK] = Math.min(cfg.LEARN_CAP, before + Math.floor(G.cruelty / cfg.GREED_STEP));
       greedN = learnBag[greedK] - before;
@@ -1253,18 +1348,20 @@ function createGame(cfg, text, seed) {
     const z = chambers[k++]; z.kind = 'boss2'; z.room = -1; z.counter = '';
     G.chamberCount = k;
     // plot (owner 2026-12-02 03:33): from cycle 2 "it happened again"; after Red the multiverse rangers come
-    const lines = [G.cycle > 1 ? text.betrayalAgain : text.betrayal1, text.betrayal2, text.betrayal3, cfg.FEATURES.imps ? text.impReveal : ''];
-    if (cfg.FEATURES.rangers) {
+    // E4d: the ambush scene (when on) replaces the opening lines (story, roll call, betrayal); learned, imps, greed and fill lines stay
+    const lines = underScene ? [] : [G.cycle > 1 ? text.betrayalAgain : text.betrayal1, text.betrayal2, text.betrayal3];
+    if (cfg.FEATURES.rangers && !underScene) {
       // E4b3 (panel 2026-12-02, m5): the story line sets the scene first, then the roll call (and "kept notes" after the loop)
       lines.splice(1, 0, multiverse() ? text.rollCallMulti[ranger.i] : text.rollCall[ranger.i]);
       if (G.cycle > 5) lines.splice(2, 0, text.rollAgain);
-      const ll = cfg.FEATURES.learning ? learnedLine() : '';
-      if (ll) lines.splice(lines.length - 1, 0, text.learnLead, ll);
     }
+    const ll = cfg.FEATURES.rangers && cfg.FEATURES.learning ? learnedLine() : '';
+    if (ll) lines.push(text.learnLead, ll);
+    if (!underScene || cfg.FEATURES.imps) lines.push(cfg.FEATURES.imps ? text.impReveal : '');
     if (greedN > 0) lines.push(text.greedLine + ' ' + text.names[greedK] + ' +' + greedN);
     if (filled.length) { lines.push(text.fillLead); for (let i = 0; i < filled.length; i += 3) lines.push(filled.slice(i, i + 3).join(', ')); } else lines.push(text.noFill);
     emit('lock', filled.length);
-    showCard(lines, 'climb');
+    if (underScene) { G.cardLines = lines; G.uiVersion++; } else showCard(lines, 'climb');
   }
 
   // 7c item 7: the reveal after the pact is sealed
@@ -1278,8 +1375,12 @@ function createGame(cfg, text, seed) {
     emit('pact', G.pact);
   }
   // ---------- cards ----------
-  function showCard(lines, next) { G.state = 'card'; G.cardLines = lines; G.cardNext = next; G.cardT = 0; G.uiVersion++; }
+  // E4d: a new card ends any cutscene that was up (scene-owned state cleared where the scene changes); a tutorial line on the build
+  // screen stays through Test on Hero and its card (lockBuild and startBuild / setupRoom end or start the tutorial's parts)
+  function showCard(lines, next) { G.state = 'card'; G.cardLines = lines; G.cardNext = next; G.cardT = 0; G.scene = -1; G.sceneT = 0; G.uiVersion++; }
   function goNext(id) {
+    while (G.lockPend) lockStep();
+    G.scene = -1; G.sceneT = 0;
     if (id === 'build') startBuild();
     else if (id === 'climb') startClimb();
     else if (id === 'next') nextChamber();
@@ -1291,9 +1392,53 @@ function createGame(cfg, text, seed) {
     else if (id === 'restart') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); startBuild(); }
     else if (id === 'end') {
       showCard([text.endTitle, '', text.endLine1, text.endLine2, '', text.endRangers + ': ' + G.cycle, text.score + ': ' + G.banked, '', text.endBack], 'title');
+      // E4d: her monologue (the "ending" script) plays first, then this score card
+      if (scn.ok && cfg.FEATURES.scenes && scn.ending >= 0) startScene(scn.ending);
       emit('ending', G.banked);
     }
     else if (id === 'title') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); G.state = 'title'; G.uiVersion++; }
+  }
+
+  // ---------- E4d cutscenes and tutorial (logic; the shell draws them) ----------
+  // the shell fills scn once its scene files are in (setScenes): per script the end time and the caption time (where a skip lands),
+  // the script of cycles 1-9, the self-jump rotation from cycle 10, the ending's index, the scripts seen (bits)
+  const scn = { ok: false, n: 0, end: new Float32Array(16), cap: new Float32Array(16), cyc: new Int8Array(10).fill(-1), rot: new Int8Array(3).fill(-1), ending: -1, seen: 0 };
+  function setScenes(o) {
+    scn.n = o.n; scn.ending = o.ending; scn.seen = o.seen | 0;
+    for (let i = 0; i < o.n; i++) { scn.end[i] = o.end[i]; scn.cap[i] = o.cap[i]; }
+    for (let c = 1; c <= 9; c++) scn.cyc[c] = o.cyc[c];
+    for (let i = 0; i < 3; i++) scn.rot[i] = o.rot[i];
+    scn.ok = true;
+  }
+  // the script of a cycle: cycle_script for 1-9, self_rotation[(cycle - 10) % 3] from 10 (-1 = scenes off)
+  function sceneFor(cycle) {
+    if (!scn.ok || !cfg.FEATURES.scenes) return -1;
+    return cycle <= 9 ? scn.cyc[cycle] : scn.rot[(cycle - 10) % 3];
+  }
+  // each start counts (the shell resets its per-scene state on a new count, also when the same script plays again)
+  function startScene(i) { G.scene = i; G.sceneT = 0; G.sceneTap = 0; G.sceneN++; }
+  // tutorial: TUT_N lines; 0-7 on the first build screen, 8-12 in the first chamber
+  const TUT_N = 13, TUT_BUILD = 8;
+  function tutStart(i) { G.tut = i; G.tutT = 0; G.tutRef = tutVal(i); }
+  // the number each line's action changes: the room tab, the category, pieces placed, the cruelty spent (0 = no action, tap only)
+  function tutVal(i) {
+    if (i === 0) return G.buildRoom;
+    if (i === 1) return G.cat;
+    if (i === 4) return G.cruelty;
+    if (i !== 2) return 0;
+    let n = 0;
+    for (let r = 0; r < G.nRooms; r++) n += layouts[r].np;
+    return n;
+  }
+  function redPiece() { const L = layouts[G.buildRoom]; for (let i = 0; i < L.np; i++) if (!L.pieces[i].ok) return i; return -1; }
+  // next line; line 4 (the red frame) is skipped when the room shows no red piece; the last line of a part ends that part
+  function tutNext() {
+    let i = G.tut + 1;
+    if (i === 3 && redPiece() < 0) i++;
+    if (i === TUT_BUILD) { G.tutDone |= 1; i = -1; }
+    else if (i >= TUT_N) { G.tutDone |= 2; i = -1; }
+    G.tut = i; G.tutT = 0;
+    if (i >= 0) G.tutRef = tutVal(i);
   }
 
   // ---------- climb ----------
@@ -1813,6 +1958,9 @@ function createGame(cfg, text, seed) {
     const p = player;
     p.x = p.px = 1.5 * T; p.y = p.py = 6 * T; p.fx = 1; p.fy = 0; p.inv = 0; p.dashT = 0; p.dashInv = 0; p.dashCd = 0;
     p.slashT = 0; p.slashCd = 0; p.kbT = 0; p.cursed = false; p.creditT = 0; p.held = 0; p.charmT = 0;
+    // E4d tutorial, chamber part: the first chamber of a new player's first climb (its game time is held while a line is up)
+    G.tut = -1;
+    if (G.tutOn && cfg.FEATURES.tutorial && !(G.tutDone & 2) && G.cycle === 1 && i === 0 && ch.kind === 'plain') tutStart(TUT_BUILD);
     G.state = 'room';
     room.version++;
     G.uiVersion++;
@@ -1983,20 +2131,56 @@ function createGame(cfg, text, seed) {
     if (G.paused) { if (input.tap || input.confirm) G.paused = false; clearEdges(); return; }
     if (G.state === 'title') { if (input.tap || input.confirm) startBuild(); }
     else if (G.state === 'build') {
+      // E4d: Enter is hers while a tutorial line is up (it moves her on, never locks); a tap moves her on and still does its job
+      const tapTut = G.tut >= 0 && (input.tap || input.confirm);
+      if (G.tut >= 0) input.confirm = false;
       if (G.buildMsgT > 0) { G.buildMsgT -= dt; if (G.buildMsgT <= 0) { G.buildMsg = ''; G.uiVersion++; } }
       if (input.sel >= 0 && input.sel < 4) { G.tool = G.cat * 4 + input.sel; G.uiVersion++; }
       else if (input.sel === 4 || input.sel === 5) { G.tool = 8 + input.sel; G.uiVersion++; }
       else if (input.sel >= 6 && input.sel <= 8) { G.cat = input.sel - 6; G.tool = G.cat * 4; G.uiVersion++; }
       if (input.tap) buildTap(input.tx, input.ty);
       else if (input.confirm) lockBuild();
-    } else if (G.state === 'card' || G.state === 'over') {
+      if (G.tut >= 0) tutBuild(dt, tapTut);
+    } else if (G.scene >= 0) updateScene(dt);
+    else if (G.state === 'card' || G.state === 'over') {
       G.cardT += dt;
       if (G.cardNext === 'choice') updateChoice();
       else if (G.cardNext === 'pact') updatePact();
       else if ((input.tap || input.confirm) && G.cardT >= cfg.CARD_MIN) goNext(G.cardNext);
-    } else if (G.state === 'room') updateRoom(dt);
+    } else if (G.state === 'room') { if (G.tut >= 0) tutRoom(dt); else updateRoom(dt); }
     else if (G.state === 'test') updateTest(dt);
     clearEdges();
+  }
+  // E4d tutorial on the build screen, after the step's own build logic: a tap or Enter, or her action done (tab, category, a piece,
+  // cruelty spent, Test on Hero started) moves her on; the action's new value is the next line's reference
+  function tutBuild(dt, tapped) {
+    if (G.state === 'test') { if (G.tut === 6) tutNext(); return; }
+    if (G.state !== 'build') return;
+    G.tutT += dt;
+    if (tapped || G.tutRef !== tutVal(G.tut)) tutNext();
+  }
+  // E4d tutorial in the first chamber: game time is held (no room update, the fire never moves) until a tap or Enter, or the action
+  // she names (walking, slash, dash)
+  function tutRoom(dt) {
+    G.tutT += dt;
+    const i = G.tut, mv = input.mx * input.mx + input.my * input.my >= cfg.TUT.MOVE_MIN * cfg.TUT.MOVE_MIN;
+    if (input.tap || input.confirm || (i === 8 && mv) || (i === 9 && input.slash) || (i === 10 && input.dash)) tutNext();
+  }
+  // E4d cutscene on the card, on game time: a tap or Enter finishes the typed line (first view), skips to the caption (seen), or
+  // ends it on the caption; at its end the card under it (cardT from 0) takes over and the script counts as seen
+  function updateScene(dt) {
+    const i = G.scene, bit = 1 << i;
+    if (G.lockPend) lockStep();
+    G.sceneT += dt;
+    if (input.tap || input.confirm) {
+      if (G.sceneT >= scn.cap[i]) G.sceneT = scn.end[i];
+      else if (scn.seen & bit) G.sceneT = scn.cap[i];
+      else if (i !== scn.ending) G.sceneTap++;
+    }
+    if (G.sceneT < scn.end[i]) return;
+    while (G.lockPend) lockStep();
+    scn.seen |= bit; G.scene = -1; G.sceneT = 0; G.cardT = 0; G.uiVersion++;
+    emit('sceneEnd', i);
   }
   // ending card: 1 / left picks GO ON, 2 / right picks END HERE, Enter confirms; a tap or click on a button confirms it
   function updateChoice() {
@@ -2498,7 +2682,8 @@ function createGame(cfg, text, seed) {
     TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY,
     startBuild, layoutBuild, scoreCycle, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
-    STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep
+    STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
+    scn, setScenes, sceneFor, redPiece, TUT_N, TUT_BUILD
   };
 }
 /*CORE-END*/
@@ -2550,7 +2735,7 @@ function createGame(cfg, text, seed) {
   const st = { rects: 0, maxRects: 0, frames: 0, draws: 0, spr: 0, fig: 0 };
   // E4c0 render on change: the inputs of the last drawn static frame (state, paused, uiVersion, tap line, build hover and beat, stick,
   // k, switches); a different value or dirty (resize, context restored, tab shown, a load finished, cap change) draws the next allowed vsync
-  const RK_N = 19;
+  const RK_N = 20;
   const rkv = new Float64Array(RK_N).fill(-9), rkn = new Float64Array(RK_N);
   const STATE_IX = { title: 1, build: 2, card: 3, over: 4, room: 5, test: 6 };
   let dirty = true;
@@ -3521,6 +3706,10 @@ function createGame(cfg, text, seed) {
       const v = window.localStorage.getItem(FE.KEY_VOL);
       if (v !== null && v !== '') { const n = Number(v); if (n >= 0 && n <= FE.VOL_STEPS) fe.vol = Math.round(n); }
       fe.introSeen = window.localStorage.getItem(FE.KEY_INTRO) === '1';
+      // E4d: tutorial parts done (0-3), cutscenes seen (bits)
+      const tu = Number(window.localStorage.getItem(TU.KEY)), sn = Number(window.localStorage.getItem(SC.KEY_SEEN));
+      if (tu >= 0 && tu <= 3) G.tutDone = tu | 0;
+      if (sn > 0) sc.seen0 = sn | 0;
     } catch (err) { /* storage blocked: defaults, the game carries on */ }
   }
   function fePrefsSave() {
@@ -3574,6 +3763,8 @@ function createGame(cfg, text, seed) {
     feCan = uiCanvas(W, H); feCx = feCan.getContext('2d');
     roomCan = uiCanvas(W, H); boxE = uiCanvas(W, 64); boxF = uiCanvas(W, 64); fe.tapCan = uiCanvas(W, 16);
     feRepaint();
+    // E4d: the tutorial plays with the front end (a new player; the parts done come from storage)
+    tutPrep(); G.tutOn = cfg.FEATURES.tutorial; sc.tutSaved = G.tutDone;
     fe.on = true; fe.state = 'painted';
     // the next drawn frame (the dark loading screen) runs the warm-up
     warmPending = true; dirty = true;
@@ -3735,6 +3926,314 @@ function createGame(cfg, text, seed) {
       master: mus.master ? mus.master.gain.value : 0, g: mus.g[0] ? [mus.g[0].gain.value, mus.g[1].gain.value] : [0, 0], db: FE.MUSIC_DB.slice(), vol: fe.vol };
   }
 
+  // ---------- E4d cutscenes (ambush after Lock & Arm, the ending): files, prep, text boxes ----------
+  // The approved preview player (art9/scene/ambush_player_ref.py) re-implemented on game time: every frame is painted into a 416 x 208
+  // pixel buffer (Uint32, like the preview's numpy frame), so sprites, recolours and effects are the same pixels, then pushed / boxed /
+  // faded on the main canvas. Pixels are read once (getImageData) in idle-time slices after the front end and the atlases are in; a
+  // file:// page (tainted canvas), a missing file or a failed read keeps the old card text (scenes off, never blank).
+  const SC = cfg.SCENE, TU = cfg.TUT;
+  // x of each desktop key cap in capsCan (W A S D, slash, dash), set when the caps are painted
+  const keyCapX = new Int16Array(6);
+  const sc = { state: 'off', failed: '', json: null, sit: null, sitImg: null, sitTry: 0, timer: 0, part: 0, ask: false, seen0: 0, seenSaved: -1,
+    cur: -1, tapSeen: 0, fullSay: -1, sayOn: -1, sayNl: 1, sayTot: 0, capSeen: 0, frames: 0, last: -1, lastCap: 0, fit: 0, cps: 45, walk: 38, run: 80,
+    wfps: 6, tutSaved: -1, tutLine: -1, tutBoxY: 0, names: null, ending: -1, cutT: -1, cutN: 0, cutTot: 0, prevT: 0, fps: 12, picKey: -1, puts: 0, curN: -1 };
+  const SC_N = 16, SC_S = 24, SC_SAY = 64, SC_LN = 128;
+  // step kinds and effects (ambush.py names, in this order)
+  const SC_KIND = ['', 'walk', 'run', 'say', 'effect', 'hit', 'slide', 'arc', 'float', 'wander', 'kaywalk', 'stand', 'trap', 'drop', 'jump', 'sit',
+    'face', 'caption', 'gem', 'lever', 'bubble', 'dazed', 'kaylook', 'push', 'fade', 'cut', 'hold'];
+  const KW = 1, KR = 2, KSAY = 3, KFX = 4, KHIT = 5, KSLIDE = 6, KARC = 7, KFLOAT = 8, KWANDER = 9, KKWALK = 10, KSTAND = 11, KTRAP = 12, KDROP = 13;
+  const KJUMP = 14, KSIT = 15, KFACE = 16, KCAP = 17, KGEM = 18, KLEVER = 19, KBUB = 20, KDAZE = 21, KLOOK = 22, KPUSH = 23, KFADE = 24, KCUT = 25;
+  const SC_FX = ['riptide', 'charge', 'lightning', 'vines', 'throneVines', 'shake', 'flash', 'jets', 'jettell', 'yank', 'charm'];
+  const FX_RIP = 0, FX_CHARGE = 1, FX_LIGHT = 2, FX_VINES = 3, FX_TVINES = 4, FX_SHAKE = 5, FX_FLASH = 6, FX_JETS = 7, FX_JTELL = 8, FX_YANK = 9, FX_CHARM = 10;
+  // suits in the sprite atlas order (rows 2-6); stored faces S, N, E, W (dir8 2, 6, 0, 4)
+  const SC_SUITS = ['red', 'blue', 'yellow', 'green', 'pink'], SC_FACES = 'SNEW', SC_D8 = [2, 6, 0, 4];
+  // per step (script * SC_S + step): kind, time, who (0 ranger, 1 Kaymuse), for / dur, arc height or jump up, target x y (push: z0 z1),
+  // motion start x y, motion time, face slot, flag (open / on / self caption), effect, say index; steps in time order
+  const SCS = SC_N * SC_S;
+  const sK = new Int8Array(SCS), sT = new Float32Array(SCS), sWho = new Int8Array(SCS), sLen = new Float32Array(SCS), sHt = new Float32Array(SCS);
+  const sX = new Float32Array(SCS), sY = new Float32Array(SCS), sX0 = new Float32Array(SCS), sY0 = new Float32Array(SCS), sDur = new Float32Array(SCS);
+  const sFace = new Int8Array(SCS), sOn = new Int8Array(SCS), sFx = new Int8Array(SCS), sSay = new Int16Array(SCS), sOrd = new Int8Array(SCS);
+  // per script: steps, suit, multiverse, self-jump, ending, has a lever, has a ranger, end time, caption (skip) time; names; say lines
+  const scN = new Int8Array(SC_N), scSuit = new Int8Array(SC_N), scMv = new Int8Array(SC_N), scSelf = new Int8Array(SC_N), scEndg = new Int8Array(SC_N);
+  const scLever = new Int8Array(SC_N), scRng = new Int8Array(SC_N), scEndT = new Float32Array(SC_N), scCapT = new Float32Array(SC_N);
+  const scName = [], sayA = [], sayB = [];
+  // positions (json config): door, seat, trap, stop, lever; room.py trapdoor rect and throne x
+  const scPos = new Float32Array(10);
+  const P_DOOR = 0, P_SEAT = 2, P_TRAP = 4, P_STOP = 6, P_LEVER = 8;
+  // pixels: the buffer, the room, Kaymuse (4 faces x 7 frames), her hit frames (4 faces), rangers (5 suits x 4 faces x 7), the seated two
+  let sceneCan = null, sceneX = null, sceneImg = null, px = null, scScr = null, scScrX = null;
+  // (the big ones, about 1 MB, are made in the prep slices, only when the scenes load: made at page start they cost the title frames a GC)
+  let roomPix = null, kayF = null, kayHit = null, rngF = null;
+  const kaySitP = new Uint32Array(1024), rngSitP = new Uint32Array(1024);
+  const gemPx = new Int32Array(64), torchBg = new Uint32Array(20), rowTmp = new Uint32Array(W);
+  let gemN = 0;
+  // recolour pairs (from, to): per script the seated ranger (red -> suit, + visor when multiverse); the multiverse visor
+  const scMap = new Uint32Array(SC_N * 12), scMapN = new Int8Array(SC_N), scVis = new Uint32Array(6);
+  // colours as pixels (index constants below) and the suit ramps (suit * 3 + shade / base / lit)
+  const SC_HEX = ['#f6f2ea', '#fff6ee', '#1c6b34', '#3ccf5a', '#9cf2a8', '#ff6fb5', '#ffb3d9', '#ffffff', '#c0283a', '#ff7a3c', '#ffd040', '#fff6ee',
+    '#efe2c8', '#17121e', '#1b1624', '#f0b848', '#0c0910', '#a01e32', '#ffd0a0', '#4a3a4c', '#3a0a14', '#a86a28', '#c0283a', '#ffd040', '#201810'];
+  const C_FOAM = 0, C_CORE = 1, C_VDARK = 2, C_VBASE = 3, C_VLIT = 4, C_BUB = 5, C_FL = 8, C_FLASH0 = 1, C_FLASH1 = 12, C_CHK0 = 13, C_CHK1 = 14;
+  const C_GOLD = 15, C_VOID = 16, C_VEL = 17, C_PALE = 18, C_STONE = 19, C_PIT = 20, C_WOOD = 21, C_TIP = 22, C_DIZZY = 23, C_OUTL = 24;
+  const C_LOOK = 25, C_GEMOFF = 26, C_HIT = 27;
+  const SCC = new Uint32Array(32), suitC = new Uint32Array(15);
+  // torch flame shapes (room.py torch(), 3 frames of 7 rows x 5): -1 empty, else the flame colour 0-3
+  const TORCH_SH = [['..3..', '.323.', '.222.', '21112', '21012', '21112', '.222.'], ['.3...', '.32..', '2223.', '21112', '21012', '21112', '.222.'],
+    ['...3.', '..23.', '.3222', '21112', '21012', '21112', '.222.']];
+  const torchSh = new Int8Array(105);
+  // the say box (box and plate; the lines' glyph bodies; their shadows) and caption canvases; per line the cumulative glyph widths
+  let sayE = null, sayF = null, sayS = null, capCan = null;
+  const sayCum = new Int16Array(2 * SC_LN), sayLen = new Int16Array(2), capCum = new Int16Array(2 * SC_LN), capLen = new Int16Array(2), capX = new Int16Array(2);
+  // the player's state at the time drawn (see scEval) and its scratch: effect starts, bolt and vine points, the random state
+  const ss = { rx: 0, ry: 0, rf: 0, rfi: 0, rsit: 0, kx: 0, ky: 0, kmode: 0, kf: 0, kfi: 0, hop: 0, hit: -1, d0: -1, dd: 1, du: 0, bub: -1, pop: -1,
+    daze: 0, look: -1, trap: 0, lever: 0, gem: 0, say: -1, cap: -1, cut: 0, z: 1, f0: -1, fd: 1 };
+  const fx0 = new Float32Array(11), boltX = new Float32Array(10), boltY = new Float32Array(10), vinX = new Float32Array(4), vinY = new Float32Array(4);
+  let rngS = 1;
+  function hexPx(h) { return ((255 << 24) | (parseInt(h.slice(5, 7), 16) << 16) | (parseInt(h.slice(3, 5), 16) << 8) | parseInt(h.slice(1, 3), 16)) >>> 0; }
+  function loadScenes() {
+    if (!cfg.FEATURES.scenes || !cfg.FEATURES.menu || window.__noFrontEnd) return;
+    if (location.protocol === 'file:' || !window.fetch) { sc.state = 'fallback'; sc.failed = 'file page'; return; }
+    sc.state = 'loading';
+    sc.timer = setTimeout(function () { if (sc.state === 'loading') scOff('timeout'); }, SC.LOAD_CAP * 1000);
+    fetch(SC.DATA).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) { sc.json = j; scGot(); }, function (e) { scOff('data ' + (e && e.message || e)); });
+    const im = new Image();
+    im.onload = function () { if (im.decode) im.decode().then(scSitIn, scSitIn); else scSitIn(); };
+    im.onerror = function () { if (sc.sitTry++ < 1) im.src = SC.RANGER_SIT; else scOff('ranger_sit'); };
+    im.src = SC.RANGER_SIT; sc.sitImg = im;
+  }
+  function scSitIn() { sc.sit = sc.sitImg; scGot(); }
+  function scGot() { if (sc.state === 'loading' && sc.json && sc.sit) { clearTimeout(sc.timer); sc.state = 'files'; } }
+  function scOff(why) { clearTimeout(sc.timer); if (sc.state === 'ready') return; sc.state = 'fallback'; sc.failed = why; }
+  // per frame (numbers only): once the files, the front end and the atlases are in, one prep part per idle period (or per frame that
+  // drew nothing, under UI.SLICE_START_MS, where there is no requestIdleCallback)
+  function scTick() {
+    if (art.state === 'fallback' || fe.state === 'fallback') { scOff('art ' + art.state + ' / front end ' + fe.state); return; }
+    if (!fe.on || !art.on || sc.ask) return;
+    sc.state = 'prep';
+    if (hasIdle) { sc.ask = true; window.requestIdleCallback(scIdle); }
+    else if (!capS.prevDrew && performance.now() - frameT0 < UI.SLICE_START_MS) scPrepPart();
+  }
+  function scIdle(dl) { sc.ask = false; while (sc.state === 'prep' && dl.timeRemaining() >= UI.WARM_IDLE_MS) scPrepPart(); }
+  function scPrepPart() {
+    try {
+      const p = sc.part++;
+      if (p === 0) scParse();
+      else if (p === 1) scRoomPix();
+      else if (p === 2) scSitPix();
+      else if (p < 9) scRowPix(p - 3);
+      else if (p === 9) scDone();
+      else if (p < 10 + sc.names.length) scWarm(p - 10);
+      else scReady();
+    } catch (err) { scOff('prep ' + (err && err.message || err)); }
+  }
+  // the json into the step tables (positions from its config), the cycle map, end and caption times
+  function scParse() {
+    const j = sc.json, C0 = j.config, names = Object.keys(j.scripts);
+    if (names.length > SC_N) throw new Error('scripts ' + names.length);
+    const P = ['DOOR', 'SEAT', 'TRAP', 'STOP', 'LEVER'];
+    for (let i = 0; i < P.length; i++) { scPos[i * 2] = C0[P[i]][0]; scPos[i * 2 + 1] = C0[P[i]][1]; }
+    sc.cps = C0.TYPE_CPS; sc.fps = C0.FPS; sc.walk = C0.WALK_SPEED; sc.run = C0.RUN_SPEED; sc.wfps = C0.WALK_FPS;
+    let nSay = 0;
+    for (let i = 0; i < names.length; i++) nSay = scParseOne(i, j.scripts[names[i]], C0, nSay);
+    sc.names = names; sc.ending = names.indexOf('ending');
+    sc.cyc = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1]; sc.rot = [-1, -1, -1];
+    for (let c = 1; c <= 9; c++) sc.cyc[c] = names.indexOf(j.cycle_script[String(c)]);
+    for (let i = 0; i < 3; i++) sc.rot[i] = names.indexOf(j.self_rotation[i]);
+  }
+  function scParseOne(i, s, C0, nSay) {
+    const st = s.steps, b = i * SC_S;
+    if (st.length > SC_S || SC_SUITS.indexOf(s.suit) < 0) throw new Error('script ' + i);
+    scN[i] = st.length; scSuit[i] = SC_SUITS.indexOf(s.suit); scMv[i] = s.mv ? 1 : 0; scSelf[i] = s.self ? 1 : 0; scEndg[i] = s.ending ? 1 : 0;
+    scName[i] = s.name || ''; scLever[i] = 0; scRng[i] = 0;
+    let end = 0, cap = -1;
+    for (let k = 0; k < st.length; k++) {
+      const q = st[k], o = b + k, kind = SC_KIND.indexOf(q.do);
+      if (kind < 1 || (kind === KFX && SC_FX.indexOf(q.name) < 0)) throw new Error('step ' + q.do + ' ' + (q.name || ''));
+      sK[o] = kind; sT[o] = q.t; sWho[o] = q.who === 'kay' ? 1 : 0; sLen[o] = q.for || q.dur || 0; sHt[o] = q.height || (kind === KJUMP ? 10 : 0);
+      sX[o] = q.to ? C0[q.to][0] : kind === KPUSH ? q.z0 : 0; sY[o] = q.to ? C0[q.to][1] : kind === KPUSH ? q.z1 : 0;
+      sFace[o] = q.face ? SC_FACES.indexOf(q.face) : 0; sOn[o] = q.open || q.on || q.self ? 1 : 0; sFx[o] = kind === KFX ? SC_FX.indexOf(q.name) : -1;
+      if (kind === KSAY) { if (nSay >= SC_SAY) throw new Error('says'); sayA[nSay] = q.text[0]; sayB[nSay] = q.text[1] || ''; sSay[o] = nSay++; }
+      if (kind === KLEVER) scLever[i] = 1;
+      if (q.who === 'ranger') scRng[i] = 1;
+      if (kind === KCAP || (kind === KCUT && cap < 0)) cap = q.t;
+      end = Math.max(end, q.t + sLen[o]);
+    }
+    scEndT[i] = end; scCapT[i] = cap >= 0 ? cap : end;
+    scOrder(i); scMotion(i);
+    return nSay;
+  }
+  // steps in time order (stable insertion sort)
+  function scOrder(i) {
+    const b = i * SC_S, n = scN[i];
+    for (let k = 0; k < n; k++) {
+      let m = k;
+      while (m > 0 && sT[b + sOrd[b + m - 1]] > sT[b + k]) { sOrd[b + m] = sOrd[b + m - 1]; m--; }
+      sOrd[b + m] = k;
+    }
+  }
+  // each motion's start point and time: the ranger from the door, Kaymuse from her seat; walk / run / kaywalk at their speed
+  function scMotion(i) {
+    const b = i * SC_S;
+    let rx = scPos[P_DOOR], ry = scPos[P_DOOR + 1], kx = scPos[P_SEAT], ky = scPos[P_SEAT + 1];
+    for (let k = 0; k < scN[i]; k++) {
+      const o = b + sOrd[b + k], kind = sK[o];
+      if (kind === KW || kind === KR) {
+        sX0[o] = rx; sY0[o] = ry; sDur[o] = Math.hypot(sX[o] - rx, sY[o] - ry) / (kind === KR ? sc.run : sc.walk); rx = sX[o]; ry = sY[o];
+      } else if (kind === KSIT) { rx = scPos[P_SEAT]; ry = scPos[P_SEAT + 1]; }
+      else if (kind >= KSLIDE && kind <= KKWALK) {
+        sX0[o] = kx; sY0[o] = ky; sDur[o] = kind === KKWALK ? Math.hypot(sX[o] - kx, sY[o] - ky) / sc.walk : sLen[o]; kx = sX[o]; ky = sY[o];
+      }
+    }
+  }
+  // pixels of an image rectangle (scratch canvas read back on the CPU)
+  function scPix(img, sx, sy, w, h) {
+    scScrX.clearRect(0, 0, w, h); scScrX.drawImage(img, sx, sy, w, h, 0, 0, w, h);
+    return new Uint32Array(scScrX.getImageData(0, 0, w, h).data.buffer);
+  }
+  // the throne room (the scene's base), the scene canvas and buffer, the gem pixels, the clean pillar row under each torch flame
+  function scRoomPix() {
+    scScr = uiCanvas(1792, H); scScrX = scScr.getContext('2d', { willReadFrequently: true });
+    roomPix = new Uint32Array(W * H); kayF = new Uint32Array(28 * 1024); kayHit = new Uint32Array(4 * 1024); rngF = new Uint32Array(5 * 28 * 1024);
+    roomPix.set(scPix(feImg[3], 0, 0, W, H));
+    sceneCan = uiCanvas(W, H); sceneX = sceneCan.getContext('2d'); sceneImg = sceneX.createImageData(W, H); px = new Uint32Array(sceneImg.data.buffer);
+    gemN = 0;
+    for (let k = 0; k + 1 < SC.GEM_PX.length && gemN < gemPx.length; k += 2) gemPx[gemN++] = SC.GEM_PX[k + 1] * W + SC.GEM_PX[k];
+    for (let p = 0; p < 4; p++) for (let d = 0; d < 5; d++) torchBg[p * 5 + d] = roomPix[(SC.TORCH_Y + 1) * W + SC.PILLARS[p] - 2 + d];
+    for (let f = 0; f < 3; f++) {
+      const s = TORCH_SH[f].join('');
+      for (let k = 0; k < 35; k++) { const ch = s.charAt(k); torchSh[f * 35 + k] = ch === '.' ? -1 : 3 - Number(ch); }
+    }
+  }
+  function scSitPix() { kaySitP.set(scPix(feImg[4], 0, 0, 32, 32)); rngSitP.set(scPix(sc.sit, 0, 0, 32, 32)); }
+  // sprite atlas row r: 0 Kaymuse (and her hit frames), 1-5 the rangers by suit; faces S N E W, 7 frames each
+  function scRowPix(r) {
+    const row = r === 0 ? 0 : r + 1, src = scPix(artImg[IMG_SPR], 0, row * 32, 1792, 32), dst = r === 0 ? kayF : rngF, base = r === 0 ? 0 : (r - 1) * 28 * 1024;
+    for (let s = 0; s < 4; s++) for (let f = 0; f < 7; f++) {
+      const x = (SC_D8[s] * 7 + f) * 32, o = base + (s * 7 + f) * 1024;
+      for (let y = 0; y < 32; y++) for (let xx = 0; xx < 32; xx++) dst[o + y * 32 + xx] = src[y * 1792 + x + xx];
+    }
+    if (r === 0) scHitFrames();
+  }
+  // ambush_player_ref.py hit_version: every non-outline pixel to the HIT colour of its lightness band (< 0.08, < 0.4, else)
+  function scHitFrames() {
+    const H3 = sc.json.config.HIT, out = hexPx('#201810');
+    function ch(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    for (let s = 0; s < 4; s++) for (let k = 0; k < 1024; k++) {
+      const c = kayF[s * 7 * 1024 + k];
+      if (!(c >>> 24) || c === out) { kayHit[s * 1024 + k] = c; continue; }
+      const L = 0.2126 * ch(c & 255) + 0.7152 * ch((c >>> 8) & 255) + 0.0722 * ch((c >>> 16) & 255);
+      kayHit[s * 1024 + k] = hexPx(H3[L < 0.08 ? 0 : L < 0.4 ? 1 : 2]);
+    }
+  }
+  // colours, recolour maps, the say and caption canvases, the core's scene table; storage gave the scripts seen
+  function scDone() {
+    const C0 = sc.json.config;
+    for (let i = 0; i < SC_HEX.length; i++) SCC[i] = hexPx(SC_HEX[i]);
+    SCC[C_LOOK] = hexPx(SC.LOOK_COL); SCC[C_GEMOFF] = hexPx(SC.GEM_OFF);
+    for (let i = 0; i < 3; i++) SCC[C_HIT + i] = hexPx(C0.HIT[i]);
+    for (let s = 0; s < 5; s++) for (let k = 0; k < 3; k++) suitC[s * 3 + k] = hexPx(C0.SUITS[SC_SUITS[s]][k]);
+    const vis = Object.keys(C0.MV_VISOR);
+    for (let k = 0; k < 3; k++) { scVis[k * 2] = hexPx(vis[k]); scVis[k * 2 + 1] = hexPx(C0.MV_VISOR[vis[k]]); }
+    for (let i = 0; i < sc.names.length; i++) {
+      let n = 0;
+      for (let k = 0; k < 3; k++) { scMap[i * 12 + n++] = suitC[k]; scMap[i * 12 + n++] = suitC[scSuit[i] * 3 + k]; }
+      if (scMv[i]) for (let k = 0; k < 6; k++) scMap[i * 12 + n++] = scVis[k];
+      scMapN[i] = n;
+    }
+    sc.kayPlate = C0.KAY_PLATE; sc.fadeN = C0.FADE_STEPS;
+    scTexts(C0);
+  }
+  // E4d entry gate: each script's frames painted once per step time into the buffer (no screen draw), one script per prep slice, so the
+  // player's code is compiled and has its type feedback before the first ambush (its first frames ran cold: 4.5 ms in the lead's run)
+  function scWarm(i) {
+    const b = i * SC_S;
+    for (let k = 0; k < scN[i]; k++) { const t = sT[b + k] + 0.05; scEval(i, t); if (ss.cap < 0 && !ss.cut) scPaint(i, t); }
+    if (i === 0) scSayRender(b + 1, 0);
+  }
+  // the buffer to its canvas and that canvas once onto the main canvas (1 px; the next frame redraws it), so the first scene frame
+  // does not create the canvas backing or its texture; then the core gets the scene table
+  function scReady() {
+    sceneX.putImageData(sceneImg, 0, 0);
+    ctx.drawImage(sceneCan, 0, 0, 1, 1, 0, 0, 1, 1); dirty = true;
+    sc.sayOn = -1;
+    core.setScenes({ n: sc.names.length, end: scEndT, cap: scCapT, cyc: sc.cyc, rot: sc.rot, ending: sc.ending, seen: sc.seen0 });
+    sc.seenSaved = core.scn.seen; sc.state = 'ready';
+  }
+  // the two captions (centred, typed by clipping) and the widest say line (the fit check)
+  function scTexts(C0) {
+    sayE = uiCanvas(W, 64); sayF = uiCanvas(W, 64); sayS = uiCanvas(W, 64); capCan = uiCanvas(W, 36);
+    const g = capCan.getContext('2d'), caps = [C0.CAPTION, C0.CAPTION_SELF];
+    for (let r = 0; r < 2; r++) {
+      const s = caps[r], w = uiTw(s);
+      capX[r] = Math.floor((W - w) / 2); capLen[r] = Math.min(s.length, SC_LN - 1);
+      uiText(g, s, capX[r], r * 18, FE.BOX_COL[6], 'left');
+      scCum(s, capCum, r);
+    }
+    sc.fit = 0;
+    for (let i = 0; i < sayA.length; i++) sc.fit = Math.max(sc.fit, uiTw(sayA[i]), uiTw(sayB[i]));
+  }
+  // glyph bodies only, from the tinted font row (uiText draws these plus the shadows)
+  function uiGlyphs(g, s, x, y, row) {
+    for (let i = 0; i < s.length; i++) { const gi = glyph(s.charCodeAt(i)), w = fontW[gi]; g.drawImage(fontTint, fontX[gi], row, w, 16, x, y, w, 16); x += w; }
+  }
+  function scCum(s, cum, r) {
+    let x = 0; cum[r * SC_LN] = 0;
+    for (let j = 0; j < s.length && j < SC_LN - 1; j++) { x += fontW[glyph(s.charCodeAt(j))]; cum[r * SC_LN + j + 1] = x; }
+  }
+  // a say box when its step comes up: the box with the speaker plate (ranger: suit shade; Kaymuse: KAY_PLATE), and its lines as glyph
+  // bodies and shadows apart, so a typed prefix is exactly uiText of the prefix (all shadows, then all bodies; no column of the next glyph)
+  function scSayRender(o, i) {
+    const j = sSay[o], a = sayA[j], b = sayB[j], nl = b ? 2 : 1, B = FE.BOX_COL, x0 = FE.BOX_X, w = FE.BOX_W, h = 14 + 15 * nl, y0 = 8;
+    const kay = sWho[o] === 1, name = kay ? TEXT.introName : scName[i], plate = kay ? sc.kayPlate : sc.json.config.SUITS[SC_SUITS[scSuit[i]]][0];
+    const g = sayE.getContext('2d'), f = sayF.getContext('2d'), sh = sayS.getContext('2d'), rowT = uiTxtRow(B[6]) * 16, rowS = uiTxtRow(UI.OUTLINE) * 16;
+    g.clearRect(0, 0, W, 64); f.clearRect(0, 0, W, 64); sh.clearRect(0, 0, W, 64);
+    uiR(g, x0, y0, w, h, B[0]); uiR(g, x0 + 1, y0 + 1, w - 2, h - 2, B[1]); uiR(g, x0 + 2, y0 + 2, w - 4, h - 4, B[2]); uiR(g, x0 + 2, y0 + 2, w - 4, 2, B[3]);
+    const nw = uiTw(name) + 10;
+    uiR(g, x0 + 8, y0 - 8, nw, 13, B[0]); uiR(g, x0 + 9, y0 - 7, nw - 2, 11, plate);
+    uiText(g, name, x0 + 13, y0 - 10, B[5], 'left');
+    uiGlyphs(f, a, x0 + 10, y0 + 3, rowT); uiGlyphs(sh, a, x0 + 11, y0 + 4, rowS);
+    if (b) { uiGlyphs(f, b, x0 + 10, y0 + 18, rowT); uiGlyphs(sh, b, x0 + 11, y0 + 19, rowS); }
+    scCum(a, sayCum, 0); scCum(b, sayCum, 1);
+    sayLen[0] = Math.min(a.length, SC_LN - 1); sayLen[1] = Math.min(b.length, SC_LN - 1);
+    sc.sayOn = o; sc.sayNl = nl; sc.sayTot = sayLen[0] + sayLen[1];
+  }
+  function scSaveSeen() { sc.seenSaved = core.scn.seen; try { window.localStorage.setItem(SC.KEY_SEEN, String(sc.seenSaved)); } catch (err) { /* storage blocked */ } }
+
+  // ---------- E4d tutorial: her lines wrapped once, her box rendered when the line changes, the target rectangle ----------
+  const tutA = [], tutB = [], tutR = new Float64Array(4);
+  let tutCan = null, capsCan = null;
+  // once the UI font is in (front end start): wrap each line to TU.TEXT_W, the box canvas, the desktop key caps
+  function tutPrep() {
+    for (let i = 0; i < core.TUT_N; i++) {
+      const words = TEXT['tut' + (i + 1)].split(' ');
+      let a = '', k = 0;
+      while (k < words.length && uiTw(a ? a + ' ' + words[k] : words[k]) <= TU.TEXT_W) { a = a ? a + ' ' + words[k] : words[k]; k++; }
+      tutA[i] = a; tutB[i] = words.slice(k).join(' ');
+    }
+    let cw = 0;
+    for (let i = 0; i < 6; i++) { keyCapX[i] = cw; cw += TU.CAP_W[i] + 1; }
+    tutCan = uiCanvas(W, 64); capsCan = uiCanvas(cw, TU.CAP);
+    const g = capsCan.getContext('2d'), c = TU.CAP;
+    for (let i = 0; i < 6; i++) {
+      const x = keyCapX[i], w = TU.CAP_W[i];
+      uiR(g, x, 0, w, c, UI.OUTLINE); uiR(g, x + 1, 1, w - 2, c - 2, C.btn); uiR(g, x + 1, 1, w - 2, 1, UI.IDLE_RIM[3]);
+      uiText(g, TEXT.tutCaps[i], x + Math.floor(w / 2) - Math.floor(uiTw(TEXT.tutCaps[i]) / 2), -2, C.text, 'left');
+    }
+  }
+  // her box for line i (event time: the line changed)
+  function tutRender(i) {
+    const B = FE.BOX_COL, x0 = FE.BOX_X, w = FE.BOX_W, nl = tutB[i] ? 2 : 1, h = 14 + 15 * nl, y0 = 8, g = tutCan.getContext('2d');
+    g.clearRect(0, 0, W, 64);
+    uiR(g, x0, y0, w, h, B[0]); uiR(g, x0 + 1, y0 + 1, w - 2, h - 2, B[1]); uiR(g, x0 + 2, y0 + 2, w - 4, h - 4, B[2]); uiR(g, x0 + 2, y0 + 2, w - 4, 2, B[3]);
+    const nw = uiTw(TEXT.introName) + 10;
+    uiR(g, x0 + 8, y0 - 8, nw, 13, B[0]); uiR(g, x0 + 9, y0 - 7, nw - 2, 11, B[4]);
+    uiText(g, TEXT.introName, x0 + 13, y0 - 10, B[5], 'left');
+    uiText(g, tutA[i], x0 + 10, y0 + 3, B[6], 'left');
+    if (tutB[i]) uiText(g, tutB[i], x0 + 10, y0 + 18, B[6], 'left');
+    sc.tutLine = i;
+  }
+  function tutSave() { sc.tutSaved = G.tutDone; try { window.localStorage.setItem(TU.KEY, String(G.tutDone)); } catch (err) { /* storage blocked */ } }
+
   // ---------- input ----------
   const KEYMAP = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
   /*FRAME*/
@@ -3745,7 +4244,9 @@ function createGame(cfg, text, seed) {
     const dir = KEYMAP[e.code];
     if (dir) { held[dir] = 1; e.preventDefault(); return; }
     if (e.repeat) return;
-    if (e.code === 'KeyJ' || e.code === 'Space') { input.slash = true; if (G.state !== 'room' && G.state !== 'build') input.confirm = true; e.preventDefault(); }
+    // desktop keys (owner 2026-12-02 23:12, PC layout reference): slash J or left click; dash Space, Shift or K; Space / J also confirm on cards
+    if (e.code === 'KeyJ') { input.slash = true; if (G.state !== 'room' && G.state !== 'build') input.confirm = true; e.preventDefault(); }
+    else if (e.code === 'Space') { if (G.state === 'room') input.dash = true; else if (G.state !== 'build') input.confirm = true; e.preventDefault(); }
     else if (e.code === 'KeyK' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.dash = true;
     else if (e.code === 'Enter') input.confirm = true;
     else if (e.code === 'KeyP' || e.code === 'Escape') input.pause = true;
@@ -3779,6 +4280,8 @@ function createGame(cfg, text, seed) {
     if (fe.mode !== FE_OFF && G.state === 'title') { feTap(x, y, e.pointerId); return; }
     if (G.state === 'room' && !G.paused) {
       if (x >= btnPause.x && y < btnPause.h) { input.pause = true; return; }
+      // E4d: while her tutorial line is up a tap or click is hers (it moves her on)
+      if (G.tut >= 0) { core.queueTap(x, y); return; }
       if (e.pointerType !== 'touch') { input.slash = true; return; }
       const ds = (x - btnSlash.x) * (x - btnSlash.x) + (y - btnSlash.y) * (y - btnSlash.y);
       const dd = (x - btnDash.x) * (x - btnDash.x) + (y - btnDash.y) * (y - btnDash.y);
@@ -4026,7 +4529,7 @@ function createGame(cfg, text, seed) {
     const s = G.state;
     if (s === 'title') { if (fe.mode !== FE_OFF) feDraw(); else drawTitle(); }
     else if (s === 'build') drawBuild();
-    else if (s === 'card' || s === 'over') drawCard();
+    else if (s === 'card' || s === 'over') { if (G.scene >= 0) drawScene(); else drawCard(); }
     else if (s === 'test') drawRoom(alpha);
     else drawRoom(alpha);
     st.rects = drawCount; st.spr = sprCount; st.fig = figCount; if (drawCount > st.maxRects) st.maxRects = drawCount; st.draws++;
@@ -4073,7 +4576,7 @@ function createGame(cfg, text, seed) {
     } else if (G.state === 'card' && G.cardT >= cfg.CARD_MIN) txt(TEXT.tapOn, W / 2, H - 14, C.dim, 'center');
   }
   function drawBuild() {
-    if (uiS.on) { drawBuildUi(); return; }
+    if (uiS.on) { drawBuildUi(); if (G.tut >= 0) drawTut(); return; }
     if (bui.ver !== G.uiVersion || buiK !== k) refreshBuildStrings();
     ctx.drawImage(boff, 0, 0, W, H); drawCount++;
     if (G.hc >= 0) {
@@ -4090,7 +4593,7 @@ function createGame(cfg, text, seed) {
     if (!uiS.on) R(0, 0, W, OY, C.hud);
     ctx.drawImage(off, 0, OY); drawCount++;
     if (art.on) drawRoomArt(alpha); else drawRoomBoxes(alpha);
-    if (uiS.on) { drawRoomUi(alpha); return; }
+    if (uiS.on) { drawRoomUi(alpha); if (G.tut >= 0 && G.state === 'room') drawTut(); return; }
     for (let i = 0; i < cfg.HEARTS; i++) R(6 + i * 10, 4, 8, 8, i < G.hearts ? C.you : C.btn);
     txt(hud.left, 62, 8, C.dim, 'left');
     txt(hud.mid, W / 2, 8, C.text, 'center');
@@ -4554,7 +5057,7 @@ function createGame(cfg, text, seed) {
         while (uiS.bPart < 3) { if (sliceOut()) return true; refreshBuildUi(uiS.bPart++); refreshed = true; }
       }
       if (uiPreviewStale()) { if (sliceOut()) return true; refreshPreviewUi(); refreshed = true; }
-    } else if ((rotateNeeded || s === 'title' || s === 'card' || s === 'over') && cardStale()) { if (sliceOut()) return true; refreshCardUi(); refreshed = true; }
+    } else if ((rotateNeeded || s === 'title' || s === 'card' || s === 'over') && cardStale() && !scCardWait(s)) { if (sliceOut()) return true; refreshCardUi(); refreshed = true; }
     return false;
   }
   // a refresh may start (UI.SLICE_START_MS) / the draw may follow it (UI.SLICE_MS) only while the frame is under that; at most UI.HOLD_MAX holds in a row
@@ -4688,8 +5191,10 @@ function createGame(cfg, text, seed) {
     rkn[4] = G.hc; rkn[5] = G.hr; rkn[6] = G.ghostOk ? 1 : 0; rkn[7] = G.tool; rkn[8] = G.buildRoom; rkn[9] = ph;
     rkn[10] = stick.id; rkn[11] = stick.cx; rkn[12] = stick.cy; rkn[13] = touchUsed ? 1 : 0;
     rkn[14] = k; rkn[15] = rotateNeeded ? 1 : 0; rkn[16] = uiS.on ? 1 : 0; rkn[17] = art.on ? 1 : 0; rkn[18] = fe.key;
+    // E4d: the tutorial line and its flash phase (build screen redraws at 6 Hz while a line is up); a cutscene is a live scene
+    rkn[19] = G.tut >= 0 ? G.tut * 2 + Math.floor(G.tutT * TU.FLASH_RATE) % 2 : -1;
     if (dirty) return true;
-    if (!rotateNeeded && (s === 'test' || (s === 'room' && !G.paused))) return true;
+    if (!rotateNeeded && (s === 'test' || (s === 'room' && !G.paused) || (s === 'card' && G.scene >= 0))) return true;
     for (let i = 0; i < RK_N; i++) if (rkn[i] !== rkv[i]) return true;
     return false;
   }
@@ -4844,6 +5349,426 @@ function createGame(cfg, text, seed) {
     }
     if (i >= introEnd.length) { ctx.drawImage(fe.tapCan, 0, 0, W, 16, 0, 4, W, 16); drawCount++; }
   }
+  // ---------- E4d cutscene player (per frame, numbers only; ambush_player_ref.py on game time) ----------
+  // state at time t from the steps up to t (time order): ranger (pos, face slot, walk frame, seated), Kaymuse (pos, mode 0 seated 1 up
+  // 2 falling, face, frame, hop), hit start, fall start / length / up, bubble on / popped, dazed, kaylook, trap, lever, gem, say, caption,
+  // cut, push zoom, fade start / length; fx0[effect] = start of the active effect (-1 none)
+  function scEval(i, t) {
+    ss.rx = scPos[P_DOOR]; ss.ry = scPos[P_DOOR + 1]; ss.rf = 1; ss.rfi = 0; ss.rsit = 0; ss.kx = scPos[P_SEAT]; ss.ky = scPos[P_SEAT + 1]; ss.kmode = 0;
+    ss.kf = 0; ss.kfi = 0; ss.hop = 0; ss.hit = -1; ss.d0 = -1; ss.bub = -1; ss.pop = -1; ss.daze = 0; ss.look = -1; ss.trap = 0; ss.lever = 0; ss.gem = 0;
+    ss.say = -1; ss.cap = -1; ss.cut = 0; ss.z = 1; ss.f0 = -1;
+    fx0.fill(-1);
+    const b = i * SC_S, n = scN[i];
+    for (let k = 0; k < n; k++) { const o = b + sOrd[b + k]; if (sT[o] > t) break; scApply(o, t); }
+  }
+  function scApply(o, t) {
+    const t0 = sT[o];
+    switch (sK[o]) {
+      case KW: case KR: {
+        const u = sDur[o] > 0 ? Math.min(1, (t - t0) / sDur[o]) : 1;
+        ss.rx = lerp(sX0[o], sX[o], u); ss.ry = lerp(sY0[o], sY[o], u); ss.rf = sFace[o]; ss.rsit = 0;
+        ss.rfi = u < 1 ? 1 + Math.floor(t * sc.wfps * (sK[o] === KR ? 2 : 1)) % 6 : 0;
+        break;
+      }
+      case KFACE: ss.rf = sFace[o]; break;
+      case KSIT: ss.rsit = 1; ss.rx = scPos[P_SEAT]; ss.ry = scPos[P_SEAT + 1]; break;
+      case KHIT: ss.hit = t0; if (ss.kmode === 0) ss.kmode = 1; break;
+      case KSTAND: if (ss.kmode === 0) ss.kmode = 1; break;
+      case KSLIDE: case KARC: case KFLOAT: case KWANDER: case KKWALK: scKayMove(o, t); break;
+      case KDROP: case KJUMP: ss.kmode = 2; ss.d0 = t0; ss.dd = sLen[o]; ss.du = sHt[o]; ss.hop = 0; break;
+      case KTRAP: ss.trap = sOn[o]; break;
+      case KLEVER: ss.lever = 1; break;
+      case KGEM: ss.gem = 1; break;
+      case KBUB: if (sOn[o]) { ss.bub = t0; ss.pop = -1; } else ss.pop = t0; break;
+      case KDAZE: ss.daze = sOn[o]; break;
+      case KLOOK: ss.look = t0; break;
+      case KSAY: if (t < t0 + sLen[o]) ss.say = o; break;
+      case KCAP: if (t < t0 + sLen[o]) ss.cap = o; break;
+      case KFX: if (t < t0 + sLen[o]) fx0[sFx[o]] = t0; break;
+      case KPUSH: { const u = Math.min(1, (t - t0) / sLen[o]); ss.z = sX[o] + (sY[o] - sX[o]) * u * u * (3 - 2 * u); break; }
+      case KFADE: ss.f0 = t0; ss.fd = sLen[o]; break;
+      case KCUT: ss.cut = 1; break;
+      default: break;
+    }
+  }
+  // her motions: slide (ease u^2), arc (hop sin(u pi) * height), float (smoothstep, hop 10 + 2 sin 6t), wander (x + sin 9u * 22 (1 - u)),
+  // kaywalk (walk speed, walk frames, facing S)
+  function scKayMove(o, t) {
+    const k = sK[o], d = sDur[o], u = d > 0 ? Math.min(1, (t - sT[o]) / d) : 1, e = k === KSLIDE ? u * u : k === KFLOAT ? u * u * (3 - 2 * u) : u;
+    ss.kmode = 1; ss.kx = lerp(sX0[o], sX[o], e); ss.ky = lerp(sY0[o], sY[o], e); ss.hop = 0; ss.kf = 0; ss.kfi = 0;
+    if (k === KARC) ss.hop = Math.sin(u * Math.PI) * sHt[o];
+    else if (k === KFLOAT) ss.hop = 10 + 2 * Math.sin(6 * t);
+    else if (k === KWANDER) ss.kx += Math.sin(9 * u) * 22 * (1 - u);
+    else if (k === KKWALK && u < 1) ss.kfi = 1 + Math.floor(t * sc.wfps) % 6;
+  }
+  function drawScene() {
+    const i = G.scene, t = G.sceneT;
+    if (G.sceneN !== sc.curN) { sc.curN = G.sceneN; sc.cur = i; sc.tapSeen = 0; sc.fullSay = -1; sc.capSeen = 0; sc.frames = 0; sc.cutT = -1; sc.picKey = -1; }
+    // the picture (room, effects, sprites) is the preview's: one per 1/FPS of game time (12 fps, ambush.py CONFIG FPS), painted and
+    // uploaded only when that key changes; the push zoom, her typed line and the fade are cheap draws on every frame (cached canvases)
+    const key = Math.floor(t * sc.fps);
+    if (key !== sc.picKey && !scPic(i, key)) sc.picKey = key;
+    scEval(i, t);
+    if (G.sceneTap !== sc.tapSeen) { sc.tapSeen = G.sceneTap; sc.fullSay = ss.say; }
+    sc.frames++;
+    if (ss.cap >= 0) { scCaption(t); sc.capSeen = 1; return; }
+    if (ss.cut) { R(0, 0, W, H, SC.CUT_COL); sc.capSeen = 1; if (sc.cutT < 0) scCutAt(i, t); sc.prevT = t; return; }
+    sc.prevT = t;
+    const z = ss.z, sw = W / z, sh = H / z;
+    ctx.drawImage(sceneCan, (W - sw) / 2, (H - sh) / 2, sw, sh, 0, 0, W, H); drawCount++;
+    if (ss.say >= 0) scSay(i, t);
+    if (ss.f0 >= 0) {
+      const n = Math.min(sc.fadeN, Math.floor((t - ss.f0) / ss.fd * sc.fadeN));
+      if (n > 0) { ctx.globalAlpha = n / sc.fadeN; R(0, 0, W, H, SC.CUT_COL); ctx.globalAlpha = 1; }
+    }
+  }
+  // the picture at key / FPS (true when that time is a caption or the cut: nothing to paint)
+  function scPic(i, key) {
+    const tq = key / sc.fps;
+    scEval(i, tq);
+    if (ss.cap >= 0 || ss.cut) return true;
+    scPaint(i, tq);
+    // KEYED: floor(scene time x 12) (the picture is repainted and uploaded only when that step changes; else the cached canvas is drawn)
+    sceneX.putImageData(sceneImg, 0, 0); sc.puts++;
+    return false;
+  }
+  // E4d: the card under a cutscene is built once the scene is SC.CARD_AFTER in (not on its first frames, which the entry gate measures)
+  function scCardWait(s) { return s === 'card' && !rotateNeeded && G.scene >= 0 && G.sceneT < SC.CARD_AFTER; }
+  // the first cut frame (test hook data): when, and how much of her line the last frame before it showed, out of how much
+  function scCutAt(i, t) {
+    sc.cutT = t; sc.cutN = 0; sc.cutTot = 0;
+    if (ss.say < 0) return;
+    const j = sSay[ss.say];
+    sc.cutTot = sayA[j].length + sayB[j].length; sc.cutN = Math.min(sc.cutTot, Math.floor((sc.prevT - sT[ss.say]) * sc.cps * (scEndg[i] ? SC.END_CPS : 1)));
+  }
+  // the preview's draw order: room (torches) -> shake roll -> gem -> yank -> riptide / throne vines -> trapdoor -> lever -> jets / tell /
+  // vines -> Kaymuse (+ dizzy, bubble, look) -> ranger -> lightning / charge / charm / flash
+  function scPaint(i, t) {
+    // KEYED: floor(scene time x 12) (scPaint runs only from the keyed repaint above)
+    px.set(roomPix);
+    scTorches(t);
+    if (fx0[FX_SHAKE] >= 0) scShake(t - fx0[FX_SHAKE]);
+    if (ss.gem) for (let k = 0; k < gemN; k++) px[gemPx[k]] = SCC[C_GEMOFF];
+    if (fx0[FX_YANK] >= 0) scYank(t - fx0[FX_YANK]);
+    if (fx0[FX_RIP] >= 0) scRiptide(t - fx0[FX_RIP], scSuit[i]);
+    if (fx0[FX_TVINES] >= 0) scThroneVines(t - fx0[FX_TVINES]);
+    if (ss.trap) scTrapdoor();
+    if (scLever[i]) scLeverDraw(ss.lever);
+    if (fx0[FX_JETS] >= 0) scJets(t - fx0[FX_JETS], false);
+    if (fx0[FX_JTELL] >= 0) scJets(t - fx0[FX_JTELL], true);
+    if (fx0[FX_VINES] >= 0) scVines(t - fx0[FX_VINES]);
+    scKay(i, t);
+    if (scRng[i]) scRanger(i);
+    if (fx0[FX_LIGHT] >= 0) scLightning(t - fx0[FX_LIGHT], scSuit[i]);
+    if (fx0[FX_CHARGE] >= 0) scCharge(t - fx0[FX_CHARGE], scSuit[i]);
+    if (fx0[FX_CHARM] >= 0) scCharm(t - fx0[FX_CHARM]);
+    if (fx0[FX_FLASH] >= 0) px.fill(SCC[t - fx0[FX_FLASH] < 0.1 ? C_FLASH0 : C_FLASH1]);
+  }
+  function scPut(x, y, c) { if (x >= 0 && x < W && y >= 0 && y < H) px[y * W + x] = c; }
+  // python round (halves to even), for the preview's int(round(..)) sprite corners
+  function pyRound(v) { const f = Math.floor(v), d = v - f; return d > 0.5 ? f + 1 : d < 0.5 ? f : (f % 2 === 0 ? f : f + 1); }
+  function pmod(a, m) { return a - m * Math.floor(a / m); }
+  // a 32 px frame at its feet point; rows from clip down are not drawn (the pit); colour pairs recolour (from, to)
+  function scBlit(src, off, gx, gy, ground, clip, map, mo, mn) {
+    const x0 = pyRound(gx - 16), y0 = pyRound(gy - ground);
+    for (let yy = 0; yy < 32; yy++) {
+      const Y = y0 + yy;
+      if (Y >= clip || Y >= H) break;
+      if (Y < 0) continue;
+      for (let xx = 0; xx < 32; xx++) {
+        let c = src[off + yy * 32 + xx];
+        const X = x0 + xx;
+        if (!(c >>> 24) || X < 0 || X >= W) continue;
+        for (let m = 0; m < mn; m += 2) if (c === map[mo + m]) { c = map[mo + m + 1]; break; }
+        px[Y * W + X] = c;
+      }
+    }
+  }
+  // room.py torch(): the flame of each pillar's torch, frame (int(t * 12) / 2 + pillar x) % 3, over the clean pillar row
+  function scTorches(t) {
+    const f = Math.floor(Math.floor(t * 12) / 2), y = SC.TORCH_Y + 2;
+    for (let p = 0; p < 4; p++) {
+      const x = SC.PILLARS[p] - 2, s = ((f + SC.PILLARS[p]) % 3) * 35;
+      for (let dy = 0; dy < 7; dy++) for (let dx = 0; dx < 5; dx++) {
+        const c = torchSh[s + dy * 5 + dx];
+        px[(y + dy) * W + x + dx] = c < 0 ? torchBg[p * 5 + dx] : SCC[C_FL + c];
+      }
+    }
+  }
+  // shake: the room rolls sideways (SHAKE_PX, alternating at SHAKE_HZ; the preview's amount is not in the reference: team choice)
+  function scShake(t) {
+    const s = (Math.floor(t * SC.SHAKE_HZ) % 2 ? 1 : -1) * SC.SHAKE_PX;
+    for (let y = 0; y < H; y++) {
+      const r = y * W;
+      for (let x = 0; x < W; x++) rowTmp[x] = px[r + x];
+      for (let x = 0; x < W; x++) px[r + pmod(x + s, W)] = rowTmp[x];
+    }
+  }
+  function scRiptide(t, s) {
+    const sx = scPos[P_SEAT], sy = scPos[P_SEAT + 1], sh = suitC[s * 3], base = suitC[s * 3 + 1], lit = suitC[s * 3 + 2];
+    for (let y = sy + 8; y < scPos[P_TRAP + 1] + 8; y++) for (let x = sx - 18; x < sx + 18; x++) {
+      const v = pmod(pmod(y - t * 60, 10) + Math.abs(x - sx) / 6, 10);
+      let c = v < 4 ? sh : base;
+      if (Math.abs(v - 4) < 0.6) c = lit;
+      if (Math.abs(v - 4.4) < 0.4 && x % 3 === 0) c = SCC[C_FOAM];
+      scPut(x, y, c);
+    }
+  }
+  // seeded random for the bolt and the flames (mulberry32; the preview used Python's random with the same seeds)
+  function rSeed(s) { rngS = (Math.imul(s | 0, 2654435761) >>> 0) || 1; }
+  function rU() {
+    rngS = (rngS + 0x6D2B79F5) >>> 0;
+    let z = rngS;
+    z = Math.imul(z ^ (z >>> 15), z | 1); z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+  }
+  function scBolt(x0, y0, x1, y1, seed, glow) {
+    rSeed(seed); boltX[0] = x0; boltY[0] = y0;
+    for (let k = 1; k < 9; k++) { const f = k / 9; boltX[k] = x0 + (x1 - x0) * f + (rU() * 14 - 7); boltY[k] = y0 + (y1 - y0) * f; }
+    boltX[9] = x1; boltY[9] = y1;
+    for (let p = 0; p < 9; p++) {
+      const ax = boltX[p], ay = boltY[p], bx = boltX[p + 1], by = boltY[p + 1], st = Math.trunc(Math.max(Math.abs(bx - ax), Math.abs(by - ay))) + 1;
+      for (let k = 0; k <= st; k++) {
+        const x = Math.trunc(ax + (bx - ax) * k / st), y = Math.trunc(ay + (by - ay) * k / st);
+        scPut(x - 1, y, glow); scPut(x + 1, y, glow); scPut(x, y, SCC[C_CORE]);
+      }
+    }
+  }
+  function scLightning(t, s) {
+    const f = Math.floor(t * 24), sx = scPos[P_SEAT], sy = scPos[P_SEAT + 1], tx = SC.THRONE_AT[0];
+    if (f % 3 === 2) return;
+    scBolt(tx, 8, sx, sy - 12, Math.floor(f / 3), suitC[s * 3 + 1]);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; scPut(Math.trunc(tx + Math.cos(a) * 10), Math.trunc(sy - 10 + Math.sin(a) * 6), suitC[s * 3 + 2]); }
+  }
+  function scCharge(t, s) {
+    const cx = scPos[P_SEAT], cy = scPos[P_SEAT + 1] - 12, r = 16 * (1 - t / 0.6) + 3;
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + t * 9; scPut(Math.trunc(cx + Math.cos(a) * r), Math.trunc(cy + Math.sin(a) * r * 0.7), suitC[s * 3 + 2]); }
+  }
+  // vine_line over the points in vinX / vinY (n of them), grown to share g of its length
+  function scVineLine(n, g) {
+    let total = 0;
+    for (let p = 0; p + 1 < n; p++) total += Math.hypot(vinX[p + 1] - vinX[p], vinY[p + 1] - vinY[p]);
+    let left = total * g;
+    for (let p = 0; p + 1 < n; p++) {
+      const ax = vinX[p], ay = vinY[p], bx = vinX[p + 1], by = vinY[p + 1], seg = Math.hypot(bx - ax, by - ay), m = Math.trunc(Math.min(seg, left)) + 1, sd = Math.max(seg, 1);
+      for (let k = 0; k < m; k++) {
+        const x = Math.trunc(ax + (bx - ax) * k / sd), y = Math.trunc(ay + (by - ay) * k / sd);
+        scPut(x, y + 1, SCC[C_VDARK]); scPut(x + 1, y, SCC[C_VDARK]); scPut(x, y, SCC[k % 5 ? C_VBASE : C_VLIT]);
+        if (k % 6 === 3) scPut(x - 1, y - 1, SCC[C_VLIT]);
+      }
+      left -= seg;
+      if (left <= 0) break;
+    }
+  }
+  // vines burst from the open trapdoor to her ankles
+  function scVines(t) {
+    const gx = scPos[P_TRAP], gy = scPos[P_TRAP + 1], kx = ss.kx, ky = ss.ky, g = Math.min(1, t / 0.6);
+    for (let i = 0; i < 4; i++) {
+      const dx = i === 0 ? -8 : i === 1 ? -3 : i === 2 ? 3 : 8;
+      vinX[0] = gx + dx; vinY[0] = gy; vinX[1] = (gx + dx + kx) / 2 + (i - 1.5) * 4; vinY[1] = (gy + ky) / 2 - 4; vinX[2] = kx + dx / 2; vinY[2] = ky - 2;
+      scVineLine(3, g);
+    }
+  }
+  function scThroneVines(t) {
+    const g = Math.min(1, t / 1.0), tx = SC.THRONE_AT[0];
+    for (let i = 0; i < 4; i++) {
+      const dx = i === 0 ? -30 : i === 1 ? -18 : i === 2 ? 18 : 30;
+      vinX[0] = tx + dx; vinY[0] = 134; vinX[1] = tx + dx * 0.8; vinY[1] = 112; vinX[2] = tx + dx * 0.5; vinY[2] = 86; vinX[3] = tx + dx * 0.2; vinY[3] = 66;
+      scVineLine(4, g);
+    }
+  }
+  function scBubble(cx, cy, r, popped) {
+    if (popped) {
+      for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr = r + popped * 30; scPut(Math.trunc(cx + Math.cos(a) * rr), Math.trunc(cy + Math.sin(a) * rr), SCC[C_BUB + (i % 2 ? 0 : 1)]); }
+      return;
+    }
+    for (let k = 0; k < 64; k++) {
+      const a = k * Math.PI / 32, aa = a - Math.PI * 2 * (a > Math.PI ? 1 : 0), hi = (-2.6 < aa && aa < -1.6) || (3.7 < a && a < 4.6);
+      scPut(pyRound(cx + Math.cos(a) * r), pyRound(cy + Math.sin(a) * r), SCC[C_BUB + (hi ? 2 : 1)]);
+    }
+    scPut(Math.trunc(cx - r * 0.45), Math.trunc(cy - r * 0.5), SCC[C_BUB + 2]); scPut(Math.trunc(cx - r * 0.4), Math.trunc(cy - r * 0.6), SCC[C_BUB + 2]);
+  }
+  // one jet column: flames, or the tell (sparse embers); seeded per (int(t * 12) * 31 + x) like the preview
+  function scFlameCol(x, t, y0, y1, tell) {
+    const f = Math.floor(t * 12);
+    rSeed(f * 31 + x);
+    for (let y = y0; y < y1; y++) {
+      if (tell) { if ((y + f) % 6 === 0) scPut(x + Math.floor(rU() * 5) - 2, y, SCC[C_FL + 1]); continue; }
+      for (let dx = -6; dx <= 6; dx++) {
+        const h = 1 - Math.abs(dx) / 7 + (rU() * 0.5 - 0.25);
+        if (h > 0.15) scPut(x + dx, y, SCC[C_FL + Math.min(3, Math.trunc(h * 4))]);
+      }
+    }
+  }
+  function scJets(t, tell) {
+    const tx = SC.THRONE_AT[0];
+    scFlameCol(tx - 28, t, scPos[P_SEAT + 1] - 6, scPos[P_STOP + 1] - 14, tell);
+    scFlameCol(tx + 28, t, scPos[P_SEAT + 1] - 6, scPos[P_STOP + 1] - 14, tell);
+  }
+  // the carpet streaks toward him, then is gone from under the dais (room.py carpet rows from THRONE_AT y - 6)
+  function scYank(t) {
+    const cw = SC.CARPET_W, tx = SC.THRONE_AT[0], ty = SC.THRONE_AT[1], gone = ty - 6 + Math.trunc(t / 0.9 * 60), sh = Math.trunc(t * 200);
+    for (let y = ty - 6; y < H; y++) for (let x = tx - cw / 2; x < tx + cw / 2; x++) {
+      const u = x - (tx - cw / 2);
+      if (y < gone) { px[y * W + x] = SCC[(y + x) % 2 ? C_CHK0 : C_CHK1]; continue; }
+      px[y * W + x] = SCC[u === 1 || u === cw - 2 ? C_GOLD : u === 0 || u === cw - 1 ? C_VOID : (Math.floor((y + sh) / 2) + u) % 7 ? C_VEL : C_PALE];
+    }
+  }
+  function scCharm(t) {
+    const sx = scPos[P_STOP], sy = scPos[P_STOP + 1] - 28, kx = ss.kx, ky = ss.ky - 18, u = Math.min(1, t / 0.6);
+    const x = Math.trunc(sx + (kx - sx) * u), y = Math.trunc(sy + (ky - sy) * u - Math.sin(u * Math.PI) * 14);
+    scPut(x - 1, y, SCC[C_BUB]); scPut(x + 1, y, SCC[C_BUB]); scPut(x, y + 1, SCC[C_BUB]); scPut(x, y, SCC[C_BUB]);
+    scPut(x - 2, y - 1, SCC[C_BUB + 1]); scPut(x - 1, y - 1, SCC[C_BUB + 1]); scPut(x + 1, y - 1, SCC[C_BUB + 1]); scPut(x + 2, y - 1, SCC[C_BUB + 1]);
+  }
+  function scTrapdoor() {
+    const T0 = SC.TRAP, gx = T0[0], gy = T0[1], hw = T0[2] / 2, hh = T0[3] / 2;
+    for (let y = gy - hh; y < gy + hh; y++) for (let x = gx - hw; x < gx + hw; x++) {
+      const e = x === gx - hw || x === gx + hw - 1 || y === gy - hh;
+      px[y * W + x] = SCC[e ? C_STONE : y > gy + hh - 4 ? C_PIT : C_VOID];
+    }
+  }
+  function scLeverDraw(down) {
+    const x = scPos[P_LEVER], y = scPos[P_LEVER + 1];
+    for (let dy = 0; dy < 4; dy++) for (let dx = 0; dx < 6; dx++) scPut(x + dx - 3, y + dy, SCC[dx === 0 || dx === 5 || dy === 3 ? C_VOID : C_STONE]);
+    for (let k = 0; k < 8; k++) { if (down) scPut(x + k, y + 1 - Math.floor(k / 3), SCC[C_WOOD]); else scPut(x - Math.floor(k / 2), y - k, SCC[C_WOOD]); }
+    const tx = down ? x + 8 : x - 4, ty = down ? y - 2 : y - 8;
+    scPut(tx, ty, SCC[C_TIP]); scPut(tx + 1, ty, SCC[C_TIP]); scPut(tx, ty + 1, SCC[C_TIP]); scPut(tx + 1, ty + 1, SCC[C_TIP]);
+  }
+  function scSplash(t, s) {
+    const gx = scPos[P_TRAP], gy = scPos[P_TRAP + 1], r = 4 + t * 40;
+    for (let i = 0; i < 10; i++) {
+      const a = Math.PI + i * Math.PI / 9, x = Math.trunc(gx + Math.cos(a) * r * 1.4), y = Math.trunc(gy - 6 + Math.sin(a) * r * 0.6 + t * t * 60);
+      scPut(x, y, suitC[s * 3 + 2]); scPut(x + 1, y, SCC[C_FOAM]);
+    }
+  }
+  // Kaymuse: seated, up (walk frames, hit flash 12 Hz after the first 0.1 s), or falling into the pit (clipped at its lip, gone at
+  // u >= 1.2, splash from u > 0.6); then her dizzy stars, bubble and impatient dots
+  function scKay(i, t) {
+    const ha = t - ss.hit, hitOn = ss.hit >= 0 && ha < SC.HIT_T && (ha < SC.HIT_SOLID || Math.floor(ha * SC.HIT_HZ) % 2 === 0);
+    const x = ss.kx;
+    let y = ss.ky - ss.hop, clip = H, gone = false;
+    if (ss.kmode === 2) {
+      const u = Math.min(1.2, (t - ss.d0) / ss.dd), up = ss.du, a = u - (up ? 0.3 : 0);
+      y = scPos[P_TRAP + 1] - up * Math.sin(Math.min(u, 0.5) * Math.PI) + 34 * (a > 0 ? a * a : 0) * (up ? 1.6 : 1);
+      clip = SC.TRAP[1] + SC.TRAP[3] / 2 - 2; gone = u >= 1.2;
+      const ts = t - ss.d0 - 0.6 * ss.dd;
+      if (u > 0.6 && ss.trap && ts < SC.SPLASH_T) scSplash(ts, scSelf[i] ? 0 : scSuit[i]);
+    }
+    if (!gone && ss.kmode === 0) scBlit(kaySitP, 0, x, y, SC.GROUND_K, clip, scVis, 0, 0);
+    else if (!gone) scBlit(hitOn ? kayHit : kayF, hitOn ? ss.kf * 1024 : (ss.kf * 7 + ss.kfi) * 1024, x, y, SC.GROUND_K, clip, scVis, 0, 0);
+    if (ss.daze && !gone) scDizzy(t, x, y - SC.DIZZY_DY);
+    if (ss.bub >= 0 && ss.pop < 0) scBubble(x, y - SC.BUBBLE_DY, 13, 0);
+    else if (ss.bub >= 0 && t - ss.pop < SC.POP_T) scBubble(x, y - SC.BUBBLE_DY, 13, Math.max(0.01, (t - ss.pop) / SC.POP_T));
+    if (ss.look >= 0 && t - ss.look < 1.6) {
+      const nd = Math.floor((t - ss.look) * SC.LOOK_HZ) % 4;
+      for (let d = 0; d < nd; d++) { const dx = Math.trunc(x) + 12 + d * 4, dy = Math.trunc(y) - 22; scPut(dx, dy, SCC[C_LOOK]); scPut(dx + 1, dy, SCC[C_LOOK]); scPut(dx, dy + 1, SCC[C_LOOK]); scPut(dx + 1, dy + 1, SCC[C_LOOK]); }
+    }
+  }
+  function scDizzy(t, x, y) {
+    for (let i = 0; i < 3; i++) { const a = t * 8 + i * 2.1; scPut(Math.trunc(x + Math.cos(a) * 6), Math.trunc(y + Math.sin(a) * 2), SCC[C_DIZZY]); }
+  }
+  // the ranger: his suit row (visor crimson when multiverse), or seated on her throne (ranger_sit, red -> suit, + visor)
+  function scRanger(i) {
+    if (ss.rsit) { scBlit(rngSitP, 0, scPos[P_SEAT], scPos[P_SEAT + 1], SC.GROUND_R, H, scMap, i * 12, scMapN[i]); return; }
+    scBlit(rngF, (scSuit[i] * 28 + ss.rf * 7 + ss.rfi) * 1024, ss.rx, ss.ry, SC.GROUND_R, H, scVis, 0, scMv[i] ? 6 : 0);
+  }
+  // her or his line: the empty box, then the full box clipped to the characters typed (TYPE_CPS; ending x END_CPS; a tap = all)
+  function scSay(i, t) {
+    const o = ss.say;
+    if (sc.sayOn !== o) scSayRender(o, i);
+    const nl = sc.sayNl, by = H - (14 + 15 * nl) - 4 - 8;
+    let n = sc.fullSay === o ? sc.sayTot : Math.floor((t - sT[o]) * sc.cps * (scEndg[i] ? SC.END_CPS : 1));
+    ctx.drawImage(sayE, 0, 0, W, 64, 0, by, W, 64); drawCount++;
+    for (let l = 0; l < nl && n > 0; l++) {
+      const c = n < sayLen[l] ? n : sayLen[l], w = sayCum[l * SC_LN + c], x0 = FE.BOX_X + 10, y0 = 8 + 3 + 15 * l;
+      ctx.drawImage(sayS, x0, y0, w + 1, 17, x0, by + y0, w + 1, 17); ctx.drawImage(sayF, x0, y0, w, 16, x0, by + y0, w, 16); drawCount += 2;
+      n -= sayLen[l];
+    }
+  }
+  // the caption: whole screen dark, the line typed at TYPE_CPS, centred at H / 2 - 6 (the preview's text top; the font cell is 4 px higher)
+  function scCaption(t) {
+    R(0, 0, W, H, FE.BOX_COL[0]);
+    const r = sOn[ss.cap] ? 1 : 0, n = Math.min(capLen[r], Math.floor((t - sT[ss.cap]) * sc.cps));
+    if (n <= 0) return;
+    const w = capCum[r * SC_LN + n];
+    ctx.drawImage(capCan, capX[r], r * 18, w, 18, capX[r], H / 2 - 10, w, 18); drawCount++;
+  }
+
+  // ---------- E4d tutorial overlay (per frame): her box away from the target, the target frame flashing at 6 Hz ----------
+  // target of line i into tutR (x, y, w, h); 0 = none (line 4 skips without a red piece, so it always has one)
+  function tutRect(i) {
+    const u = core.ui, BT = cfg.BUILD_TILE;
+    if (i === 0) { const a = u.tabs[0], b = u.tabs[G.nRooms - 1]; return tutSet(a.x, a.y, b.x + b.w - a.x, a.h); }
+    if (i === 1) { const a = u.cats[0], b = u.cats[2]; return tutSet(a.x, a.y, b.x + b.w - a.x, a.h); }
+    if (i === 2) return tutRoute();
+    if (i === 3) {
+      const k = core.redPiece();
+      if (k < 0) return 0;
+      const p = core.layouts[G.buildRoom].pieces[k], rad = p.type === 'spike' || p.type === 'tar' || p.type === 'glyph' ? 1 : 0;
+      return tutSet(u.grid.ox + (p.c - rad) * BT - 1, u.grid.oy + (p.r - rad) * BT - 1, (2 * rad + 1) * BT + 2, (2 * rad + 1) * BT + 2);
+    }
+    if (i === 4) return tutSet(W - 4 - UI.CRUEL_W, 4, UI.CRUEL_W, 19);
+    if (i === 5) return tutSet(UI.STRIP[0], UI.STRIP[1], UI.STRIP[2], UI.STRIP[3]);
+    if (i === 6) return tutSet(u.test.x, u.test.y, u.test.w, u.test.h);
+    if (i === 7) return tutSet(u.lock.x, u.lock.y, u.lock.w, u.lock.h);
+    return tutRoomRect(i);
+  }
+  function tutSet(x, y, w, h) { tutR[0] = x; tutR[1] = y; tutR[2] = w; tutR[3] = h; return 1; }
+  // the route tiles of the room on show (inside the grid view): their bounding box
+  function tutRoute() {
+    const u = core.ui, g = u.grid, BT = cfg.BUILD_TILE, L = core.layouts[G.buildRoom], COLS = cfg.COLS;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let k = 0; k < L.route.length; k++) {
+      if (!L.route[k]) continue;
+      const x = g.ox + (k % COLS) * BT, y = g.oy + Math.floor(k / COLS) * BT;
+      if (x < g.x || y < g.y || x + BT > g.x + g.w || y + BT > g.y + g.h) continue;
+      if (x < x0) x0 = x; if (y < y0) y0 = y; if (x + BT > x1) x1 = x + BT; if (y + BT > y1) y1 = y + BT;
+    }
+    return x1 > x0 ? tutSet(x0, y0, x1 - x0, y1 - y0) : 0;
+  }
+  // chamber lines: the stick / W A S D caps, the SLASH disc / J cap, the DASH disc / K cap, the bonfire strip, the exit stairs
+  function tutRoomRect(i) {
+    const c = TU.CAP, h = c >> 1, sx = UI.STICK[0], sy = UI.STICK[1], R2 = UI.BTN_R;
+    if (i === 8) return touchUsed ? tutSet(sx - cfg.STICK_R, sy - cfg.STICK_R, cfg.STICK_R * 2, cfg.STICK_R * 2) : tutSet(sx - h - c - 1, sy - h - c - 1, 3 * c + 2, 2 * c + 1);
+    if (i === 9 || i === 10) {
+      const b = i === 9 ? btnSlash : btnDash;
+      return touchUsed ? tutSet(b.x - R2, b.y - R2, 2 * R2, 2 * R2) : tutSet(b.x - h, b.y - h, c, c);
+    }
+    if (i === 11) return tutSet(0, OY, TU.FIRE_W * T, H - OY);
+    return tutSet((cfg.COLS - 1) * T, OY + 5 * T, T, 2 * T);
+  }
+  function drawTut() {
+    const i = G.tut, room = i >= core.TUT_BUILD, on = Math.floor(G.tutT * TU.FLASH_RATE) % 2 === 0, has = tutRect(i);
+    if (sc.tutLine !== i) tutRender(i);
+    if (room && !touchUsed && i <= 10) tutCaps(i);
+    sc.tutBoxY = room ? TU.BOX_ROOM : has && tutR[1] + tutR[3] / 2 < H / 2 ? TU.BOX_LOW : TU.BOX_HIGH;
+    ctx.drawImage(tutCan, 0, sc.tutBoxY - 8); drawCount++;
+    if (!on || !has) return;
+    const f = TU.FLASH_W, col = TU.FLASH_COL;
+    if (i === 2) { tutDots(col); return; }
+    R(tutR[0] - f, tutR[1] - f, tutR[2] + 2 * f, f, col); R(tutR[0] - f, tutR[1] + tutR[3], tutR[2] + 2 * f, f, col);
+    R(tutR[0] - f, tutR[1], f, tutR[3], col); R(tutR[0] + tutR[2], tutR[1], f, tutR[3], col);
+  }
+  // line 3: the route itself flashes (a dot on each route tile in the grid view)
+  function tutDots(col) {
+    const g = core.ui.grid, BT = cfg.BUILD_TILE, L = core.layouts[G.buildRoom], COLS = cfg.COLS, d = TU.DOT;
+    for (let k = 0; k < L.route.length; k++) {
+      if (!L.route[k]) continue;
+      const x = g.ox + (k % COLS) * BT, y = g.oy + Math.floor(k / COLS) * BT;
+      if (x >= g.x && y >= g.y && x + BT <= g.x + g.w && y + BT <= g.y + g.h) R(x + (BT - d) / 2, y + (BT - d) / 2, d, d, col);
+    }
+  }
+  // desktop: the key caps she names, where the touch controls would be
+  function tutCaps(i) {
+    const c = TU.CAP, h = c >> 1, sx = UI.STICK[0], sy = UI.STICK[1];
+    if (i === 8) {
+      ctx.drawImage(capsCan, keyCapX[0], 0, c, c, sx - h, sy - h - c - 1, c, c); ctx.drawImage(capsCan, keyCapX[1], 0, c, c, sx - h - c - 1, sy - h, c, c);
+      ctx.drawImage(capsCan, keyCapX[2], 0, c, c, sx - h, sy - h, c, c); ctx.drawImage(capsCan, keyCapX[3], 0, c, c, sx + h + 1, sy - h, c, c);
+      drawCount += 4; return;
+    }
+    const b = i === 9 ? btnSlash : btnDash, k = i === 9 ? 4 : 5, w = TU.CAP_W[k];
+    ctx.drawImage(capsCan, keyCapX[k], 0, w, c, b.x - (w >> 1), b.y - h, w, c); drawCount++;
+  }
   // music per frame: the track the state wants, pause on / off (numbers only; the audio calls run on a change)
   function musTick() {
     if (!mus.ctx) return;
@@ -4886,6 +5811,7 @@ function createGame(cfg, text, seed) {
       holdN = hold ? holdN + 1 : 0;
       capS.prevDrew = false;
       if (!hold && wantDraw() && capAllows()) {
+        // KEYED: wantDraw() (a 19-number redraw key, copied only on a drawn frame)
         rkv.set(rkn); dirty = false;
         const d0 = performance.now();
         render(acc / cfg.STEP);
@@ -4898,6 +5824,10 @@ function createGame(cfg, text, seed) {
         if (hasIdle) { if (!warmAsk) { warmAsk = true; window.requestIdleCallback(warmIdle); } }
         else if (!capS.prevDrew && performance.now() - t0 < UI.SLICE_START_MS) warmRun();
       }
+      // E4d: cutscene prep slices; storage of the tutorial parts done and the scripts seen when they change
+      if (sc.state === 'files' || sc.state === 'prep') scTick();
+      if (G.tutOn && G.tutDone !== sc.tutSaved) tutSave();
+      if (sc.state === 'ready' && core.scn.seen !== sc.seenSaved) scSaveSeen();
     } catch (err) {
       fatal = err; dirty = true;
       if (window.console) console.error(err);
@@ -4926,6 +5856,15 @@ function createGame(cfg, text, seed) {
     // E4c2 read-only: widest options / credits text in px (font widths), and how many were measured
     textW: function () { if (!uiS.on) return null; const t = [TEXT.optTitle, TEXT.optMusic, TEXT.optHint, TEXT.back, TEXT.creditsTitle].concat(TEXT.credits); let m = 0; for (let i = 0; i < t.length; i++) m = Math.max(m, uiTw(t[i])); return { max: m, n: t.length }; },
     k: function () { return k; },
+    // E4d read-only: cutscenes (load state, scripts, cycle map, the scene on show: time, caption / cut reached, frames, the widest say
+    // line in px) and the tutorial (line up, time, parts done, its target rectangle, her box top)
+    scene: function () {
+      return { state: sc.state, failed: sc.failed, names: sc.names ? sc.names.slice() : [], ending: sc.ending, cyc: sc.cyc ? sc.cyc.slice() : [], rot: sc.rot ? sc.rot.slice() : [],
+        cur: G.scene, t: G.sceneT, end: G.scene >= 0 ? scEndT[G.scene] : 0, capT: G.scene >= 0 ? scCapT[G.scene] : 0, capSeen: sc.capSeen, frames: sc.frames,
+        seen: core.scn.seen, fit: sc.fit, say: ss.say, cut: ss.cut, z: ss.z, gem: gemN, cutT: sc.cutT, cutN: sc.cutN, cutTot: sc.cutTot, fullSay: sc.fullSay, tap: G.sceneTap, puts: sc.puts };
+    },
+    tut: function () { const i = G.tut, has = i >= 0 && uiS.on ? tutRect(i) : 0; return { line: i, t: G.tutT, done: G.tutDone, on: G.tutOn, rect: has ? Array.from(tutR) : null, boxY: sc.tutBoxY, touch: touchUsed, a: tutA.slice(), b: tutB.slice(),
+      w: uiS.on ? tutA.map(function (s, j) { return Math.max(uiTw(s), uiTw(tutB[j])); }) : [] }; },
     // E4c0b read-only: the next JIT warm-up step of the throwaway game (-1 = done); the expected draw time after a refresh (0 room, 1 other)
     coreWarm: function () { return warmI; },
     drawEst: function (i) { return drawEst[i]; },
@@ -4935,6 +5874,7 @@ function createGame(cfg, text, seed) {
   loadArt();
   loadUi();
   loadFe();
+  loadScenes();
   musLoad();
   requestAnimationFrame(frame);
 })();
