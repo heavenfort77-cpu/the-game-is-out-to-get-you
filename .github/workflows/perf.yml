@@ -1,0 +1,50 @@
+name: perf-gpu
+# Real-GPU frame timing on a macOS runner (owner rule 25). Results come back on the ci-out branch (perf/<run number>/).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['builds/e4b/index.html', 'ci/**', '.github/workflows/perf.yml']
+permissions:
+  contents: write
+concurrency:
+  group: perf
+  cancel-in-progress: false
+jobs:
+  route:
+    # proves the file-return route (a file pushed to ci-out) before the long job
+    runs-on: ubuntu-latest
+    steps:
+      - name: push a route file to ci-out
+        run: |
+          mkdir out && cd out
+          echo "route ok run ${{ github.run_number }} sha ${{ github.sha }}" > route.txt
+          git init -q && git checkout -q -b ci-out
+          git config user.name "github-actions[bot]" && git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch -q origin ci-out && git reset -q origin/ci-out || true
+          mkdir -p "route/${{ github.run_number }}" && mv route.txt "route/${{ github.run_number }}/"
+          git add "route/${{ github.run_number }}" && git commit -q -m "route ${{ github.run_number }}" && git push -q origin ci-out
+  perf:
+    needs: route
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: playwright (uses the runner's Google Chrome)
+        run: npm i --no-save playwright@1.63.0
+      - name: measure
+        run: node ci/perf_gpu.js builds/e4b out 2>&1 | tee out_log.txt
+      - name: push results to ci-out
+        if: always()
+        run: |
+          mkdir -p res && cp -r out/* res/ 2>/dev/null || true; cp out_log.txt res/ 2>/dev/null || true
+          cd res && git init -q && git checkout -q -b ci-out
+          git config user.name "github-actions[bot]" && git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch -q origin ci-out && git reset -q origin/ci-out || true
+          mkdir -p "perf/${{ github.run_number }}" && for f in *; do [ "$f" = perf ] || [ "$f" = route ] || mv "$f" "perf/${{ github.run_number }}/"; done
+          git add "perf/${{ github.run_number }}" && git commit -q -m "perf ${{ github.run_number }}" && git push -q origin ci-out
