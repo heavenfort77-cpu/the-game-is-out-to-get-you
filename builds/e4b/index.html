@@ -33,8 +33,8 @@ const CONFIG = {
   // Largest frame gap accepted, seconds (bigger gaps are clamped)
   MAX_DT: 0.05,
   // Hearts at the start of every climb (owner 2026-12-02 00:28, 7c item 2: 3 hearts, +1 at each boss door; was 5)
-  // owner-agreed retune 2026-12-03 02:30 (E4e3 single-route shapes, 216 seeds full build: good 0.2 -> 5.1, mid 0.2 -> 4.8, weak 0 -> 1.2 clears per 12): was 3
-  HEARTS: 5,
+  // owner 2026-12-03: hearts stay 3
+  HEARTS: 3,
   // Invulnerable time after a hit, seconds
   HIT_IFRAMES: 1.0,
   // Player walk speed, px/s
@@ -198,8 +198,8 @@ const CONFIG = {
   // Rooms per cycle: min(cycle + 3, ROOM_CAP) (owner decision 2026-12-01: cap at 6)
   ROOM_CAP: 6,
   // Cruelty budget per room; the whole dungeon shares the total (owner decision 2026-12-01 21:29: 40 for 4 rooms) (owner 2026-12-02 03:33: cruelty 60 = 15 per room for the first 4-room dungeon; was 10)
-  // owner-agreed retune 2026-12-03 02:30 (E4e3 single-route shapes, 216 seeds full build: good 0.2 -> 5.1, mid 0.2 -> 4.8, weak 0 -> 1.2 clears per 12): was 15 (corridors make each piece hit more often)
-  BUDGET_PER_ROOM: 7,
+  // owner 2026-12-03: budget stays 60 total
+  BUDGET_PER_ROOM: 15,
   // Fewest pieces per room; the Hero silently tops a room up to this (owner decision 2026-12-01)
   MIN_PIECES: 2,
   // Most pieces per room, pillars not counted (owner decision 2026-12-01 21:29: up to 8)
@@ -520,9 +520,7 @@ const CONFIG = {
     // E4b2 (owner-delegated panel decisions 2026-12-02 13:37): no cruelty in the climb HUD; Hero bar only in boss1 / boss2; C<n> before the
     // chamber label; crimson Brutal tag. To fit 'C99 Midway Boss' (81 px Ark) beside the bar, the left group moved 10 px left (3 hearts end
     // at x 32), the bar is 4 segments of 24 px (was 5, E3 120 px) and the name starts at 141 (was 150); measured by the check E4b2 HUD and labels
-    // owner-agreed retune 2026-12-03 02:30: 5 hearts end at x 52, so the Dash label and meter moved right (was DASH_LABEL_X 38, DASH_X 64,
-    // DASH_W 40); the meter is shorter so the Brutal tag keeps its place before the name
-    HUD_H: 16, HUD_GOLD: '#a86a28', DASH_LABEL_X: 54, DASH_X: 77, DASH_W: 28, DASH_FILL: '#3ad1c4', DASH_HI: '#9cf2e8',
+    HUD_H: 16, HUD_GOLD: '#a86a28', DASH_LABEL_X: 38, DASH_X: 64, DASH_W: 40, DASH_FILL: '#3ad1c4', DASH_HI: '#9cf2e8',
     BRUTAL_X: 109, BRUTAL_COL: '#c0283a',
     NAME_X: 141, BAR_X: 209, BAR_W: 96, BAR_SEG: 24, BAR_FILL: '#e8c24a', BAR_HI: '#fff2a8', BAR_LO: '#a86a28', BAR_TRACK: '#3a2a14', CHAMBER_R: 395,
     // gap kept between HUD labels and their neighbours, px (fit check)
