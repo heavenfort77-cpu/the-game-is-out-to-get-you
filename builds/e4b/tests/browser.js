@@ -212,6 +212,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   const ended = await m.evaluate(() => { const G = window.__game.core.G; return G.state + ' ' + G.cardNext + ' ' + G.cardLines[0] + ' err:' + window.__game.getError(); });
   check('phone: beating Red (cycle 5) shows the ending choice and a tap on END HERE shows the end card', win === 'card choice' && ended === 'card title THE END err:', win + ' / ' + ended);
 
+  // owner 2026-12-02 23:12: desktop keys after the PC layout reference (tests/keys_checks.js)
+  await require('./keys_checks.js')({ browser, errors, check, GAME });
   await artChecks(browser, errors, page);
   await uiChecks({ browser, errors, page, check, GAME, pixelDiff });
   // E4c0b item 7 gate (tests/e4c0b_checks.js): a frame-time measurement, so it runs last, with this suite's browser and its open pages
@@ -219,6 +221,10 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]);
   // E4c2 front end and music (tests/e4c2_checks.js): its own browser, pages over http, without the __noFrontEnd flag
   await require('./e4c2_checks.js')({ errors, check, GAME });
+  // E4d tutorial, ambush scenes and ending (tests/e4d_checks.js): its own browser, pages over http, without the __noFrontEnd flag
+  await require('./e4d_checks.js')({ errors, check, GAME });
+  // lead 2026-12-02 22:40: pixel rebuild / upload rate per moving window (tests/rebuild_checks.js)
+  await require('./rebuild_checks.js')({ errors, check, GAME });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));

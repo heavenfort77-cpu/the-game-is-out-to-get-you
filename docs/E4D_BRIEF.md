@@ -31,7 +31,7 @@ The first chamber's game time is held while a line is up, so the fire never adva
 
 ## 2. Ambush scenes (E4d, approved 10:35 / 10:41 / 10:45 / 10:51)
 - **Data:** /home/claude/work/e4b/assets/scene/ambush_scripts.json, made by /home/claude/art9/scene/ambush.py. It holds 13 scripts, cycle_script, self_rotation, captions and config. Read the field names there.
-- **Reference:** the full preview player in the claude.ai project file claude/art/scene/ambush.py is the behaviour reference for every step kind and effect. The lead has the file; ask in your report if you need a step's exact maths.
+- **Reference:** /home/claude/art9/scene/ambush_player_ref.py holds the approved preview player verbatim (every effect's maths, the motion rules and the draw order). Re-implement it in JS on game time.
   - Step kinds: walk, run, say, effect, hit, slide, arc, float, wander, kaywalk, stand, trap, drop, jump, sit, face, caption, gem, lever, bubble, dazed, kaylook, push, fade, cut, hold.
   - Effects: riptide, charge, lightning, vines, throneVines, shake, flash, jets, jettell, yank, charm.
 - **Where they play:** in place of the betrayal card's opening lines, after Lock & Arm, in the throne room (assets/scene/throne_room.png).
@@ -76,3 +76,9 @@ The same as E4C2_BRIEF.md "## Rules". Also:
   - shots/e4d_ending_cut.png.
 
 Report under 20 lines, and log under "## E4d writer".
+
+## Notes from E4c2 (lead, 20:45)
+- The game is now sha b7d3faf0 (E4c2: splash, menu, intro, music). Back it up as game_before_E4d.html.
+- browser.js pages set window.__noFrontEnd (the old title, no music), so the existing checks start the build with Enter as before. New checks that need the front end go in their own file, like tests/e4c2_checks.js (http-served, no flag).
+- The ambush plays in G.state 'card' after Lock & Arm (betrayal). Music there: keep the current track (mus.want stays). Add nothing per frame that allocates.
+- Hard rule for this batch: write to E4_LOG.md "## E4d writer" at least every 20 minutes with what changed and the last command run. A previous writer went silent for an hour on a hung command: every browser or node command gets a `timeout` (e.g. `timeout 900 node ...`).

@@ -61,6 +61,22 @@ const J = (o) => { const z = {}; for (const k of KEYS) z[k] = (o && o[k]) || 0; 
   }
   const regions = (script.match(/\/\*FRAME\*\//g) || []).length;
   check('static: no allocation/DOM/audio/lookup in per-frame or per-event code (' + regions + ' regions)', bad.length === 0 && regions >= 3, bad.join('\n'));
+  // lead 2026-12-02 22:40 (owner: "anything constantly rebuilt?"): a whole-picture rebuild or pixel upload in per-frame code must be keyed.
+  // putImageData / getImageData / a typed-array .set( copy in a FRAME region fail unless one of the 3 lines above it has a comment
+  // 'KEYED: <the key that must change>' (the call runs only when that key changes; tests/rebuild_checks.js counts the calls per second)
+  const rb = [];
+  inFrame = false;
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    if (raw.includes('/*FRAME*/')) { inFrame = true; continue; }
+    if (raw.includes('/*END-FRAME*/')) { inFrame = false; continue; }
+    if (!inFrame) continue;
+    const code = raw.replace(/\/\/.*$/, '');
+    if (!/\b(putImageData|getImageData)\(|\.set\(/.test(code)) continue;
+    const above = lines.slice(Math.max(0, i - 3), i).join('\n');
+    if (!/KEYED:/.test(above)) rb.push('L' + (i + 1) + ': ' + raw.trim().slice(0, 90));
+  }
+  check('static: every pixel rebuild / upload in per-frame code is keyed (' + rb.length + ' unkeyed)', rb.length === 0, rb.join('\n'));
 })();
 
 // ---------- 2. every player-facing text key exists ----------
