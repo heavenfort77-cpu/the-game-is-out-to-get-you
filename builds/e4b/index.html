@@ -5874,6 +5874,20 @@ function createGame(cfg, text, seed) {
   loadArt();
   loadUi();
   loadFe();
+  // test build aid (owner 2026-12-02 21:00 plan): with ?fps or #fps in the address, a corner readout of loop callbacks and drawn frames per second,
+  // written twice a second from a timer (never from per-frame code); without ?fps nothing is created
+  // (the claude.ai artifact passes only a #name to the page, not a query: #fps works there)
+  if (/[?&]fps\b/.test(location.search) || location.hash === '#fps') {
+    const fpsEl = document.createElement('div');
+    fpsEl.style.cssText = 'position:fixed;left:4px;top:4px;z-index:9;font:12px monospace;color:#fff2a8;background:#0c0910;padding:2px 4px;pointer-events:none';
+    document.body.appendChild(fpsEl);
+    let f0 = st.frames, d0 = st.draws, t0 = performance.now();
+    setInterval(function () {
+      const t = performance.now(), dt = (t - t0) / 1000, txtS = 'loop ' + Math.round((st.frames - f0) / dt) + '/s  drawn ' + Math.round((st.draws - d0) / dt) + '/s  cap ' + (capS.half ? 30 : 60);
+      if (fpsEl.textContent !== txtS) fpsEl.textContent = txtS;
+      f0 = st.frames; d0 = st.draws; t0 = t;
+    }, 500);
+  }
   loadScenes();
   musLoad();
   requestAnimationFrame(frame);
