@@ -563,7 +563,66 @@ const CONFIG = {
   // art: E4a atlases in the climb; off = the old box drawing line for line (lead brief 2026-12-02 11:45, default on)
   // deathCard: death and boss-retry cards explain the fatal blow (what pushed you, curse, a tip, this climb's hits by source) (batch 8a, panel review 2026-12-02 03:25)
   // rangers: 5 Sentai rangers by cycle, colour on the boss, roll call (owner 2026-12-01 21:13); learning: hits feed the next ranger's bags (batch 7d1)
-  FEATURES: { phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, art: true, ui: true },
+  FEATURES: { phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, menu: true, art: true, ui: true },
+  // menu: E4c2 V logo splash, start menu (START / OPTIONS / CREDITS), intro and music; off = the old title line for line (E4 plan 2026-12-02 11:15)
+  // E4c2 front end: files, layout and timings (start screen E1 approved 10:29, intro E2 approved 10:35, V logo v2 approved 15:00, music level 13:42)
+  FE: {
+    // images, loaded with the UI font (own cap, one retry each): logo missing = no splash; any other missing = the old title
+    FILES: ['assets/scene/v_logo_strip.png', 'assets/scene/tower_bg.png', 'assets/scene/menu_ui.png', 'assets/scene/throne_room.png', 'assets/scene/kaymuse_sit.png'],
+    // image load cap, seconds
+    LOAD_CAP: 4,
+    // V logo strip: frames, columns, cell size (416 x 208 plus a 2 px gutter)
+    LOGO_N: 28, LOGO_COLS: 4, LOGO_CELL: [418, 210],
+    // V logo frame times, ms, repeating (logo_build.py approved v2: 12 fps average)
+    LOGO_MS: [80, 90, 80],
+    // the splash and the intro take a skip key or tap only after this, seconds
+    SKIP_AFTER: 0.3,
+    // menu atlas (menu_ui.json from menu.py): plate [sx, sy, w, h, x, y]; button sources idle / hover [sx, sy]; button spots [x, y]
+    PLATE: [1, 1, 216, 76, 14, 5],
+    BTN_IDLE: [1, 78, 1, 128, 1, 178],
+    BTN_HOVER: [1, 103, 1, 153, 1, 203],
+    BTN_AT: [62, 88, 62, 117, 62, 146],
+    // button size, game px (24 px = 45 CSS px on a 390 px phone)
+    BTN_W: 120, BTN_H: 24,
+    // hint line "TAP OR PRESS ENTER": [sx, sy, w, h, x, y]
+    HINT: [1, 228, 103, 9, 71, 177],
+    // torch frames: source x of each, source y, size; drawn beside the hovered button only
+    TORCH_SX: [105, 113, 121], TORCH_SY: 228, TORCH_W: 7, TORCH_H: 22,
+    // torch flicker, frames per second (3-frame loop)
+    TORCH_FPS: 8,
+    // intro zoom into the throne window: frames, ms each, end scale, target (tower_marks.json window, game px)
+    ZOOM_N: 14, ZOOM_MS: 90, ZOOM_MAX: 7, ZOOM_AT: [293.1, 54.2],
+    // crimson flash, ms and colour
+    FLASH_MS: 120, FLASH_COL: '#c0283a',
+    // iris opening on the throne room: frames, ms each, centre
+    IRIS_N: 6, IRIS_MS: 70, IRIS_AT: [208, 90],
+    // push-in on the throne: frames, ms each, end scale, focus
+    PUSH_N: 8, PUSH_MS: 80, PUSH: 2, PUSH_AT: [208, 104],
+    // her line typing: frames, ms each
+    TYPE_N: 10, TYPE_MS: 110,
+    // seated Kaymuse sprite, top-left in the room (kaymuse_sit.json draw_at_in_room)
+    KAY_AT: [192, 88],
+    // dialog box (room.py dialog()): x, width
+    BOX_X: 8, BOX_W: 400,
+    // dialog colours: outline, rim, fill, top fill, name tag, name text, line text
+    BOX_COL: ['#0c0910', '#a86a28', '#2e2430', '#4a3a4c', '#6e1422', '#f0b848', '#efe2c8'],
+    // options and credits panel [x, y, w, h]; slider bar [x, y, w]; volume steps
+    PANEL: [40, 20, 336, 168], SLIDER: [108, 92, 200], VOL_STEPS: 10,
+    // BACK button [x, y, w, h] on the options and credits panels
+    BACK: [148, 150, 120, 24],
+    // storage keys (localStorage inside try/catch)
+    KEY_VOL: 'tgiootgy.vol', KEY_INTRO: 'tgiootgy.intro',
+    // music: [0] menus and building, [1] climb and bosses
+    MUSIC: ['music/smile_for_the_spikes.mp3', 'music/a_hollow_coronation.mp3'],
+    // per-track gain to about -24 LUFS: measured -11.3 / -10.7 LUFS integrated (lead, ffmpeg ebur128, 2026-12-02 13:42; owner "lower the volume")
+    MUSIC_DB: [-12.7, -13.3],
+    // crossfade between tracks, seconds (audio clock)
+    XFADE: 0.8,
+    // music fade on pause, seconds (time constant)
+    PAUSE_FADE: 0.08,
+    // music fetch + decode cap, seconds (one retry; a failure = a silent, playable game)
+    MUSIC_CAP: 12
+  },
   // Colours: dark obsidian and crimson (you) vs gold and ivory (Hero)
   COL: {
     bg: '#07060a', floor: '#16121c', floor2: '#1a1621', wall: '#2c2436', wallTop: '#3b3147',
@@ -581,6 +640,13 @@ const TEXT = {
   title1: 'THE GAME IS OUT TO GET YOU',
   title2: 'You are Kaymuse, the Demon Lord. A smug Hero is coming for your throne.',
   title2b: 'From your throne, plot his death: build the cruellest dungeon you can.',
+  // E4c2 options and credits (team drafts); her intro line (E2 approved 2026-12-02 10:35, room.py)
+  optTitle: 'OPTIONS', optMusic: 'Music volume', optHint: 'Left / right or drag the bar', back: 'BACK',
+  creditsTitle: 'CREDITS',
+  credits: ['Font: Ark Pixel Font by TakWolf (SIL OFL 1.1)', 'Effects: pixelfx by Patch (MIT), adapting', 'Sprite Fusion by Hugo Duprez (MIT)',
+    "Music: 'Smile for the Spikes', 'A Hollow Coronation'", 'made by the developer with Google Gemini (Lyria)', 'Made by heavenfort77'],
+  introName: 'Kaymuse',
+  intro: ['Another Hero. Another "chosen one". How original.', "Fine. I'll build him a dungeon so cruel he begs to be un-chosen."],
   title3: 'Tap or press Enter to begin',
   lock: 'LOCK & ARM',
   room: 'Room',
@@ -2484,7 +2550,7 @@ function createGame(cfg, text, seed) {
   const st = { rects: 0, maxRects: 0, frames: 0, draws: 0, spr: 0, fig: 0 };
   // E4c0 render on change: the inputs of the last drawn static frame (state, paused, uiVersion, tap line, build hover and beat, stick,
   // k, switches); a different value or dirty (resize, context restored, tab shown, a load finished, cap change) draws the next allowed vsync
-  const RK_N = 18;
+  const RK_N = 19;
   const rkv = new Float64Array(RK_N).fill(-9), rkn = new Float64Array(RK_N);
   const STATE_IX = { title: 1, build: 2, card: 3, over: 4, room: 5, test: 6 };
   let dirty = true;
@@ -3329,6 +3395,10 @@ function createGame(cfg, text, seed) {
       names.push('font tints', 'build screen 0', 'build screen 1', 'HUD', 'banner', 'pause band', 'SLASH disc', 'DASH disc', 'touch strip', 'card');
     }
     if (pfxS.on) { src.push(pfxS.can); names.push(UIX.pfx.file); }
+    if (fe.on) {
+      for (let i = 0; i < feImg.length; i++) if (feImg[i].naturalWidth) { src.push(feImg[i]); names.push(FE.FILES[i]); }
+      src.push(feCan, roomCan, boxE, boxF, fe.tapCan); names.push('menu screen', 'throne room', 'dialog empty', 'dialog full', 'tap line');
+    }
     for (let i = 0; i < src.length; i++) {
       ctx.drawImage(src[i], 0, 0, 1, 1);
       if (warmSeen.has(src[i])) continue;
@@ -3342,6 +3412,7 @@ function createGame(cfg, text, seed) {
     roomVer = -1; hud.key = -1; bui.ver = -1; floorRows = 0;
     if (uiS.on) { uiPaint(); uiS.ver = -1; uiS.pVer = -1; }
     if (pfxS.on) pfxPaint();
+    if (fe.on) feRepaint();
     warmPending = true;
   }
   function uiRoomLabel(kind, cycle, n, of) {
@@ -3425,11 +3496,252 @@ function createGame(cfg, text, seed) {
   window.addEventListener('resize', resize);
   resize();
 
+  // ---------- E4c2 front end: V logo splash, start menu, options, credits, intro (title state only; the core never sees it) ----------
+  // modes: 0 off (old title), 1 loading (dark), 2 splash, 3 menu, 4 options, 5 credits, 6 intro
+  const FE = cfg.FE, FE_OFF = 0, FE_LOAD = 1, FE_SPLASH = 2, FE_MENU = 3, FE_OPT = 4, FE_CRED = 5, FE_INTRO = 6;
+  const fe = { on: false, state: 'off', mode: FE_OFF, t: 0, idx: 0, ver: 0, cver: -1, sel: 0, torch: 0, vol: FE.VOL_STEPS, introSeen: false, skipOk: false,
+    go: false, drag: -1, got: 0, want: 0, timer: 0, logo: false, key: 0, total: 0, tapCan: null };
+  const feImg = [], feRetry = new Uint8Array(8);
+  // cumulative end times of the logo frames and of the intro frames, seconds (built once)
+  const logoEnd = new Float32Array(FE.LOGO_N), introEnd = new Float32Array(FE.ZOOM_N + 1 + FE.IRIS_N + FE.PUSH_N + FE.TYPE_N);
+  const lineCum = [new Int16Array(96), new Int16Array(96)], lineLen = new Int16Array(2);
+  let feCan = null, feCx = null, roomCan = null, boxE = null, boxF = null;
+  (function () {
+    let t = 0;
+    for (let i = 0; i < FE.LOGO_N; i++) { t += FE.LOGO_MS[i % FE.LOGO_MS.length] / 1000; logoEnd[i] = t; }
+    t = 0; let j = 0;
+    for (let i = 0; i < FE.ZOOM_N; i++) { t += FE.ZOOM_MS / 1000; introEnd[j++] = t; }
+    t += FE.FLASH_MS / 1000; introEnd[j++] = t;
+    for (let i = 0; i < FE.IRIS_N; i++) { t += FE.IRIS_MS / 1000; introEnd[j++] = t; }
+    for (let i = 0; i < FE.PUSH_N; i++) { t += FE.PUSH_MS / 1000; introEnd[j++] = t; }
+    for (let i = 0; i < FE.TYPE_N; i++) { t += FE.TYPE_MS / 1000; introEnd[j++] = t; }
+  })();
+  function fePrefsLoad() {
+    try {
+      const v = window.localStorage.getItem(FE.KEY_VOL);
+      if (v !== null && v !== '') { const n = Number(v); if (n >= 0 && n <= FE.VOL_STEPS) fe.vol = Math.round(n); }
+      fe.introSeen = window.localStorage.getItem(FE.KEY_INTRO) === '1';
+    } catch (err) { /* storage blocked: defaults, the game carries on */ }
+  }
+  function fePrefsSave() {
+    try { window.localStorage.setItem(FE.KEY_VOL, String(fe.vol)); window.localStorage.setItem(FE.KEY_INTRO, fe.introSeen ? '1' : '0'); } catch (err) { /* storage blocked */ }
+  }
+  // images load at start beside the UI font; the dark loading screen shows until both are in (cap FE.LOAD_CAP, then the old title)
+  // test hook (listed): window.__noFrontEnd set before load = the old title, no music (the checks of the other screens run unchanged)
+  function loadFe() {
+    if (!cfg.FEATURES.menu || !cfg.FEATURES.ui || window.__noFrontEnd) return;
+    fePrefsLoad();
+    fe.state = 'loading'; fe.mode = FE_LOAD; fe.want = FE.FILES.length;
+    for (let i = 0; i < FE.FILES.length; i++) {
+      const im = new Image();
+      im.feSlot = i; im.onload = onFeLoad; im.onerror = onFeError; im.src = FE.FILES[i];
+      feImg.push(im);
+    }
+    fe.timer = setTimeout(onFeTimeout, FE.LOAD_CAP * 1000);
+  }
+  // E4c2 entry gate: each image is decoded off the main thread (img.decode) before it counts as in, so its first draw only uploads it
+  function onFeLoad(e) {
+    if (fe.state !== 'loading') return;
+    const im = e.target;
+    if (im.decode) im.decode().then(function () { feGot(im); }, function () { feGot(im); }); else feGot(im);
+  }
+  function feGot(im) {
+    if (fe.state !== 'loading') return;
+    if (im.feSlot === 0) fe.logo = true;
+    fe.got++;
+    if (fe.got === fe.want) fe.state = 'images';
+  }
+  // one retry per file; then the logo is skipped, or (any other file) the old title stays
+  function onFeError(e) {
+    if (fe.state !== 'loading') return;
+    const i = e.target.feSlot;
+    if (!feRetry[i]) { feRetry[i] = 1; e.target.src = FE.FILES[i]; return; }
+    if (i === 0) { fe.got++; if (fe.got === fe.want) fe.state = 'images'; return; }
+    feOff('file ' + FE.FILES[i]);
+  }
+  function onFeTimeout() {
+    if (fe.state !== 'loading') return;
+    // only the logo missing at the cap: go on without the splash
+    let others = true;
+    for (let i = 1; i < feImg.length; i++) if (!feImg[i].complete || !feImg[i].naturalWidth) others = false;
+    if (others) { fe.logo = false; fe.state = 'images'; } else feOff('timeout');
+  }
+  function feOff(why) { clearTimeout(fe.timer); fe.state = 'fallback'; fe.failed = why; fe.on = false; fe.mode = FE_OFF; dirty = true; }
+  // both the images and the UI font are in: build the cached canvases once, then the splash (or the menu without a logo)
+  function feStart() {
+    clearTimeout(fe.timer);
+    if (!uiS.on) { feOff('ui ' + uiS.state); return; }
+    feCan = uiCanvas(W, H); feCx = feCan.getContext('2d');
+    roomCan = uiCanvas(W, H); boxE = uiCanvas(W, 64); boxF = uiCanvas(W, 64); fe.tapCan = uiCanvas(W, 16);
+    feRepaint();
+    fe.on = true; fe.state = 'painted';
+    // the next drawn frame (the dark loading screen) runs the warm-up
+    warmPending = true; dirty = true;
+  }
+  // E4c2 entry gate: the splash (or menu) starts on a frame after the canvases were painted and every image was warmed on the main canvas
+  function feBegin() { fe.state = 'loaded'; feEnter(fe.logo ? FE_SPLASH : FE_MENU); }
+  // the throne room with her seated, and the dialog box empty and full (the intro types by clipping the full one)
+  function feRepaint() {
+    if (!roomCan) return;
+    const rc = roomCan.getContext('2d'), B = FE.BOX_COL, lines = TEXT.intro;
+    rc.imageSmoothingEnabled = false;
+    rc.clearRect(0, 0, W, H); rc.drawImage(feImg[3], 0, 0); rc.drawImage(feImg[4], FE.KAY_AT[0], FE.KAY_AT[1]);
+    const h = 14 + 15 * lines.length, y0 = 8, x0 = FE.BOX_X, w = FE.BOX_W;
+    for (let pass = 0; pass < 2; pass++) {
+      const g = (pass ? boxF : boxE).getContext('2d');
+      g.clearRect(0, 0, W, 64);
+      uiR(g, x0, y0, w, h, B[0]); uiR(g, x0 + 1, y0 + 1, w - 2, h - 2, B[1]); uiR(g, x0 + 2, y0 + 2, w - 4, h - 4, B[2]); uiR(g, x0 + 2, y0 + 2, w - 4, 2, B[3]);
+      const nw = uiTw(TEXT.introName) + 10;
+      uiR(g, x0 + 8, y0 - 8, nw, 13, B[0]); uiR(g, x0 + 9, y0 - 7, nw - 2, 11, B[4]);
+      uiText(g, TEXT.introName, x0 + 13, y0 - 10, B[5], 'left');
+      if (pass) for (let i = 0; i < lines.length; i++) uiText(g, lines[i], x0 + 10, y0 + 3 + 15 * i, B[6], 'left');
+    }
+    fe.total = 0;
+    for (let i = 0; i < 2; i++) {
+      const s = lines[i], c = lineCum[i];
+      let x = 0; c[0] = 0;
+      for (let j = 0; j < s.length && j < 95; j++) { x += fontW[glyph(s.charCodeAt(j))]; c[j + 1] = x; }
+      lineLen[i] = s.length; fe.total += s.length;
+    }
+    const tg = fe.tapCan.getContext('2d'); tg.clearRect(0, 0, W, 16); uiText(tg, TEXT.tapOn, W / 2, 0, C.dim, 'center');
+    fe.cver = -1;
+  }
+  function feEnter(m) {
+    fe.mode = m; fe.t = 0; fe.idx = 0; fe.ver++; fe.drag = -1;
+    if (m === FE_INTRO) fe.skipOk = fe.introSeen;
+    dirty = true;
+  }
+  // START / OPTIONS / CREDITS
+  function feChoose(i) { if (i === 0) feEnter(FE_INTRO); else if (i === 1) feEnter(FE_OPT); else feEnter(FE_CRED); }
+  // the intro is over: the core's title step starts the build screen on the next logic step (as a tap on the old title did)
+  function feGo() { fe.introSeen = true; fePrefsSave(); fe.mode = FE_OFF; fe.go = true; fe.ver++; dirty = true; }
+  function feVol(v) {
+    v = v < 0 ? 0 : v > FE.VOL_STEPS ? FE.VOL_STEPS : v;
+    if (v === fe.vol) return;
+    fe.vol = v; fe.ver++; fePrefsSave(); musVolume();
+  }
+  // the menu, options or credits screen into feCan (only when fe.ver changed: hover, torch frame, volume, mode)
+  function feCompose() {
+    fe.cver = fe.ver;
+    const g = feCx, m = fe.mode, P = FE.PLATE;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(feImg[1], 0, 0);
+    if (m === FE_MENU) {
+      const sheet = feImg[2];
+      g.drawImage(sheet, P[0], P[1], P[2], P[3], P[4], P[5], P[2], P[3]);
+      for (let i = 0; i < 3; i++) {
+        const src = i === fe.sel ? FE.BTN_HOVER : FE.BTN_IDLE, bx = FE.BTN_AT[i * 2], by = FE.BTN_AT[i * 2 + 1];
+        g.drawImage(sheet, src[i * 2], src[i * 2 + 1], FE.BTN_W, FE.BTN_H, bx, by, FE.BTN_W, FE.BTN_H);
+        if (i === fe.sel) {
+          const f0 = fe.torch % 3, f1 = (fe.torch + 1) % 3;
+          g.drawImage(sheet, FE.TORCH_SX[f0], FE.TORCH_SY, FE.TORCH_W, FE.TORCH_H, bx - 11, by - 2, FE.TORCH_W, FE.TORCH_H);
+          g.drawImage(sheet, FE.TORCH_SX[f1], FE.TORCH_SY, FE.TORCH_W, FE.TORCH_H, bx + FE.BTN_W + 4, by - 2, FE.TORCH_W, FE.TORCH_H);
+        }
+      }
+      const h = FE.HINT; g.drawImage(sheet, h[0], h[1], h[2], h[3], h[4], h[5], h[2], h[3]);
+      return;
+    }
+    // options and credits: a dark stone panel with a gold rim over the tower
+    const p = FE.PANEL, B = FE.BOX_COL;
+    uiR(g, p[0], p[1], p[2], p[3], B[0]); uiR(g, p[0] + 1, p[1] + 1, p[2] - 2, p[3] - 2, B[1]); uiR(g, p[0] + 2, p[1] + 2, p[2] - 4, p[3] - 4, B[2]);
+    if (m === FE_OPT) {
+      uiTextMid(g, TEXT.optTitle, W / 2, p[1] + 18, B[5]);
+      uiTextMid(g, TEXT.optMusic, W / 2, p[1] + 50, C.text);
+      const s = FE.SLIDER, seg = s[2] / FE.VOL_STEPS;
+      uiR(g, s[0] - 1, s[1] - 1, s[2] + 2, 12, B[0]);
+      for (let i = 0; i < FE.VOL_STEPS; i++) uiR(g, s[0] + i * seg + 1, s[1] + 1, seg - 2, 8, i < fe.vol ? C.you : B[3]);
+      uiTextMid(g, TEXT.optHint, W / 2, s[1] + 30, C.dim);
+    } else {
+      uiTextMid(g, TEXT.creditsTitle, W / 2, p[1] + 18, B[5]);
+      for (let i = 0; i < TEXT.credits.length; i++) uiTextMid(g, TEXT.credits[i], W / 2, p[1] + 40 + i * 15, C.text);
+    }
+    const b = FE.BACK;
+    uiR(g, b[0], b[1], b[2], b[3], B[0]); uiR(g, b[0] + 1, b[1] + 1, b[2] - 2, b[3] - 2, B[1]); uiR(g, b[0] + 2, b[1] + 2, b[2] - 4, b[3] - 4, C.btnOn);
+    uiTextMid(g, TEXT.back, b[0] + b[2] / 2, b[1] + b[3] / 2, C.text);
+  }
+
+  // ---------- E4c2 music: Web Audio, two looping tracks, one master gain (the volume slider); unlocked by the first key or tap ----------
+  const mus = { ctx: null, master: null, g: [null, null], buf: [null, null], src: [null, null], state: 'off', want: -1, cur: -1, unlocked: false,
+    paused: 0, hidden: 0, tries: [0, 0], timer: 0, nodes: 0, failed: '' };
+  function musDb(i) { return Math.pow(10, FE.MUSIC_DB[i] / 20); }
+  function musLoad() {
+    if (!cfg.FEATURES.menu || window.__noFrontEnd) return;
+    // a page opened from disk cannot fetch its music: silent, playable (served over http(s) it plays)
+    if (location.protocol === 'file:') { mus.state = 'off'; mus.failed = 'file page'; return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !window.fetch) { mus.state = 'off'; mus.failed = 'no Web Audio'; return; }
+    try {
+      mus.ctx = new AC();
+      mus.master = mus.ctx.createGain(); mus.master.gain.value = fe.vol / FE.VOL_STEPS; mus.master.connect(mus.ctx.destination);
+      for (let i = 0; i < 2; i++) { mus.g[i] = mus.ctx.createGain(); mus.g[i].gain.value = 0; mus.g[i].connect(mus.master); }
+      mus.nodes = 3;
+    } catch (err) { mus.ctx = null; mus.state = 'off'; mus.failed = 'context'; return; }
+    mus.state = 'loading';
+    mus.timer = setTimeout(function () { if (mus.state === 'loading') { mus.state = 'fallback'; mus.failed = 'timeout'; } }, FE.MUSIC_CAP * 1000);
+    for (let i = 0; i < 2; i++) musFetch(i);
+  }
+  function musFetch(i) {
+    fetch(FE.MUSIC[i]).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+      .then(function (ab) { return new Promise(function (ok, no) { mus.ctx.decodeAudioData(ab, ok, no); }); })
+      .then(function (b) {
+        mus.buf[i] = b;
+        if (mus.buf[0] && mus.buf[1] && mus.state === 'loading') { clearTimeout(mus.timer); mus.state = 'loaded'; }
+        if (mus.want === i && mus.cur !== i) musSwitch(i);
+      })
+      .catch(function (err) {
+        if (mus.tries[i] < 1) { mus.tries[i]++; musFetch(i); return; }
+        mus.failed = 'track ' + i + ': ' + (err && err.message || err);
+        if (!mus.buf[0] && !mus.buf[1]) mus.state = 'fallback';
+      });
+  }
+  // first key or tap anywhere: resume the context (iOS: play through the silent switch where the browser allows it)
+  function musUnlock() {
+    mus.unlocked = true;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (err) { /* not supported */ }
+    if (mus.ctx && mus.ctx.state !== 'running' && !mus.hidden) mus.ctx.resume().catch(function () {});
+  }
+  // crossfade to track i on the audio clock: its source starts (one per start), the other fades out and stops
+  function musSwitch(i) {
+    mus.want = i;
+    if (!mus.ctx || !mus.buf[i]) return;
+    const now = mus.ctx.currentTime, x = FE.XFADE;
+    for (let j = 0; j < 2; j++) {
+      const gp = mus.g[j].gain;
+      gp.cancelScheduledValues(now); gp.setValueAtTime(gp.value, now);
+      if (j === i) {
+        if (!mus.src[j]) { const s = mus.ctx.createBufferSource(); s.buffer = mus.buf[j]; s.loop = true; s.connect(mus.g[j]); s.start(now); mus.src[j] = s; mus.nodes++; }
+        gp.linearRampToValueAtTime(musDb(j), now + x);
+      } else {
+        gp.linearRampToValueAtTime(0, now + x);
+        if (mus.src[j]) { mus.src[j].stop(now + x + 0.05); mus.src[j] = null; }
+      }
+    }
+    mus.cur = i;
+  }
+  function musVolume() {
+    if (!mus.ctx) return;
+    const gp = mus.master.gain, now = mus.ctx.currentTime;
+    gp.cancelScheduledValues(now); gp.setTargetAtTime(mus.paused ? 0 : fe.vol / FE.VOL_STEPS, now, FE.PAUSE_FADE);
+  }
+  function musPause(p) { mus.paused = p; musVolume(); }
+  function musHidden(h) {
+    mus.hidden = h;
+    if (!mus.ctx) return;
+    if (h) mus.ctx.suspend().catch(function () {}); else if (mus.unlocked) mus.ctx.resume().catch(function () {});
+  }
+  // test hook data (read-only)
+  function musInfo() {
+    return { state: mus.state, failed: mus.failed, unlocked: mus.unlocked, ctx: mus.ctx ? mus.ctx.state : 'none', want: mus.want, cur: mus.cur, nodes: mus.nodes,
+      master: mus.master ? mus.master.gain.value : 0, g: mus.g[0] ? [mus.g[0].gain.value, mus.g[1].gain.value] : [0, 0], db: FE.MUSIC_DB.slice(), vol: fe.vol };
+  }
+
   // ---------- input ----------
   const KEYMAP = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
   /*FRAME*/
   function onKeyDown(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!mus.unlocked) musUnlock();
+    if (fe.mode !== FE_OFF && G.state === 'title') { if (!e.repeat) feKey(e.code); e.preventDefault(); return; }
     const dir = KEYMAP[e.code];
     if (dir) { held[dir] = 1; e.preventDefault(); return; }
     if (e.repeat) return;
@@ -3463,6 +3775,8 @@ function createGame(cfg, text, seed) {
     e.preventDefault();
     const x = lx(e), y = ly(e);
     if (e.pointerType === 'touch') touchUsed = true;
+    if (!mus.unlocked) musUnlock();
+    if (fe.mode !== FE_OFF && G.state === 'title') { feTap(x, y, e.pointerId); return; }
     if (G.state === 'room' && !G.paused) {
       if (x >= btnPause.x && y < btnPause.h) { input.pause = true; return; }
       if (e.pointerType !== 'touch') { input.slash = true; return; }
@@ -3477,14 +3791,16 @@ function createGame(cfg, text, seed) {
     core.queueTap(x, y);
   }
   function onMove(e) {
+    if (fe.mode !== FE_OFF && G.state === 'title') { feMove(lx(e), ly(e), e.pointerId, e.pointerType === 'mouse'); return; }
     if (e.pointerId === stick.id) { stick.cx = lx(e); stick.cy = ly(e); }
     if (G.state === 'build') { const x = lx(e); core.hover(x, liftY(e, x, ly(e))); }
   }
   function onUp(e) {
+    if (e.pointerId === fe.drag) fe.drag = -1;
     if (e.pointerId === stick.id) stick.id = -1;
     if (e.pointerId === pressId) { pressId = -1; if (G.state === 'build') { const x = lx(e); core.queueTap(x, liftY(e, x, ly(e))); } }
   }
-  function releaseAll() { held.up = held.down = held.left = held.right = 0; stick.id = -1; pressId = -1; }
+  function releaseAll() { held.up = held.down = held.left = held.right = 0; stick.id = -1; pressId = -1; fe.drag = -1; }
   /*END-FRAME*/
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
@@ -3495,6 +3811,7 @@ function createGame(cfg, text, seed) {
   window.addEventListener('blur', releaseAll);
   document.addEventListener('visibilitychange', function () {
     releaseAll();
+    musHidden(document.hidden ? 1 : 0);
     if (document.hidden && G.state === 'room') G.paused = true;
     // E4c0: a static screen is drawn again when the tab comes back (the page may have dropped the canvas while hidden)
     if (!document.hidden) dirty = true;
@@ -3707,7 +4024,7 @@ function createGame(cfg, text, seed) {
     if (fatal) { R(0, 0, W, H, C.card); txt(TEXT.error, W / 2, H / 2, C.text, 'center'); return; }
     if (rotateNeeded) { if (uiS.on) cardBlit(); else { R(0, 0, W, H, C.card); txt(TEXT.rotate, W / 2, H / 2, C.text, 'center'); } return; }
     const s = G.state;
-    if (s === 'title') drawTitle();
+    if (s === 'title') { if (fe.mode !== FE_OFF) feDraw(); else drawTitle(); }
     else if (s === 'build') drawBuild();
     else if (s === 'card' || s === 'over') drawCard();
     else if (s === 'test') drawRoom(alpha);
@@ -4370,7 +4687,7 @@ function createGame(cfg, text, seed) {
     rkn[0] = STATE_IX[s] || 0; rkn[1] = G.paused ? 1 : 0; rkn[2] = G.uiVersion; rkn[3] = G.cardT >= cfg.CARD_MIN ? 1 : 0;
     rkn[4] = G.hc; rkn[5] = G.hr; rkn[6] = G.ghostOk ? 1 : 0; rkn[7] = G.tool; rkn[8] = G.buildRoom; rkn[9] = ph;
     rkn[10] = stick.id; rkn[11] = stick.cx; rkn[12] = stick.cy; rkn[13] = touchUsed ? 1 : 0;
-    rkn[14] = k; rkn[15] = rotateNeeded ? 1 : 0; rkn[16] = uiS.on ? 1 : 0; rkn[17] = art.on ? 1 : 0;
+    rkn[14] = k; rkn[15] = rotateNeeded ? 1 : 0; rkn[16] = uiS.on ? 1 : 0; rkn[17] = art.on ? 1 : 0; rkn[18] = fe.key;
     if (dirty) return true;
     if (!rotateNeeded && (s === 'test' || (s === 'room' && !G.paused))) return true;
     for (let i = 0; i < RK_N; i++) if (rkn[i] !== rkv[i]) return true;
@@ -4414,6 +4731,128 @@ function createGame(cfg, text, seed) {
     if (!capS.half && capS.slowAt && now - capS.slowAt >= cfg.CAP_SLOW_T * 1000) { capS.half = true; capS.slowAt = 0; }
     else if (capS.half && capS.fastAt && now - capS.fastAt >= cfg.CAP_FAST_T * 1000) { capS.half = false; capS.fastAt = 0; }
   }
+  // E4c2 front end per event: keys (no repeat), taps, mouse hover and slider drag
+  function feKey(code) {
+    const m = fe.mode, ok = code === 'Enter' || code === 'Space' || code === 'KeyJ', back = code === 'Escape' || code === 'Backspace';
+    if (m === FE_SPLASH) { if (fe.t >= FE.SKIP_AFTER) feEnter(FE_MENU); return; }
+    if (m === FE_MENU) {
+      if (code === 'ArrowUp' || code === 'KeyW') { fe.sel = (fe.sel + 2) % 3; fe.ver++; }
+      else if (code === 'ArrowDown' || code === 'KeyS') { fe.sel = (fe.sel + 1) % 3; fe.ver++; }
+      else if (ok) feChoose(fe.sel);
+      return;
+    }
+    if (m === FE_OPT) {
+      if (code === 'ArrowLeft' || code === 'KeyA') feVol(fe.vol - 1);
+      else if (code === 'ArrowRight' || code === 'KeyD') feVol(fe.vol + 1);
+      else if (ok || back) feEnter(FE_MENU);
+      return;
+    }
+    if (m === FE_CRED) { if (ok || back) feEnter(FE_MENU); return; }
+    if (m === FE_INTRO) feSkip();
+  }
+  // the intro ends on input only once she has said her line, or at once for a returning player (after SKIP_AFTER)
+  function feSkip() { if (fe.t >= FE.SKIP_AFTER && (fe.skipOk || fe.idx >= introEnd.length)) feGo(); }
+  function feBtnAt(x, y) {
+    for (let i = 0; i < 3; i++) { const bx = FE.BTN_AT[i * 2], by = FE.BTN_AT[i * 2 + 1]; if (x >= bx && x < bx + FE.BTN_W && y >= by && y < by + FE.BTN_H) return i; }
+    return -1;
+  }
+  function feTap(x, y, id) {
+    const m = fe.mode;
+    if (m === FE_SPLASH) { if (fe.t >= FE.SKIP_AFTER) feEnter(FE_MENU); return; }
+    if (m === FE_MENU) { const i = feBtnAt(x, y); if (i >= 0) { if (fe.sel !== i) { fe.sel = i; fe.ver++; } feChoose(i); } return; }
+    const b = FE.BACK;
+    if ((m === FE_OPT || m === FE_CRED) && x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) { feEnter(FE_MENU); return; }
+    if (m === FE_OPT) { const s = FE.SLIDER; if (y >= s[1] - 12 && y < s[1] + 22 && x >= s[0] - 12 && x < s[0] + s[2] + 12) { fe.drag = id; feDragTo(x); } return; }
+    if (m === FE_CRED) { feEnter(FE_MENU); return; }
+    if (m === FE_INTRO) feSkip();
+  }
+  function feDragTo(x) { const s = FE.SLIDER; feVol(Math.round((x - s[0]) / s[2] * FE.VOL_STEPS)); }
+  function feMove(x, y, id, mouse) {
+    if (fe.mode === FE_OPT && id === fe.drag) { feDragTo(x); return; }
+    if (fe.mode === FE_MENU && mouse) { const i = feBtnAt(x, y); if (i >= 0 && i !== fe.sel) { fe.sel = i; fe.ver++; } }
+  }
+  // per frame on game time: animation indexes, the end of the splash; fe.key is the redraw key (changes = draw)
+  function feStep(dt) {
+    const m = fe.mode;
+    if (m === FE_OFF || m === FE_LOAD) { fe.key = m; return; }
+    fe.t += dt;
+    if (m === FE_SPLASH) {
+      let i = fe.idx;
+      while (i < FE.LOGO_N && fe.t >= logoEnd[i]) i++;
+      if (i >= FE.LOGO_N) { feEnter(FE_MENU); return; }
+      fe.idx = i;
+    } else if (m === FE_MENU) {
+      const f = Math.floor(fe.t * FE.TORCH_FPS) % 3;
+      if (f !== fe.torch) { fe.torch = f; fe.ver++; }
+    } else if (m === FE_INTRO) {
+      let i = fe.idx;
+      while (i < introEnd.length && fe.t >= introEnd[i]) i++;
+      fe.idx = i;
+    }
+    fe.key = fe.ver * 256 + fe.idx * 4 + m;
+  }
+  function feDraw() {
+    const m = fe.mode;
+    if (m === FE_LOAD) { R(0, 0, W, H, C.card); return; }
+    if (m === FE_SPLASH) {
+      const i = fe.idx, cw = FE.LOGO_CELL[0], ch = FE.LOGO_CELL[1];
+      ctx.drawImage(feImg[0], (i % FE.LOGO_COLS) * cw, Math.floor(i / FE.LOGO_COLS) * ch, W, H, 0, 0, W, H); drawCount++;
+      return;
+    }
+    if (m === FE_INTRO) { feDrawIntro(); return; }
+    if (fe.cver !== fe.ver) feCompose();
+    ctx.drawImage(feCan, 0, 0, W, H); drawCount++;
+  }
+  // intro (intro.json): zoom into the throne window, crimson flash, iris on the room, push-in on the throne, her line types, hold
+  function feDrawIntro() {
+    const i = fe.idx, nz = FE.ZOOM_N, ni = nz + 1, np = ni + FE.IRIS_N, nt = np + FE.PUSH_N;
+    if (i < nz) {
+      const t = (i / (nz - 1)) * (i / (nz - 1)), z = 1 + (FE.ZOOM_MAX - 1) * t, f = t * 1.6 < 1 ? t * 1.6 : 1;
+      const cx = W / 2 + (FE.ZOOM_AT[0] - W / 2) * f, cy = H / 2 + (FE.ZOOM_AT[1] - H / 2) * f, sw = W / z, sh = H / z;
+      let sx = cx - sw / 2, sy = cy - sh / 2;
+      sx = sx < 0 ? 0 : sx > W - sw ? W - sw : sx; sy = sy < 0 ? 0 : sy > H - sh ? H - sh : sy;
+      ctx.drawImage(feImg[1], sx, sy, sw, sh, 0, 0, W, H); drawCount++;
+      return;
+    }
+    if (i === nz) { R(0, 0, W, H, FE.FLASH_COL); return; }
+    if (i < np) {
+      ctx.drawImage(roomCan, 0, 0, W, H); drawCount++;
+      const r = (i - ni + 1) / FE.IRIS_N * Math.sqrt(W * W + H * H) / 2, cx = FE.IRIS_AT[0], cy = FE.IRIS_AT[1];
+      for (let y = 0; y < H; y += 2) {
+        const dy = y + 1 - cy;
+        if (dy * dy >= r * r) { R(0, y, W, 2, C.card); continue; }
+        const hw = Math.round(Math.sqrt(r * r - dy * dy));
+        if (cx - hw > 0) R(0, y, cx - hw, 2, C.card);
+        if (cx + hw < W) R(cx + hw, y, W - cx - hw, 2, C.card);
+      }
+      return;
+    }
+    let z = FE.PUSH;
+    if (i < nt) { let t = (i - np + 1) / FE.PUSH_N; t = t * t * (3 - 2 * t); z = 1 + (FE.PUSH - 1) * t; }
+    const fx = FE.PUSH_AT[0], fy = FE.PUSH_AT[1], u = (z - 1) / (FE.PUSH - 1);
+    const sw = W / z, sh = H / z, sx = W / 2 + (fx - W / 2) * u - sw / 2, sy = H / 2 + (fy - H / 2) * u - sh / 2;
+    ctx.drawImage(roomCan, sx < 0 ? 0 : sx, sy < 0 ? 0 : sy, sw, sh, 0, 0, W, H); drawCount++;
+    if (i < nt) return;
+    // her line: the empty box, then the full box clipped to the characters typed so far
+    const by = H - (14 + 15 * 2) - 4 - 8;
+    let n = i >= introEnd.length ? fe.total : Math.floor(fe.total * (i - nt + 1) / FE.TYPE_N);
+    ctx.drawImage(boxE, 0, 0, W, 64, 0, by, W, 64); drawCount++;
+    for (let l = 0; l < 2 && n > 0; l++) {
+      const c = n < lineLen[l] ? n : lineLen[l], w = lineCum[l][c] + 1, x0 = FE.BOX_X + 10, y0 = 8 + 3 + 15 * l;
+      ctx.drawImage(boxF, x0, y0, w, 17, x0, by + y0, w, 17); drawCount++;
+      n -= lineLen[l];
+    }
+    if (i >= introEnd.length) { ctx.drawImage(fe.tapCan, 0, 0, W, 16, 0, 4, W, 16); drawCount++; }
+  }
+  // music per frame: the track the state wants, pause on / off (numbers only; the audio calls run on a change)
+  function musTick() {
+    if (!mus.ctx) return;
+    const s = G.state, w = s === 'room' ? 1 : (s === 'build' || s === 'title' || s === 'test') ? 0 : mus.want;
+    if (w >= 0 && w !== mus.want) musSwitch(w);
+    else if (w >= 0 && mus.cur !== w && mus.buf[w]) musSwitch(w);
+    const p = G.paused ? 1 : 0;
+    if (p !== mus.paused) musPause(p);
+  }
   function frame(now) {
     requestAnimationFrame(frame);
     try {
@@ -4429,12 +4868,20 @@ function createGame(cfg, text, seed) {
       if (rotateNeeded && G.state === 'room') G.paused = true;
       // the stick and keys are read every vsync, drawn or not (E4c0: no extra input latency at the 30 cap)
       readMove();
+      // E4c2 front end: images + font in -> splash; game-time animation; the intro's end starts the build screen as a title tap did
+      if (fe.state === 'images' && uiS.state !== 'loading') feStart();
+      else if (fe.state === 'painted' && !warmPending) feBegin();
+      if (G.state === 'title') feStep(dt * timeScale);
+      if (fe.go) { fe.go = false; input.confirm = true; }
       acc += dt * timeScale;
       let steps = 0;
       const s0 = G.state, v0 = room.version;
       while (acc >= cfg.STEP && steps < 600) { core.update(cfg.STEP); acc -= cfg.STEP; steps++; }
       if (steps >= 600) acc = 0;
       sceneNew = G.state !== s0 || room.version !== v0;
+      // back on the title after a run: the start menu (no splash, no intro skip change)
+      if (fe.on && G.state === 'title' && s0 !== 'title') feEnter(FE_MENU);
+      musTick();
       const hold = uiSync(dt), after = refreshed || holdN > 0;
       holdN = hold ? holdN + 1 : 0;
       capS.prevDrew = false;
@@ -4473,6 +4920,11 @@ function createGame(cfg, text, seed) {
     frameCap: function () { return { mode: capS.mode, half: capS.half, p95: capS.p95, vs: capS.vs }; },
     warm: function () { return warmLog.slice(); },
     cardFit: function (lines, next, state) { return uiS.on ? cardFit(lines, next, state || 'card') : null; },
+    // E4c2 read-only: front end (mode 0 off, 1 loading, 2 splash, 3 menu, 4 options, 5 credits, 6 intro) and music state
+    fe: function () { return { state: fe.state, on: fe.on, failed: fe.failed || '', mode: fe.mode, idx: fe.idx, sel: fe.sel, vol: fe.vol, introSeen: fe.introSeen, logo: fe.logo, game: G.state }; },
+    music: musInfo,
+    // E4c2 read-only: widest options / credits text in px (font widths), and how many were measured
+    textW: function () { if (!uiS.on) return null; const t = [TEXT.optTitle, TEXT.optMusic, TEXT.optHint, TEXT.back, TEXT.creditsTitle].concat(TEXT.credits); let m = 0; for (let i = 0; i < t.length; i++) m = Math.max(m, uiTw(t[i])); return { max: m, n: t.length }; },
     k: function () { return k; },
     // E4c0b read-only: the next JIT warm-up step of the throwaway game (-1 = done); the expected draw time after a refresh (0 room, 1 other)
     coreWarm: function () { return warmI; },
@@ -4482,6 +4934,8 @@ function createGame(cfg, text, seed) {
   };
   loadArt();
   loadUi();
+  loadFe();
+  musLoad();
   requestAnimationFrame(frame);
 })();
 </script>
