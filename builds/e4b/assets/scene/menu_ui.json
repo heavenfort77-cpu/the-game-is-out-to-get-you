@@ -1,0 +1,125 @@
+{
+ "image": "menu_ui.png",
+ "screen": [
+  416,
+  208
+ ],
+ "rects": {
+  "plate": {
+   "x": 1,
+   "y": 1,
+   "w": 216,
+   "h": 76,
+   "at": [
+    14,
+    5
+   ]
+  },
+  "btn_start_idle": {
+   "x": 1,
+   "y": 78,
+   "w": 120,
+   "h": 24,
+   "at": [
+    62,
+    88
+   ]
+  },
+  "btn_start_hover": {
+   "x": 1,
+   "y": 103,
+   "w": 120,
+   "h": 24,
+   "at": [
+    62,
+    88
+   ]
+  },
+  "btn_options_idle": {
+   "x": 1,
+   "y": 128,
+   "w": 120,
+   "h": 24,
+   "at": [
+    62,
+    117
+   ]
+  },
+  "btn_options_hover": {
+   "x": 1,
+   "y": 153,
+   "w": 120,
+   "h": 24,
+   "at": [
+    62,
+    117
+   ]
+  },
+  "btn_credits_idle": {
+   "x": 1,
+   "y": 178,
+   "w": 120,
+   "h": 24,
+   "at": [
+    62,
+    146
+   ]
+  },
+  "btn_credits_hover": {
+   "x": 1,
+   "y": 203,
+   "w": 120,
+   "h": 24,
+   "at": [
+    62,
+    146
+   ]
+  },
+  "hint": {
+   "x": 1,
+   "y": 228,
+   "w": 103,
+   "h": 9,
+   "at": [
+    71,
+    177
+   ]
+  },
+  "torch_0": {
+   "x": 105,
+   "y": 228,
+   "w": 7,
+   "h": 22
+  },
+  "torch_1": {
+   "x": 113,
+   "y": 228,
+   "w": 7,
+   "h": 22
+  },
+  "torch_2": {
+   "x": 121,
+   "y": 228,
+   "w": 7,
+   "h": 22
+  }
+ },
+ "torch": {
+  "frames": [
+   "torch_0",
+   "torch_1",
+   "torch_2"
+  ],
+  "fps": 8,
+  "note": "on the hovered button only: left torch at (btn.x-11, btn.y-2) frame f, right torch at (btn.x+btn.w+4, btn.y-2) frame f+1, frames mod 3"
+ },
+ "buttons": {
+  "order": [
+   "START",
+   "OPTIONS",
+   "CREDITS"
+  ],
+  "game_px_h": 24,
+  "css_px_on_390_phone": 45
+ }
+}

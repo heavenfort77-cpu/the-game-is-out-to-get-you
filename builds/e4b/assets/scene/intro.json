@@ -1,0 +1,109 @@
+{
+ "screen": [
+  416,
+  208
+ ],
+ "sampling": "nearest",
+ "steps": [
+  {
+   "step": "zoom",
+   "src": "tower_bg.png",
+   "frames": 14,
+   "frame_ms": 90,
+   "scale": [
+    1,
+    7.0
+   ],
+   "target": [
+    293.1,
+    54.2
+   ],
+   "ease": "t = (i/(frames-1))^2; scale = 1 + (max-1)*t; centre = screen/2 + (target - screen/2)*min(1, 1.6*t); src(x,y) = (x - W/2)/scale + centre"
+  },
+  {
+   "step": "flash",
+   "frames": 1,
+   "frame_ms": 120,
+   "colour": "#c0283a"
+  },
+  {
+   "step": "iris",
+   "src": "throne_room.png + kaymuse_sit.png",
+   "frames": 6,
+   "frame_ms": 70,
+   "centre": [
+    208.0,
+    90
+   ],
+   "radius": "r = (i+1)/frames * hypot(W,H)/2; outside r is #0c0910",
+   "torch_frame": "i"
+  },
+  {
+   "step": "push",
+   "frames": 8,
+   "frame_ms": 80,
+   "scale": [
+    1,
+    2.0
+   ],
+   "focus": [
+    208,
+    104
+   ],
+   "ease": "t = (i+1)/frames; t = t*t*(3-2t); z = 1 + (PUSH-1)*t; centre = screen/2 + (focus - screen/2)*(z-1)/(PUSH-1); src(x,y) = (x - W/2)/z + centre",
+   "torch_frame": "i"
+  },
+  {
+   "step": "type",
+   "frames": 10,
+   "frame_ms": 110,
+   "chars": "floor(113*(i+1)/frames)",
+   "at_scale": 2.0,
+   "torch_frame": "i"
+  },
+  {
+   "step": "hold",
+   "frames": 8,
+   "frame_ms": 200,
+   "note": "full line shown; storyboard hold, the game waits for input"
+  }
+ ],
+ "line": {
+  "speaker": "Kaymuse",
+  "lines": [
+   "Another Hero. Another \"chosen one\". How original.",
+   "Fine. I'll build him a dungeon so cruel he begs to be un-chosen."
+  ],
+  "font": "Ark Pixel 10px",
+  "text": "#efe2c8",
+  "name": "#f0b848",
+  "shadow": "#0c0910",
+  "box": {
+   "x": 8,
+   "w": 400,
+   "h": "14 + 15*lines",
+   "y": "H - h - 4",
+   "outline": "#0c0910",
+   "rim": "#a86a28",
+   "fill": "#2e2430",
+   "fill_top3": "#4a3a4c",
+   "name_tag": {
+    "x": 16,
+    "y": "box.y - 8",
+    "h": 13,
+    "w": "text_w + 10",
+    "fill": "#6e1422",
+    "text_at": [
+     "box.x + 13",
+     "box.y - 7"
+    ]
+   },
+   "text_at": [
+    "box.x + 10",
+    "box.y + 7 + 15*i"
+   ]
+  }
+ },
+ "total_ms": 5140,
+ "baked_frames": "none (room.py bakes zoom frames only into its storyboard GIF, not as assets)"
+}

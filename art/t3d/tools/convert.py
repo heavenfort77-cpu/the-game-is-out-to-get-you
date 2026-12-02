@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image
 WHO, TAG = sys.argv[1], sys.argv[2]
 WHO_P = 'crusader' if WHO == 'crusaderb' else WHO   # the broken-shield Crusader uses the Crusader's palette
+if WHO == 'kaymusesit': WHO_P = 'kaymuse'   # E4c1: the seated Kaymuse uses Kaymuse's palette (HANDOFF note)
 IN, OUT = os.environ.get('PX4', 'px4'), os.environ.get('PX32', 'px32'); os.makedirs(OUT, exist_ok=True)
 # ---------------------------------------------------------------- CONFIG
 # a 4x4 block is figure when at least this many of its 16 pixels are figure
@@ -120,7 +121,7 @@ if WHO == 'ranger':
             if rows[y][x] not in '.K': break
     rows = [''.join(r) for r in g]
 # rim light as in the approved sprite: cloak edge pixels take O on the left (key light) and Z on the right (crimson rim)
-RIM = {'kaymuse': ('PpO', 'O', 'Z')}.get(WHO)
+RIM = {'kaymuse': ('PpO', 'O', 'Z')}.get(WHO_P)   # E4c1 lead decision: rim keyed on the palette name so the seated Kaymuse keeps the approved rim
 def outer(x, y):
     """outside, or the outer outline (an outline pixel touching outside); inner depth lines do not count"""
     if rows[y][x] == '.': return True
