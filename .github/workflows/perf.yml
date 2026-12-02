@@ -27,7 +27,12 @@ jobs:
           git add "route/${{ github.run_number }}" && git commit -q -m "route ${{ github.run_number }}" && git push -q origin ci-out
   perf:
     needs: route
-    runs-on: macos-latest
+    # several Mac pools at once (owner rule 14): run 2 on macos-latest (arm64) was cancelled after 15 min for lack of capacity
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -46,5 +51,5 @@ jobs:
           git config user.name "github-actions[bot]" && git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git fetch -q origin ci-out && git reset -q origin/ci-out || true
-          mkdir -p "perf/${{ github.run_number }}" && for f in *; do [ "$f" = perf ] || [ "$f" = route ] || mv "$f" "perf/${{ github.run_number }}/"; done
-          git add "perf/${{ github.run_number }}" && git commit -q -m "perf ${{ github.run_number }}" && git push -q origin ci-out
+          D="perf/${{ github.run_number }}-${{ matrix.os }}"; mkdir -p "$D" && for f in *; do [ "$f" = perf ] || [ "$f" = route ] || mv "$f" "$D/"; done
+          git add "$D" && git commit -q -m "perf ${{ github.run_number }} ${{ matrix.os }}" && (git push -q origin ci-out || (git fetch -q origin ci-out && git rebase -q origin/ci-out && git push -q origin ci-out))
