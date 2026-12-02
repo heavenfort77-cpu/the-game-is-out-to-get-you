@@ -1,0 +1,20 @@
+{
+ "image": "ranger_sit.png",
+ "size": [
+  32,
+  32
+ ],
+ "ground": [
+  16,
+  28.266243934631348
+ ],
+ "note": "draw at (gx-16, round(gy-ground_y)); red suit ramp #8e1d2c/#e2432a/#ff8456 for the per-suit recolour; in throne_room the seat ground point is THRONE_AT",
+ "throne_at": [
+  208,
+  116
+ ],
+ "draw_at_in_room": [
+  192,
+  88
+ ]
+}

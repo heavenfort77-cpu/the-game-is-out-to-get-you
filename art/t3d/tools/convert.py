@@ -6,6 +6,7 @@ from PIL import Image
 WHO, TAG = sys.argv[1], sys.argv[2]
 WHO_P = 'crusader' if WHO == 'crusaderb' else WHO   # the broken-shield Crusader uses the Crusader's palette
 if WHO == 'kaymusesit': WHO_P = 'kaymuse'   # E4c1: the seated Kaymuse uses Kaymuse's palette (HANDOFF note)
+if WHO == 'rangersit': WHO_P = 'ranger'   # E4d-prep: the seated Ranger uses the Ranger's palette
 IN, OUT = os.environ.get('PX4', 'px4'), os.environ.get('PX32', 'px32'); os.makedirs(OUT, exist_ok=True)
 # ---------------------------------------------------------------- CONFIG
 # a 4x4 block is figure when at least this many of its 16 pixels are figure
