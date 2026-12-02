@@ -1,0 +1,342 @@
+{
+ "rows": [
+  {
+   "name": "slash",
+   "group": "combat",
+   "critical": false,
+   "dur": 0.22,
+   "peakDb": -15,
+   "ffmpegPeak": -15,
+   "band1to4k": 75.8,
+   "mainMs": 5.7,
+   "runDiff": 0
+  },
+  {
+   "name": "hit",
+   "group": "combat",
+   "critical": true,
+   "dur": 0.2,
+   "peakDb": -12,
+   "ffmpegPeak": -12,
+   "band1to4k": 38.8,
+   "mainMs": 7.4,
+   "runDiff": 0.000009521842002868652
+  },
+  {
+   "name": "minionDie",
+   "group": "combat",
+   "critical": true,
+   "dur": 0.45,
+   "peakDb": -14,
+   "ffmpegPeak": -14,
+   "band1to4k": 31.3,
+   "mainMs": 2.9,
+   "runDiff": 0.000007817521691322327
+  },
+  {
+   "name": "deflect",
+   "group": "combat",
+   "critical": true,
+   "dur": 0.5,
+   "peakDb": -13,
+   "ffmpegPeak": -13,
+   "band1to4k": 93.9,
+   "mainMs": 2.9,
+   "runDiff": 7.646158337593079e-7
+  },
+  {
+   "name": "hurt",
+   "group": "combat",
+   "critical": true,
+   "dur": 0.5,
+   "peakDb": -10,
+   "ffmpegPeak": -10,
+   "band1to4k": 26.8,
+   "mainMs": 3.7,
+   "runDiff": 0.000006735324859619141
+  },
+  {
+   "name": "cursedHit",
+   "group": "combat",
+   "critical": true,
+   "dur": 0.55,
+   "peakDb": -11,
+   "ffmpegPeak": -11,
+   "band1to4k": 34.7,
+   "mainMs": 8.8,
+   "runDiff": 0.0000047460198402404785
+  },
+  {
+   "name": "dash",
+   "group": "combat",
+   "critical": false,
+   "dur": 0.32,
+   "peakDb": -16,
+   "ffmpegPeak": -16,
+   "band1to4k": 11.5,
+   "mainMs": 1.9,
+   "runDiff": 2.8870999813079834e-7
+  },
+  {
+   "name": "spikeWarn",
+   "group": "tells",
+   "critical": true,
+   "dur": 0.5,
+   "peakDb": -14,
+   "ffmpegPeak": -14,
+   "band1to4k": 60.6,
+   "mainMs": 3,
+   "runDiff": 0
+  },
+  {
+   "name": "spikeStrike",
+   "group": "tells",
+   "critical": true,
+   "dur": 0.26,
+   "peakDb": -12,
+   "ffmpegPeak": -12,
+   "band1to4k": 25.8,
+   "mainMs": 2.3,
+   "runDiff": 0.000013336539268493652
+  },
+  {
+   "name": "laserWarn",
+   "group": "tells",
+   "critical": true,
+   "dur": 0.5,
+   "peakDb": -14,
+   "ffmpegPeak": -14,
+   "band1to4k": 98.5,
+   "mainMs": 1.8,
+   "runDiff": 0
+  },
+  {
+   "name": "laserBurn",
+   "group": "tells",
+   "critical": true,
+   "dur": 0.6,
+   "peakDb": -12,
+   "ffmpegPeak": -12,
+   "band1to4k": 72.9,
+   "mainMs": 2.3,
+   "runDiff": 0.0000056978315114974976
+  },
+  {
+   "name": "teslaCharge",
+   "group": "tells",
+   "critical": true,
+   "dur": 0.6,
+   "peakDb": -14,
+   "ffmpegPeak": -14,
+   "band1to4k": 31.3,
+   "mainMs": 2.9,
+   "runDiff": 0
+  },
+  {
+   "name": "teslaArc",
+   "group": "tells",
+   "critical": true,
+   "dur": 0.45,
+   "peakDb": -12,
+   "ffmpegPeak": -12,
+   "band1to4k": 25.1,
+   "mainMs": 3,
+   "runDiff": 0.0000049620866775512695
+  },
+  {
+   "name": "holyWarn",
+   "group": "tells",
+   "critical": true,
+   "dur": 0.6,
+   "peakDb": -13,
+   "ffmpegPeak": -13,
+   "band1to4k": 57.4,
+   "mainMs": 1.6,
+   "runDiff": 0.0000031441450119018555
+  },
+  {
+   "name": "holyDash",
+   "group": "tells",
+   "critical": true,
+   "dur": 0.45,
+   "peakDb": -12,
+   "ffmpegPeak": -12,
+   "band1to4k": 76.4,
+   "mainMs": 2,
+   "runDiff": 0.000006884336471557617
+  },
+  {
+   "name": "doorOpen",
+   "group": "world",
+   "critical": false,
+   "dur": 0.9,
+   "peakDb": -13,
+   "ffmpegPeak": -13,
+   "band1to4k": 3.8,
+   "mainMs": 4,
+   "runDiff": 0.000009737908840179443
+  },
+  {
+   "name": "doorShut",
+   "group": "world",
+   "critical": false,
+   "dur": 0.6,
+   "peakDb": -14,
+   "ffmpegPeak": -14,
+   "band1to4k": 0.5,
+   "mainMs": 1.8,
+   "runDiff": 0.000008061528205871582
+  },
+  {
+   "name": "orb",
+   "group": "world",
+   "critical": false,
+   "dur": 0.45,
+   "peakDb": -15,
+   "ffmpegPeak": -15,
+   "band1to4k": 98.9,
+   "mainMs": 1.3,
+   "runDiff": 0.000002250075340270996
+  },
+  {
+   "name": "fireTick",
+   "group": "world",
+   "critical": false,
+   "dur": 0.09,
+   "peakDb": -26,
+   "ffmpegPeak": -26,
+   "band1to4k": 84.6,
+   "mainMs": 1.2,
+   "runDiff": 4.842877388000488e-7
+  },
+  {
+   "name": "uiMove",
+   "group": "ui",
+   "critical": false,
+   "dur": 0.06,
+   "peakDb": -22,
+   "ffmpegPeak": -22,
+   "band1to4k": 65.3,
+   "mainMs": 1.3,
+   "runDiff": 0
+  },
+  {
+   "name": "uiConfirm",
+   "group": "ui",
+   "critical": false,
+   "dur": 0.22,
+   "peakDb": -18,
+   "ffmpegPeak": -18,
+   "band1to4k": 1.2,
+   "mainMs": 1.7,
+   "runDiff": 0
+  },
+  {
+   "name": "uiBack",
+   "group": "ui",
+   "critical": false,
+   "dur": 0.2,
+   "peakDb": -19,
+   "ffmpegPeak": -19,
+   "band1to4k": 1.6,
+   "mainMs": 1.2,
+   "runDiff": 0
+  },
+  {
+   "name": "place",
+   "group": "ui",
+   "critical": false,
+   "dur": 0.2,
+   "peakDb": -16,
+   "ffmpegPeak": -16,
+   "band1to4k": 0.4,
+   "mainMs": 1.6,
+   "runDiff": 0.0000016093254089355469
+  },
+  {
+   "name": "turn",
+   "group": "ui",
+   "critical": false,
+   "dur": 0.18,
+   "peakDb": -18,
+   "ffmpegPeak": -18,
+   "band1to4k": 45.7,
+   "mainMs": 1.5,
+   "runDiff": 0
+  },
+  {
+   "name": "invalid",
+   "group": "ui",
+   "critical": false,
+   "dur": 0.32,
+   "peakDb": -15,
+   "ffmpegPeak": -15,
+   "band1to4k": 6.3,
+   "mainMs": 1.5,
+   "runDiff": 0
+  },
+  {
+   "name": "lockArm",
+   "group": "ui",
+   "critical": false,
+   "dur": 1.6,
+   "peakDb": -11,
+   "ffmpegPeak": -11,
+   "band1to4k": 3.7,
+   "mainMs": 2,
+   "runDiff": 0.0000053723633754998446
+  },
+  {
+   "name": "death",
+   "group": "stinger",
+   "critical": false,
+   "dur": 2.8,
+   "peakDb": -10,
+   "ffmpegPeak": -10,
+   "band1to4k": 1.7,
+   "mainMs": 1.9,
+   "runDiff": 0.00002326071262359619
+  },
+  {
+   "name": "victory",
+   "group": "stinger",
+   "critical": false,
+   "dur": 2.8,
+   "peakDb": -10,
+   "ffmpegPeak": -10,
+   "band1to4k": 16.6,
+   "mainMs": 1.8,
+   "runDiff": 0.0000196993350982666
+  },
+  {
+   "name": "ambush",
+   "group": "stinger",
+   "critical": false,
+   "dur": 2,
+   "peakDb": -11,
+   "ffmpegPeak": -11,
+   "band1to4k": 8.4,
+   "mainMs": 4.2,
+   "runDiff": 0.000004820525646209717
+  }
+ ],
+ "sr": 44100,
+ "renderMs": [
+  211.9,
+  252.8
+ ],
+ "maxSliceMs": [
+  8.8,
+  10.5
+ ],
+ "bedLufsPage": -24,
+ "bedFfmpeg": "I: -24.1 LUFS Peak: -14.1 dBFS",
+ "status": "slash: slash swing: rising band-passed air whoosh + thin saw glide",
+ "statusAfter": "Playing all 29 sounds in order (warns run straight into their strikes).",
+ "bedBtn": "Music bed: on (-24.0 LUFS)",
+ "frameStatus": "hurt: heart lost: D6+Eb6 sour saw stab over D5+Eb5 body, drooping + low thump + 2 kHz crack",
+ "minBtnH": 48,
+ "noteLog": "deflect: D6=1174.66 D7=2349.32\nhurt: D6=1174.66 Eb6=1244.51 D5=587.33 Eb5=622.25\ncursedHit: D5=587.33 Ab5=830.61\ndash: A5=880.00\nspikeWarn: A6=1760.00\nspikeStrike: E7=2637.02 F7=2793.83\nlaserBurn: A6=1760.00 A3=220.00\nteslaArc: G2=98.00\nholyWarn: D4=293.66 F#4=369.99 A4=440.00 D5=587.33\nholyDash: D4=293.66 D6=1174.66 A6=1760.00\ndoorOpen: D5=587.33 F5=698.46 A5=880.00\ndoorShut: Eb5=622.25\norb: D6=1174.66 F6=1396.91 A6=1760.00\nuiMove: D6=1174.66 D5=587.33\nuiConfirm: D5=587.33 A5=880.00\nuiBack: A5=880.00 D5=587.33\ninvalid: Bb2=116.54 B2=123.47 A2=110.00\nlockArm: D3=146.83 A3=220.00 D4=293.66 Ab4=415.30 D5=587.33\ndeath: D4=293.66 D3=146.83 F3=174.61 A3=220.00 A5=880.00\nvictory: D4=293.66 F#4=369.99 A4=440.00 D5=587.33 D3=146.83 D6=1174.66",
+ "noteConsole": 2,
+ "fails": []
+}

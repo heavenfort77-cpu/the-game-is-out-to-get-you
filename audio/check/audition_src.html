@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SFX audition: The Game Is Out To Get You</title>
+<style>
+  :root { --bg: #120a10; --panel: #1e1119; --crimson: #b3123a; --crimson2: #6e0b25; --gold: #d4a640; --text: #f1e6d2; --dim: #a8957c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 Georgia, 'Times New Roman', serif; }
+  header { position: sticky; top: 0; z-index: 2; background: linear-gradient(#1b0d15, #120a10); border-bottom: 2px solid var(--crimson2); padding: 10px 14px; }
+  h1 { margin: 0 0 6px; font-size: 20px; color: var(--gold); letter-spacing: 0.5px; }
+  h2 { margin: 18px 0 8px; font-size: 18px; color: var(--gold); border-bottom: 1px solid var(--crimson2); padding-bottom: 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .status { font-size: 14px; color: var(--dim); min-height: 20px; margin-top: 6px; }
+  main { padding: 4px 14px 40px; max-width: 1100px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  button { min-height: 56px; min-width: 44px; padding: 8px 10px; border-radius: 8px; border: 2px solid var(--crimson); background: var(--panel); color: var(--text); font: 17px Georgia, serif; text-align: left; cursor: pointer; touch-action: manipulation; }
+  button:active, button.on { background: var(--crimson2); border-color: var(--gold); }
+  button .sub { display: block; font-size: 13px; color: var(--dim); margin-top: 2px; }
+  button.pair { border-color: var(--gold); }
+  .ctl { min-height: 48px; }
+  label { font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  input[type=range] { width: 180px; height: 44px; accent-color: var(--crimson); }
+  .note { font-size: 13px; color: var(--dim); margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SFX audition &middot; The Game Is Out To Get You</h1>
+  <div class="row">
+    <button id="bed" class="ctl">Music bed: off</button>
+    <button id="all" class="ctl">Play all in order</button>
+    <label>SFX master <input id="vol" type="range" min="-24" max="6" step="1" value="0"> <span id="volv">0 dB</span></label>
+  </div>
+  <div id="status" class="status">Tap any button to start audio (sounds render once on the first tap).</div>
+</header>
+<main id="main"></main>
+<script>
+/*@@SFX@@*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var GROUP_TITLES = { combat: 'Combat', tells: 'Tells (warn leads, strike lands at the hazard)', world: 'World', ui: 'Build and UI', stinger: 'Stingers' };
+  var PAIRS = [['spikeWarn', 'spikeStrike', 'Spike: warn then strike'], ['laserWarn', 'laserBurn', 'Laser: warn then burn'],
+               ['teslaCharge', 'teslaArc', 'Tesla: charge then arc'], ['holyWarn', 'holyDash', 'Holy Dash: tell then dash']];
+  // Music bed level, LUFS (the game's two tracks sit at about -24)
+  var BED_LUFS = -24;
+  var ctx = null, master = null, bedGain = null, bedSrc = null, bedOn = false, starting = null;
+  var statusEl = document.getElementById('status');
+  var volDb = 0;
+  function say(s) { statusEl.textContent = s; }
+  window.addEventListener('error', function (e) { say('Error: ' + e.message); });
+  window.addEventListener('unhandledrejection', function (e) { say('Error: ' + (e.reason && e.reason.message || e.reason)); });
+
+  // ---- page layout from SFX.info-like defs (names known before init) ----
+  var main = document.getElementById('main');
+  var sections = {};
+  var DESC = {};
+  function groupOf(name) {
+    var g = { slash: 'combat', hit: 'combat', minionDie: 'combat', deflect: 'combat', hurt: 'combat', cursedHit: 'combat', dash: 'combat',
+      doorOpen: 'world', doorShut: 'world', orb: 'world', fireTick: 'world',
+      uiMove: 'ui', uiConfirm: 'ui', uiBack: 'ui', place: 'ui', turn: 'ui', invalid: 'ui', lockArm: 'ui',
+      death: 'stinger', victory: 'stinger', ambush: 'stinger' }[name];
+    return g || 'tells';
+  }
+  ['combat', 'tells', 'world', 'ui', 'stinger'].forEach(function (g) {
+    var h = document.createElement('h2'); h.textContent = GROUP_TITLES[g]; main.appendChild(h);
+    var grid = document.createElement('div'); grid.className = 'grid'; main.appendChild(grid);
+    sections[g] = grid;
+  });
+  PAIRS.forEach(function (p) {
+    var b = document.createElement('button'); b.className = 'pair';
+    b.innerHTML = p[2] + '<span class="sub">real tell length</span>';
+    b.addEventListener('click', function () { withAudio(function () {
+      var t = ctx.currentTime + 0.05;
+      SFX.play(SFX.id(p[0]), t); SFX.play(SFX.id(p[1]), t + SFX.lead(p[0]));
+      say(p[2] + ' (strike at +' + SFX.lead(p[0]).toFixed(2) + ' s)');
+    }); });
+    sections.tells.appendChild(b);
+  });
+  var subs = {};
+  SFX.list.forEach(function (name) {
+    var b = document.createElement('button');
+    b.setAttribute('data-sfx', name);
+    b.innerHTML = name + '<span class="sub">tap to play</span>';
+    subs[name] = b.querySelector('.sub');
+    b.addEventListener('click', function () { withAudio(function () {
+      SFX.play(SFX.id(name));
+      say(name + ': ' + (DESC[name] || ''));
+    }); });
+    sections[groupOf(name)].appendChild(b);
+  });
+
+  // ---- audio start on first tap ----
+  function withAudio(fn) {
+    if (SFX.ready) { if (ctx.state !== 'running') ctx.resume(); fn(); return; }
+    if (!starting) starting = start();
+    starting.then(fn, function (e) { starting = null; say('Audio did not start: ' + (e && e.message || e) + '. Tap again.'); });
+  }
+  function start() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    try { if ('audioSession' in navigator) navigator.audioSession.type = 'playback'; } catch (e) {}
+    ctx = new AC();
+    var r = ctx.resume();
+    master = ctx.createGain(); master.gain.value = 1; master.connect(ctx.destination);
+    say('Rendering sounds...');
+    return Promise.resolve(r).then(function () {
+      return SFX.init(ctx, master, { onProgress: function (i, n, name) { say('Rendering ' + i + ' / ' + n + ' (' + name + ')'); } });
+    }).then(function (res) {
+      SFX.setVolume(Math.pow(10, volDb / 20));
+      SFX.info.forEach(function (inf) {
+        DESC[inf.name] = inf.desc;
+        subs[inf.name].textContent = inf.dur.toFixed(2) + ' s, peak ' + inf.peakDb + ' dBFS';
+      });
+      return makeBed().then(function () {
+        say('Ready: ' + res.count + ' sounds rendered in ' + res.ms.toFixed(0) + ' ms (longest main-thread slice ' + res.maxSliceMs.toFixed(1) + ' ms).');
+      });
+    });
+  }
+
+  // ---- music bed: 8 s seamless loop (all frequencies are multiples of 1/8 Hz), scaled to BED_LUFS ----
+  function makeBed() {
+    var sr = ctx.sampleRate, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    var o = new OAC(1, Math.round(16 * sr), sr);
+    var lp = o.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 0.9; lp.connect(o.destination);
+    var lfo = o.createOscillator(), lg = o.createGain(); lfo.frequency.value = 0.125; lg.gain.value = 220; lfo.connect(lg); lg.connect(lp.frequency); lfo.start(0);
+    [[73.375, 'sine', 0.5], [73.875, 'sine', 0.35], [146.75, 'triangle', 0.25], [174.625, 'sine', 0.08], [220, 'triangle', 0.12], [293.5, 'sine', 0.05], [73.375, 'sawtooth', 0.1]].forEach(function (v) {
+      var os = o.createOscillator(), g = o.createGain(); os.type = v[1]; os.frequency.value = v[0]; g.gain.value = v[2];
+      os.connect(g); g.connect(lp); os.start(0);
+    });
+    return renderOff(o).then(function (full) {
+      var n = Math.round(8 * sr), src = full.getChannelData(0);
+      var bed = ctx.createBuffer(1, n, sr), x = bed.getChannelData(0);
+      for (var i = 0; i < n; i++) x[i] = src[n + i];
+      var l0 = lufs(x, sr), k = Math.pow(10, (BED_LUFS - l0) / 20);
+      for (i = 0; i < n; i++) x[i] *= k;
+      window.__bed = { buffer: bed, lufsBefore: l0, lufs: lufs(x, sr) };
+      bedGain = ctx.createGain(); bedGain.gain.value = 0; bedGain.connect(master);
+    });
+  }
+  function renderOff(o) {
+    return new Promise(function (res, rej) { o.oncomplete = function (e) { res(e.renderedBuffer); }; var p = o.startRendering(); if (p && p.then) p.then(res, rej); });
+  }
+  function lufs(x, fs) {
+    var f0 = 1681.974450955533, G = 3.999843853973347, Q = 0.7071752369554196;
+    var K = Math.tan(Math.PI * f0 / fs), Vh = Math.pow(10, G / 20), Vb = Math.pow(Vh, 0.4996667741545416);
+    var a0 = 1 + K / Q + K * K;
+    var b0 = (Vh + Vb * K / Q + K * K) / a0, b1 = 2 * (K * K - Vh) / a0, b2 = (Vh - Vb * K / Q + K * K) / a0;
+    var a1 = 2 * (K * K - 1) / a0, a2 = (1 - K / Q + K * K) / a0;
+    f0 = 38.13547087602444; Q = 0.5003270373238773; K = Math.tan(Math.PI * f0 / fs);
+    var c0 = 1 + K / Q + K * K, h1 = 2 * (K * K - 1) / c0, h2 = (1 - K / Q + K * K) / c0;
+    var s = 0, x1 = 0, x2 = 0, y1 = 0, y2 = 0, z1 = 0, z2 = 0, cnt = 0;
+    // run the loop twice so filter state settles, measure the second pass
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 0; i < x.length; i++) {
+        var y = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+        x2 = x1; x1 = x[i];
+        var z = y - 2 * y1 + y2 - h1 * z1 - h2 * z2;
+        y2 = y1; y1 = y; z2 = z1; z1 = z;
+        if (pass === 1) { s += z * z; cnt++; }
+      }
+    }
+    return -0.691 + 10 * Math.log10(s / cnt);
+  }
+
+  // ---- controls ----
+  var bedBtn = document.getElementById('bed');
+  bedBtn.addEventListener('click', function () { withAudio(function () {
+    bedOn = !bedOn;
+    if (bedOn) {
+      bedSrc = ctx.createBufferSource(); bedSrc.buffer = window.__bed.buffer; bedSrc.loop = true; bedSrc.connect(bedGain); bedSrc.start();
+      bedGain.gain.setTargetAtTime(1, ctx.currentTime, 0.3);
+    } else {
+      bedGain.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+      var s = bedSrc; s.stop(ctx.currentTime + 1);
+    }
+    bedBtn.textContent = 'Music bed: ' + (bedOn ? 'on (' + window.__bed.lufs.toFixed(1) + ' LUFS)' : 'off');
+    bedBtn.classList.toggle('on', bedOn);
+  }); });
+  var vol = document.getElementById('vol'), volv = document.getElementById('volv');
+  vol.addEventListener('input', function () {
+    volDb = +vol.value; volv.textContent = (volDb > 0 ? '+' : '') + volDb + ' dB';
+    if (SFX.ready) SFX.setVolume(Math.pow(10, volDb / 20));
+  });
+  document.getElementById('all').addEventListener('click', function () { withAudio(function () {
+    var t = ctx.currentTime + 0.1;
+    SFX.info.forEach(function (inf) {
+      SFX.play(SFX.id(inf.name), t);
+      t += (inf.lead ? inf.lead : inf.dur) + (inf.lead ? 0 : 0.35);
+    });
+    say('Playing all ' + SFX.list.length + ' sounds in order (warns run straight into their strikes).');
+  }); });
+  document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
+})();
+</script>
+</body>
+</html>
