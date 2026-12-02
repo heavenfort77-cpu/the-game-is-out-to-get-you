@@ -17,6 +17,8 @@ const CB = `(function () { var N = 4096, R = window.__cb = { i: 0, ms: new Float
 })();`;
 // a reference page with the game's backing store (k=2: 832 x 416), drawn every frame, CSS-scaled to the window like the game
 const REF2 = '<!doctype html><canvas id=c width=832 height=416 style="width:100vw;height:50vw;image-rendering:pixelated"></canvas><script>var g=c.getContext("2d"),i=0;function f(){requestAnimationFrame(f);g.fillStyle=i++%2?"#111":"#222";g.fillRect(0,0,832,416);}requestAnimationFrame(f);</script>';
+// control: a page that only asks for frames and draws nothing (how Chrome paces rAF when nothing changes)
+const REF0 = '<!doctype html><canvas width=832 height=416 style="width:100vw;height:50vw"></canvas><script>function f(){requestAnimationFrame(f);}requestAnimationFrame(f);</script>';
 const REF = '<!doctype html><canvas id=c width=416 height=208 style="width:100vw;height:100vh;image-rendering:pixelated"></canvas><script>var g=c.getContext("2d"),i=0;function f(){requestAnimationFrame(f);g.fillStyle=i++%2?"#111":"#222";g.fillRect(0,0,416,208);}requestAnimationFrame(f);</script>';
 
 function serve() {
@@ -24,6 +26,7 @@ function serve() {
     const s = http.createServer((q, r) => {
       const u = decodeURIComponent(q.url.split('?')[0]);
       if (u === '/ref.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(REF); return; }
+      if (u === '/ref0.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(REF0); return; }
       if (u === '/ref2.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(REF2); return; }
       const f = path.join(DIR, u === '/' ? 'index.html' : u);
       if (!f.startsWith(DIR) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
@@ -68,6 +71,8 @@ const MEASURE_FN = (ms) => new Promise((res) => {
     results.runs.push({ dev, scene: 'reference', gpu, ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
     await pg.goto(base + 'ref2.html'); await pg.waitForTimeout(SETTLE);
     results.runs.push({ dev, scene: 'reference at the game backing size', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
+    await pg.goto(base + 'ref0.html'); await pg.waitForTimeout(SETTLE);
+    results.runs.push({ dev, scene: 'control: rAF only, nothing drawn', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
     await ctx.addInitScript({ content: CB });
     // the game: cap locked at 60 for the raw numbers
     await ctx.addInitScript({ content: CAP(60) });
@@ -89,6 +94,11 @@ const MEASURE_FN = (ms) => new Promise((res) => {
     await pg.evaluate(() => { window.__game.core.player.hp = 99; });
     await pg.waitForTimeout(SETTLE);
     results.runs.push({ dev, scene: 'plain chamber', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
+    // control ladder in the same chamber: the game's logic unchanged, its canvas drawing switched off (drawImage, fillRect, putImageData no-ops)
+    await pg.evaluate(() => { const P = CanvasRenderingContext2D.prototype; window.__keep = [P.drawImage, P.fillRect, P.putImageData]; P.drawImage = P.fillRect = P.putImageData = function () {}; });
+    await pg.waitForTimeout(2000);
+    results.runs.push({ dev, scene: 'control: plain chamber, drawing off', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
+    await pg.evaluate(() => { const P = CanvasRenderingContext2D.prototype, k = window.__keep; P.drawImage = k[0]; P.fillRect = k[1]; P.putImageData = k[2]; });
     // heaviest: throne fight, lantern-only dungeon (8 lanterns pop up), 3 rings (same setup as tests/browser.js)
     await pg.evaluate(() => {
       const core = window.__game.core;
