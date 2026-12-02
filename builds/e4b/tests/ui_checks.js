@@ -66,7 +66,9 @@ module.exports = async function uiChecks(o) {
       core.hover(ui.grid.ox + (spot[0] + 0.5) * 14, ui.grid.oy + (spot[1] + 0.5) * 14);
       return spot;
     }, type);
-    await a.evaluate(() => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res))));
+    // E4c0b: the build screen refresh now runs in slices over up to UI.HOLD_MAX + 1 frames: wait (at most 20 frames) until the preview
+    // shows this tool on the hovered tile, then compare as before
+    await a.evaluate(([s, type]) => new Promise((res) => { let n = 0; const f = () => { const p = window.__game.ui().preview; if ((p.type === type && p.c === s[0] && p.r === s[1]) || ++n >= 20) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }), [r, type]);
     const pv = await a.evaluate(() => window.__game.ui().preview);
     const lay = await a.evaluate(() => { const L = window.__game.core.layouts[1]; return { shape: L.shape, np: L.np, pieces: L.pieces.slice(0, L.np).map(p => [p.type, p.c, p.r, p.dir]), pillars: L.pillars.slice(0, L.npl).map(p => [p.c, p.r]) }; });
     const placed = await a.evaluate(([type, c, r]) => {

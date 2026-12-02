@@ -375,6 +375,10 @@ const CONFIG = {
   BUILD_Y: 27,
   // Climb: pieces pop up at least this many tiles (Manhattan) from where you placed them (owner decision 2026-12-01 21:29)
   MOVE_MIN: 3,
+  // E4c0b JIT warm-up (throwaway game on spare title / card frames): logic steps of play per warm-up play step
+  WARM_PLAY_STEPS: 4,
+  // E4c0b JIT warm-up: play steps after each warm-up chamber setup
+  WARM_PLAY_SLICES: 2,
   // Test on Hero: test run length (the dummy patrols the route back and forth), seconds
   TEST_TIME: 10,
   // Monsters re-plan their chase path this often, seconds
@@ -542,7 +546,17 @@ const CONFIG = {
     // else the screen holds one vsync and it runs first thing on the next (logic and layer work never pile into one frame), ms
     SLICE_START_MS: 1,
     // E4c0 slices: after a refresh, the draw also waits for the next vsync when the frame has used more than this, ms
-    SLICE_MS: 3
+    // (E4c0b: counting the expected draw time, so a refresh plus its draw stays under it)
+    SLICE_MS: 3,
+    // E4c0b: most frames in a row that may hold the screen for layer refresh slices (then the rest runs at once; was 2: the build
+    // screen is now 3 slices plus its preview), frames
+    HOLD_MAX: 3,
+    // E4c0b: the JIT warm-up runs a step in browser idle time only while at least this much of the idle period is left, ms
+    WARM_IDLE_MS: 8,
+    // E4c0b: expected draw time after a layer refresh before any was measured, ms
+    DRAW_EST_MS: 2.5,
+    // E4c0b: the expected draw time falls by this factor per measured draw after a refresh (it rises at once to a slower draw)
+    DRAW_EST_DECAY: 0.9
   },
   // Feature switches (owner decision 2026-12-01: off until the loop is approved)
   // ui: E4b build screen, climb HUD, touch controls and effects (E3 design); off = the E4a drawing line for line (brief E4b 2026-12-02, default on)
@@ -1295,6 +1309,8 @@ function createGame(cfg, text, seed) {
     return L.route[p.r * COLS + p.c] === 1;
   }
   // the Hero moves every piece to a new legal spot, preferring your path; pillars and shape stay
+  // E4c0b: each try runs in relocTry (one trialEval; a failed try is undone from relRoute / relOk) instead of two full evalLayout runs
+  // (same layout, same state; proof: /tmp/e4c0b/eq.js, every state after every room setup identical to the old code)
   function relocate(src, dst) {
     dst.shape = src.shape; dst.npl = src.npl; dst.np = 0;
     for (let i = 0; i < src.npl; i++) { dst.pillars[i].c = src.pillars[i].c; dst.pillars[i].r = src.pillars[i].r; }
@@ -1302,21 +1318,55 @@ function createGame(cfg, text, seed) {
     const N = COLS * ROWS;
     for (let i = 0; i < src.np; i++) {
       const sp = src.pieces[i];
+      // E4c0b: a solid piece that is not DIRECTED is never on the route, so its pass 0 tries all fail and are undone; pass 1 visits the
+      // same spots (every tile, step 7 of 312) and overwrites the spare slot, so pass 0 is skipped after its draw
+      const skip0 = SOLIDP[sp.type] === 1 && !DIRECTED[sp.type];
       let placed = false;
       for (let pass = 0; pass < 2 && !placed; pass++) {
         const start = (rnd() * N) | 0;
+        if (pass === 0 && skip0) continue;
         for (let n = 0; n < N && !placed; n++) {
           const idx = (start + n * 7) % N, c = idx % COLS, r = (idx / COLS) | 0;
           if (Math.abs(c - sp.c) + Math.abs(r - sp.r) < cfg.MOVE_MIN || !fits(dst, sp.type, c, r)) continue;
-          const p = addPiece(dst, sp.type, c, r, sp.dir, sp.hero);
-          if (DIRECTED[sp.type]) aimTurret(dst, p); else evalLayout(dst);
-          if (layoutOk(dst) && (pass === 1 || onRoute(dst, p))) placed = true;
-          else { dst.np--; evalLayout(dst); }
+          placed = relocTry(dst, sp, c, r, pass);
         }
       }
     }
     evalLayout(dst);
     G.stats.moved += dst.np;
+  }
+  const relRoute = new Uint8Array(COLS * ROWS), relOk = new Uint8Array(cfg.MAX_PIECES);
+  // one try of relocate: sp's copy at (c, r); true = it stays, false = undone (the other pieces, route and solid grid as before the try)
+  function relocTry(dst, sp, c, r, pass) {
+    const pathOk = dst.pathOk, k = r * COLS + c, solid = SOLIDP[sp.type] === 1, rerouted = solid && dst.route[k] === 1;
+    if (solid) { for (let j = 0; j < dst.np; j++) relOk[j] = dst.pieces[j].ok ? 1 : 0; if (rerouted) relRoute.set(dst.route); }
+    const p = addPiece(dst, sp.type, c, r, sp.dir, sp.hero);
+    trialEval(dst, p, k, solid, rerouted);
+    if (layoutOk(dst) && (pass === 1 || onRoute(dst, p))) return true;
+    dst.np--;
+    if (!solid) return false;
+    scratch[k] = 0; dst.pathOk = pathOk;
+    if (rerouted) dst.route.set(relRoute);
+    for (let j = 0; j < dst.np; j++) dst.pieces[j].ok = relOk[j] === 1;
+    return false;
+  }
+  // E4c0b: the state addPiece(L, p) followed by aimTurret (DIRECTED) or evalLayout leaves, for L evaluated without p and scratch =
+  // its solid grid without p (relocate keeps both true). The gates never change (shape and pillars stay). A non-solid p leaves the solid
+  // grid, the route and the other pieces as they were. A solid p off the route leaves the route as it was (blocking a tile off the BFS
+  // path leaves that path and its discovery order), so only the threat checks are redone; a solid p on the route redoes the route search.
+  // A turret's facing changes only its own threat, so the facings are tried on one solid grid and route.
+  // The other pieces are checked only when p itself passes (a failed p fails the try, which is undone): after a solid p, all of them when
+  // the route moved, else only the DIRECTED ones (the only threats that stop at solid tiles).
+  function trialEval(L, p, k, solid, rerouted) {
+    if (solid) { scratch[k] = 1; if (rerouted) L.pathOk = findRoute(L.route); }
+    if (DIRECTED[p.type]) {
+      const start = p.r < ROWS / 2 ? 1 : 3;
+      let j = 0;
+      for (; j < 4; j++) { p.dir = (start + j) % 4; p.ok = L.pathOk && threatensRouteOrGate(p, L); if (p.ok) break; }
+      if (j === 4) { p.dir = start; p.ok = L.pathOk && threatensRouteOrGate(p, L); }
+    } else p.ok = L.pathOk && threatensRouteOrGate(p, L);
+    if (!solid || !p.ok) return;
+    for (let i = 0; i < L.np - 1; i++) { const q = L.pieces[i]; if (rerouted || DIRECTED[q.type]) q.ok = L.pathOk && threatensRouteOrGate(q, L); }
   }
   function applyLayout(L) {
     const sm = shapeMask[L.shape];
@@ -1516,9 +1566,15 @@ function createGame(cfg, text, seed) {
     for (let i = 0; i < 3; i++) { x -= styleW[i]; if (x < 0) return STYLES[i]; }
     return STYLES[2];
   }
-  const gateRun = new Int16Array(3), gateBest = new Int16Array(3), gateSeen = new Uint8Array(COLS * ROWS);
-  // entry still reaches the exit with gateRun[0..len) blocked? (scratch = walls)
-  function passWithout(len) {
+  const gateRun = new Int16Array(3), gateBest = new Int16Array(3), gateSeen = new Uint8Array(COLS * ROWS), gateRoute = new Uint8Array(COLS * ROWS);
+  // entry still reaches the exit with gateRun[0..len) blocked? (scratch = walls; route = a found entry-exit route on this scratch)
+  // E4c0b: a run off that route leaves the route open, so the answer is yes without a search (same answer as the search); null = search
+  function passWithout(len, route) {
+    if (route) {
+      let off = true;
+      for (let i = 0; i < len; i++) if (route[gateRun[i]]) off = false;
+      if (off) return true;
+    }
     for (let i = 0; i < len; i++) scratch[gateRun[i]] = 1;
     gateSeen.fill(0);
     let head = 0, tail = 0, ok = false;
@@ -1550,6 +1606,8 @@ function createGame(cfg, text, seed) {
     for (let i = 0; i < sm.length; i++) if (sm[i]) scratch[i] = 1;
     for (let i = 0; i < L.npl; i++) scratch[L.pillars[i].r * COLS + L.pillars[i].c] = 1;
     out.fill(0);
+    // E4c0b: the route the runs are checked against (none found: every run is searched, as before)
+    const route = findRoute(gateRoute) ? gateRoute : null;
     for (let o = 0; o < 2; o++) {
       const dc = o === 0 ? 1 : 0, dr = 1 - dc;
       for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) {
@@ -1559,7 +1617,7 @@ function createGame(cfg, text, seed) {
           if (len >= 3 || !inBuild(cc, rr)) { ok = false; break; }
           gateRun[len++] = rr * COLS + cc; cc += dc; rr += dr;
         }
-        if (!ok || !len || passWithout(len)) continue;
+        if (!ok || !len || passWithout(len, route)) continue;
         for (let i = 0; i < len; i++) out[gateRun[i]] = 1;
       }
     }
@@ -1579,7 +1637,7 @@ function createGame(cfg, text, seed) {
           if (len >= 3 || !inBuild(cc, rr) || enemyOn(rr * COLS + cc)) { ok = false; break; }
           gateRun[len++] = rr * COLS + cc; cc += dc; rr += dr;
         }
-        if (!ok || !len || passWithout(len)) continue;
+        if (!ok || !len || passWithout(len, climbRoute)) continue;
         let d = 1e9;
         for (let i = 0; i < len; i++) { const k = gateRun[i], dd = Math.abs(k % COLS - mc) + Math.abs(((k / COLS) | 0) - mr); if (dd < d) d = dd; }
         if (d < bestD || (d === bestD && len < bestLen)) { bestD = d; bestLen = len; for (let i = 0; i < len; i++) gateBest[i] = gateRun[i]; }
@@ -1698,6 +1756,51 @@ function createGame(cfg, text, seed) {
     const h = hero;
     h.on = true; h.phase = phase; h.x = h.px = 20 * T; h.y = h.py = 6 * T; h.st = 0; h.tm = 0; h.gap = 1.4; h.flash = 0; h.hitId = -1;
     h.maxhp = (phase === 1 ? cfg.HERO_HP_P1 : cfg.HERO_HP_P2) * (cfg.FEATURES.rangers ? cfg.RANGER_HERO_HP[ranger.i] : 1); h.hp = h.maxhp; h.ringT = 1.0; h.rings = 0; h.chain = 0;
+  }
+
+  // ---------- E4c0b: JIT warm-up for a throwaway instance ----------
+  // The shell makes a second game before its own and plays it here on spare title / card frames: V8 shares compiled code and type
+  // feedback between instances of createGame, so the real game's first build screen and rooms run warm code. Step i does one small part
+  // (each part alone first, then whole: shapes, build, pieces, lock, the room setup parts, every chamber of a climb with some play);
+  // false = no step i. Never call it on the real game: it plays this instance's own state.
+  const WARM_SPOTS = [[6, 3], [10, 8], [15, 2], [19, 7]], WARM_COUNTERS = ['ispike', 'prism', 'crusader', 'gust', 'flamejet', 'riptide', 'rod', 'vine', 'charm'];
+  function warmStep(i) {
+    if (i < SHAPES.length) { const L = layouts[0]; L.np = 0; L.npl = 0; L.shape = i; evalLayout(L); return true; }
+    i -= SHAPES.length;
+    if (i === 0) { G.cycle = 3; startBuild(); return true; }
+    i--;
+    if (i < G.nRooms) { warmPieces(i); return true; }
+    i -= G.nRooms;
+    if (i === 0) { lockBuild(); return true; }
+    if (i === 1) { relocate(layouts[0], climbL); applyLayout(climbL); return true; }
+    i -= 2;
+    if (i < WARM_COUNTERS.length) { applyCounter(WARM_COUNTERS[i], climbL); return true; }
+    i -= WARM_COUNTERS.length;
+    if (i === 0) { mapScratch(); findRoute(climbRoute); placeWall(); return true; }
+    if (i === 1) { spawnSide(STYLES[1], 0, 1, false); spawnSide(STYLES[2], 0, 1, true); spawnSide('imp', 0, 1, false); return true; }
+    if (i === 2) { placeSidekicks('plain'); placeImps('plain'); return true; }
+    if (i === 3) { computeDistField(); room.safeWindow = computeSafeWindow(); return true; }
+    if (i === 4) { placeBossPieces(); return true; }
+    if (i === 5) { clearPools(); applyTempo(chambers[G.chamberCount - 1]); room.doorOpen = doorOpenAt(0); startHero(2); return true; }
+    if (i === 6) { setupRoom(G.chamberCount - 1); return true; }
+    i -= 7;
+    // each chamber: its setup, then WARM_PLAY_SLICES steps of WARM_PLAY_STEPS logic steps of play
+    const per = 1 + cfg.WARM_PLAY_SLICES, ci = Math.floor(i / per);
+    if (ci >= G.chamberCount) return false;
+    if (i % per) { for (let n = 0; n < cfg.WARM_PLAY_STEPS; n++) update(cfg.STEP); return true; }
+    G.state = 'room'; G.paused = false; G.hearts = cfg.HEARTS;
+    if (ci === 0) startClimb(); else { G.ci = ci - 1; nextChamber(); }
+    return true;
+  }
+  // a few pieces of rotating types in build room ri (and a pillar in room 1), then red ones taken off until the room is legal
+  function warmPieces(ri) {
+    const L = layouts[ri], tl = TOOLS.length - 2;
+    for (let j = 0; j < WARM_SPOTS.length; j++) placeAt(ri, TOOLS[(ri * 2 + j) % tl], WARM_SPOTS[j][0], WARM_SPOTS[j][1]);
+    if (ri === 1) placeAt(ri, 'pillar', 12, 5);
+    for (let j = L.np - 1; j >= 0; j--) if (!L.pieces[j].ok) removePiece(L, j);
+    evalLayout(L);
+    while (L.np && !layoutOk(L)) { removePiece(L, L.np - 1); evalLayout(L); }
+    recalcCruelty();
   }
 
   // ---------- Test on Hero: a dummy walks the room exactly as built ----------
@@ -2329,7 +2432,7 @@ function createGame(cfg, text, seed) {
     TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY,
     startBuild, layoutBuild, scoreCycle, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
-    STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates
+    STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep
   };
 }
 /*CORE-END*/
@@ -2338,6 +2441,21 @@ function createGame(cfg, text, seed) {
   const cfg = CONFIG, W = cfg.W, H = cfg.H, T = cfg.TILE, OY = cfg.HUD, C = cfg.COL;
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d', { alpha: false });
+  // E4c0b: 1x1 scratch canvas for rasterNow
+  const rasterC = document.createElement('canvas');
+  rasterC.width = 1; rasterC.height = 1;
+  const rasterX = rasterC.getContext('2d');
+  // E4c0b: a throwaway game, played step by step (core.warmStep) on spare title / card frames so the real game's first build and rooms
+  // run warm code; made before the real one so V8 shares one feedback per function between the two from the start; dropped when done
+  let warmCore = createGame(JSON.parse(JSON.stringify(cfg)), TEXT, 1), warmI = 0, warmAsk = false;
+  const hasIdle = typeof window.requestIdleCallback === 'function';
+  function warmScreen() { return G.state === 'title' || G.state === 'card' || G.state === 'over'; }
+  function warmRun() { warmI = warmCore.warmStep(warmI) ? warmI + 1 : -1; if (warmI < 0) warmCore = null; }
+  // idle callback: warm-up steps while at least UI.WARM_IDLE_MS of the idle period is left and a title / card screen is up
+  function warmIdle(dl) {
+    warmAsk = false;
+    while (warmI >= 0 && warmScreen() && dl.timeRemaining() >= UI.WARM_IDLE_MS) warmRun();
+  }
   const core = createGame(cfg, TEXT, 0);
   const G = core.G, input = core.input, room = core.room, player = core.player, hero = core.hero;
   const F = core.F;
@@ -2381,7 +2499,11 @@ function createGame(cfg, text, seed) {
   // E4c0 cached main-canvas state (set only when it changes; reset where canvas.width resets the context)
   let lastFill = '', lastAlign = '';
   // E4c0 slices: this frame's start (performance.now) and how many frames in a row held the screen for a layer refresh
-  let frameT0 = 0, holdN = 0, refreshed = false;
+  // E4c0b: sceneNew = this frame's logic changed the scene (state or room.version: a build or room setup ran); drawEst = expected ms of a
+  // draw right after a layer refresh ([0] room and test, [1] other screens), the slowest recent one decaying by UI.DRAW_EST_DECAY
+  let frameT0 = 0, holdN = 0, refreshed = false, sceneNew = false;
+  const drawEst = new Float64Array(2);
+  drawEst[0] = drawEst[1] = cfg.UI.DRAW_EST_MS;
 
   // ---------- art (E4a): atlases load once at start, id tables built once; per frame only numeric indexes ----------
   // the index block below is generated by tools/bake_atlases.py --html (never edit it by hand)
@@ -2528,7 +2650,7 @@ function createGame(cfg, text, seed) {
   // at start (own cap, one retry per file, fallback = the E4a drawing for that load). Every picture with text is drawn into 1x
   // offscreen canvases only when its inputs change; per frame only cached canvases, atlas blits and numeric indexes ----------
   const UI = cfg.UI, UIX = ART_INDEX.ui;
-  const uiS = { on: false, state: 'off', want: 0, got: 0, failed: '', timer: 0, ver: -1, pVer: -1, pTool: -1, pRoom: -1, beat: 0, bar: false, mid: '' };
+  const uiS = { on: false, state: 'off', want: 0, got: 0, failed: '', timer: 0, ver: -1, bVer: -1, bPart: 3, pVer: -1, pTool: -1, pRoom: -1, beat: 0, bar: false, mid: '' };
   const uiImg = [];
   const uiRetry = new Uint8Array(4);
   // image slots in ART_INDEX.ui.files order
@@ -2862,11 +2984,18 @@ function createGame(cfg, text, seed) {
   }
   // the static build layer (port of build_ui.screen() minus the beat-animated parts), redrawn only when G.uiVersion changes
   // E4c0: panel and header redrawn on every change (slabs are cached blits); the grid layer only when its content key changes
-  function refreshBuildUi() {
-    uiS.ver = G.uiVersion;
+  // E4c0b: the build screen layer in three parts, each its own slice in uiRefresh (same drawing, same order): 0 = the grid layer when its
+  // key changed, 1 = background, room tabs, header, cruelty bar and the grid, 2 = the right panel; uiS.ver takes the uiVersion part 0
+  // started from once part 2 ran (a newer uiVersion before then starts again at part 0)
+  function refreshBuildUi(part) {
     const g = uiBx, ui = core.ui, L = core.layouts[G.buildRoom];
-    const gk = uiGridKey(L);
-    if (gk !== gridKey) { gridKey = gk; uiGridDraw(L); }
+    if (part === 0) {
+      uiS.bVer = G.uiVersion;
+      const gk = uiGridKey(L);
+      if (gk !== gridKey) { gridKey = gk; uiGridDraw(L); rasterNow(uiGrid); }
+      return;
+    }
+    if (part === 2) { uiPanel(g); uiS.ver = uiS.bVer; rasterNow(uiB); return; }
     uiR(g, 0, 0, W, H, UI.BG);
     for (let i = 0; i < G.nRooms; i++) {
       const b = ui.tabs[i], on = i === G.buildRoom, gem = core.layoutOk(core.layouts[i]) ? UI.GEM_OK : UI.GEM_BAD;
@@ -2878,8 +3007,9 @@ function createGame(cfg, text, seed) {
     const bw = UI.CRUEL_W, bx = W - 4 - bw, fill = Math.floor((bw - 2) * Math.min(1, G.budget > 0 ? G.cruelty / G.budget : 0));
     uiR(g, bx, 18, bw, 4, UI.OUTLINE); uiR(g, bx + 1, 19, bw - 2, 2, UI.CRUEL_TRACK); uiR(g, bx + 1, 19, fill, 2, UI.CRUEL_FILL); uiR(g, bx + 1, 19, fill, 1, UI.CRUEL_HI);
     g.drawImage(uiGrid, 0, 0);
-    uiPanel(g);
   }
+  // all three parts at once (title-time warm job)
+  function refreshBuildAll() { for (let p = 0; p < 3; p++) refreshBuildUi(p); uiS.bPart = 3; }
   // what the grid layer shows: the room, its shape, pieces (type, tile, facing, legal) and pillars (gates and route follow from these)
   function uiGridKey(L) {
     let k = G.buildRoom + '|' + L.shape + '|';
@@ -2937,7 +3067,7 @@ function createGame(cfg, text, seed) {
     if (i < core.TOOLS.length * 2) { const t = core.TOOLS[i >> 1]; atMini(t, uiCatOf(t), i & 1); return 1; }
     i -= core.TOOLS.length * 2;
     if (i === 0) { uiCatRects(); const L = core.layouts[G.buildRoom]; gridKey = uiGridKey(L); uiGridDraw(L); return 2; }
-    if (i === 1) { refreshBuildUi(); return 2; }
+    if (i === 1) { refreshBuildAll(); return 2; }
     if (i === 2) { refreshPreviewUi(); return 2; }
     if (i === 3) { if (roomVer !== room.version) buildRoomLayer(); refreshHud(); uiBan.getContext('2d').clearRect(0, 0, 1, 1); return 2; }
     return 0;
@@ -3376,7 +3506,11 @@ function createGame(cfg, text, seed) {
   function buildRoomLayer() {
     if (art.on) buildRoomLayerArt(); else buildRoomLayerBoxes();
     roomVer = room.version;
+    rasterNow(off);
   }
+  // E4c0b: Chrome records a canvas's drawing and rasters it when the canvas is first drawn elsewhere; drawing a just-rebuilt layer 1x1
+  // into a 1x1 scratch canvas rasters it now, inside its refresh slice, instead of inside the next frame's draw (no pixel changes)
+  function rasterNow(c) { rasterX.drawImage(c, 0, 0, 1, 1); }
   function buildRoomLayerBoxes() {
     const map = core.map;
     octx.fillStyle = C.floor; octx.fillRect(0, 0, off.width, off.height);
@@ -3477,7 +3611,7 @@ function createGame(cfg, text, seed) {
     hud.right = TEXT.cruelty + ' ' + G.cruelty;
     hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner ? TEXT.remix + ': ' + TEXT.names[G.banner] : '');
     if (G.state === 'test') { hud.mid = TEXT.testHud + ': ' + G.testHits; hud.left = TEXT.shapes[core.layouts[G.buildRoom].shape]; }
-    if (uiS.on) refreshHudUi();
+    if (uiS.on) { refreshHudUi(); rasterNow(uiH); }
   }
   function BR(x, y, w, h, col) { bctx.fillStyle = col; bctx.fillRect(x, y, w, h); }
   function BX(str, x, y, col, align) { bctx.fillStyle = col; bctx.textAlign = align; bctx.fillText(str, x, y); }
@@ -4077,7 +4211,7 @@ function createGame(cfg, text, seed) {
   // ---------- E4b UI per frame (numeric state, cached canvases, atlas blits) ----------
   // logic side, once per frame after the steps: cached layers refresh on change, effects sample game time
   // E4c0: also refreshes the room layer, HUD and card here (before the draw), each only while this frame is under UI.SLICE_MS; returns
-  // true when one has to wait, and the frame then holds the screen for one vsync (at most 2 in a row: then the work runs regardless)
+  // true when one has to wait, and the frame then holds the screen for one vsync (at most UI.HOLD_MAX in a row: then the work runs regardless)
   function uiSync(dt) {
     const s = G.state;
     if (s === 'title') uiPrep();
@@ -4097,14 +4231,24 @@ function createGame(cfg, text, seed) {
     if (!uiS.on) return false;
     if (s === 'build') {
       if (core.ui.cats[0].w !== UI.CAT_W[0]) uiCatRects();
-      if (uiS.ver !== G.uiVersion) { if (sliceOut()) return true; refreshBuildUi(); refreshed = true; }
+      // E4c0b: the build screen in its three parts, each its own slice (a done set or a newer uiVersion starts again at part 0)
+      if (uiS.ver !== G.uiVersion) {
+        if (uiS.bPart >= 3 || uiS.bVer !== G.uiVersion) uiS.bPart = 0;
+        while (uiS.bPart < 3) { if (sliceOut()) return true; refreshBuildUi(uiS.bPart++); refreshed = true; }
+      }
       if (uiPreviewStale()) { if (sliceOut()) return true; refreshPreviewUi(); refreshed = true; }
     } else if ((rotateNeeded || s === 'title' || s === 'card' || s === 'over') && cardStale()) { if (sliceOut()) return true; refreshCardUi(); refreshed = true; }
     return false;
   }
-  // a refresh may start (UI.SLICE_START_MS) / the draw may follow it (UI.SLICE_MS) only while the frame is under that; at most 2 holds in a row
-  function sliceOut() { return holdN < 2 && performance.now() - frameT0 > UI.SLICE_START_MS; }
-  function drawOut() { return holdN < 2 && performance.now() - frameT0 > UI.SLICE_MS; }
+  // a refresh may start (UI.SLICE_START_MS) / the draw may follow it (UI.SLICE_MS) only while the frame is under that; at most UI.HOLD_MAX holds in a row
+  // E4c0b: a frame whose logic set up a new scene never also refreshes its layers; the draw follows a refresh only while the frame plus
+  // the expected draw stays under UI.SLICE_MS
+  function sliceOut() { return holdN < UI.HOLD_MAX && (sceneNew || performance.now() - frameT0 > UI.SLICE_START_MS); }
+  function drawOut() { return holdN < UI.HOLD_MAX && performance.now() - frameT0 + drawEst[G.state === 'room' || G.state === 'test' ? 0 : 1] > UI.SLICE_MS; }
+  function drawAfter(ms) {
+    const i = G.state === 'room' || G.state === 'test' ? 0 : 1, d = drawEst[i] * UI.DRAW_EST_DECAY;
+    drawEst[i] = ms > d ? ms : d;
+  }
   function uiPreviewStale() { return uiS.pVer !== G.uiVersion || uiPv.c !== G.hc || uiPv.r !== G.hr || uiPv.ok !== G.ghostOk || uiS.pTool !== G.tool || uiS.pRoom !== G.buildRoom; }
   // E3 category tab widths (the three still span 314..411 like the old 32 px tabs; core placement and hit tests are unchanged)
   function uiCatRects() {
@@ -4287,15 +4431,25 @@ function createGame(cfg, text, seed) {
       readMove();
       acc += dt * timeScale;
       let steps = 0;
+      const s0 = G.state, v0 = room.version;
       while (acc >= cfg.STEP && steps < 600) { core.update(cfg.STEP); acc -= cfg.STEP; steps++; }
       if (steps >= 600) acc = 0;
-      const hold = uiSync(dt);
+      sceneNew = G.state !== s0 || room.version !== v0;
+      const hold = uiSync(dt), after = refreshed || holdN > 0;
       holdN = hold ? holdN + 1 : 0;
       capS.prevDrew = false;
       if (!hold && wantDraw() && capAllows()) {
         rkv.set(rkn); dirty = false;
+        const d0 = performance.now();
         render(acc / cfg.STEP);
+        if (after) drawAfter(performance.now() - d0);
         capS.prevDrew = true; capS.work = performance.now() - t0;
+      }
+      // E4c0b: the throwaway game's warm-up runs on title / card screens: in idle time between frames where the browser has it, else one
+      // step on a frame that drew nothing and is under UI.SLICE_START_MS
+      if (warmI >= 0 && warmScreen()) {
+        if (hasIdle) { if (!warmAsk) { warmAsk = true; window.requestIdleCallback(warmIdle); } }
+        else if (!capS.prevDrew && performance.now() - t0 < UI.SLICE_START_MS) warmRun();
       }
     } catch (err) {
       fatal = err; dirty = true;
@@ -4320,6 +4474,9 @@ function createGame(cfg, text, seed) {
     warm: function () { return warmLog.slice(); },
     cardFit: function (lines, next, state) { return uiS.on ? cardFit(lines, next, state || 'card') : null; },
     k: function () { return k; },
+    // E4c0b read-only: the next JIT warm-up step of the throwaway game (-1 = done); the expected draw time after a refresh (0 room, 1 other)
+    coreWarm: function () { return warmI; },
+    drawEst: function (i) { return drawEst[i]; },
     // E4c0 read-only: the cached layers as PNG data URLs (both composed build phases, HUD, card, room layer) for the stale-cache check
     layers: function () { const o = { room: off.toDataURL() }; if (uiS.on) { o.build0 = uiF[0].toDataURL(); o.build1 = uiF[1].toDataURL(); o.hud = uiH.toDataURL(); o.card = uiCard.toDataURL(); } return o; }
   };

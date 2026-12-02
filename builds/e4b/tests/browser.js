@@ -213,6 +213,10 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
 
   await artChecks(browser, errors, page);
   await uiChecks({ browser, errors, page, check, GAME, pixelDiff });
+  // E4c0b item 7 gate (tests/e4c0b_checks.js): a frame-time measurement, so it runs last, with this suite's browser and its open pages
+  // closed first (control /tmp/e4c0b/crowd.js: 7 other live game pages on this 2-core runner push entries to 4.2-5.5 ms, none 2.7 ms)
+  await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]);
+  await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));
   let pass = 0;
