@@ -10,6 +10,13 @@ const TYPES = { '.html': 'text/html', '.png': 'image/png', '.json': 'application
 // settle and measured time per window, ms
 const SETTLE = 6000, MEASURE = 20000;
 const CAP = (v) => `(function () { var t = setInterval(function () { if (window.__game && window.__game.setFrameCap) { window.__game.setFrameCap(${JSON.stringify(v)}); clearInterval(t); } }, 0); })();`;
+// the game's frame callback time and long tasks (profile first: main thread or GPU/compositor)
+const CB = `(function () { var N = 4096, R = window.__cb = { i: 0, ms: new Float64Array(N), lt: 0 }; var o = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = function (cb) { if (cb.name !== 'frame') return o(cb); return o(function (ts) { var t0 = performance.now(); cb(ts); R.ms[R.i++ & (N - 1)] = performance.now() - t0; }); };
+  try { new PerformanceObserver(function (l) { R.lt += l.getEntries().length; }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+})();`;
+// a reference page with the game's backing store (k=2: 832 x 416), drawn every frame, CSS-scaled to the window like the game
+const REF2 = '<!doctype html><canvas id=c width=832 height=416 style="width:100vw;height:50vw;image-rendering:pixelated"></canvas><script>var g=c.getContext("2d"),i=0;function f(){requestAnimationFrame(f);g.fillStyle=i++%2?"#111":"#222";g.fillRect(0,0,832,416);}requestAnimationFrame(f);</script>';
 const REF = '<!doctype html><canvas id=c width=416 height=208 style="width:100vw;height:100vh;image-rendering:pixelated"></canvas><script>var g=c.getContext("2d"),i=0;function f(){requestAnimationFrame(f);g.fillStyle=i++%2?"#111":"#222";g.fillRect(0,0,416,208);}requestAnimationFrame(f);</script>';
 
 function serve() {
@@ -17,6 +24,7 @@ function serve() {
     const s = http.createServer((q, r) => {
       const u = decodeURIComponent(q.url.split('?')[0]);
       if (u === '/ref.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(REF); return; }
+      if (u === '/ref2.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(REF2); return; }
       const f = path.join(DIR, u === '/' ? 'index.html' : u);
       if (!f.startsWith(DIR) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
       r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
@@ -27,6 +35,7 @@ function serve() {
 // frame intervals over MEASURE ms in the page, plus the game's draws and longest frames
 const MEASURE_FN = (ms) => new Promise((res) => {
   const dts = []; let last = 0, maxR = 0, drew0 = window.__game ? window.__game.stats.draws : 0; const end = performance.now() + ms;
+  const C = window.__cb, i0 = C ? C.i : 0, lt0 = C ? C.lt : 0;
   function f(now) {
     if (last) dts.push(now - last); last = now;
     if (window.__game && window.__game.stats.rects > maxR) maxR = window.__game.stats.rects;
@@ -34,6 +43,8 @@ const MEASURE_FN = (ms) => new Promise((res) => {
     else {
       const s = dts.slice().sort((a, b) => a - b), sum = dts.reduce((a, b) => a + b, 0);
       res({ frames: dts.length, fps: +(1000 * dts.length / sum).toFixed(1), p50: +s[s.length >> 1].toFixed(2), p95: +s[Math.floor(s.length * 0.95)].toFixed(2), worst: +s[s.length - 1].toFixed(2),
+        cb: C ? (function () { const n = Math.min(C.i - i0, 4096), a = []; for (let k = 0; k < n; k++) a.push(C.ms[(C.i - 1 - k) & 4095]); a.sort((x, y) => x - y); return { n, p50: +(a[n >> 1] || 0).toFixed(2), p95: +(a[Math.floor(n * 0.95)] || 0).toFixed(2), max: +(a[n - 1] || 0).toFixed(2) }; })() : null,
+        longTasks: C ? C.lt - lt0 : 0,
         over20: dts.filter((d) => d > 20).length, over50: dts.filter((d) => d > 50).length, maxDraws: maxR,
         gameDraws: window.__game ? window.__game.stats.draws - drew0 : 0, cap: window.__game && window.__game.frameCap ? window.__game.frameCap() : null });
     }
@@ -55,6 +66,9 @@ const MEASURE_FN = (ms) => new Promise((res) => {
     const gpu = await pg.evaluate(() => { try { const g = document.createElement('canvas').getContext('webgl'); const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER); } catch (err) { return 'none'; } });
     await pg.waitForTimeout(SETTLE);
     results.runs.push({ dev, scene: 'reference', gpu, ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
+    await pg.goto(base + 'ref2.html'); await pg.waitForTimeout(SETTLE);
+    results.runs.push({ dev, scene: 'reference at the game backing size', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
+    await ctx.addInitScript({ content: CB });
     // the game: cap locked at 60 for the raw numbers
     await ctx.addInitScript({ content: CAP(60) });
     await pg.goto(base + 'index.html');
@@ -98,8 +112,8 @@ const MEASURE_FN = (ms) => new Promise((res) => {
   }
   await browser.close(); srv.close();
   fs.writeFileSync(path.join(OUT, 'perf.json'), JSON.stringify(results, null, 1));
-  const lines = ['# Real-GPU frame timing', 'build ' + results.build + ' at ' + results.when, '', '| device | scene | fps | p50 ms | p95 ms | worst ms | >20 ms | >50 ms | max draws |', '|---|---|---|---|---|---|---|---|---|'];
-  for (const r of results.runs) lines.push(`| ${r.dev} | ${r.scene}${r.gpu ? ' (GPU: ' + r.gpu + ')' : ''} | ${r.fps} | ${r.p50} | ${r.p95} | ${r.worst} | ${r.over20} | ${r.over50} | ${r.maxDraws} |`);
+  const lines = ['# Real-GPU frame timing', 'build ' + results.build + ' at ' + results.when, '', '| device | scene | fps | p50 ms | p95 ms | worst ms | >20 ms | >50 ms | game frame() p50 / p95 / max ms | long tasks |', '|---|---|---|---|---|---|---|---|---|---|'];
+  for (const r of results.runs) lines.push(`| ${r.dev} | ${r.scene}${r.gpu ? ' (GPU: ' + r.gpu + ')' : ''} | ${r.fps} | ${r.p50} | ${r.p95} | ${r.worst} | ${r.over20} | ${r.over50} | ${r.cb && r.cb.n ? r.cb.p50 + ' / ' + r.cb.p95 + ' / ' + r.cb.max : '-'} | ${r.longTasks} |`);
   fs.writeFileSync(path.join(OUT, 'summary.md'), lines.join('\n') + '\n');
   console.log(lines.join('\n'));
 })().catch((e) => { console.error('PERF RUNNER ERROR', e); process.exit(2); });
