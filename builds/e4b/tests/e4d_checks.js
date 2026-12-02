@@ -185,9 +185,9 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     if (s.line !== 9) actBad.push('walk (D): line ' + s.line);
     await rectOk(9, (r) => inside(r, ...capR(U.SLASH_AT)));
     await pg.screenshot({ path: path.join(dir, 'shots', 'e4d_tut_chamber_slash.png') });
-    await key(pg, 'KeyJ');
+    await key(pg, 'KeyE');
     s = await ev(pg, () => ({ line: window.__game.core.G.tut }));
-    if (s.line !== 10) actBad.push('slash (J): line ' + s.line);
+    if (s.line !== 10) actBad.push('slash (E, owner 23:41: E instead of J): line ' + s.line);
     await rectOk(10, (r) => inside(r, ...capR(U.DASH_AT)));
     await key(pg, 'KeyK');
     s = await ev(pg, () => ({ line: window.__game.core.G.tut }));

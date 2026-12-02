@@ -4244,8 +4244,8 @@ function createGame(cfg, text, seed) {
     const dir = KEYMAP[e.code];
     if (dir) { held[dir] = 1; e.preventDefault(); return; }
     if (e.repeat) return;
-    // desktop keys (owner 2026-12-02 23:12, PC layout reference): slash J or left click; dash Space, Shift or K; Space / J also confirm on cards
-    if (e.code === 'KeyJ') { input.slash = true; if (G.state !== 'room' && G.state !== 'build') input.confirm = true; e.preventDefault(); }
+    // desktop keys (owner 2026-12-02 23:12, PC layout reference; 23:41 E instead of J): slash E or left click; dash Space, Shift or K; Space / E also confirm on cards
+    if (e.code === 'KeyE') { input.slash = true; if (G.state !== 'room' && G.state !== 'build') input.confirm = true; e.preventDefault(); }
     else if (e.code === 'Space') { if (G.state === 'room') input.dash = true; else if (G.state !== 'build') input.confirm = true; e.preventDefault(); }
     else if (e.code === 'KeyK' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.dash = true;
     else if (e.code === 'Enter') input.confirm = true;
@@ -5238,7 +5238,7 @@ function createGame(cfg, text, seed) {
   }
   // E4c2 front end per event: keys (no repeat), taps, mouse hover and slider drag
   function feKey(code) {
-    const m = fe.mode, ok = code === 'Enter' || code === 'Space' || code === 'KeyJ', back = code === 'Escape' || code === 'Backspace';
+    const m = fe.mode, ok = code === 'Enter' || code === 'Space' || code === 'KeyE', back = code === 'Escape' || code === 'Backspace';
     if (m === FE_SPLASH) { if (fe.t >= FE.SKIP_AFTER) feEnter(FE_MENU); return; }
     if (m === FE_MENU) {
       if (code === 'ArrowUp' || code === 'KeyW') { fe.sel = (fe.sel + 2) % 3; fe.ver++; }
