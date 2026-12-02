@@ -46,7 +46,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   const d = await page({ viewport: { width: 1280, height: 720 } });
   tr('enter'); await d.keyboard.press('Enter');
   await d.waitForFunction(() => window.__game.core.G.state === 'build'); tr('build');
-  await d.evaluate(() => { for (let i = 0; i < 6; i++) window.__game.core.setShape(i, 0); });
+  // E4e3 (owner 2026-12-03 01:22, the new single-route shapes put walls under this check's fixed tiles): its reference room is the pre-E4e3 Zigzag, written into this page's shape 0
+  await d.evaluate(() => { (function (k) { const m = k.shapeMask[0]; m.fill(0); [[8, 1, 9, 7], [16, 4, 17, 10]].forEach(function (q) { for (let r = q[1]; r <= q[3]; r++) for (let x = q[0]; x <= q[2]; x++) m[r * 26 + x] = 1; }); for (let i = 0; i < 6; i++) k.setShape(i, 0); })(window.__game.core); });
   const ui = await d.evaluate(() => window.__game.core.ui);
   const BT = 14;
   const tileCss = (pg, c, r) => toCss(pg, ui.grid.ox + (c + 0.5) * BT, ui.grid.oy + (r + 0.5) * BT);
@@ -134,7 +135,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   const card = await d.evaluate(() => {
     const core = window.__game.core, G = core.G;
     // worst case (7c): cycle 6 roll call + "kept notes", full learned bag, the greed line (one room with 2 pieces), and Hero fill for 5 empty rooms
-    G.cycle = 6; core.startBuild(); for (let i = 0; i < 6; i++) core.setShape(i, 0);
+    G.cycle = 6; core.startBuild(); (function (k) { const m = k.shapeMask[0]; m.fill(0); [[8, 1, 9, 7], [16, 4, 17, 10]].forEach(function (q) { for (let r = q[1]; r <= q[3]; r++) for (let x = q[0]; x <= q[2]; x++) m[r * 26 + x] = 1; }); for (let i = 0; i < 6; i++) k.setShape(i, 0); })(core);
     for (const k of core.LEARN_KEYS) core.learnBag[k] = core.cfg.LEARN_CAP - 1;
     // room 0 gets spikes until its cruelty reaches GREED_STEP (so the greed line shows); the other 5 rooms stay empty for Hero fill
     for (let r = 1; r < 11 && G.cruelty < core.cfg.GREED_STEP; r++) for (let c = 3; c < 23 && G.cruelty < core.cfg.GREED_STEP; c++) if (core.placeAt(0, 'spike', c, r) === '') { const L = core.layouts[0]; if (!L.pieces[L.np - 1].ok) core.placeAt(0, 'erase', c, r); }
@@ -153,7 +154,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   const m = await page({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
   let c = await toCss(m, 208, 140); await m.touchscreen.tap(c.x, c.y);
   await m.waitForFunction(() => window.__game.core.G.state === 'build');
-  await m.evaluate(() => { for (let i = 0; i < 6; i++) window.__game.core.setShape(i, 0); });
+  await m.evaluate(() => { (function (k) { const m = k.shapeMask[0]; m.fill(0); [[8, 1, 9, 7], [16, 4, 17, 10]].forEach(function (q) { for (let r = q[1]; r <= q[3]; r++) for (let x = q[0]; x <= q[2]; x++) m[r * 26 + x] = 1; }); for (let i = 0; i < 6; i++) k.setShape(i, 0); })(window.__game.core); });
   const mui = await m.evaluate(() => window.__game.core.ui);
   const minBtn = await m.evaluate(() => { const b = document.querySelector('canvas').getBoundingClientRect(); return b.height / 208; });
   c = await toCss(m, mui.tools[3].x + 10, mui.tools[3].y + 10); await m.touchscreen.tap(c.x, c.y);
@@ -227,6 +228,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./e4e1_checks.js')({ errors, check, GAME });
   // E4e2 sound effects (tests/sfx_checks.js): every event plays, quiet room, one strike per beat, nodes, pause, effects volume
   await require('./sfx_checks.js')({ errors, check, GAME });
+  // render audit (lead 2026-12-03, bug hunt): no canvas repainted before shown or left unshown outside the by-design list (tests/render_audit_checks.js)
+  await require('./render_audit_checks.js')({ errors, check, GAME });
   // lead 2026-12-02 22:40: pixel rebuild / upload rate per moving window (tests/rebuild_checks.js)
   await require('./rebuild_checks.js')({ errors, check, GAME });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
@@ -328,7 +331,10 @@ async function artChecks(browser, errors, page) {
   }
   const offShots = offOk ? await frozen(offFile) : [];
   const befA = fs.existsSync(path.join(__dirname, '..', 'game_before_E4a.html')) ? path.join(__dirname, '..', 'game_before_E4a.html') : path.join(__dirname, 'game_before_E4a.html');
-  const befShots = await frozen(befA);
+  // E4e3: the old build with the new shapes and the retuned values swapped in (tests/cmp_copy.js)
+  const befAFile = path.join(tmp, 'before_e4a.html');
+  fs.writeFileSync(befAFile, require('./cmp_copy.js').oldWithNew(fs.readFileSync(befA, 'utf8'), src));
+  const befShots = await frozen(befAFile);
   const diffs = [];
   for (let i = 0; i < offShots.length; i++) diffs.push(offShots[i].equals(befShots[i]) ? 0 : await pixelDiff(browser, offShots[i], befShots[i]));
   // control: the same frozen chamber with the art on must differ, or the comparison proves nothing

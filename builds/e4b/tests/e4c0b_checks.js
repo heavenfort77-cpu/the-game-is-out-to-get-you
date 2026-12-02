@@ -3,6 +3,10 @@
 // scene (state or room.version) to the first callback after it that drew. Scene changes run inside core.update, as in play (lock,
 // card confirm, exit to the next chamber). Also: every title frame that ran a JIT warm-up step stays under 4 ms, and the warm-up is
 // done before the first tap. Fails cleanly on game_before_E4c0b.html (no coreWarm hook).
+// Hunt 2026-12-03 (item 1): the limit applies to each frame's main-thread CPU time (Chrome trace, FireAnimationFrame thread time), not
+// its wall time: on this 2-vCPU VM the host takes the CPU away for 2-12 ms at random (control: a page doing a fixed 1.5 ms of arithmetic
+// per frame had frames over 4 ms in 12 of 12 runs; the failing game entries had 1.3-2.1 ms CPU in 4.7-5.9 ms wall). Wall time is still
+// reported. A frame the trace cannot match fails the check.
 // Called from tests/ui_checks.js; standalone: node tests/e4c0b_checks.js [game.html]
 const path = require('path');
 
@@ -16,18 +20,18 @@ const CAP60 = '(function () { var t = setInterval(function () { if (window.__gam
 // per loop callback into preallocated arrays (no allocation per frame, so the recorder adds no garbage): ms, state index, room.version,
 // draws, warm-up step
 const REC = `(function () {
-  var N = 20000, R = window.__cbR = { n: 0, ms: new Float64Array(N), st: new Int8Array(N), rv: new Int32Array(N), dr: new Int32Array(N), wm: new Int16Array(N), ts: new Float64Array(N), names: [] };
+  var N = 20000, R = window.__cbR = { n: 0, ms: new Float64Array(N), st: new Int8Array(N), rv: new Int32Array(N), dr: new Int32Array(N), wm: new Int16Array(N), ts: new Float64Array(N), t0: new Float64Array(N), mk: 0, names: [] };
   var o = window.requestAnimationFrame.bind(window), q = [null, null, null, null, null, null, null, null], qa = [null, null, null, null, null, null, null, null], qn = 0, ask = false;
-  function rec(cb, ts) { var t0 = performance.now(); cb(ts); var t1 = performance.now(), g = window.__game;
+  function rec(cb, ts) { var t0 = performance.now(); if (!R.mk) { R.mk = performance.now(); performance.mark('e4c0b-rec0'); } cb(ts); var t1 = performance.now(), g = window.__game;
     if (g && R.n < N) { var s = g.core.G.state, k = R.names.indexOf(s); if (k < 0) { k = R.names.length; R.names.push(s); }
-      R.ms[R.n] = t1 - t0; R.st[R.n] = k; R.rv[R.n] = g.core.room.version; R.dr[R.n] = g.stats.draws; R.wm[R.n] = g.coreWarm ? g.coreWarm() : -2; R.ts[R.n] = ts; R.n++; } }
+      R.ms[R.n] = t1 - t0; R.st[R.n] = k; R.rv[R.n] = g.core.room.version; R.dr[R.n] = g.stats.draws; R.wm[R.n] = g.coreWarm ? g.coreWarm() : -2; R.ts[R.n] = ts; R.t0[R.n] = t0; R.n++; } }
   // the game's loop callback (named frame) is timed; other callers (the test driver's polls) just run
   function tick(ts) { ask = false; var n = qn; for (var i = 0; i < n; i++) { qa[i] = q[i]; q[i] = null; } qn = 0;
     for (var j = 0; j < n; j++) { var cb = qa[j]; qa[j] = null; if (cb.name === 'frame') rec(cb, ts); else cb(ts); } }
   window.requestAnimationFrame = function (cb) { if (qn < 8) q[qn++] = cb; if (!ask) { ask = true; o(tick); } return qn; };
 })();`;
 // the recorder's arrays as rows [ms, state, room.version, draws, warm step, rAF time stamp]
-const ROWS = '(function () { var R = window.__cbR, F = []; for (var i = 0; i < R.n; i++) F.push([R.ms[i], R.names[R.st[i]], R.rv[i], R.dr[i], R.wm[i], R.ts[i]]); return F; })()';
+const ROWS = '(function () { var R = window.__cbR, F = []; for (var i = 0; i < R.n; i++) F.push([R.ms[i], R.names[R.st[i]], R.rv[i], R.dr[i], R.wm[i], R.ts[i], R.t0[i]]); return F; })()';
 
 async function gate(browser, GAME, errors) {
   const others = browser.contexts().reduce((n, c) => n + c.pages().length, 0);
@@ -37,6 +41,8 @@ async function gate(browser, GAME, errors) {
   await ctx.addInitScript({ content: 'window.__noFrontEnd = true;' });
   await ctx.addInitScript({ content: REC });
   const pg = await ctx.newPage();
+  // main-thread CPU time per frame: the trace's FireAnimationFrame events carry thread time (tdur)
+  await browser.startTracing(pg, { categories: ['devtools.timeline', 'blink.user_timing'] });
   pg.on('pageerror', (e) => errors.push(String(e)));
   pg.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await pg.goto('file://' + GAME);
@@ -76,7 +82,7 @@ async function gate(browser, GAME, errors) {
         if (F[i][1] === F[i - 1][1] && F[i][2] === F[i - 1][2]) continue;
         let w = F[i][0], j = i + 1;
         for (; j < F.length; j++) { if (F[j][0] > w) w = F[j][0]; if (F[j][3] > F[i][3] || j >= i + 6) break; }
-        return { worst: w, frames: j - i + 1, state: F[i][1], ms: F.slice(i, j + 1).map((x) => +x[0].toFixed(2)) };
+        return { worst: w, frames: j - i + 1, state: F[i][1], ms: F.slice(i, j + 1).map((x) => +x[0].toFixed(2)), t0: F.slice(i, j + 1).map((x) => x[6]) };
       }
       return null;
     }, [from, ROWS]);
@@ -97,6 +103,22 @@ async function gate(browser, GAME, errors) {
     await entry('plain ' + cyc, m);
     for (const k of ['remix', 'boss1', 'boss2']) { m = await mark(); await act(jump, k); await entry(k + ' ' + cyc, m); }
   }
+  const mk = await pg.evaluate(() => window.__cbR.mk);
+  const T = JSON.parse((await browser.stopTracing()).toString());
+  const tev = T.traceEvents || T, thr = {};
+  for (const e of tev) if (e.ph === 'M' && e.name === 'thread_name') thr[e.pid + ':' + e.tid] = e.args.name;
+  const m0 = tev.find((e) => e.name === 'e4c0b-rec0');
+  const raf = tev.filter((e) => e.ph === 'X' && e.name === 'FireAnimationFrame' && thr[e.pid + ':' + e.tid] === 'CrRendererMain');
+  for (const e of entries) {
+    e.wall = e.worst; e.cpu = [];
+    for (const t of e.t0 || []) {
+      const ts = m0 ? m0.ts + (t - mk) * 1000 : NaN; let b = null;
+      for (const a of raf) if (Math.abs(a.ts - ts) < 2000 && (!b || Math.abs(a.ts - ts) < Math.abs(b.ts - ts))) b = a;
+      e.cpu.push(b && b.tdur !== undefined ? +(b.tdur / 1000).toFixed(2) : NaN);
+    }
+    // the gated value: the worst frame CPU time (a frame with no trace match is NaN and fails)
+    e.worst = e.cpu.length ? Math.max(...e.cpu.map((x) => (x === x ? x : 99))) : 99;
+  }
   await ctx.close();
   return { warm, entries, others };
 }
@@ -113,11 +135,11 @@ async function run(o) {
   if (r.err || r.warm.step === -2) { check('E4c0b item 7 gate: worst frame callback < ' + LIMIT + ' ms on build and room entries', false, r.err || 'no coreWarm hook'); return r; }
   const bad = r.entries.filter((e) => !(e.worst < LIMIT) || e.frames < 2);
   const worst = Math.max(...r.entries.map((e) => e.worst));
-  const list = r.entries.map((e) => e.name + ' ' + e.worst.toFixed(1)).join(', ');
-  check('E4c0b item 7 gate: worst frame callback < ' + LIMIT + ' ms on the first build frames and every room entry, 2 cycles (worst ' + worst.toFixed(2) + ' ms: ' + list + '); ' +
+  const list = r.entries.map((e) => e.name + ' ' + e.worst.toFixed(1) + (e.wall > e.worst + 1 ? ' (wall ' + e.wall.toFixed(1) + ')' : '')).join(', ');
+  check('E4c0b item 7 gate: worst frame callback CPU time < ' + LIMIT + ' ms on the first build frames and every room entry, 2 cycles (worst ' + worst.toFixed(2) + ' ms: ' + list + '); ' +
     'other open pages ' + r.others + '; JIT warm-up done ' + r.warm.at + ' ms after page start, over ' + r.warm.frames + ' title frames: worst callback ' + r.warm.worst.toFixed(2) + ' ms, worst frame gap ' + r.warm.gap.toFixed(1) + ' ms',
   bad.length === 0 && r.warm.step === -1 && r.warm.worst < LIMIT && r.warm.gap < 25 && errors.length === e0,
-  bad.map((e) => e.name + ' ' + e.state + ' frames ' + e.frames + ' ms ' + JSON.stringify(e.ms)).join('; ') + ' warm ' + JSON.stringify(r.warm) + ' errors ' + errors.slice(e0).join(' | '));
+  bad.map((e) => e.name + ' ' + e.state + ' frames ' + e.frames + ' cpu ' + JSON.stringify(e.cpu) + ' wall ' + JSON.stringify(e.ms)).join('; ') + ' warm ' + JSON.stringify(r.warm) + ' errors ' + errors.slice(e0).join(' | '));
   return r;
 }
 module.exports = run;
@@ -129,7 +151,7 @@ if (require.main === module) {
     const check = (name, ok, detail) => { n++; if (ok) pass++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '\n  ' + detail)); };
     const r = await run({ errors, check, GAME: path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html')) });
     if (r && r.warm) console.log('  warm-up slowest frames [step, ms, gap]: ' + JSON.stringify(r.warm.top));
-    if (r && r.entries) for (const e of r.entries) console.log('  ' + e.name.padEnd(9) + ' worst ' + e.worst.toFixed(2) + ' ms over ' + e.frames + ' frames ' + JSON.stringify(e.ms));
+    if (r && r.entries) for (const e of r.entries) console.log('  ' + e.name.padEnd(9) + ' worst cpu ' + e.worst.toFixed(2) + ' ms over ' + e.frames + ' frames, cpu ' + JSON.stringify(e.cpu) + ' wall ' + JSON.stringify(e.ms));
     console.log(pass + ' of ' + n + ' checks pass');
     process.exit(pass === n ? 0 : 1);
   })();

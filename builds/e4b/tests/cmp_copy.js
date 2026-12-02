@@ -1,0 +1,19 @@
+// E4e3 (owner 2026-12-03: 7 single-route shapes; owner-agreed retune 02:30): the "switch off draws exactly what game_before_X draws"
+// checks compare against the old build with the changes made on purpose since then swapped into its source: the new SHAPES and their
+// names, and the retuned CONFIG values (hearts, fire timing, budget, the HUD Dash slot for 5 hearts). Everything else in the old build is
+// left as it was, so the checks still prove the switch-off path draws the old picture. The new side runs with SPAWN_SAFE off (old
+// spawn tiles, E4e1 fix 9 is its own switch).
+const KEYS = ['HEARTS', 'FIRE_DELAY', 'FIRE_COL_TIME', 'FIRE2_DELAY', 'BUDGET_PER_ROOM'];
+const UI_KEYS = ['DASH_LABEL_X', 'DASH_X', 'DASH_W'];
+function oldWithNew(oldSrc, newSrc) {
+  let s = oldSrc;
+  const sh = /  const SHAPES = \[[\s\S]*?\]\];\n/;
+  s = s.replace(sh, newSrc.match(sh)[0]);
+  const nm = /  shapes: \[[^\]]*\],/;
+  s = s.replace(nm, newSrc.match(nm)[0]);
+  for (const k of KEYS) { const re = new RegExp('^  ' + k + ': [^,\\n]+,$', 'm'); const v = newSrc.match(re); if (v) s = s.replace(re, v[0]); }
+  for (const k of UI_KEYS) { const re = new RegExp('\\b' + k + ': [0-9]+,'); const v = newSrc.match(re); if (v && re.test(s)) s = s.replace(re, v[0]); }
+  return s;
+}
+function spawnOff(src) { return src.replace('SPAWN_SAFE: true,', 'SPAWN_SAFE: false,'); }
+module.exports = { oldWithNew, spawnOff };

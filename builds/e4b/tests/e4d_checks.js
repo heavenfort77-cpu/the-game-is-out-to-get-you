@@ -25,11 +25,16 @@ const TUT = ['Four rooms. Four chances for the Hero to trip on something I paid 
   'The door opens on the beat. Miss it, wait for the next one. Story of my life.'];
 // per frame callback: ms, scene index, state (entry gate and scene windows); preallocated, no garbage per frame
 const REC = `(function () {
-  var N = 30000, R = window.__sR = { n: 0, ms: new Float64Array(N), sc: new Int8Array(N), st: new Int8Array(N) };
+  var N = 30000, R = window.__sR = { n: 0, ms: new Float64Array(N), sc: new Int8Array(N), st: new Int8Array(N), hurtOnLine: 0, lineOff: 0, ex: '', hp: -1, tu: -1, gs: '' };
   var o = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = function (cb) { if (cb.name !== 'frame') return o(cb); return o(function (ts) { var t0 = performance.now(); cb(ts);
     var g = window.__game; if (!g || R.n >= N) return; R.ms[R.n] = performance.now() - t0; R.sc[R.n] = g.core.G.scene === undefined ? -2 : g.core.G.scene;
-    R.st[R.n] = g.core.G.state === 'card' ? 1 : g.core.G.state === 'build' ? 2 : 0; R.n++; }); };
+    R.st[R.n] = g.core.G.state === 'card' ? 1 : g.core.G.state === 'build' ? 2 : 0; R.n++;
+    // hunt 2026-12-03 invariants (every frame, every page): no heart lost while a chamber line was up; no chamber line up outside the room (build lines may stay up over the test card)
+    var G = g.core.G, s = G.state;
+    if (R.tu >= 0 && R.gs === 'room' && G.hearts < R.hp) { R.hurtOnLine++; if (!R.ex) R.ex = 'heart lost on line ' + R.tu + ' at room.t ' + g.core.room.t.toFixed(2); }
+    if (G.tut >= g.core.TUT_BUILD && s !== 'room') { R.lineOff++; if (!R.ex) R.ex = 'chamber line ' + G.tut + ' up in state ' + s; }
+    R.hp = G.hearts; R.tu = G.tut; R.gs = s; }); };
 })();`;
 
 function serve(dir) {
@@ -119,10 +124,11 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
 
   // 2-5. new player, desktop: each line flashes what it names (rectangle + frame pixels), advances on the action, a skipped red line,
   // the first chamber's fire held while a line is up
-  await safe('tutorial lines, actions and the held fire', 3, async () => {
+  await safe('tutorial lines, actions and the held fire', 4, async () => {
     const { pg, ctx, errs } = await open();
     const rectBad = [], actBad = [], seq = [];
-    await ev(pg, () => window.__game.core.goNext('build'));
+    // E4e3: the new shapes leave no tile where a piece threatens nothing (no red frame line); the reference room is the pre-E4e3 Zigzag
+    await ev(pg, () => { window.__game.core.goNext('build'); (function (k) { const m = k.shapeMask[0]; m.fill(0); [[8, 1, 9, 7], [16, 4, 17, 10]].forEach(function (q) { for (let r = q[1]; r <= q[3]; r++) for (let x = q[0]; x <= q[2]; x++) m[r * 26 + x] = 1; }); for (let i = 0; i < 6; i++) k.setShape(i, 0); })(window.__game.core); });
     await pg.waitForTimeout(300);
     const exp = await ev(pg, () => { const u = window.__game.core.ui; return { tabs: u.tabs, cats: u.cats, test: u.test, lock: u.lock, grid: u.grid }; });
     const rectOk = async (i, test) => { const t = await tut(pg); const ok = !!t && t.line === i && test(t.rect) && await flashAt(pg, t.rect); if (!ok) rectBad.push('line ' + (i + 1) + ' ' + JSON.stringify(t && t.rect) + ' line ' + (t && t.line)); seq.push(t && t.line); return t; };
@@ -214,6 +220,34 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
       actBad.length === 0 && stored === '1' && r3.line === -1 && r3.done === (guardLine ? 7 : 3), actBad.join(' | ') + ' | stored ' + stored + ' end ' + JSON.stringify(r3));
     check('E4d tutorial: the first chamber holds its game time while a line is up (room.t ' + r0.t.toFixed(3) + ' -> ' + r1.t.toFixed(3) + ' -> ' + r2.t.toFixed(3) + ' over ' + r1.tt.toFixed(2) + ' s of her line; fire column ' + r0.fire + ' -> ' + r1.fire + '), and runs after her last line (' + r3.t.toFixed(2) + ')',
       r0.line === 8 && r0.t === r1.t && r2b.line === 12 && r2.t === r2b.t && r0.fire === r1.fire && r1.tt > 1.2 && r3.t > 0.4, JSON.stringify({ r0, r1, r2, r2b, r3 }));
+    const mon = await ev(pg, () => ({ hurt: window.__sR.hurtOnLine, off: window.__sR.lineOff, ex: window.__sR.ex, state: window.__game.core.G.state, hearts: window.__game.core.G.hearts }));
+    check('E4d tutorial invariant (every frame of the new-player run): no heart lost while one of her chamber lines is up (' + mon.hurt + ') and no chamber line up outside the room (' + mon.off + ')',
+      mon.hurt === 0 && mon.off === 0, JSON.stringify(mon));
+    errors.push(...errs); await ctx.close();
+  });
+  // hunt 2026-12-03 (the guard-line flake, 1 run in 3): Kaymuse died in the guard line's MIN_SHOW play window (the fire reaches her
+  // column at FIRE_DELAY + FIRE_COL_TIME s of room time) and the line stayed up on the death card. State jump: first chamber, guard line up,
+  // one heart, no i-frames, the fire already over her column; Enter starts the play window. (a) TUT.SAFE on: no damage, the line goes
+  // after MIN_SHOW; (b) TUT.SAFE off: she dies and the line ends with the room. Waits on game time (room.t) or the state, 10 s real cap.
+  await safe('tutorial line safety', 2, async () => {
+    const { pg, ctx, errs } = await open();
+    await ev(pg, () => window.__game.core.goNext('build'));
+    await pg.waitForTimeout(200);
+    await ev(pg, () => { const c = window.__game.core; c.G.tut = -1; c.G.tutDone |= 1; for (let i = 0; i < 6; i++) c.setShape(i, 0);
+      for (let r = 0; r < c.G.nRooms; r++) { const L = c.layouts[r]; for (let i = L.np - 1; i >= 0; i--) if (!L.pieces[i].ok) c.placeAt(r, 'erase', L.pieces[i].c, L.pieces[i].r); }
+      c.lockBuild(); c.goNext('climb'); });
+    await pg.waitForTimeout(300);
+    const arm = (safeOn) => ev(pg, (sOn) => { const c = window.__game.core, G = c.G, cfg = c.cfg, p = c.player; cfg.TUT.SAFE = sOn;
+      G.tut = c.TUT_GUARD; G.tutT = 0; G.tutGo = false; G.hearts = 1; p.inv = 0; p.dashInv = 0; p.x = p.px = 1.5 * cfg.TILE;
+      c.room.t = cfg.FIRE_DELAY + 2 * cfg.FIRE_COL_TIME; window.__t0 = c.room.t; return { kind: c.room.kind, fire: c.fireCol(c.room.t), state: G.state }; }, safeOn);
+    const settle = () => pg.waitForFunction(() => { const c = window.__game.core; return c.G.state !== 'room' || c.G.tut !== c.TUT_GUARD || c.room.t - window.__t0 > 1.5; }, null, { timeout: 10000 }).catch(() => {});
+    const read = () => ev(pg, () => { const c = window.__game.core; return { state: c.G.state, line: c.G.tut, hearts: c.G.hearts, dt: +(c.room.t - window.__t0).toFixed(2) }; });
+    const a0 = await arm(true); await key(pg, 'Enter'); await settle(); const a = await read();
+    check('E4d tutorial safety: with TUT.SAFE on, standing in the fire through the guard line\'s play window costs no heart and the line goes after MIN_SHOW (' + JSON.stringify(a) + ')',
+      a0.state === 'room' && a0.fire >= 1 && a.state === 'room' && a.hearts === 1 && a.line === -1, JSON.stringify({ a0, a }));
+    const b0 = await arm(false); await key(pg, 'Enter'); await settle(); const b = await read();
+    check('E4d tutorial safety: with TUT.SAFE off she dies in the fire and the guard line ends with the room (' + JSON.stringify(b) + ')',
+      b0.state === 'room' && b.state !== 'room' && b.line === -1, JSON.stringify({ b0, b }));
     errors.push(...errs); await ctx.close();
   });
   // 6. no red piece on the screen: her red-frame line is skipped (3 -> 5); phone: the stick and the discs flash (touch)

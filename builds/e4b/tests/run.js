@@ -12,6 +12,11 @@ const BASE = loadCore();
 const results = [];
 function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : detail }); }
 function pin(c, k) { for (let i = 0; i < 6; i++) c.setShape(i, k || 0); }
+// E4e3 (owner 2026-12-03 01:22: the 7 single-route shapes replace the old ones; game changed on purpose): the mechanics checks below measure
+// spikes, sidekicks, imps, counters and the like in a reference room at fixed tiles. They keep that room: the pre-E4e3 Zigzag, written
+// into this test core's shape 0 (core.shapeMask, test-only). The new shapes are covered by the shape, pillar, fuzz, combo and balance checks
+const FIXTURE0 = [[8, 1, 9, 7], [16, 4, 17, 10]];
+function pinFix(c) { const m = c.shapeMask[0]; m.fill(0); for (const q of FIXTURE0) for (let r = q[1]; r <= q[3]; r++) for (let x = q[0]; x <= q[2]; x++) m[r * 26 + x] = 1; pin(c, 0); }
 // places a piece on the legal tile nearest (c0, r0) (scan order breaks ties); returns [c, r] or null
 function near(core, room, type, c0, r0) {
   const L = core.layouts[room], cand = [];
@@ -252,7 +257,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 // ---------- 6. Hero fill (hidden top-up to 2 pieces per room) ----------
 (function heroFill() {
   const core = BASE.createGame(freshCfg(), BASE.TEXT, 7);
-  core.startBuild(); pin(core); core.lockBuild();
+  core.startBuild(); pinFix(core); core.lockBuild();
   const G = core.G; let all = true; const desc = [];
   for (let i = 0; i < G.nRooms; i++) {
     const L = core.layouts[i];
@@ -263,7 +268,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   check('hero fill: Lock & Arm on an empty dungeon tops every room up to 2 legal Hero pieces, cruelty 0, betrayal card shown', all && G.cruelty === 0 && G.state === 'card', desc.join(' ') + ' cruelty ' + G.cruelty + ' ' + G.state);
   check('hero fill: the build screen never mentions it (no TEXT key shown before lock talks about filling)', !/fill/i.test([BASE.TEXT.help, BASE.TEXT.taunt, BASE.TEXT.title2, BASE.TEXT.title2b].join(' ')), 'a build/title string mentions filling');
   const core2 = BASE.createGame(freshCfg(), BASE.TEXT, 8);
-  core2.startBuild(); pin(core2); near(core2, 0, 'spike', 7, 5); near(core2, 1, 'tar', 7, 5); near(core2, 1, 'tar', 15, 5); core2.lockBuild();
+  core2.startBuild(); pinFix(core2); near(core2, 0, 'spike', 7, 5); near(core2, 1, 'tar', 7, 5); near(core2, 1, 'tar', 15, 5); core2.lockBuild();
   const L0 = core2.layouts[0], L1 = core2.layouts[1];
   check('hero fill: a room with 1 piece gets exactly 1 more; a room with 2 gets none', L0.np === 2 && L0.pieces[1].hero && L1.np === 2 && !L1.pieces[1].hero, 'room1 ' + L0.np + ' room2 ' + L1.np);
 })();
@@ -272,9 +277,10 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 (function buildRules() {
   // the budget mechanism is checked at the old 10 per room (numbers below); the live budget is checked against the owner's 60 at the end
   const core = BASE.createGame(freshCfg((c) => { c.BUDGET_PER_ROOM = 10; }), BASE.TEXT, 9), G = core.G;
-  core.startBuild(); pin(core);
+  core.startBuild(); pinFix(core);
   const fails = [];
-  { const live = BASE.createGame(freshCfg(), BASE.TEXT, 9); live.startBuild(); if (live.G.nRooms !== 4 || live.G.budget !== 60) fails.push('owner budget 60 for the first dungeon, got ' + live.G.budget); }
+  { const live = BASE.createGame(freshCfg(), BASE.TEXT, 9); live.startBuild(); // owner-agreed retune 2026-12-03 02:30: 7 per room = 28 for the first dungeon (was 60)
+    if (live.G.nRooms !== 4 || live.G.budget !== 28) fails.push('owner budget 28 for the first dungeon, got ' + live.G.budget); }
   if (core.placeAt(0, 'tar', 2, 5) !== 'msgArea') fails.push('doorway not refused');
   // E4b3 (panel 2026-12-02, M3): a wall tap gets its own message (was msgArea)
   if (core.placeAt(0, 'tar', 8, 3) !== 'msgWall') fails.push('room-shape wall not refused with msgWall');
@@ -297,7 +303,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   }
   if (farOk) fails.push(farOk + ' skeleton tiles far from the route marked ok');
   if (nearOk) fails.push(nearOk + ' skeleton tiles near the route marked red');
-  core.startBuild(); pin(core);
+  core.startBuild(); pinFix(core);
   for (let room = 0; room < 3; room++) for (const c of [5, 9, 13, 17]) if (!near(core, room, 'spike', c, 5)) fails.push('spike did not fit room ' + room);
   const tars = [];
   for (const c of [5, 9, 13, 17]) tars.push(near(core, 3, 'tar', c, 5));
@@ -307,7 +313,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   if (refused !== 'msgBudget') fails.push('over budget not refused (' + refused + ')');
   const sp0 = core.layouts[0].pieces[0];
   if (core.placeAt(0, 'erase', sp0.c, sp0.r) !== '' || G.cruelty !== 37) fails.push('erase did not refund (' + G.cruelty + ')');
-  core.startBuild(); pin(core);
+  core.startBuild(); pinFix(core);
   let placed = 0, capMsg = '';
   for (let r = 1; r < 11; r++) for (let c = 3; c < 23; c++) {
     if (!core.fits(core.layouts[0], 'tar', c, r)) continue;
@@ -315,7 +321,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (m === '') placed++; else if (!capMsg) capMsg = m;
   }
   if (placed !== 8 || core.layouts[0].np !== 8 || capMsg !== 'msgFull') fails.push('room cap: placed ' + placed + ' then ' + capMsg);
-  core.startBuild(); pin(core);
+  core.startBuild(); pinFix(core);
   let pl = 0, fifth = '';
   for (let r = 1; r < 11; r++) for (let c = 3; c < 23; c++) {
     if (core.placeAt(1, 'pillar', c, r) === '') pl++;
@@ -330,7 +336,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 (function gateLegal() {
   function laserAt(mut) {
     const core = BASE.createGame(freshCfg(mut), BASE.TEXT, 111), L = core.layouts[0];
-    core.startBuild(); pin(core, 1);
+    // E4e3: the reference room is the pre-E4e3 Hourglass (the owner's screenshot), written into this test core's shape 1
+    core.startBuild(); const hm = core.shapeMask[1]; hm.fill(0); for (const q of [[7, 1, 8, 4], [7, 8, 8, 10], [17, 1, 18, 3], [17, 7, 18, 10]]) for (let r = q[1]; r <= q[3]; r++) for (let x = q[0]; x <= q[2]; x++) hm[r * 26 + x] = 1; pin(core, 1);
     if (core.placeAt(0, 'laser', 16, 7) !== '') return 'refused';
     const p = L.pieces[0];
     for (let i = 0; i < 4 && p.dir !== 2; i++) core.placeAt(0, 'laser', 16, 7);
@@ -346,7 +353,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 (function weighted() {
   // cycle 1 = Blue Ranger: 4 base counters + his signature (Riptide Floor, SIG_W 1); 4 spike grids add 4 Inverted Spikes marbles: 5/9 (7d3, was 5/8)
   const core = BASE.createGame(freshCfg(), BASE.TEXT, 13);
-  core.startBuild(); pin(core);
+  core.startBuild(); pinFix(core);
   for (const c of [5, 9, 13, 17]) near(core, 0, 'spike', c, 5);
   const n = 4000, count = { ispike: 0, prism: 0, crusader: 0, gust: 0, riptide: 0 };
   for (let i = 0; i < n; i++) count[core.drawCounter(core.layouts[0])]++;
@@ -360,7 +367,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const got = [];
   for (const cyc of [1, 2, 3, 4]) {
     const core = BASE.createGame(freshCfg(), BASE.TEXT, 3);
-    core.G.cycle = cyc; core.startBuild(); pin(core); core.lockBuild();
+    core.G.cycle = cyc; core.startBuild(); pinFix(core); core.lockBuild();
     let before = 0;
     for (let i = 0; i < core.G.chamberCount; i++) { if (core.chambers[i].kind === 'boss1') break; before++; }
     got.push(core.G.nRooms + ':' + before + '/' + (core.G.nRooms * 2) + (core.chambers[core.G.chamberCount - 1].kind === 'boss2' ? '+throne' : ''));
@@ -371,8 +378,11 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 // ---------- 9. death paths ----------
 (function deaths() {
   const r = run({ skill: 'good', seed: 2, idle: true, maxT: 120, allowOver: true, build: ['spike'],
+    // E4e3: the reference room (pre-E4e3 Zigzag) with a spike in room 1, as the old shapes always gave the bot one
+    setup(core) { core.startBuild(); pinFix(core); near(core, 0, 'spike', 7, 5); },
     stop(core) {
-      if (core.G.state === 'room' && core.room.kind === 'plain') { const q = onPiece(core, 'spike'); core.player.x = q[0]; core.player.y = q[1]; }
+      // E4e3 retune (HEARTS 3 -> 5, single-route shapes): one heart left on the spike, so your own spike is the fatal blow
+      if (core.G.state === 'room' && core.room.kind === 'plain') { const q = onPiece(core, 'spike'); core.player.x = q[0]; core.player.y = q[1]; if (!core._oneHeart) { core._oneHeart = true; core.G.hearts = 1; } }
       return core.G.state === 'over';
     } });
   const G = r.core.G;
@@ -410,7 +420,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 // ---------- 9c. curse glyph: next hit costs 2 hearts, a slash lifts it ----------
 (function curse() {
   const core = BASE.createGame(freshCfg(), BASE.TEXT, 21), G = core.G, p = core.player;
-  core.startBuild(); pin(core); near(core, 0, 'glyph', 7, 5); near(core, 0, 'spike', 14, 5); core.lockBuild();
+  core.startBuild(); pinFix(core); near(core, 0, 'glyph', 7, 5); near(core, 0, 'spike', 14, 5); core.lockBuild();
   G.cardT = 1; core.input.confirm = true; core.update(1 / 60);
   let q = onPiece(core, 'glyph'); p.x = q[0]; p.y = q[1]; core.update(1 / 60);
   const cursed = p.cursed;
@@ -418,7 +428,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   let n = 0; while (G.stats.damage === 0 && n++ < 400) { p.x = q[0]; p.y = q[1]; core.update(1 / 60); }
   const hearts = G.hearts;
   const core2 = BASE.createGame(freshCfg(), BASE.TEXT, 22), p2 = core2.player;
-  core2.startBuild(); pin(core2); near(core2, 0, 'glyph', 7, 5); near(core2, 0, 'turret', 14, 2); core2.lockBuild();
+  core2.startBuild(); pinFix(core2); near(core2, 0, 'glyph', 7, 5); near(core2, 0, 'turret', 14, 2); core2.lockBuild();
   core2.G.cardT = 1; core2.input.confirm = true; core2.update(1 / 60);
   q = onPiece(core2, 'glyph'); p2.x = q[0]; p2.y = q[1]; core2.update(1 / 60);
   const tu = core2.climbL.pieces.find(x => x.type === 'turret'), DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
@@ -474,6 +484,93 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (groups !== want) gbad.push(BASE.TEXT.shapes[k] + ' marks ' + groups + ' gates, analysis ' + want);
   }
   check('build screen: gate marks match the chokepoint analysis on every shape (' + core.SHAPES.length + ' shapes)', gbad.length === 0, gbad.join('; '));
+  // E4e3 (owner 2026-12-03 01:12-01:22, designer rules from /home/claude/shapes/check.js): one route per room = 0 loops (E - V + C - 2x2 floor
+  // blocks on the 4-connected floor graph), 0 islands (wall parts not joined to the outer wall), widest open floor square <= 3
+  function routeRules(mask) {
+    const W = new Uint8Array(312);
+    for (let r = 0; r < 12; r++) for (let c = 0; c < 26; c++) { const i = r * 26 + c; W[i] = (c === 0 || r === 0 || c === 25 || r === 11 || mask[i]) ? 1 : 0; }
+    for (const i of [5 * 26 + 25, 6 * 26 + 25]) W[i] = 0;
+    const open = (i) => !W[i];
+    const comps = (pick) => { const lab = new Int16Array(312).fill(-1); let n = 0; for (let s0 = 0; s0 < 312; s0++) { if (!pick(s0) || lab[s0] >= 0) continue; const q = [s0]; lab[s0] = n;
+      for (let h = 0; h < q.length; h++) { const k = q[h], c = k % 26, r = (k / 26) | 0; for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nc = c + dc, nr = r + dr, nk = nr * 26 + nc; if (nc < 0 || nr < 0 || nc > 25 || nr > 11 || !pick(nk) || lab[nk] >= 0) continue; lab[nk] = n; q.push(nk); } } n++; } return n; };
+    let V = 0, E = 0, S = 0;
+    for (let r = 0; r < 12; r++) for (let c = 0; c < 26; c++) { const i = r * 26 + c; if (!open(i)) continue; V++; if (c < 25 && open(i + 1)) E++; if (r < 11 && open(i + 26)) E++; if (c < 25 && r < 11 && open(i + 1) && open(i + 26) && open(i + 27)) S++; }
+    const fl = comps(open), loops = E - V + fl - S, islands = comps((i) => W[i] === 1) - 1;
+    const dp = new Int16Array(312); let sq = 0;
+    for (let r = 1; r < 11; r++) for (let c = 1; c < 25; c++) { const i = r * 26 + c; if (!open(i)) continue; dp[i] = 1 + Math.min(dp[i - 1], dp[i - 26], dp[i - 27]); if (dp[i] > sq) sq = dp[i]; }
+    return { loops, islands, sq, parts: fl, ok: loops === 0 && islands === 0 && sq <= 3 && fl === 1 };
+  }
+  const rr = [], rbad = [];
+  for (let k = 0; k < core.SHAPES.length; k++) { const x = routeRules(core.shapeMask[k]); rr.push(BASE.TEXT.shapes[k] + ' ' + x.loops + '/' + x.islands + '/' + x.sq); if (!x.ok) rbad.push(BASE.TEXT.shapes[k] + ' ' + JSON.stringify(x)); }
+  check('room shapes (E4e3, owner 01:12): one route per room: 0 loops, 0 islands, widest open square <= 3, entry and exit open (loops/islands/square: ' + rr.join(', ') + ')',
+    rbad.length === 0 && core.SHAPES.length === 7 && [5, 6].every((r) => !core.shapeMask[0][r * 26 + 1]), rbad.join('; '));
+  // mutation: the 4 shapes the owner removed (old SHAPES from game_before_E4e3.html) fail the new rules
+  const befFile = path.join(path.dirname(file), 'game_before_E4e3.html'), rmiss = [];
+  if (fs.existsSync(befFile)) {
+    const bh = fs.readFileSync(befFile, 'utf8'), BB = new Function(bh.slice(bh.indexOf('/*CORE-START*/'), bh.indexOf('/*CORE-END*/')) + '\nreturn { CONFIG, TEXT, createGame };')();
+    const oc = BB.createGame(JSON.parse(JSON.stringify(BB.CONFIG)), BB.TEXT, 1);
+    for (const nm of ['Hourglass', 'Island', 'Split', 'Keyhole']) { const k = BB.TEXT.shapes.indexOf(nm); if (k < 0 || routeRules(oc.shapeMask[k]).ok) rmiss.push(nm); }
+  } else rmiss.push('no game_before_E4e3.html');
+  check('mutation (E4e3): the one-route rules reject the removed Hourglass, Island, Split and Keyhole', rmiss.length === 0, 'passed: ' + rmiss.join(','));
+})();
+
+// ---------- 9d2. E4e3 pillar rule (owner 2026-12-03 01:12, "cannot build wall to wall"): per shape, a pillar (or pair) that keeps the
+// path but walls in a pocket or runs wall to wall across a corridor (this test's own oracle) is refused with TEXT.msgWallIn; a free
+// pillar is still accepted ----------
+(function pillarRule() {
+  const out = [], bad = [];
+  const core = BASE.createGame(freshCfg(), BASE.TEXT, 5);
+  core.startBuild();
+  const befFile = path.join(path.dirname(file), 'game_before_E4e3.html');
+  let OLDC = null;
+  if (fs.existsSync(befFile)) { const bh = fs.readFileSync(befFile, 'utf8'), BB = new Function(bh.slice(bh.indexOf('/*CORE-START*/'), bh.indexOf('/*CORE-END*/')) + '\nreturn { CONFIG, TEXT, createGame };')(); OLDC = BB.createGame(JSON.parse(JSON.stringify(BB.CONFIG)), BB.TEXT, 5); OLDC.startBuild(); }
+  for (let k = 0; k < core.SHAPES.length; k++) {
+    core.setShape(0, k);
+    const L = core.layouts[0], mask = core.shapeMask[k];
+    const wall = (c, r) => c <= 0 || r <= 0 || c >= 25 || r >= 11 || mask[r * 26 + c] === 1;
+    const clear = () => { for (let i = L.npl - 1; i >= 0; i--) core.placeAt(0, 'erase', L.pillars[i].c, L.pillars[i].r); for (let i = L.np - 1; i >= 0; i--) core.placeAt(0, 'erase', L.pieces[i].c, L.pieces[i].r); };
+    clear();
+    // oracle: with pillars P, is a floor tile cut off from the entry, or does a pillar group touch walls N+S or W+E
+    const walls = (P) => {
+      const isP = (c, r) => P.some((q) => q[0] === c && q[1] === r), seen = new Uint8Array(312), q = [];
+      for (const r of [5, 6]) if (!wall(1, r) && !isP(1, r)) { seen[r * 26 + 1] = 1; q.push(r * 26 + 1); }
+      for (let h = 0; h < q.length; h++) { const kk = q[h], c = kk % 26, r = (kk / 26) | 0; for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nc = c + dc, nr = r + dr; if (wall(nc, nr) || isP(nc, nr) || seen[nr * 26 + nc]) continue; seen[nr * 26 + nc] = 1; q.push(nr * 26 + nc); } }
+      let pocket = false; for (let r = 1; r < 11; r++) for (let c = 1; c < 25; c++) if (!wall(c, r) && !isP(c, r) && !seen[r * 26 + c]) pocket = true;
+      const exitOk = seen[5 * 26 + 24] || seen[6 * 26 + 24];
+      let w2w = false;
+      const grp = P.map((_, i) => i);
+      for (let n = 0; n < P.length; n++) for (let i = 0; i < P.length; i++) for (let j = 0; j < P.length; j++) if (Math.abs(P[i][0] - P[j][0]) <= 1 && Math.abs(P[i][1] - P[j][1]) <= 1 && grp[j] > grp[i]) grp[j] = grp[i];
+      for (let g = 0; g < P.length; g++) { let n = false, so = false, we = false, ea = false; P.forEach((p, i) => { if (grp[i] !== g) return; if (wall(p[0], p[1] - 1)) n = true; if (wall(p[0], p[1] + 1)) so = true; if (wall(p[0] - 1, p[1])) we = true; if (wall(p[0] + 1, p[1])) ea = true; }); if ((n && so) || (we && ea)) w2w = true; }
+      return { pocket, w2w, exitOk };
+    };
+    let found = null, free = null;
+    for (let r = 1; r < 11 && !found; r++) for (let c = 3; c < 23 && !found; c++) {
+      if (wall(c, r)) continue;
+      const o = walls([[c, r]]);
+      if (o.exitOk && (o.pocket || o.w2w)) found = [[c, r]];
+      else if (!free && o.exitOk && !o.pocket && !o.w2w) free = [c, r];
+    }
+    // then straight runs of 2 to 4 (cfg.PILLARS), across, down and diagonal (a corridor is 2-3 wide)
+    for (let len = 2; len <= 4 && !found; len++) for (const [dc, dr] of [[1, 0], [0, 1], [1, 1], [1, -1]]) for (let r = 1; r < 11 && !found; r++) for (let c = 3; c < 23 && !found; c++) {
+      const P = []; for (let i = 0; i < len; i++) P.push([c + dc * i, r + dr * i]);
+      if (P.some((q) => q[0] < 3 || q[0] > 22 || q[1] < 1 || q[1] > 10 || wall(q[0], q[1]))) continue;
+      const o = walls(P);
+      if (o.exitOk && (o.pocket || o.w2w)) found = P;
+    }
+    let got = 'none found';
+    if (found) { clear(); for (let i = 0; i < found.length; i++) got = core.placeAt(0, 'pillar', found[i][0], found[i][1]) || 'accepted'; }
+    // the build before E4e3 with this shape swapped in accepts the same placement
+    let oldGot = '-';
+    if (found && OLDC) { const oc = OLDC, om = oc.shapeMask[0]; om.set(mask); oc.setShape(0, 0); const OL = oc.layouts[0]; for (let i = OL.npl - 1; i >= 0; i--) oc.placeAt(0, 'erase', OL.pillars[i].c, OL.pillars[i].r); for (let i = OL.np - 1; i >= 0; i--) oc.placeAt(0, 'erase', OL.pieces[i].c, OL.pieces[i].r);
+      for (let i = 0; i < found.length; i++) oldGot = oc.placeAt(0, 'pillar', found[i][0], found[i][1]) || 'accepted'; }
+    clear();
+    const freeGot = free ? (core.placeAt(0, 'pillar', free[0], free[1]) || 'accepted') : 'none';
+    clear();
+    out.push(BASE.TEXT.shapes[k] + ' ' + JSON.stringify(found) + ' -> ' + got + ' (before E4e3: ' + oldGot + '), free ' + JSON.stringify(free) + ' -> ' + freeGot);
+    if (!found || got !== 'msgWallIn' || freeGot !== 'accepted') bad.push(out[out.length - 1]);
+  }
+  check('pillar rule (E4e3, owner 01:12): on every shape a pillar that walls in a pocket or runs wall to wall is refused with "' + BASE.TEXT.msgWallIn + '" (msgWallIn); a free pillar is accepted (' + out.join('; ') + ')',
+    bad.length === 0 && typeof BASE.TEXT.msgWallIn === 'string', bad.join('; '));
 })();
 
 // ---------- 9e. pieces pop up elsewhere in the climb ----------
@@ -509,7 +606,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 // ---------- 9f. crusader shield breaks after 2 blocks ----------
 (function crusader() {
   const core = BASE.createGame(freshCfg(), BASE.TEXT, 51), G = core.G, p = core.player;
-  core.startBuild(); pin(core); near(core, 0, 'tar', 12, 5); core.lockBuild();
+  core.startBuild(); pinFix(core); near(core, 0, 'tar', 12, 5); core.lockBuild();
   core.chambers[0].kind = 'remix'; core.chambers[0].counter = 'crusader';
   G.cardT = 1; core.input.confirm = true; core.update(1 / 60);
   const e = core.enemies.find(x => x.on && x.type === 'crusader');
@@ -527,7 +624,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 // ---------- 9g. Test on Hero ----------
 (function testRun() {
   const core = BASE.createGame(freshCfg(), BASE.TEXT, 61), G = core.G;
-  core.startBuild(); pin(core); near(core, 0, 'spike', 8, 5); near(core, 0, 'skeleton', 14, 6);
+  core.startBuild(); pinFix(core); near(core, 0, 'spike', 8, 5); near(core, 0, 'skeleton', 14, 6);
   const before = JSON.stringify(core.layouts[0].pieces.slice(0, core.layouts[0].np));
   core.startTest();
   const wasTest = G.state === 'test';
@@ -544,7 +641,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   // enter chamber 0 of a dungeon whose room 0 holds `pieces`; chamber 0 becomes `kind` with `counter`
   function enter(seed, pieces, kind, counter, shape) {
     const core = BASE.createGame(freshCfg(), BASE.TEXT, seed);
-    core.startBuild(); pin(core, shape || 0);
+    core.startBuild(); if (shape) pin(core, shape); else pinFix(core);
     for (const [type, c, r] of pieces) if (!near(core, 0, type, c, r)) fails.push(type + ' did not fit');
     core.lockBuild();
     core.chambers[0].kind = kind || 'plain'; core.chambers[0].counter = counter || '';
@@ -574,7 +671,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   { const core = enter(77, [['turret', 12, 2], ['tar', 14, 9]]); const o = core.turrets.find(x => x.on); cases.push(['fireball', core, () => [o.x + core.DX[o.dir] * 40, o.y + core.DY[o.dir] * 40]]); }
   { const core = enter(78, [['laser', 12, 2], ['tar', 14, 9]], 'remix', 'prism'); const o = core.turrets.find(x => x.on && x.owner === 'hero');
     cases.push(['prism shard', core, () => [o.x + core.DX[o.dir] * 40, o.y + core.DY[o.dir] * 40]]); }
-  { const core = enter(79, [['tar', 6, 5], ['tar', 14, 9]]); cases.push(['fire front', core, () => [1.5 * 16, 3.5 * 16], 8]); }
+  { const core = enter(79, [['tar', 6, 5], ['tar', 14, 9]]); cases.push(['fire front', core, () => [1.5 * 16, 3.5 * 16], BASE.CONFIG.FIRE_DELAY + 2 * BASE.CONFIG.FIRE_COL_TIME + 1]); }
   for (const [name, core, pos, secs] of cases) {
     const r = hits(core, pos, secs || 6);
     rows.push(name + ' ' + r.dmg);
@@ -592,19 +689,20 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   }
   { // i-frames: about one hit per 0.6 s in fire
     const core = enter(81, [['tar', 6, 5], ['tar', 14, 9]]);
-    const r = hits(core, () => [1.5 * 16, 3.5 * 16], 10);
-    const burn = 10 - BASE.CONFIG.FIRE_DELAY, expect = burn / BASE.CONFIG.MON_IFRAMES;
+    // E4e3 retune: windows from the time column 1 ignites (FIRE_DELAY + FIRE_COL_TIME: was 4.7 s, now 13.4 s), 7 s of burning
+    const r = hits(core, () => [1.5 * 16, 3.5 * 16], BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME + 7);
+    const burn = 7, expect = burn / BASE.CONFIG.MON_IFRAMES;
     rows.push('fire 7 s: ' + r.dmg + ' hits');
     if (r.dmg < expect * 0.7 || r.dmg > expect + 1) fails.push('fire hit rate ' + r.dmg + ' in ' + burn + ' s, expected about ' + expect.toFixed(1));
   }
   { // crusader: shield does not block hazards; wraith: immune while faded
     const core = enter(82, [['tar', 6, 5], ['tar', 14, 9]]);
-    const cr = hits(core, (c, e) => { e.face = Math.PI; return [1.5 * 16, 3.5 * 16]; }, 6, 'crusader');
+    const cr = hits(core, (c, e) => { e.face = Math.PI; return [1.5 * 16, 3.5 * 16]; }, BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME + 3, 'crusader');
     if (cr.dmg < 1) fails.push('crusader shield blocked the fire');
     const core2 = enter(83, [['tar', 6, 5], ['tar', 14, 9]]);
-    const wf = hits(core2, (c, e) => { e.st = 1; e.tm = 9; return [1.5 * 16, 3.5 * 16]; }, 6, 'wraith');
+    const wf = hits(core2, (c, e) => { e.st = 1; e.tm = 9; return [1.5 * 16, 3.5 * 16]; }, BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME + 3, 'wraith');
     const core3 = enter(83, [['tar', 6, 5], ['tar', 14, 9]]);
-    const ws = hits(core3, () => [1.5 * 16, 3.5 * 16], 6, 'wraith');
+    const ws = hits(core3, () => [1.5 * 16, 3.5 * 16], BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME + 3, 'wraith');
     rows.push('crusader ' + cr.dmg + ', wraith faded ' + wf.dmg + ' solid ' + ws.dmg);
     if (wf.dmg !== 0) fails.push('faded wraith took fire damage');
     if (ws.dmg < 1) fails.push('solid wraith took no fire damage');
@@ -615,11 +713,12 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 (function hazardKills() {
   const S = 1 / 60;
   const core = BASE.createGame(freshCfg((c) => { c.ORB_CHANCE = 1; c.FEATURES.sidekicks = false; }), BASE.TEXT, 84), G = core.G, p = core.player;
-  core.startBuild(); pin(core, 0); near(core, 0, 'skeleton', 6, 5); near(core, 0, 'tar', 14, 9); core.lockBuild();
+  core.startBuild(); pinFix(core); near(core, 0, 'skeleton', 6, 5); near(core, 0, 'tar', 14, 9); core.lockBuild();
   G.cardT = 1; core.input.confirm = true; core.update(S);
   const e = core.enemies.find(x => x.on && x.type === 'skeleton');
   const exit0 = core.room.exitOpen, kills0 = G.stats.kills;
-  for (let t = 0; t < 10 && e.on; t += S) { e.x = e.px = 1.5 * 16; e.y = e.py = 3.5 * 16; e.st = 0; p.inv = 99; p.x = 10.5 * 16; p.y = 9.5 * 16; core.update(S); }
+  // E4e3 retune: the fire starts at FIRE_DELAY (was 3 s, now 10 s)
+  for (let t = 0; t < BASE.CONFIG.FIRE_DELAY + 2 * BASE.CONFIG.FIRE_COL_TIME + 1 && e.on; t += S) { e.x = e.px = 1.5 * 16; e.y = e.py = 3.5 * 16; e.st = 0; p.inv = 99; p.x = 10.5 * 16; p.y = 9.5 * 16; core.update(S); }
   const orb = core.orbs.some(o => o.on);
   check('hazard kills count: a guard burned by the fire dies, the exit unlocks and it can drop a Soul Orb', !e.on && !exit0 && core.room.exitOpen && core.room.guards === 0 && G.stats.hazKills === 1 && G.stats.kills === kills0 + 1 && orb,
     'alive ' + e.on + ' exit ' + exit0 + '->' + core.room.exitOpen + ' guards ' + core.room.guards + ' hazKills ' + G.stats.hazKills + ' orb ' + orb);
@@ -683,7 +782,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     // Imps off: this script measures counter credit only (an Imp nip landed first once Imps arrived in 7d2b)
     // Signature traps off in the boss fights: this script measures counter credit only (7d3)
     const core = BASE.createGame(freshCfg((c) => { c.FEATURES.imps = false; c.SIG_BOSS = false; c.FEATURES.greed = false; if (mut) mut(c); }), BASE.TEXT, 91), G = core.G, p = core.player, F = core.F, cfg = core.cfg;
-    core.startBuild(); pin(core, 0); near(core, 0, 'spike', 7, 5); near(core, 0, 'spike', 15, 6);
+    core.startBuild(); pinFix(core); near(core, 0, 'spike', 7, 5); near(core, 0, 'spike', 15, 6);
     core.lockBuild(); core.chambers[1].counter = 'ispike';
     out.order.push(core.ranger.i); out.cards.push(G.cardLines.slice());
     if (core.ranger.col !== cfg.COL.rangers[0] && cfg.FEATURES.rangers) out.fails.push('cycle 1 boss colour ' + core.ranger.col);
@@ -761,7 +860,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const real = [];
   for (const ctr of ['gust', 'crusader']) {
     const core = BASE.createGame(freshCfg(), BASE.TEXT, 93), p = core.player;
-    core.startBuild(); pin(core, 0); near(core, 0, 'tar', 12, 5); near(core, 0, 'tar', 15, 6); core.lockBuild();
+    core.startBuild(); pinFix(core); near(core, 0, 'tar', 12, 5); near(core, 0, 'tar', 15, 6); core.lockBuild();
     core.chambers[0].kind = 'remix'; core.chambers[0].counter = ctr; enterClimb(core);
     let pad = -1; for (let k = 0; k < 312 && pad < 0; k++) if (core.map[k] & core.F.PAD) pad = k;
     const e = core.enemies.find(x => x.on && x.type === 'crusader');
@@ -891,7 +990,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   // chamber 0 of a dungeon with `pieces` in room 0, Sidekicks switched off so a test places exactly what it measures
   function enter(seed, pieces, kind, counter, mut) {
     const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; if (mut) mut(c); }), BASE.TEXT, seed);
-    core.startBuild(); pin(core, 0);
+    core.startBuild(); pinFix(core);
     for (const [type, c, r] of pieces) near(core, 0, type, c, r);
     core.lockBuild(); core.chambers[0].kind = kind || 'plain'; core.chambers[0].counter = counter || '';
     core.G.cardT = 1; core.input.confirm = true; core.update(S);
@@ -923,7 +1022,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   }
   // 2. every chamber gets its Sidekicks; boss fights keep 3 alive; the exit rule is unchanged
   { const core = BASE.createGame(freshCfg(), BASE.TEXT, 102), G = core.G, p = core.player, bad = [];
-    core.startBuild(); pin(core, 0); for (let room = 0; room < 4; room++) near(core, room, 'tar', 7, 5); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.startBuild(); pinFix(core); for (let room = 0; room < 4; room++) near(core, room, 'tar', 7, 5); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
     for (let ci = 0; ci < G.chamberCount; ci++) {
       if (ci > 0) { G.ci = ci - 1; p.x = 25.5 * T16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) if (e.guard) e.on = false; core.update(S); }
       const k = core.room.kind, alive = core.enemies.filter(isSide).length, want = k === 'plain' ? BASE.CONFIG.SIDE_PLAIN : (k === 'remix' ? BASE.CONFIG.SIDE_REMIX : BASE.CONFIG.SIDE_BOSS);
@@ -1040,7 +1139,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   check('sidekicks: wall-, grabber- and herder-heavy dungeons stay passable: the good bot clears the first 4 chambers in 2 of 3 seeds each, tells, safe windows and paths hold (' + heavy.join(', ') + ')', heavyBad.length === 0 && !fails.some(f => /-heavy/.test(f)), heavyBad.slice(0, 4).join(' | ') + ' ' + fails.filter(f => /-heavy/.test(f)).join(' '));
   // 8. switch off
   { const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; }), BASE.TEXT, 108);
-    core.startBuild(); pin(core, 0); core.lockBuild(); core.G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.startBuild(); pinFix(core); core.lockBuild(); core.G.cardT = 1; core.input.confirm = true; core.update(S);
     check('sidekicks: none with the switch off', !core.enemies.some(isSide) && core.room.sideN === 0, 'sideN ' + core.room.sideN); }
 })();
 
@@ -1053,7 +1152,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   if (shown.some(x => /\bimps?\b/i.test(x))) fails.push('a build-screen string mentions imps');
   function build(mut, seed) {
     const core = BASE.createGame(freshCfg(mut), T, seed || 121);
-    core.startBuild(); pin(core, 0); near(core, 0, 'spike', 7, 5); near(core, 0, 'skeleton', 14, 6);
+    core.startBuild(); pinFix(core); near(core, 0, 'spike', 7, 5); near(core, 0, 'skeleton', 14, 6);
     core.startTest(); const testImps = core.enemies.filter(isImp).length; core.G.cardT = 1; core.input.tap = true; while (core.G.state === 'test') core.update(S);
     core.G.cardT = 1; core.input.confirm = true; core.update(S);
     const cruelty = core.G.cruelty; core.lockBuild();
@@ -1076,7 +1175,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   // 3. the hop: >= 0.4 s crouch, hit counted as YOUR creation, rangers learn nothing (even inside a shove's credit window)
   function oneImp(seed) {
     const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; }), T, seed);
-    core.startBuild(); pin(core, 0); near(core, 0, 'tar', 12, 9); near(core, 0, 'tar', 16, 2); core.lockBuild();
+    core.startBuild(); pinFix(core); near(core, 0, 'tar', 12, 9); near(core, 0, 'tar', 16, 2); core.lockBuild();
     core.G.cardT = 1; core.input.confirm = true; core.update(S);
     const imps = core.enemies.filter(isImp);
     for (let i = 1; i < imps.length; i++) imps[i].on = false;
@@ -1099,7 +1198,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (!(G.state === 'over' && G.overYours && G.cardLines[0] === T.overYours && G.cardLines[2].indexOf(T.names.imp) >= 0)) fails.push('imp death: ' + G.state + ' ' + G.cardLines.join(' | ')); }
   // 5. your spikes kill them
   { const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; }), T, 124);
-    core.startBuild(); pin(core, 0); near(core, 0, 'spike', 12, 9); near(core, 0, 'tar', 16, 2); core.lockBuild(); core.G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.startBuild(); pinFix(core); near(core, 0, 'spike', 12, 9); near(core, 0, 'tar', 16, 2); core.lockBuild(); core.G.cardT = 1; core.input.confirm = true; core.update(S);
     let sp = -1; for (let k = 0; k < 312 && sp < 0; k++) if (core.map[k] & core.F.SPA) sp = k;
     const e = core.enemies.find(isImp); core.player.inv = 99; core.player.x = 1.5 * 16; core.player.y = 1.5 * 16;
     for (let t = 0; t < 3 && e.on; t += S) { e.x = e.px = (sp % 26 + 0.5) * 16; e.y = e.py = (((sp / 26) | 0) + 0.5) * 16; e.st = 3; e.tm = 9; core.update(S); }
@@ -1119,7 +1218,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   // chamber 0 of ranger ri's dungeon as a remix with his signature; Sidekicks and Imps off so a test measures only the trap
   function enter(ri, seed, pieces, mut) {
     const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; c.FEATURES.imps = false; if (mut) mut(c); }), BASE.TEXT, seed);
-    core.G.cycle = ri + 1; core.startBuild(); pin(core, 0);
+    core.G.cycle = ri + 1; core.startBuild(); pinFix(core);
     for (const [type, c, r] of (pieces || [['tar', 12, 9], ['tar', 16, 2]])) near(core, 0, type, c, r);
     core.lockBuild(); core.chambers[0].kind = 'remix'; core.chambers[0].counter = SIG[ri];
     core.G.cardT = 1; core.input.confirm = true; core.update(S);
@@ -1153,7 +1252,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     for (let ri = 0; ri < 5; ri++) {
       for (const off of [false, true]) {
         const core = BASE.createGame(freshCfg((c) => { if (off) c.FEATURES.signature = false; }), BASE.TEXT, 140 + ri), G = core.G, p = core.player;
-        G.cycle = ri + 1; core.startBuild(); pin(core, 0); core.lockBuild();
+        G.cycle = ri + 1; core.startBuild(); pinFix(core); core.lockBuild();
         if (!off) core.chambers[1].counter = SIG[ri];
         G.cardT = 1; core.input.confirm = true; core.update(S);
         const seen = [];
@@ -1283,7 +1382,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
       const seen = { boss1: '', boss2: '' };
       const r = run({ skill: 'good', seed, maxT: 400, allowOver: true, flow: true,
         setup(core) {
-          core.G.cycle = ri + 1; core.startBuild(); pin(core, 0); core.lockBuild();
+          core.G.cycle = ri + 1; core.startBuild(); pinFix(core); core.lockBuild();
           core.G.cardT = 1; core.input.confirm = true; core.update(1 / 60);
           let idx = 0; while (core.chambers[idx].kind !== 'boss1') idx++;
           core.G.ci = idx - 1; core.player.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(1 / 60);
@@ -1317,7 +1416,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   function toBoss(core, kind) { const G = core.G; let j = 0; while (core.chambers[j].kind !== kind) j++; G.ci = j - 1; core.player.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S); }
   function dungeon(seed, mut, pieces) {
     const core = BASE.createGame(freshCfg(mut), BASE.TEXT, seed);
-    core.startBuild(); pin(core, 0);
+    core.startBuild(); pinFix(core);
     for (const [room, type, c, r] of (pieces || [[0, 'spike', 7, 5], [0, 'turret', 14, 2], [1, 'laser', 10, 3], [1, 'skeleton', 12, 6], [2, 'lantern', 9, 4], [2, 'tar', 15, 6], [3, 'saw', 9, 3], [3, 'drone', 14, 6]])) near(core, room, type, c, r);
     core.lockBuild(); core.G.cardT = 1; core.input.confirm = true; core.update(S);
     return core;
@@ -1328,8 +1427,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     G.hearts = C.HEARTS; toBoss(core, 'boss2'); got.push(G.hearts);
     const off = dungeon(301, (c) => { c.FEATURES.bossHeal = false; }); off.G.hearts = 1; toBoss(off, 'boss1');
     rows.push('hearts ' + C.HEARTS + ', boss door 1 -> ' + got[0] + ', full stays ' + got[1] + ', off ' + off.G.hearts);
-    // owner's numbers: 3 hearts, +1 at the door
-    if (C.HEARTS !== 3 || got[0] !== 2 || got[1] !== 3 || off.G.hearts !== 1) fails.push('heal: ' + rows[rows.length - 1]); }
+    // owner's numbers: +1 at the door; hearts 5 (owner-agreed retune 2026-12-03 02:30, was 3)
+    if (C.HEARTS !== 5 || got[0] !== 2 || got[1] !== C.HEARTS || off.G.hearts !== 1) fails.push('heal: ' + rows[rows.length - 1]); }
   // item 1: your pieces in both arenas: BOSS_PIECES of them, >= 3 tiles (owner) from the entry and the Hero, path kept, only types you placed, weighted by cruelty
   { const bad = []; let placedN = 0, arenas = 0;
     for (let seed = 1; seed <= 10; seed++) for (const kind of ['boss1', 'boss2']) {
@@ -1381,7 +1480,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const S = 1 / 60, C = BASE.CONFIG, fails = [], rows = [];
   function enterAt(seed, idx, mut, pieces, counter) {
     const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; c.FEATURES.imps = false; if (mut) mut(c); }), BASE.TEXT, seed), G = core.G;
-    core.startBuild(); pin(core, 0);
+    core.startBuild(); pinFix(core);
     for (let room = 0; room < G.nRooms; room++) for (const [type, c, r] of (pieces || [['tar', 12, 9], ['tar', 16, 2]])) near(core, room, type, c, r);
     core.lockBuild(); if (counter) core.chambers[idx].counter = counter; G.cardT = 1; core.input.confirm = true; core.update(S);
     if (idx > 0) { G.ci = idx - 1; core.player.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S); }
@@ -1439,7 +1538,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     core.room.fire = false;
     let tell = -1, ph = -1;
     G.onDamage = (o, nme, tl) => { if (tell < 0 && nme === 'pincer') { tell = tl; ph = core.beatPh(core.room.t, core.cfg.COUNTER_OFFSET); } };
-    for (let k = 0; k < 60 * 20 && tell < 0; k++) { p.inv = 0; G.hearts = C.HEARTS; p.x = 24.5 * 16; p.y = 9.5 * 16; core.update(S); }
+    // E4e3 retune: the pincer starts at FIRE2_DELAY (was 16 s, now 40 s)
+    for (let k = 0; k < 60 * (C.FIRE2_DELAY + 5) && tell < 0; k++) { p.inv = 0; G.hearts = C.HEARTS; p.x = 24.5 * 16; p.y = 9.5 * 16; core.update(S); }
     rows.push('pincer front ' + cols.join('/') + ', first hit at counter phase ' + ph.toFixed(2) + ' s, tell ' + tell.toFixed(2) + ' s');
     if (tell < 0.4 || ph < core.cfg.SPIKE_WARN - 0.02) bad.push('tell ' + tell.toFixed(2) + ' phase ' + ph.toFixed(2));
     const e = core.spawnEnemy('skeleton', 24.5 * 16, 9.5 * 16, 'yours', 999);
@@ -1456,7 +1556,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   // item 4: every GREED_STEP cruelty (owner: start 5; 15 since the cruelty-60 retune) you placed adds 1 marble to the counter matching the type you spent most on; capped; card says so
   function greed(mut, pieces, preset) {
     const core = BASE.createGame(freshCfg(mut), T, 501);
-    core.startBuild(); pin(core, 0);
+    core.startBuild(); pinFix(core);
     for (const [room, type, c, r] of pieces) near(core, room, type, c, r);
     if (preset) Object.assign(core.learnBag, preset);
     const before = JSON.stringify(core.learnBag);
@@ -1475,7 +1575,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   // item 7: GO ON at Red opens the pact; picks toggle by key and tap; SEAL reveals they were all for you; they land on you on top of Brutal, multiply the score, and a new run clears them
   function toRedWin(seed, mut) {
     const core = BASE.createGame(freshCfg(mut), T, seed), G = core.G, p = core.player, h = core.hero;
-    core.G.cycle = 5; core.startBuild(); pin(core, 0); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.G.cycle = 5; core.startBuild(); pinFix(core); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
     let j = 0; while (core.chambers[j].kind !== 'boss2') j++;
     G.ci = j - 1; p.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S);
     for (let n = 0; n < 600 && G.state === 'room'; n++) { if (h.on) { h.hp = Math.min(h.hp, 0.001); p.x = h.x - 10; p.y = h.y; p.fx = 1; p.fy = 0; } p.inv = 99; if (p.slashCd <= 0) { core.input.slash = true; core.input.mx = 0.3; } core.update(S); }
@@ -1524,7 +1624,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const hp = [], gaps = [];
   for (let ri = 0; ri < 5; ri++) {
     const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; c.FEATURES.imps = false; c.FEATURES.bossPieces = false; c.SIG_BOSS = false; }), BASE.TEXT, 600 + ri), G = core.G, h = core.hero, p = core.player;
-    G.cycle = ri + 1; core.startBuild(); pin(core, 0); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
+    G.cycle = ri + 1; core.startBuild(); pinFix(core); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
     let j = 0; while (core.chambers[j].kind !== 'boss2') j++;
     G.ci = j - 1; p.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S);
     hp.push(h.maxhp);
@@ -1555,9 +1655,11 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   // a chamber death: one bonfire hit, then a cursed spike hit while a Herder's shove credit is open
   function chamberDeath(B, mut) {
     const core = B.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; c.FEATURES.imps = false; if (mut) mut(c); }), B.TEXT, 701), G = core.G, p = core.player;
-    core.startBuild(); pin(core, 0); near(core, 0, 'spike', 12, 9); near(core, 0, 'tar', 16, 2); core.lockBuild();
+    core.startBuild(); pinFix(core); near(core, 0, 'spike', 12, 9); near(core, 0, 'tar', 16, 2); core.lockBuild();
     G.cardT = 1; core.input.confirm = true; core.update(S);
     for (const e of core.enemies) if (e.on && e.guard) { e.on = false; core.room.guards--; }
+    // E4e3 retune (HEARTS 3 -> 5): the scenario starts at its 3 hearts (one bonfire hit, then one cursed spike hit kills)
+    G.hearts = 3;
     core.room.fire = true; p.inv = 0; p.dashInv = 0; p.creditT = 0; p.x = 1.5 * 16; p.y = 6.5 * 16; core.room.t = B.CONFIG.FIRE_DELAY + B.CONFIG.FIRE_COL_TIME + 0.02; core.update(S);
     core.room.fire = false;
     let sp = -1; for (let k = 0; k < 312 && sp < 0; k++) if (core.map[k] & core.F.SPA) sp = k;
@@ -1584,7 +1686,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (G.cardLines.join('|') !== old.join('|')) fails.push('switch off: ' + G.cardLines.join(' | ')); }
   // boss death: the retry card names the Holy Dash and how to read it, without the climb tally
   { const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; c.FEATURES.imps = false; c.FEATURES.bossPieces = false; c.SIG_BOSS = false; }), T, 702), G = core.G, p = core.player;
-    core.startBuild(); pin(core, 0); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.startBuild(); pinFix(core); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
     let j = 0; while (core.chambers[j].kind !== 'boss1') j++;
     G.ci = j - 1; p.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S);
     G.hearts = 1;
@@ -1598,7 +1700,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 // ---------- 10. pause freezes the simulation ----------
 (function pause() {
   const core = BASE.createGame(freshCfg(), BASE.TEXT, 5);
-  core.startBuild(); pin(core); near(core, 0, 'turret', 6, 2); near(core, 0, 'turret', 14, 9); core.lockBuild();
+  core.startBuild(); pinFix(core); near(core, 0, 'turret', 6, 2); near(core, 0, 'turret', 14, 9); core.lockBuild();
   core.G.cardT = 1; core.input.confirm = true; core.update(1 / 60);
   for (let i = 0; i < 120; i++) core.update(1 / 60);
   core.input.pause = true; core.update(1 / 60);
@@ -1617,7 +1719,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const caught = r.finished && r.bad.some(b => b.startsWith('tell'));
   check('mutation: monitor catches a 0.2 s spike tell', caught, 'monitor stayed silent');
   const r3 = run({ skill: 'good', seed: 4, maxT: 5, build: ['spike'], mut: (c) => { c.SPIKE_UP = 1.2; },
-    setup(core) { core.startBuild(); pin(core); near(core, 0, 'spike', 7, 5); near(core, 0, 'spike', 15, 6); core.lockBuild(); core.chambers[0].kind = 'remix'; core.chambers[0].counter = 'ispike'; } });
+    setup(core) { core.startBuild(); pinFix(core); near(core, 0, 'spike', 7, 5); near(core, 0, 'spike', 15, 6); core.lockBuild(); core.chambers[0].kind = 'remix'; core.chambers[0].counter = 'ispike'; } });
   check('mutation: monitor catches a remix chamber with no safe window', r3.bad.some(b => b.startsWith('safe window')), 'monitor stayed silent: ' + r3.safe.map(s => s.toFixed(2)).join(','));
 })();
 

@@ -94,10 +94,12 @@ module.exports = async function uiChecks(o) {
   // 3. switch off: the same canvas pixels as game_before_E4b.html on the build screen and in chamber 1 (frozen, Math.random pinned).
   // The one owner-approved text change (TEXT.cats[0] 'Base' -> 'Kaymuse', 2026-12-02 10:20) is applied to the before copy as well,
   // so the comparison differs only in the code. Control: the UI on must differ, or the comparison proves nothing.
-  const offSrc = src.replace('art: true, ui: true }', 'art: true, ui: false }');
+  // E4e3: the old build gets the new shapes and the retuned values (tests/cmp_copy.js); the new side runs with SPAWN_SAFE off
+  const CMP = require('./cmp_copy.js');
+  const offSrc = CMP.spawnOff(src.replace('art: true, ui: true }', 'art: true, ui: false }'));
   const offOk = offSrc !== src;
   const befPath = path.join(path.dirname(GAME), 'game_before_E4b.html');
-  const befSrc = fs.existsSync(befPath) ? fs.readFileSync(befPath, 'utf8').replace("cats: ['Base', 'Myst', 'Tech']", "cats: ['Kaymuse', 'Myst', 'Tech']") : '';
+  const befSrc = fs.existsSync(befPath) ? CMP.oldWithNew(fs.readFileSync(befPath, 'utf8').replace("cats: ['Base', 'Myst', 'Tech']", "cats: ['Kaymuse', 'Myst', 'Tech']"), src) : '';
   async function frozen(file) {
     const ctx = await browser.newContext({ viewport: { width: 1248, height: 624 } });
     await ctx.addInitScript(PINNED);
