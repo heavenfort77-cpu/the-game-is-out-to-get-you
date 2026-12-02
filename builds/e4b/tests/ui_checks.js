@@ -28,7 +28,8 @@ module.exports = async function uiChecks(o) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'e4b-'));
   const hasHook = (pg) => pg.evaluate(() => !!(window.__game && window.__game.ui));
 
-  // 1. build screen draws with the UI on: atlases loaded, 2 cached layers per frame, no errors
+  // 1. build screen draws with the UI on: atlases loaded, no errors. E4c0 (game changed on purpose, item 2): the static layer and the
+  // preview are composed into one canvas per beat phase, so a drawn build frame is exactly 1 blit (was 2 cached layers)
   const a = await page({ viewport: { width: 1248, height: 624 } });
   await a.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 10000 });
   await a.keyboard.press('Enter');
@@ -44,7 +45,7 @@ module.exports = async function uiChecks(o) {
   await a.waitForTimeout(300);
   const bs = await a.evaluate(() => ({ ui: window.__game.ui ? window.__game.ui() : null, rects: window.__game.stats.rects, err: window.__game.getError(), s: window.__game.core.G.state }));
   check('E4b UI: build screen draws with the UI on (font, UI atlas and effects atlas loaded; ' + bs.rects + ' draws per frame), no errors',
-    !!bs.ui && bs.ui.state === 'loaded' && bs.ui.on && bs.s === 'build' && bs.rects >= 2 && bs.rects <= 4 && !bs.err, JSON.stringify(bs) + (b1 || ''));
+    !!bs.ui && bs.ui.state === 'loaded' && bs.ui.on && bs.s === 'build' && bs.rects === 1 && !bs.err, JSON.stringify(bs) + (b1 || ''));
 
   // 2. pattern preview = core markThreat tiles (an instrumented copy of the game's own CORE in node), and the ghost's facing = the one a tap gives
   const html = src;
@@ -199,6 +200,8 @@ module.exports = async function uiChecks(o) {
 
   await e4b2Checks(o, src, tmp, idx);
   await e4b3Checks(o);
+  // E4c0: frame cost, warm-up, no-rebuild, frame cap, pixel-font cards, phone TEST tap (tests/e4c0_checks.js)
+  await require('./e4c0_checks.js')(o, stage, tmp);
 };
 
 // ---------- E4b2 (lead brief 2026-12-02 13:50). Both fail cleanly on game_before_E4b2.html: no "pfx" entry in the index block and

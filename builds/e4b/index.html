@@ -401,6 +401,21 @@ const CONFIG = {
   BANNER_TIME: 2.2,
   // Virtual stick radius, logical px
   STICK_R: 26,
+  // E4c0 frame cap (owner 2026-12-02 "Auto 30 when slow"): 'auto' | 30 | 60. Logic steps every vsync and the stick is read every vsync,
+  // auto draws every 2nd vsync while the drawn-frame time stays slow and goes back to every vsync when it stays fast. Tests lock it (setFrameCap)
+  FRAMECAP: 'auto',
+  // auto cap: p95 drawn-frame time (last 1 s) above this starts drawing every 2nd vsync, ms (owner 2026-12-02)
+  CAP_SLOW_MS: 20,
+  // auto cap: how long the p95 must stay above CAP_SLOW_MS first, s (owner 2026-12-02)
+  CAP_SLOW_T: 2,
+  // auto cap: p95 below this goes back to every vsync, ms (owner 2026-12-02)
+  CAP_FAST_MS: 14,
+  // auto cap: how long the p95 must stay below CAP_FAST_MS first, s (owner 2026-12-02)
+  CAP_FAST_T: 4,
+  // E4c0 canvas backing-store scale cap with the pixel font on (owner 2026-12-02 "2x + pixel font cards"); CSS image-rendering:pixelated scales it up
+  K_MAX: 2,
+  // backing-store cap while the UI is off or its font failed: the system-font text keeps its old sharpness (E4b switch-off identity)
+  K_MAX_TEXT: 4,
   // E4a art in the climb (chambers, boss arenas, Test on Hero). Atlases load once at start from assets/; a failed file or the cap keeps the old boxes for that load
   ART: {
     // time cap for loading every atlas image, seconds (brief E4a 2026-12-02: about 4 s)
@@ -507,7 +522,27 @@ const CONFIG = {
     BANNER_Y: 16, BANNER_H: 16, BANNER_TEXT_Y: -1,
     // E4b2 real pixelfx effects (fx_pixelfx.png, owner 2026-12-02 13:37 "run"): slash burst mirrored for these 8-dir facings
     // (dir8 order E, SE, S, SW, W, NW, N, NE: mirrored for W, NW, SW; the render faces right)
-    PFX_MIRROR: [0, 0, 0, 1, 1, 1, 0, 0]
+    PFX_MIRROR: [0, 0, 0, 1, 1, 1, 0, 0],
+    // E4c0 cards and title in the Ark pixel font (owner 2026-12-02 "2x + pixel font cards"): card line spacing, px (as the old cards).
+    // a card whose lines would leave its text area (screen, above the tap line or the buttons) tightens it just enough
+    CARD_SP: 14,
+    // tightest line spacing a long card may use (Ark ink rows 4..13 plus the 1 px shadow = 11), px; tighter fails the fit check
+    CARD_SP_MIN: 11,
+    // a card line wider than this wraps at a space, px (screen 416 minus 4 px each side)
+    CARD_TEXT_W: 408,
+    // free rows kept between card text and the screen edge, the tap line or a button, px
+    CARD_PAD: 2,
+    // first line centre on the pact card (old cards: 24), px
+    CARD_PACT_Y: 24,
+    // centre of the tap line under a card (old cards: H - 14), px from the bottom
+    CARD_TAP_DY: 14,
+    // title line centres, px (old title: 64, 90, 104, 140)
+    TITLE_Y: [64, 90, 104, 140],
+    // E4c0 slices: a layer refresh (room layer, HUD, build screen, preview, card) starts only while the frame has used less than this,
+    // else the screen holds one vsync and it runs first thing on the next (logic and layer work never pile into one frame), ms
+    SLICE_START_MS: 1,
+    // E4c0 slices: after a refresh, the draw also waits for the next vsync when the frame has used more than this, ms
+    SLICE_MS: 3
   },
   // Feature switches (owner decision 2026-12-01: off until the loop is approved)
   // ui: E4b build screen, climb HUD, touch controls and effects (E3 design); off = the E4a drawing line for line (brief E4b 2026-12-02, default on)
@@ -2293,7 +2328,7 @@ function createGame(cfg, text, seed) {
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
     TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY,
-    startBuild, scoreCycle, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
+    startBuild, layoutBuild, scoreCycle, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates
   };
 }
@@ -2309,6 +2344,11 @@ function createGame(cfg, text, seed) {
   const off = document.createElement('canvas');
   off.width = W; off.height = H - OY;
   const octx = off.getContext('2d');
+  // E4c0 floor base of the art room layer (static: every tile's floor variant), rows made so far (spread over title frames)
+  const floorBase = document.createElement('canvas');
+  floorBase.width = W; floorBase.height = H - OY;
+  const fbx = floorBase.getContext('2d');
+  let floorRows = 0;
   let k = 1, cssScale = 1, ox = 0, oy = 0, rotateNeeded = false, touchUsed = false;
   let pressId = -1, buiK = 0;
   let fatal = null, last = 0, acc = 0, timeScale = 1, drawCount = 0, roomVer = -1;
@@ -2317,11 +2357,31 @@ function createGame(cfg, text, seed) {
   const btnSlash = { x: W - 34, y: H - 34, r: 17 };
   const btnDash = { x: W - 76, y: H - 24, r: 15 };
   const btnPause = { x: W - 30, y: 0, w: 30, h: 26 };
-  const hud = { key: -1, left: '', mid: '', right: '', banner: '' };
+  // E4c0: hearts and Hero bar width now baked into uiH (-1 = bake on the next room frame)
+  const hud = { key: -1, left: '', mid: '', right: '', banner: '', hearts: -1, hw: -1 };
   const bui = { ver: -1 };
   const boff = document.createElement('canvas');
   const bctx = boff.getContext('2d');
-  const st = { rects: 0, maxRects: 0, frames: 0, spr: 0, fig: 0 };
+  // frames = loop callbacks (one per vsync), draws = frames that drew (E4c0: static screens draw only on change)
+  const st = { rects: 0, maxRects: 0, frames: 0, draws: 0, spr: 0, fig: 0 };
+  // E4c0 render on change: the inputs of the last drawn static frame (state, paused, uiVersion, tap line, build hover and beat, stick,
+  // k, switches); a different value or dirty (resize, context restored, tab shown, a load finished, cap change) draws the next allowed vsync
+  const RK_N = 18;
+  const rkv = new Float64Array(RK_N).fill(-9), rkn = new Float64Array(RK_N);
+  const STATE_IX = { title: 1, build: 2, card: 3, over: 4, room: 5, test: 6 };
+  let dirty = true;
+  // E4c0 frame cap: mode, drawing every 2nd vsync now, vsync parity, since when over / under the limits, last p95, the drawn-frame samples
+  // (ms, time stamp) of the last second, the vsync estimate (smallest callback gap of the last second)
+  const capS = { mode: cfg.FRAMECAP, half: false, odd: false, slowAt: 0, fastAt: 0, p95: 0, evalAt: 0, prevDrew: false, prevT: 0, work: 0, vs: 16.7, vsMin: 1e9, vsAt: 0 };
+  const capMs = new Float32Array(64), capAt = new Float64Array(64), capTmp = new Float32Array(64);
+  let capI = 0;
+  // E4c0 warm-up into the canvas that draws: pending after a load finishes; per source, the loop frame of its first main-canvas draw
+  let warmPending = false;
+  const warmLog = [];
+  // E4c0 cached main-canvas state (set only when it changes; reset where canvas.width resets the context)
+  let lastFill = '', lastAlign = '';
+  // E4c0 slices: this frame's start (performance.now) and how many frames in a row held the screen for a layer refresh
+  let frameT0 = 0, holdN = 0, refreshed = false;
 
   // ---------- art (E4a): atlases load once at start, id tables built once; per frame only numeric indexes ----------
   // the index block below is generated by tools/bake_atlases.py --html (never edit it by hand)
@@ -2453,21 +2513,15 @@ function createGame(cfg, text, seed) {
     artFallback('file ' + ART_INDEX.files[i]);
   }
   function onArtTimeout() { if (art.state === 'loading') artFallback('timeout'); }
-  function artFallback(why) { art.state = 'fallback'; art.failed = why; art.on = false; clearTimeout(art.timer); roomVer = -1; }
+  function artFallback(why) { art.state = 'fallback'; art.failed = why; art.on = false; clearTimeout(art.timer); roomVer = -1; dirty = true; }
   function artReady() {
     clearTimeout(art.timer);
     art.failed = '';
     buildTilesTables(); buildPieceTables(); buildFigureTables();
     if (art.failed) { artFallback(art.failed); return; }
-    warmArt();
-    art.state = 'loaded'; art.on = true; roomVer = -1;
-  }
-  // first use under loading: draw every atlas once into a 1 px scratch canvas so decode and upload never land on a play frame
-  function warmArt() {
-    const wc = document.createElement('canvas');
-    wc.width = 1; wc.height = 1;
-    const wx = wc.getContext('2d');
-    for (let i = 0; i < artImg.length; i++) wx.drawImage(artImg[i], 0, 0, 1, 1);
+    // E4c0 first use under the title: every atlas is drawn once into the main canvas on the next drawn frame (warmMain)
+    warmPending = true;
+    art.state = 'loaded'; art.on = true; roomVer = -1; dirty = true;
   }
 
   // ---------- E4b UI (build screen, climb HUD, touch controls, effects; E3 design). The font, UI atlas and effects atlas load once
@@ -2507,7 +2561,24 @@ function createGame(cfg, text, seed) {
   const uiPv = { type: '', c: -1, r: -1, dir: 0, ok: false };
   let uiWrapW = 0;
   let fontTint = null, fontTx = null, uiB = null, uiBx = null, uiH = null, uiHx = null, uiBan = null, uiPau = null;
-  const uiP = [null, null], uiPx = [null, null], uiBtn = [null, null];
+  const uiBtn = [null, null];
+  // E4c0 build screen: the composed screen per beat phase (static layer + preview, one blit per drawn frame); the room grid layer
+  // (outline, tiles, pieces; redrawn only when gridKey changes); the preview's last drawn rect x0, y0, x1, y1 (x1 < x0 = none)
+  const uiF = [null, null], uiFx = [null, null];
+  let uiGrid = null, uiGx = null, gridKey = -1;
+  const pvR = new Int16Array([0, 0, -1, -1]);
+  // strip mini grid size: 7 x 5 cells with 1 px gaps, px
+  const MINI_W = 7 * (UI.STRIP_CELL + 1) - 1, MINI_H = 5 * (UI.STRIP_CELL + 1) - 1;
+  // E4c0 slab and mini-grid cache: one atlas, a slab or mini grid is drawn into it once (key -> x, y, w, h), then blitted
+  let uiAt = null, uiAtx = null, atX = 0, atY = 0, atRowH = 0;
+  const atMap = new Map();
+  // E4c0 title / card / rotate canvas and what it shows now; the touch strip at rest (ring, knob, both discs) and its rows
+  let uiCard = null, uiCx = null, uiTch = null, tchY = 0, tchH = 0;
+  // E4c0 one-line scratch canvases of the long-text path (uiTextLine)
+  let lnS = null, lnT = null;
+  const cardS = { st: '', ver: -1, tap: -1, rot: -1, n: 0, sp: 0, top: 0, bottom: 0, widest: 0 };
+  // E4c0 time-sliced warm work during the title: next slab / mini-grid job index
+  let prepI = 0;
 
   function uiCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function loadUi() {
@@ -2550,19 +2621,25 @@ function createGame(cfg, text, seed) {
       for (let i = 0; i < 8; i++) pfxN[r * 8 + i] = v[i];
     }
     // the mirrored slash row sits under the render; its pivot mirrors too (pivot x -> w - pivot x)
-    const o = PFX_SLASH_M * 8, w = pfxN[o + 2], h = pfxN[o + 3], sx = pfxN[o], sy = pfxN[o + 1];
+    const o = PFX_SLASH_M * 8, w = pfxN[o + 2], h = pfxN[o + 3];
     pfxN[o + 1] = im.height; pfxN[o + 5] = w - pfxN[o + 5];
-    const c = uiCanvas(im.width, im.height + h), g = c.getContext('2d');
+    pfxS.can = uiCanvas(im.width, im.height + h);
+    pfxPaint();
+    // E4c0 first use under the title: drawn once into the main canvas on the next drawn frame (warmMain)
+    warmPending = true; dirty = true;
+    pfxS.state = 'loaded'; pfxS.on = true;
+  }
+  // the effects sheet plus the mirrored slash row under it (at load, and again after a context restore)
+  function pfxPaint() {
+    const im = pfxS.img, c = pfxS.can, g = c.getContext('2d'), row = UIX.pfx.rows.slash, o = PFX_SLASH_M * 8, w = pfxN[o + 2], h = pfxN[o + 3];
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
     g.drawImage(im, 0, 0);
     for (let i = 0; i < pfxN[o + 4]; i++) {
-      g.setTransform(-1, 0, 0, 1, sx + (i + 1) * w, 0);
-      g.drawImage(im, sx + i * w, sy, w, h, 0, im.height, w, h);
+      g.setTransform(-1, 0, 0, 1, row[0] + (i + 1) * w, 0);
+      g.drawImage(im, row[0] + i * w, row[1], w, h, 0, im.height, w, h);
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
-    pfxS.can = c;
-    // first use under loading: drawn once so decode and upload never land on a play frame
-    uiCanvas(1, 1).getContext('2d').drawImage(c, 0, 0, 1, 1);
-    pfxS.state = 'loaded'; pfxS.on = true;
   }
   function onUiLoad() { if (uiS.state !== 'loading') return; uiS.got++; if (uiS.got === uiS.want) uiReady(); }
   // one retry per file, then this load keeps the E4a drawing (never a blank screen)
@@ -2573,7 +2650,8 @@ function createGame(cfg, text, seed) {
     uiFallback('file ' + UIX.files[i]);
   }
   function onUiTimeout() { if (uiS.state === 'loading') uiFallback('timeout'); }
-  function uiFallback(why) { uiS.state = 'fallback'; uiS.failed = why; uiS.on = false; clearTimeout(uiS.timer); bui.ver = -1; hud.key = -1; }
+  // E4c0: back to the old drawing and the text backing-store cap (resize), drawn again
+  function uiFallback(why) { uiS.state = 'fallback'; uiS.failed = why; uiS.on = false; clearTimeout(uiS.timer); bui.ver = -1; hud.key = -1; resize(); }
   function uiReady() {
     clearTimeout(uiS.timer);
     const fw = UIX.font.w;
@@ -2587,31 +2665,51 @@ function createGame(cfg, text, seed) {
     const f = UIX.fx;
     fxN[FXG_X] = f.ghost[0]; fxN[FXG_Y] = f.ghost[1]; fxN[FXG_C] = f.ghost[2]; fxN[FXG_L] = f.ghost[4];
     fontTint = uiCanvas(x, 16 * 40); fontTx = fontTint.getContext('2d');
-    const pre = [UI.OUTLINE, UI.TXT_ON, UI.TXT_IDLE, UI.TXT_NUM, UI.TXT_COST, UI.TXT_LOCK, UI.TXT_TEST, UI.TXT_BODY, UI.BAD, UI.BRUTAL_COL].concat(UI.CAT_NAME, UI.NAME_COL);
-    for (let i = 0; i < pre.length; i++) uiTxtRow(pre[i]);
     uiB = uiCanvas(W, H); uiBx = uiB.getContext('2d');
-    for (let i = 0; i < 2; i++) { uiP[i] = uiCanvas(W, H); uiPx[i] = uiP[i].getContext('2d'); }
+    for (let i = 0; i < 2; i++) { uiF[i] = uiCanvas(W, H); uiFx[i] = uiF[i].getContext('2d'); }
+    uiGrid = uiCanvas(W, H); uiGx = uiGrid.getContext('2d');
     uiH = uiCanvas(W, UI.HUD_H + 2); uiHx = uiH.getContext('2d');
     uiBan = uiCanvas(W, UI.BANNER_H); uiPau = uiCanvas(W, 30);
-    uiBand(uiPau.getContext('2d'), TEXT.paused, 30);
-    const at = [UI.SLASH_AT, UI.DASH_AT], keys = ['disc_slash', 'disc_dash'], labs = [TEXT.slash, TEXT.dash];
-    for (let i = 0; i < 2; i++) {
-      uiBtn[i] = uiCanvas(45, 45);
-      const g = uiBtn[i].getContext('2d');
-      uiBlit(g, keys[i], 0, 0);
-      uiTextMid(g, labs[i], 22, 22, UI.TXT_ON);
-    }
+    uiCard = uiCanvas(W, H); uiCx = uiCard.getContext('2d');
+    uiTch = uiCanvas(W, H); uiAt = uiCanvas(512, 256); uiAtx = uiAt.getContext('2d');
+    lnS = uiCanvas(W * 2, 16); lnT = uiCanvas(W * 2, 16);
+    for (let i = 0; i < 2; i++) uiBtn[i] = uiCanvas(45, 45);
     // touch: the discs and their tap areas follow the E3 layout (the old button objects keep their shape, only move)
     btnSlash.x = UI.SLASH_AT[0]; btnSlash.y = UI.SLASH_AT[1]; btnSlash.r = UI.BTN_R;
     btnDash.x = UI.DASH_AT[0]; btnDash.y = UI.DASH_AT[1]; btnDash.r = UI.BTN_R;
-    uiWarm();
+    uiPaint();
+    // E4c0 first use under the title: every UI image and cached canvas drawn once into the main canvas on the next drawn frame
+    warmPending = true;
     uiS.state = 'loaded'; uiS.on = true; uiS.ver = -1; uiS.pVer = -1; bui.ver = -1; hud.key = -1;
+    // the pixel font is on: 2x backing store (owner 2026-12-02), drawn again
+    resize();
   }
-  // first use under loading: every UI image drawn once so decode and upload never land on a play frame
-  function uiWarm() {
-    const wc = uiCanvas(1, 1), wx = wc.getContext('2d');
-    for (let i = 0; i < uiImg.length; i++) wx.drawImage(uiImg[i], 0, 0, 1, 1);
-    wx.drawImage(fontTint, 0, 0, 1, 1);
+  // E4c0: the load-time UI pictures (font rows, pause band, discs, the touch strip at rest); again after a context restore.
+  // The slab / mini-grid cache, the grid layer and the card start empty (filled during the title, or on first use)
+  function uiPaint() {
+    uiTxtCols.length = 0;
+    fontTx.clearRect(0, 0, fontTint.width, fontTint.height);
+    const pre = [UI.OUTLINE, UI.TXT_ON, UI.TXT_IDLE, UI.TXT_NUM, UI.TXT_COST, UI.TXT_LOCK, UI.TXT_TEST, UI.TXT_BODY, UI.BAD, UI.BRUTAL_COL, C.you, C.hero, C.text, C.dim, C.ivory].concat(UI.CAT_NAME, UI.NAME_COL);
+    for (let i = 0; i < pre.length; i++) uiTxtRow(pre[i]);
+    uiBand(uiPau.getContext('2d'), TEXT.paused, 30);
+    const keys = ['disc_slash', 'disc_dash'], labs = [TEXT.slash, TEXT.dash];
+    for (let i = 0; i < 2; i++) {
+      const g = uiBtn[i].getContext('2d');
+      g.clearRect(0, 0, 45, 45);
+      uiBlit(g, keys[i], 0, 0);
+      uiTextMid(g, labs[i], 22, 22, UI.TXT_ON);
+    }
+    // the touch strip at rest: ring and knob at the stick's rest centre, then both discs, in the order drawTouchUi draws them
+    const t = uiTch.getContext('2d'), rx = UI.STICK[0] - (uW[U_RING] >> 1), ry = UI.STICK[1] - (uH[U_RING] >> 1);
+    t.clearRect(0, 0, W, H);
+    t.drawImage(uiImg[UI_ATLAS], uX[U_RING], uY[U_RING], uW[U_RING], uH[U_RING], rx, ry, uW[U_RING], uH[U_RING]);
+    t.drawImage(uiImg[UI_ATLAS], uX[U_KNOB], uY[U_KNOB], uW[U_KNOB], uH[U_KNOB], UI.STICK[0] - (uW[U_KNOB] >> 1), UI.STICK[1] - (uH[U_KNOB] >> 1), uW[U_KNOB], uH[U_KNOB]);
+    for (let i = 0; i < 2; i++) { const b = i === 0 ? btnSlash : btnDash; t.drawImage(uiBtn[i], b.x - 22, b.y - 22); }
+    tchY = Math.min(ry, btnSlash.y - 22, btnDash.y - 22);
+    tchH = Math.max(ry + uH[U_RING], btnSlash.y + 23, btnDash.y + 23) - tchY;
+    atMap.clear(); atX = 0; atY = 0; atRowH = 0; prepI = 0;
+    uiAtx.clearRect(0, 0, uiAt.width, uiAt.height);
+    gridKey = ''; cardS.ver = -1;
   }
   // a font row tinted in one colour (source-in keeps the glyph alpha, 0 or 255 only)
   function uiTxtRow(col) {
@@ -2634,12 +2732,27 @@ function createGame(cfg, text, seed) {
     if (align === 'center') x -= Math.floor(uiTw(s) / 2);
     else if (align === 'right') x -= uiTw(s);
     const row = uiTxtRow(col) * 16, sh = uiTxtRow(UI.OUTLINE) * 16;
+    if (s.length > 8) { uiTextLine(g, s, x, y, col, sh); return; }
     for (let i = 0; i < s.length; i++) {
       const gi = glyph(s.charCodeAt(i)), w = fontW[gi];
       g.drawImage(fontTint, fontX[gi], sh, w, 16, x + 1, y + 1, w, 16);
       g.drawImage(fontTint, fontX[gi], row, w, 16, x, y, w, 16);
       x += w;
     }
+  }
+  // E4c0: a long line costs one glyph pass instead of two: the glyphs in the shadow colour into lnS, lnS drawn as the shadow (+1, +1),
+  // recoloured into lnT (source-in) and drawn on top. Same pixels as glyph by glyph: alpha is 0 or 255, and no glyph's shadow reaches
+  // an earlier glyph's body (it starts 1 px right of its own cell), so shadows first then text gives what the interleaved order gave
+  function uiTextLine(g, s, x, y, col, sh) {
+    const S = lnS.getContext('2d'), Tx = lnT.getContext('2d'), w = Math.min(uiTw(s), lnS.width);
+    S.clearRect(0, 0, w, 16);
+    let cx = 0;
+    for (let i = 0; i < s.length && cx < w; i++) { const gi = glyph(s.charCodeAt(i)), gw = fontW[gi]; S.drawImage(fontTint, fontX[gi], sh, gw, 16, cx, 0, gw, 16); cx += gw; }
+    g.drawImage(lnS, 0, 0, w, 16, x + 1, y + 1, w, 16);
+    Tx.globalCompositeOperation = 'copy'; Tx.drawImage(lnS, 0, 0, w, 16, 0, 0, w, 16);
+    Tx.globalCompositeOperation = 'source-in'; Tx.fillStyle = col; Tx.fillRect(0, 0, w, 16);
+    Tx.globalCompositeOperation = 'source-over';
+    g.drawImage(lnT, 0, 0, w, 16, x, y, w, 16);
   }
   function uiTextMid(g, s, cx, cy, col) { uiText(g, s, cx, cy - 8, col, 'center'); }
   function uiR(g, x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
@@ -2748,39 +2861,108 @@ function createGame(cfg, text, seed) {
     }
   }
   // the static build layer (port of build_ui.screen() minus the beat-animated parts), redrawn only when G.uiVersion changes
+  // E4c0: panel and header redrawn on every change (slabs are cached blits); the grid layer only when its content key changes
   function refreshBuildUi() {
     uiS.ver = G.uiVersion;
-    const g = uiBx, ui = core.ui, L = core.layouts[G.buildRoom], BTL = cfg.BUILD_TILE, gx = ui.grid.ox, gy = ui.grid.oy;
-    const c0 = cfg.BUILD_C0, c1 = c0 + cfg.BUILD_COLS - 1, r0 = cfg.BUILD_R0, r1 = r0 + cfg.BUILD_ROWS - 1;
+    const g = uiBx, ui = core.ui, L = core.layouts[G.buildRoom];
+    const gk = uiGridKey(L);
+    if (gk !== gridKey) { gridKey = gk; uiGridDraw(L); }
     uiR(g, 0, 0, W, H, UI.BG);
     for (let i = 0; i < G.nRooms; i++) {
       const b = ui.tabs[i], on = i === G.buildRoom, gem = core.layoutOk(core.layouts[i]) ? UI.GEM_OK : UI.GEM_BAD;
-      uiSlab(g, b.x, b.y, b.w, b.h, on ? UI.GOLD : UI.IDLE_RIM, UI.STONE);
+      uiSlabC(g, b.x, b.y, b.w, b.h, on ? UI.GOLD : UI.IDLE_RIM, UI.STONE);
       uiTextMid(g, TEXT.room + ' ' + (i + 1), b.x + 20, 13, on ? UI.TXT_ON : UI.TXT_IDLE);
       uiR(g, b.x + 35, 5, 2, 1, gem[0]); uiR(g, b.x + 35, 6, 2, 1, gem[1]);
     }
     uiText(g, TEXT.hudCycle + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '') + '  ' + TEXT.budget + ' ' + G.cruelty + '/' + G.budget, W - 4, 4, UI.TXT_BODY, 'right');
     const bw = UI.CRUEL_W, bx = W - 4 - bw, fill = Math.floor((bw - 2) * Math.min(1, G.budget > 0 ? G.cruelty / G.budget : 0));
     uiR(g, bx, 18, bw, 4, UI.OUTLINE); uiR(g, bx + 1, 19, bw - 2, 2, UI.CRUEL_TRACK); uiR(g, bx + 1, 19, fill, 2, UI.CRUEL_FILL); uiR(g, bx + 1, 19, fill, 1, UI.CRUEL_HI);
+    g.drawImage(uiGrid, 0, 0);
+    uiPanel(g);
+  }
+  // what the grid layer shows: the room, its shape, pieces (type, tile, facing, legal) and pillars (gates and route follow from these)
+  function uiGridKey(L) {
+    let k = G.buildRoom + '|' + L.shape + '|';
+    for (let i = 0; i < L.np; i++) { const p = L.pieces[i]; k += p.type + p.c + ',' + p.r + ',' + p.dir + (p.ok ? 'o' : 'x') + ';'; }
+    for (let i = 0; i < L.npl; i++) k += 'p' + L.pillars[i].c + ',' + L.pillars[i].r;
+    return k;
+  }
+  // the grid layer (transparent outside what it draws): outline, tiles, exit and entry, pieces, as the old static layer drew them
+  function uiGridDraw(L) {
+    const g = uiGx, ui = core.ui, BTL = cfg.BUILD_TILE, gx = ui.grid.ox, gy = ui.grid.oy;
+    const c0 = cfg.BUILD_C0, c1 = c0 + cfg.BUILD_COLS - 1, r0 = cfg.BUILD_R0, r1 = r0 + cfg.BUILD_ROWS - 1;
+    g.clearRect(0, 0, W, H);
     uiR(g, ui.grid.x - 1, ui.grid.y - 1, ui.grid.w + 2, ui.grid.h + 2, UI.OUTLINE);
     const showRoute = !cfg.BUILD_ROUTE_ONLY_RED || !core.layoutOk(L);
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) uiTile(g, L, c, r, gx + c * BTL, gy + r * BTL, showRoute);
     uiBlit(g, 'exit', gx + c1 * BTL, gy + 5 * BTL); uiBlit(g, 'entry', gx + c0 * BTL, gy + 5 * BTL);
     uiPieces(g, L);
-    uiPanel(g);
+  }
+  // E4c0: a slab drawn once into the cache atlas, then blitted (same pixels: the corners stay transparent either way)
+  function uiSlabC(g, x0, y0, w, h, rim, face) {
+    const r = atSlab(w, h, rim, face);
+    if (r) g.drawImage(uiAt, r[0], r[1], w, h, x0, y0, w, h); else uiSlab(g, x0, y0, w, h, rim, face);
+  }
+  // the slab's cell in the cache atlas, drawn there on first use; null when the atlas is full
+  function atSlab(w, h, rim, face) {
+    const key = 's' + w + 'x' + h + rim[0] + face[0];
+    let r = atMap.get(key);
+    if (!r) { r = atNew(key, w, h); if (r) uiSlab(uiAtx, r[0], r[1], w, h, rim, face); }
+    return r;
+  }
+  // E4c0 title-time warm work (item 7: spread, the title is static): 3 floor-base rows and up to 3 cache jobs per frame; a heavy job
+  // (first run of a whole layer) ends that frame's work
+  function uiPrep() {
+    for (let n = 0; n < 3 && art.on && floorRows < cfg.ROWS; n++) floorRow(floorRows++);
+    for (let n = 0; n < 3 && uiS.on && prepI >= 0; n++) {
+      const r = uiPrepJob(prepI);
+      prepI = r ? prepI + 1 : -1;
+      if (r === 2) break;
+    }
+  }
+  // job i: the build slabs (every rim / face pair the screen uses), each tool's mini grid in both beat phases, then one first run of
+  // each layer (grid, build screen, composed preview, room layer and HUD) so their canvases, atlas uploads and code are warm before
+  // the first build or room frame (each is redrawn for the real state when that comes: new uiVersion, grid key, room.version).
+  // Returns 1 = done one, 2 = done a heavy one, 0 = all done
+  function uiPrepJob(i) {
+    const u = core.ui;
+    if (!u.lock.w) core.layoutBuild();
+    const sl = [[u.tabs[0], UI.GOLD, UI.STONE], [u.tabs[0], UI.IDLE_RIM, UI.STONE], [u.tools[0], UI.GOLD, UI.STONE], [u.tools[0], UI.IDLE_RIM, UI.STONE],
+      [u.tools[4], UI.GOLD, UI.STONE], [u.tools[4], UI.IDLE_RIM, UI.STONE], [u.lock, UI.GOLD, UI.LOCK_FACE], [u.lock, UI.IDLE_RIM, UI.STONE],
+      [u.test, UI.GOLD, UI.TEST_FACE], [u.test, UI.IDLE_RIM, UI.STONE]];
+    if (i < sl.length) { atSlab(sl[i][0].w, sl[i][0].h, sl[i][1], sl[i][2]); return 1; }
+    i -= sl.length;
+    if (i < 7) { const w = i < 6 ? UI.CAT_W[i >> 1] : UI.STRIP[2], h = i < 6 ? u.cats[0].h : UI.STRIP[3]; atSlab(w, h, i < 6 && (i & 1) ? UI.GOLD : UI.IDLE_RIM, UI.STONE); return 1; }
+    i -= 7;
+    if (i < core.TOOLS.length * 2) { const t = core.TOOLS[i >> 1]; atMini(t, uiCatOf(t), i & 1); return 1; }
+    i -= core.TOOLS.length * 2;
+    if (i === 0) { uiCatRects(); const L = core.layouts[G.buildRoom]; gridKey = uiGridKey(L); uiGridDraw(L); return 2; }
+    if (i === 1) { refreshBuildUi(); return 2; }
+    if (i === 2) { refreshPreviewUi(); return 2; }
+    if (i === 3) { if (roomVer !== room.version) buildRoomLayer(); refreshHud(); uiBan.getContext('2d').clearRect(0, 0, 1, 1); return 2; }
+    return 0;
+  }
+  // a free w x h cell of the cache atlas (shelf packing, 1 px apart); null when it is full (the caller then draws directly)
+  function atNew(key, w, h) {
+    if (atX + w > uiAt.width) { atX = 0; atY += atRowH + 1; atRowH = 0; }
+    if (atY + h > uiAt.height) return null;
+    const r = [atX, atY];
+    atX += w + 1; atRowH = Math.max(atRowH, h);
+    atMap.set(key, r);
+    return r;
   }
   // right panel (category tabs, tools, pillar / erase, Lock & Arm), Test on Hero, the pattern strip's slab and text
   function uiPanel(g) {
     const ui = core.ui, cat = G.cat, CAT = UI.CAT_COL;
     for (let i = 0; i < 3; i++) {
       const b = ui.cats[i], on = i === cat;
-      uiSlab(g, b.x, b.y, b.w, b.h, on ? UI.GOLD : UI.IDLE_RIM, UI.STONE);
+      uiSlabC(g, b.x, b.y, b.w, b.h, on ? UI.GOLD : UI.IDLE_RIM, UI.STONE);
       uiR(g, b.x + 3, b.y + 20, b.w - 6, 1, on ? CAT[i] : UI.CRUEL_TRACK);
       uiTextMid(g, TEXT.cats[i], b.x + Math.floor(b.w / 2), b.y + 11, on ? UI.TXT_ON : UI.TXT_IDLE);
     }
     for (let i = 0; i < 6; i++) {
       const b = ui.tools[i], ti = i < 4 ? cat * 4 + i : 8 + i, t = core.TOOLS[ti], on = ti === G.tool;
-      uiSlab(g, b.x, b.y, b.w, b.h, on ? UI.GOLD : UI.IDLE_RIM, UI.STONE);
+      uiSlabC(g, b.x, b.y, b.w, b.h, on ? UI.GOLD : UI.IDLE_RIM, UI.STONE);
       if (i >= 4) { uiTextMid(g, TEXT.tools[t], b.x + 24, b.y + 12, UI.TXT_IDLE); continue; }
       const s = TEXT.tools[t], sp = s.lastIndexOf(' ');
       if (on) uiR(g, b.x + 2, b.y + 3, 2, 18, CAT[cat]);
@@ -2790,17 +2972,17 @@ function createGame(cfg, text, seed) {
       uiText(g, s.slice(sp + 1), b.x + b.w - 6, b.y + 4, UI.TXT_COST, 'right');
     }
     const l = ui.lock;
-    uiSlab(g, l.x, l.y, l.w, l.h, G.lockOk ? UI.GOLD : UI.IDLE_RIM, G.lockOk ? UI.LOCK_FACE : UI.STONE);
+    uiSlabC(g, l.x, l.y, l.w, l.h, G.lockOk ? UI.GOLD : UI.IDLE_RIM, G.lockOk ? UI.LOCK_FACE : UI.STONE);
     uiTextMid(g, TEXT.lock, l.x + 49, l.y + 13, G.lockOk ? UI.TXT_LOCK : UI.TXT_NUM);
     const tb = ui.test;
-    uiSlab(g, tb.x, tb.y, tb.w, tb.h, G.testOk ? UI.GOLD : UI.IDLE_RIM, G.testOk ? UI.TEST_FACE : UI.STONE);
+    uiSlabC(g, tb.x, tb.y, tb.w, tb.h, G.testOk ? UI.GOLD : UI.IDLE_RIM, G.testOk ? UI.TEST_FACE : UI.STONE);
     uiTextMid(g, TEXT.testBtn, tb.x + 50, tb.y + 15, G.testOk ? UI.TXT_TEST : UI.TXT_NUM);
     uiStripText(g);
   }
   // pattern strip: slab, the tool's name and its pattern line; a build message replaces both lines (wrapped, red) while it shows
   function uiStripText(g) {
     const S = UI.STRIP, t = core.TOOLS[G.tool], cat = uiCatOf(t), x = S[0] + UI.STRIP_TEXT_X, wmax = S[0] + S[2] - 4 - x;
-    uiSlab(g, S[0], S[1], S[2], S[3], UI.IDLE_RIM, UI.STONE);
+    uiSlabC(g, S[0], S[1], S[2], S[3], UI.IDLE_RIM, UI.STONE);
     if (G.buildMsg) { uiWrap(g, TEXT[G.buildMsg], x, S[1] + 2, wmax); return; }
     const s = TEXT.tools[t], sp = s.lastIndexOf(' ');
     uiText(g, cat >= 0 ? s.slice(0, sp) : s, x, S[1] + 2, cat >= 0 ? UI.CAT_NAME[cat] : UI.TXT_IDLE, 'left');
@@ -2828,25 +3010,45 @@ function createGame(cfg, text, seed) {
     if (core.placeAt(G.buildRoom, t, c, r) === '' && L.np === np0 + 1) { const d = L.pieces[L.np - 1].dir; core.placeAt(G.buildRoom, 'erase', c, r); return d; }
     return r < cfg.ROWS / 2 ? 1 : 3;
   }
-  // the two beat states of the preview layer (0 on the beat, 1 between): pattern tiles, ghost, ghost corners, strip mini grid
+  // the two beat states of the preview (0 on the beat, 1 between): pattern tiles, ghost, ghost corners, strip mini grid, composed over
+  // the static layer into uiF[ph]. E4c0: after a static-layer, tool or room change the whole screen; after a hover change only the
+  // old and new preview rect (copied back from the static layer, then the new preview, then the mini grid where the rect reaches it)
   function refreshPreviewUi() {
     const L = core.layouts[G.buildRoom], t = core.TOOLS[G.tool], cat = uiCatOf(t), BTL = cfg.BUILD_TILE, gx = core.ui.grid.ox, gy = core.ui.grid.oy;
+    const full = uiS.pVer !== G.uiVersion || uiS.pTool !== G.tool || uiS.pRoom !== G.buildRoom;
     uiS.pVer = G.uiVersion; uiS.pTool = G.tool; uiS.pRoom = G.buildRoom;
     uiPv.type = ''; uiPv.c = G.hc; uiPv.r = G.hr; uiPv.ok = G.ghostOk;
     if (G.hc >= 0 && cat >= 0) {
       uiPv.type = t; uiPv.dir = core.DIRECTED[t] ? uiGhostDir(L, t, G.hc, G.hr) : 0;
       uiMarkThreat(L, t, G.hc, G.hr, uiPv.dir);
     } else uiThreat.fill(0);
+    // the new preview's rect, then the rect to restore (old one too)
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    if (uiPv.type) for (let k = 0; k < uiThreat.length; k++) {
+      const tc = k % cfg.COLS, tr = (k / cfg.COLS) | 0;
+      if (!uiThreat[k] || !uiInWin(tc, tr) || uiSolid(L, tc, tr) || uiPillarAt(L, tc, tr)) continue;
+      const x = gx + tc * BTL, y = gy + tr * BTL;
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + BTL); y1 = Math.max(y1, y + BTL);
+    }
+    if (G.hc >= 0) {
+      const rad = t === 'spike' || t === 'tar' || t === 'glyph' ? 1 : 0, x = gx + (G.hc - rad) * BTL, y = gy + (G.hr - rad) * BTL, w = (2 * rad + 1) * BTL;
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + w);
+    }
+    let rx0 = full ? 0 : Math.min(x0, pvR[0]), ry0 = full ? 0 : Math.min(y0, pvR[1]), rx1 = full ? W : Math.max(x1, pvR[2]), ry1 = full ? H : Math.max(y1, pvR[3]);
+    pvR[0] = x0; pvR[1] = y0; pvR[2] = x1; pvR[3] = y1;
+    rx0 = Math.max(0, rx0); ry0 = Math.max(0, ry0); rx1 = Math.min(W, rx1); ry1 = Math.min(H, ry1);
+    if (rx1 <= rx0 || ry1 <= ry0) return;
+    const S = UI.STRIP, mx = S[0] + 6, my = S[1] + 5, mini = full || (rx0 < mx + MINI_W && rx1 > mx && ry0 < my + MINI_H && ry1 > my);
     for (let ph = 0; ph < 2; ph++) {
-      const g = uiPx[ph];
-      g.clearRect(0, 0, W, H);
+      const g = uiFx[ph];
+      g.drawImage(uiB, rx0, ry0, rx1 - rx0, ry1 - ry0, rx0, ry0, rx1 - rx0, ry1 - ry0);
       if (uiPv.type) for (let k = 0; k < uiThreat.length; k++) {
         const tc = k % cfg.COLS, tr = (k / cfg.COLS) | 0;
         if (!uiThreat[k] || !uiInWin(tc, tr) || uiSolid(L, tc, tr) || uiPillarAt(L, tc, tr)) continue;
         uiBlit(g, 'pat' + cat + (ph ? '_off' : '_on'), gx + tc * BTL, gy + tr * BTL);
       }
       if (G.hc >= 0) uiGhost(g, t);
-      uiMiniGrid(g, t, cat, ph);
+      if (mini) uiMiniGridC(g, t, cat, ph, mx, my);
     }
   }
   function uiPillarAt(L, c, r) { for (let i = 0; i < L.npl; i++) if (L.pillars[i].c === c && L.pillars[i].r === r) return true; return false; }
@@ -2857,9 +3059,20 @@ function createGame(cfg, text, seed) {
     uiR(g, x, y, 4, 1, col); uiR(g, x, y, 1, 4, col); uiR(g, x + w - 4, y, 4, 1, col); uiR(g, x + w - 1, y, 1, 4, col);
     uiR(g, x, y + w - 1, 4, 1, col); uiR(g, x, y + w - 4, 1, 4, col); uiR(g, x + w - 4, y + w - 1, 4, 1, col); uiR(g, x + w - 1, y + w - 4, 1, 4, col);
   }
-  // build_ui.pattern_strip(): the selected piece's pattern on a 7 x 5 grid of 4 px cells, its icon in the middle
-  function uiMiniGrid(g, t, cat, ph) {
-    const S = UI.STRIP, mx = S[0] + 6, my = S[1] + 5, cs = UI.STRIP_CELL;
+  // build_ui.pattern_strip(): the selected piece's pattern on a 7 x 5 grid of 4 px cells (34 x 24 px), its icon in the middle.
+  // E4c0: drawn once per tool and beat phase into the cache atlas, then blitted at mx, my (the 1 px gaps stay transparent)
+  function uiMiniGridC(g, t, cat, ph, mx, my) {
+    const r = atMini(t, cat, ph);
+    if (r) g.drawImage(uiAt, r[0], r[1], MINI_W, MINI_H, mx, my, MINI_W, MINI_H); else uiMiniGrid(g, t, cat, ph, mx, my);
+  }
+  function atMini(t, cat, ph) {
+    const key = 'm' + t + ph;
+    let r = atMap.get(key);
+    if (!r) { r = atNew(key, MINI_W, MINI_H); if (r) uiMiniGrid(uiAtx, t, cat, ph, r[0], r[1]); }
+    return r;
+  }
+  function uiMiniGrid(g, t, cat, ph, mx, my) {
+    const cs = UI.STRIP_CELL;
     for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) {
       const dc = c - 3, dr = r - 2;
       let hot = false;
@@ -2871,10 +3084,12 @@ function createGame(cfg, text, seed) {
     }
     if (t !== 'erase') uiBlit(g, uiIconKey(t, 0), mx + 3 * (cs + 1) - 5, my + 2 * (cs + 1) - 5);
   }
-  // climb HUD strip (#43): cached when the room, Test hits or the remix banner change; bars and full hearts are drawn per frame
+  // climb HUD strip (#43): cached when the room, Test hits or the remix banner change (E4c0: hearts and Hero bar baked in on change)
   // E4b2 (panel 2026-12-02 13:37): C<n> before the chamber label, crimson Brutal tag, Hero bar only where the Hero is (boss1, boss2), no cruelty
   function refreshHudUi() {
     const g = uiHx, ri = core.ranger.i, kind = room.kind;
+    // E4c0: hearts and the Hero bar are baked on top on the next room frame
+    hud.hearts = -1; hud.hw = -1;
     uiS.bar = kind === 'boss1' || kind === 'boss2';
     uiS.mid = G.state === 'test' ? TEXT.testHud + ': ' + G.testHits : uiRoomLabel(kind, G.cycle, core.chamberNumber(G.ci), G.nRooms * 2);
     g.clearRect(0, 0, W, UI.HUD_H + 2);
@@ -2882,12 +3097,122 @@ function createGame(cfg, text, seed) {
     for (let i = 0; i < cfg.HEARTS; i++) uiBlit(g, 'heart_empty', 3 + i * 10, 4);
     uiText(g, TEXT.hudDash, UI.DASH_LABEL_X, 2, UI.TXT_IDLE, 'left');
     uiR(g, UI.DASH_X, 6, UI.DASH_W + 2, 5, UI.OUTLINE); uiR(g, UI.DASH_X + 1, 7, UI.DASH_W, 3, UI.CRUEL_TRACK);
+    // E4c0: the full dash meter (at rest) baked in; drawRoomUi draws over it only while it refills
+    uiR(g, UI.DASH_X + 1, 7, UI.DASH_W, 3, UI.DASH_FILL); uiR(g, UI.DASH_X + 1, 7, UI.DASH_W, 1, UI.DASH_HI);
     if (G.brutal) uiText(g, TEXT.hudBrutal, UI.BRUTAL_X, 2, UI.BRUTAL_COL, 'left');
     uiText(g, TEXT.rangers[ri], UI.NAME_X, 2, UI.NAME_COL[ri], 'left');
     if (uiS.bar) { uiR(g, UI.BAR_X, 5, UI.BAR_W + 2, 7, UI.OUTLINE); uiR(g, UI.BAR_X + 1, 6, UI.BAR_W, 5, UI.BAR_TRACK); }
     uiText(g, uiS.mid, UI.CHAMBER_R, 2, UI.TXT_BODY, 'right');
     g.drawImage(uiImg[UI_ATLAS], uX[U_PAUSE], uY[U_PAUSE], uW[U_PAUSE], uH[U_PAUSE], W - 20, 1, uW[U_PAUSE], uH[U_PAUSE]);
     if (hud.banner) uiBand(uiBan.getContext('2d'), hud.banner, UI.BANNER_H, UI.BANNER_TEXT_Y);
+  }
+  // ---- E4c0 title, cards and the rotate screen in the Ark pixel font (owner 2026-12-02), one cached 1x canvas (uiCard) ----
+  const cardTxt = [], cardSrc = [];
+  // a card's lines wrapped at UI.CARD_TEXT_W (at spaces) into cardTxt / cardSrc, then placed: the old spacing and centre, tightened
+  // only when the text would leave its area (the screen, above the tap line, above the buttons). Results in cardS
+  function cardLayout(lines, next, tap) {
+    cardTxt.length = 0; cardSrc.length = 0;
+    let widest = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const s = lines[i] || '';
+      if (uiTw(s) <= UI.CARD_TEXT_W) { cardTxt.push(s); cardSrc.push(i); widest = Math.max(widest, uiTw(s)); continue; }
+      const words = s.split(' ');
+      let line = '';
+      for (let j = 0; j < words.length; j++) {
+        const tryL = line ? line + ' ' + words[j] : words[j];
+        if (line && uiTw(tryL) > UI.CARD_TEXT_W) { cardTxt.push(line); cardSrc.push(i); widest = Math.max(widest, uiTw(line)); line = words[j]; } else line = tryL;
+      }
+      cardTxt.push(line); cardSrc.push(i); widest = Math.max(widest, uiTw(line));
+    }
+    // text area in ink rows (a line centred at y has ink rows y - 4 .. y + 6 with its shadow)
+    const n = cardTxt.length, pad = UI.CARD_PAD, u = core.ui;
+    const a = pad, b = next === 'choice' ? u.choice[0].y - 1 - pad : (next === 'pact' ? u.pact[0].y - 1 - pad : (tap ? H - UI.CARD_TAP_DY - 4 - 1 - pad : H - 1 - pad));
+    let sp = UI.CARD_SP;
+    if (n > 1 && (n - 1) * sp + 11 > b - a + 1) sp = Math.floor((b - a + 1 - 11) / (n - 1));
+    let y0 = next === 'pact' ? UI.CARD_PACT_Y : H / 2 - (n - 1) * sp / 2;
+    if (y0 + (n - 1) * sp + 6 > b) y0 = b - 6 - (n - 1) * sp;
+    if (y0 - 4 < a) y0 = a + 4;
+    cardS.n = n; cardS.sp = sp; cardS.y0 = y0; cardS.widest = widest; cardS.areaTop = a; cardS.areaBottom = b;
+    cardS.top = Math.round(y0) - 4; cardS.bottom = Math.round(y0 + (n - 1) * sp) + 6;
+  }
+  // the title, the card shown (lines, choice or pact buttons, tap line) or the rotate request, drawn when cardStale() says so
+  function refreshCardUi() {
+    const g = uiCx, s = G.state, rot = rotateNeeded ? 1 : 0;
+    // only the tap line appeared (CARD_MIN after the card): drawn onto the card as it is (its rows are kept free by cardLayout)
+    if (cardS.st === s && cardS.ver === G.uiVersion && cardS.rot === rot && cardS.tap === 0 && cardTap() === 1) { cardS.tap = 1; uiTextMid(g, TEXT.tapOn, W / 2, H - UI.CARD_TAP_DY, C.dim); return; }
+    cardS.st = s; cardS.ver = G.uiVersion; cardS.tap = cardTap(); cardS.rot = rot;
+    uiR(g, 0, 0, W, H, C.card);
+    if (rotateNeeded) { uiTextMid(g, TEXT.rotate, W / 2, H / 2, C.text); return; }
+    if (s === 'title') {
+      const y = UI.TITLE_Y;
+      uiTextMid(g, TEXT.title1, W / 2, y[0], C.you); uiTextMid(g, TEXT.title2, W / 2, y[1], C.text);
+      uiTextMid(g, TEXT.title2b, W / 2, y[2], C.dim); uiTextMid(g, TEXT.title3, W / 2, y[3], C.text);
+      return;
+    }
+    if (s !== 'card' && s !== 'over') return;
+    cardLayout(G.cardLines, G.cardNext, s === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact');
+    for (let i = 0; i < cardS.n; i++) if (cardTxt[i]) uiTextMid(g, cardTxt[i], W / 2, Math.round(cardS.y0 + i * cardS.sp), cardSrc[i] === 0 ? (s === 'over' ? C.you : C.hero) : C.text);
+    if (s === 'card' && G.cardNext === 'choice') {
+      const b = core.ui.choice;
+      for (let i = 0; i < 2; i++) {
+        const sel = G.choice === i;
+        uiR(g, b[i].x, b[i].y, b[i].w, b[i].h, sel ? C.btnOn : C.btn);
+        if (sel) uiR(g, b[i].x, b[i].y + b[i].h - 2, b[i].w, 2, i === 0 ? C.you : C.ivory);
+        uiTextMid(g, i === 0 ? TEXT.endGo : TEXT.endStop, Math.round(b[i].x + b[i].w / 2), Math.round(b[i].y + b[i].h / 2), sel ? C.text : C.dim);
+      }
+    } else if (s === 'card' && G.cardNext === 'pact') {
+      const b = core.ui.pact;
+      for (let i = 0; i < 4; i++) {
+        const sel = (G.pactSel & (1 << i)) !== 0;
+        uiR(g, b[i].x, b[i].y, b[i].w, b[i].h, sel ? C.btnOn : C.btn);
+        if (sel) uiR(g, b[i].x, b[i].y + b[i].h - 2, b[i].w, 2, C.you);
+        uiTextMid(g, TEXT.pactOpts[i], Math.round(b[i].x + b[i].w / 2), Math.round(b[i].y + b[i].h / 2), sel ? C.text : C.dim);
+      }
+      const p = core.ui.pactGo;
+      uiR(g, p.x, p.y, p.w, p.h, C.you); uiTextMid(g, TEXT.pactGo, Math.round(p.x + p.w / 2), Math.round(p.y + p.h / 2), C.ivory);
+    } else if (cardS.tap) uiTextMid(g, TEXT.tapOn, W / 2, H - UI.CARD_TAP_DY, C.dim);
+  }
+  // E4c0 read-only fit check of one card (hook): wrapped lines, spacing, ink rows inside the card's text area
+  function cardFit(lines, next, state) {
+    const tap = state === 'card' && next !== 'choice' && next !== 'pact';
+    cardLayout(lines, next, tap);
+    const bad = [];
+    if (cardS.widest > UI.CARD_TEXT_W) bad.push('widest ' + cardS.widest + ' > ' + UI.CARD_TEXT_W);
+    if (cardS.sp < UI.CARD_SP_MIN) bad.push('spacing ' + cardS.sp + ' < ' + UI.CARD_SP_MIN);
+    if (cardS.top < cardS.areaTop || cardS.bottom > cardS.areaBottom) bad.push('ink rows ' + cardS.top + '..' + cardS.bottom + ' outside ' + cardS.areaTop + '..' + cardS.areaBottom);
+    const out = { n: cardS.n, sp: cardS.sp, top: cardS.top, bottom: cardS.bottom, widest: cardS.widest, wrapped: cardS.n - lines.length, bad: bad };
+    // the shown card is laid out again when it next changes
+    cardS.ver = -1;
+    return out;
+  }
+  // E4c0 first use under the title (proof: __game.warm()): every image and cached canvas the main canvas draws is drawn once at 1 x 1
+  // into it, and the frame then paints its screen over it. warmLog keeps each source's first main-canvas draw (loop frame, state)
+  const warmSeen = new Set();
+  function warmMain() {
+    warmPending = false;
+    const src = [off], names = ['room layer'];
+    if (!uiS.on) { src.push(boff); names.push('old build layer'); }
+    if (art.on) for (let i = 0; i < artImg.length; i++) { src.push(artImg[i]); names.push(ART_INDEX.files[i]); }
+    if (uiS.on) {
+      for (let i = 0; i < uiImg.length; i++) { src.push(uiImg[i]); names.push(UIX.files[i]); }
+      src.push(fontTint, uiF[0], uiF[1], uiH, uiBan, uiPau, uiBtn[0], uiBtn[1], uiTch, uiCard);
+      names.push('font tints', 'build screen 0', 'build screen 1', 'HUD', 'banner', 'pause band', 'SLASH disc', 'DASH disc', 'touch strip', 'card');
+    }
+    if (pfxS.on) { src.push(pfxS.can); names.push(UIX.pfx.file); }
+    for (let i = 0; i < src.length; i++) {
+      ctx.drawImage(src[i], 0, 0, 1, 1);
+      if (warmSeen.has(src[i])) continue;
+      warmSeen.add(src[i]);
+      warmLog.push({ name: names[i], frame: st.frames, state: G.state });
+    }
+  }
+  // E4c0 context restored: font rows, discs, bands and the touch strip painted again, every cached layer marked stale, warmed again
+  function ctxRestored() {
+    ctxReset();
+    roomVer = -1; hud.key = -1; bui.ver = -1; floorRows = 0;
+    if (uiS.on) { uiPaint(); uiS.ver = -1; uiS.pVer = -1; }
+    if (pfxS.on) pfxPaint();
+    warmPending = true;
   }
   function uiRoomLabel(kind, cycle, n, of) {
     const name = kind === 'boss1' ? TEXT.hudMidBoss : (kind === 'boss2' ? TEXT.hudThrone : TEXT.chamber + ' ' + n + '/' + of);
@@ -2921,6 +3246,12 @@ function createGame(cfg, text, seed) {
     const nk = Object.keys(TEXT.names), half = (str) => Math.floor(uiTw(str) / 2);
     fit(TEXT.moved, W / 2 - half(TEXT.moved), 2, W - 2);
     for (let i = 0; i < nk.length; i++) { const b = TEXT.remix + ': ' + TEXT.names[nk[i]]; fit(b, W / 2 - half(b), 2, W - 2); }
+    // E4c0: pixel-font title, rotate, tap and pause lines on the screen; card button labels inside their buttons
+    const one = [TEXT.title1, TEXT.title2, TEXT.title2b, TEXT.title3, TEXT.rotate, TEXT.tapOn, TEXT.paused];
+    for (let i = 0; i < one.length; i++) fit(one[i], W / 2 - half(one[i]), 2, W - 2);
+    const u = core.ui, btns = [[TEXT.endGo, u.choice[0]], [TEXT.endStop, u.choice[1]], [TEXT.pactGo, u.pactGo]];
+    for (let i = 0; i < 4; i++) btns.push([TEXT.pactOpts[i], u.pact[i]]);
+    for (let i = 0; i < btns.length; i++) { const b = btns[i][1], cx = Math.round(b.x + b.w / 2); fit(btns[i][0], cx - half(btns[i][0]), b.x + 1, b.x + b.w - 1); }
     return out;
   }
   // E4b read-only hook: UI state, the last preview (type, tile, facing, threat tiles), the touch targets in logical px;
@@ -2944,13 +3275,22 @@ function createGame(cfg, text, seed) {
     const iw = window.innerWidth, ih = window.innerHeight, dpr = window.devicePixelRatio || 1;
     rotateNeeded = ih > iw * 1.1;
     cssScale = Math.min(iw / W, ih / H);
-    k = Math.max(1, Math.min(4, Math.ceil(cssScale * dpr)));
+    // E4c0: 2x with the pixel font on (owner 2026-12-02), the old cap of 4 while system-font text draws (UI off or its font failed)
+    k = Math.max(1, Math.min(uiS.on ? cfg.K_MAX : cfg.K_MAX_TEXT, Math.ceil(cssScale * dpr)));
     canvas.width = W * k; canvas.height = H * k;
     canvas.style.width = (W * cssScale) + 'px'; canvas.style.height = (H * cssScale) + 'px';
     ox = (iw - W * cssScale) / 2; oy = (ih - H * cssScale) / 2;
     canvas.style.left = ox + 'px'; canvas.style.top = oy + 'px';
-    ctx.imageSmoothingEnabled = false;
+    ctxReset();
     bui.ver = -1;
+  }
+  // canvas.width (resize) and a context restore reset every context setting: set the fixed ones once here, forget the cached ones, redraw
+  function ctxReset() {
+    ctx.imageSmoothingEnabled = false;
+    ctx.font = '8px monospace';
+    ctx.textBaseline = 'middle';
+    lastFill = ''; lastAlign = '';
+    dirty = true;
   }
   window.addEventListener('resize', resize);
   resize();
@@ -2980,7 +3320,14 @@ function createGame(cfg, text, seed) {
   function onKeyUp(e) { const dir = KEYMAP[e.code]; if (dir) held[dir] = 0; }
   function lx(e) { return (e.clientX - ox) / cssScale; }
   // on touch, pieces go where the ghost is: above the finger, so the finger never hides it
-  function liftY(e, x, y) { const g = core.ui.grid; return e.pointerType === 'touch' && x < g.x + g.w && y > g.y ? y - cfg.TOUCH_LIFT : y; }
+  // E4c0 (side finding): lifted only when the lifted point is on the grid and the finger is not on TEST ON HERO or LOCK & ARM
+  // (the old rule lifted every touch below the grid top, so TEST answered only in its bottom 12 px)
+  function liftY(e, x, y) {
+    const u = core.ui, g = u.grid, t = u.test, l = u.lock, y2 = y - cfg.TOUCH_LIFT;
+    if (e.pointerType !== 'touch') return y;
+    if ((x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h) || (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h)) return y;
+    return x >= g.x && x < g.x + g.w && y2 >= g.y && y2 < g.y + g.h ? y2 : y;
+  }
   function ly(e) { return (e.clientY - oy) / cssScale; }
   function onDown(e) {
     e.preventDefault();
@@ -3019,7 +3366,11 @@ function createGame(cfg, text, seed) {
   document.addEventListener('visibilitychange', function () {
     releaseAll();
     if (document.hidden && G.state === 'room') G.paused = true;
+    // E4c0: a static screen is drawn again when the tab comes back (the page may have dropped the canvas while hidden)
+    if (!document.hidden) dirty = true;
   });
+  // E4c0: 2D context lost and restored (phones in the background): every cached layer is redrawn, then the screen
+  canvas.addEventListener('contextrestored', ctxRestored);
 
   // ---------- static room layer (built once per room change) ----------
   function buildRoomLayer() {
@@ -3044,15 +3395,28 @@ function createGame(cfg, text, seed) {
     }
   }
   // E4a art layer: floor variants, autotiled walls with front faces, exit, decals (tar, sockets, vents, studs, pads, drains, vines, glyphs), shade overlays
+  // E4c0: starts from the floor base (every tile's floor variant on the background, made once, rows spread over title frames); walls and
+  // the exit door (its whole 2-tile sprite, at its top tile) get their background back first, so every pixel is what the full redraw gave
   function buildRoomLayerArt() {
     const map = core.map, COLS = cfg.COLS;
     markPieceTiles();
-    octx.fillStyle = C.bg; octx.fillRect(0, 0, off.width, off.height);
+    while (floorRows < cfg.ROWS) floorRow(floorRows++);
+    octx.drawImage(floorBase, 0, 0);
+    octx.fillStyle = C.bg;
     for (let r = 0; r < cfg.ROWS; r++) for (let c = 0; c < COLS; c++) {
       const f = map[r * COLS + c], x = c * T, y = r * T;
-      if (isWallArt(c, r)) layerSpr(A_WALL[(isWallArt(c, r - 1) ? 1 : 0) | (isWallArt(c + 1, r) ? 2 : 0) | (isWallArt(c, r + 1) ? 4 : 0) | (isWallArt(c - 1, r) ? 8 : 0)], x, y);
-      else if (f & F.EXIT) { if (!(core.flagsAt(c, r - 1) & F.EXIT)) layerSpr(A_MISC[room.exitOpen ? M_EXIT_OPEN : M_EXIT_SHUT], x, y); }
+      if (isWallArt(c, r)) { octx.fillRect(x, y, T, T); layerSpr(A_WALL[(isWallArt(c, r - 1) ? 1 : 0) | (isWallArt(c + 1, r) ? 2 : 0) | (isWallArt(c, r + 1) ? 4 : 0) | (isWallArt(c - 1, r) ? 8 : 0)], x, y); }
+      else if (f & F.EXIT) { if (!(core.flagsAt(c, r - 1) & F.EXIT)) { const id = A_MISC[room.exitOpen ? M_EXIT_OPEN : M_EXIT_SHUT]; octx.fillRect(x, y, T, sprH[id]); layerSpr(id, x, y); } }
       else drawFloorTile(c, r, f, x, y);
+    }
+  }
+  // one row of the floor base: background, then the floor variant (floor.py hash, fixed per tile)
+  function floorRow(r) {
+    const A2 = cfg.ART;
+    fbx.fillStyle = C.bg; fbx.fillRect(0, r * T, W, T);
+    for (let c = 0; c < cfg.COLS; c++) {
+      const h = (hashBits(c, r) & 1023) / 1024, v = h < A2.FLOOR_TALLY ? 3 : (h < A2.FLOOR_TALLY + A2.FLOOR_CRACK ? 2 : (h < A2.FLOOR_TALLY + A2.FLOOR_CRACK + A2.FLOOR_WORN ? 1 : 0)), id = A_FLOOR[((c + r) % 2) * 4 + v];
+      fbx.drawImage(artImg[sprImg[id]], sprX[id], sprY[id], sprW[id], sprH[id], c * T, r * T, sprW[id], sprH[id]);
     }
   }
   // turrets, lanterns, teslas and lasers stand on wall-flagged tiles inside the room: draw floor there, the piece is drawn per frame
@@ -3073,10 +3437,9 @@ function createGame(cfg, text, seed) {
     return (f & F.WALL) !== 0 && !pieceMask[r * cfg.COLS + c];
   }
   function isExitOrWall(c, r) { return isWallArt(c, r) || (core.flagsAt(c, r) & F.EXIT) !== 0; }
+  // the floor variant is already in the floor base (E4c0): decals and shade overlays on top
   function drawFloorTile(c, r, f, x, y) {
-    const hb = hashBits(c, r), h = (hb & 1023) / 1024, A2 = cfg.ART;
-    const v = h < A2.FLOOR_TALLY ? 3 : (h < A2.FLOOR_TALLY + A2.FLOOR_CRACK ? 2 : (h < A2.FLOOR_TALLY + A2.FLOOR_CRACK + A2.FLOOR_WORN ? 1 : 0));
-    layerSpr(A_FLOOR[((c + r) % 2) * 4 + v], x, y);
+    const hb = hashBits(c, r);
     if (f & F.TAR) layerSpr(A_TAR[((hb >>> 10) % 3) * 16 + nbMask(c, r, F.TAR)], x, y);
     if (f & F.VINE) layerSpr(A_MISC[(hb >>> 12) & 1 ? M_VINES1 : M_VINES], x, y);
     if (f & (F.SPA | F.SPB | F.RING)) layerSpr(A_MISC[M_SOCKET], x, y);
@@ -3199,24 +3562,33 @@ function createGame(cfg, text, seed) {
 
   // ---------- drawing ----------
   /*FRAME*/
-  function R(x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); drawCount++; }
-  function txt(s, x, y, col, align) { ctx.fillStyle = col; ctx.textAlign = align; ctx.fillText(s, x, y); drawCount++; }
+  // E4c0: fillStyle and textAlign are set only when they change (cached last values; ctxReset forgets them)
+  function fillCol(col) { if (col !== lastFill) { ctx.fillStyle = col; lastFill = col; } }
+  function R(x, y, w, h, col) { fillCol(col); ctx.fillRect(x, y, w, h); drawCount++; }
+  function txt(s, x, y, col, align) { fillCol(col); if (align !== lastAlign) { ctx.textAlign = align; lastAlign = align; } ctx.fillText(s, x, y); drawCount++; }
   function render(alpha) {
     drawCount = 0; sprCount = 0; figCount = 0;
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    ctx.font = '8px monospace';
-    ctx.textBaseline = 'middle';
+    if (warmPending) warmMain();
     if (fatal) { R(0, 0, W, H, C.card); txt(TEXT.error, W / 2, H / 2, C.text, 'center'); return; }
-    if (rotateNeeded) { R(0, 0, W, H, C.card); txt(TEXT.rotate, W / 2, H / 2, C.text, 'center'); return; }
+    if (rotateNeeded) { if (uiS.on) cardBlit(); else { R(0, 0, W, H, C.card); txt(TEXT.rotate, W / 2, H / 2, C.text, 'center'); } return; }
     const s = G.state;
     if (s === 'title') drawTitle();
     else if (s === 'build') drawBuild();
     else if (s === 'card' || s === 'over') drawCard();
     else if (s === 'test') drawRoom(alpha);
     else drawRoom(alpha);
-    st.rects = drawCount; st.spr = sprCount; st.fig = figCount; if (drawCount > st.maxRects) st.maxRects = drawCount; st.frames++;
+    st.rects = drawCount; st.spr = sprCount; st.fig = figCount; if (drawCount > st.maxRects) st.maxRects = drawCount; st.draws++;
+  }
+  // E4c0 title, cards and the rotate screen in the Ark pixel font: one cached 1x canvas, redrawn only when its inputs change
+  function cardTap() { return G.state === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact' && G.cardT >= cfg.CARD_MIN ? 1 : 0; }
+  function cardStale() { return cardS.st !== G.state || cardS.ver !== G.uiVersion || cardS.tap !== cardTap() || cardS.rot !== (rotateNeeded ? 1 : 0); }
+  function cardBlit() {
+    if (cardStale()) refreshCardUi();
+    ctx.drawImage(uiCard, 0, 0, W, H); drawCount++;
   }
   function drawTitle() {
+    if (uiS.on) { cardBlit(); return; }
     R(0, 0, W, H, C.card);
     txt(TEXT.title1, W / 2, 64, C.you, 'center');
     txt(TEXT.title2, W / 2, 90, C.text, 'center');
@@ -3224,10 +3596,11 @@ function createGame(cfg, text, seed) {
     txt(TEXT.title3, W / 2, 140, C.text, 'center');
   }
   function drawCard() {
+    if (uiS.on) { cardBlit(); return; }
     R(0, 0, W, H, C.card);
-    // 7c: long cards (greed line + Hero fill) tighten their line spacing to stay on screen
+    // 7c: long cards (greed line + Hero fill) tighten their line spacing to stay on screen; E4c0: blank lines are skipped (no pixels either way)
     const lines = G.cardLines, n = lines.length, sp = n > 13 ? Math.floor(190 / n) : 14, y0 = G.cardNext === 'pact' ? 24 : H / 2 - (n - 1) * sp / 2;
-    for (let i = 0; i < n; i++) txt(lines[i], W / 2, y0 + i * sp, i === 0 ? (G.state === 'over' ? C.you : C.hero) : C.text, 'center');
+    for (let i = 0; i < n; i++) if (lines[i]) txt(lines[i], W / 2, y0 + i * sp, i === 0 ? (G.state === 'over' ? C.you : C.hero) : C.text, 'center');
     if (G.state === 'card' && G.cardNext === 'choice') {
       const b = core.ui.choice;
       for (let i = 0; i < 2; i++) {
@@ -3262,7 +3635,8 @@ function createGame(cfg, text, seed) {
   function drawRoom(alpha) {
     if (roomVer !== room.version) buildRoomLayer();
     if (hud.key !== room.version * 64 + G.testHits) refreshHud();
-    R(0, 0, W, OY, C.hud);
+    // E4c0: with the UI on, the opaque HUD canvas (uiH) covers this strip
+    if (!uiS.on) R(0, 0, W, OY, C.hud);
     ctx.drawImage(off, 0, OY); drawCount++;
     if (art.on) drawRoomArt(alpha); else drawRoomBoxes(alpha);
     if (uiS.on) { drawRoomUi(alpha); return; }
@@ -3338,7 +3712,7 @@ function createGame(cfg, text, seed) {
     if (ringOn) {
       ctx.beginPath();
       for (let i = 0; i < lan.length; i++) { const o = lan[i]; if (o.on) for (let j = 0; j < 24; j++) { const a = j * 0.2618; ctx.rect(o.x + Math.cos(a) * ringR - 2, OY + o.y + Math.sin(a) * ringR - 2, 4, 4); } }
-      ctx.fillStyle = C.mystic; ctx.fill(); drawCount++;
+      fillCol(C.mystic); ctx.fill(); drawCount++;
     }
     const las = core.lasers;
     for (let i = 0; i < las.length; i++) {
@@ -3360,7 +3734,7 @@ function createGame(cfg, text, seed) {
       R(o.x - 6, OY + o.y - 7, 12, 14, C.tech);
       R(o.x - 3, OY + o.y - 4, 6, 3, charging ? C.ivory : C.techDim);
       // 7c perf: the 16 arc dots in one path, one fill
-      if (charging || o.arc > 0) { const sz = o.arc > 0 ? 3 : 2; ctx.beginPath(); for (let j = 0; j < 16; j++) { const a = j * 0.3927; ctx.rect(o.x + Math.cos(a) * Rt - 1, OY + o.y + Math.sin(a) * Rt - 1, sz, sz); } ctx.fillStyle = o.arc > 0 ? C.ivory : C.tech; ctx.fill(); drawCount++; }
+      if (charging || o.arc > 0) { const sz = o.arc > 0 ? 3 : 2; ctx.beginPath(); for (let j = 0; j < 16; j++) { const a = j * 0.3927; ctx.rect(o.x + Math.cos(a) * Rt - 1, OY + o.y + Math.sin(a) * Rt - 1, sz, sz); } fillCol(o.arc > 0 ? C.ivory : C.tech); ctx.fill(); drawCount++; }
     }
     const saws = core.saws;
     for (let i = 0; i < saws.length; i++) {
@@ -3543,7 +3917,7 @@ function createGame(cfg, text, seed) {
     if (ringOn) {
       ctx.beginPath();
       for (let i = 0; i < lan.length; i++) { const o = lan[i]; if (o.on) for (let j = 0; j < 24; j++) { const a = j * 0.2618; ctx.rect(o.x + Math.cos(a) * ringR - 2, OY + o.y + Math.sin(a) * ringR - 2, 4, 4); } }
-      ctx.fillStyle = C.mystic; ctx.fill(); drawCount++;
+      fillCol(C.mystic); ctx.fill(); drawCount++;
     }
   }
   function artLasers(sa) {
@@ -3566,7 +3940,7 @@ function createGame(cfg, text, seed) {
       if (!o.on) continue;
       const charging = lp < cfg.TESLA_CHARGE;
       S(A_TES[charging ? 1 : 0], o.x - 8, OY + o.y - 8);
-      if (charging || o.arc > 0) { const sz = o.arc > 0 ? 3 : 2; ctx.beginPath(); for (let j = 0; j < 16; j++) { const a = j * 0.3927; ctx.rect(o.x + Math.cos(a) * Rt - 1, OY + o.y + Math.sin(a) * Rt - 1, sz, sz); } ctx.fillStyle = o.arc > 0 ? C.ivory : C.tech; ctx.fill(); drawCount++; }
+      if (charging || o.arc > 0) { const sz = o.arc > 0 ? 3 : 2; ctx.beginPath(); for (let j = 0; j < 16; j++) { const a = j * 0.3927; ctx.rect(o.x + Math.cos(a) * Rt - 1, OY + o.y + Math.sin(a) * Rt - 1, sz, sz); } fillCol(o.arc > 0 ? C.ivory : C.tech); ctx.fill(); drawCount++; }
     }
     const saws = core.saws, sf = ((t * cfg.ART.SAW_FPS) | 0) % 2;
     for (let i = 0; i < saws.length; i++) {
@@ -3702,16 +4076,35 @@ function createGame(cfg, text, seed) {
   }
   // ---------- E4b UI per frame (numeric state, cached canvases, atlas blits) ----------
   // logic side, once per frame after the steps: cached layers refresh on change, effects sample game time
+  // E4c0: also refreshes the room layer, HUD and card here (before the draw), each only while this frame is under UI.SLICE_MS; returns
+  // true when one has to wait, and the frame then holds the screen for one vsync (at most 2 in a row: then the work runs regardless)
   function uiSync(dt) {
-    if (!uiS.on) return;
     const s = G.state;
+    if (s === 'title') uiPrep();
+    if (s === 'room' && uiS.on) fxSample();
+    if (s === 'build' && uiS.on) uiS.beat = (uiS.beat + dt * timeScale) % UI.BEAT;
+    if (uiRefresh(s)) return true;
+    // a refresh ran and used the frame up: the draw waits for the next vsync too
+    return refreshed && drawOut();
+  }
+  // the layer refreshes in order, each only while the frame has budget left; true = one has to wait for the next frame
+  function uiRefresh(s) {
+    refreshed = false;
+    if (s === 'room' || s === 'test') {
+      if (roomVer !== room.version) { if (sliceOut()) return true; buildRoomLayer(); refreshed = true; }
+      if (hud.key !== room.version * 64 + G.testHits) { if (sliceOut()) return true; refreshHud(); refreshed = true; }
+    }
+    if (!uiS.on) return false;
     if (s === 'build') {
       if (core.ui.cats[0].w !== UI.CAT_W[0]) uiCatRects();
-      if (uiS.ver !== G.uiVersion) refreshBuildUi();
-      if (uiPreviewStale()) refreshPreviewUi();
-      uiS.beat = (uiS.beat + dt * timeScale) % UI.BEAT;
-    } else if (s === 'room') fxSample();
+      if (uiS.ver !== G.uiVersion) { if (sliceOut()) return true; refreshBuildUi(); refreshed = true; }
+      if (uiPreviewStale()) { if (sliceOut()) return true; refreshPreviewUi(); refreshed = true; }
+    } else if ((rotateNeeded || s === 'title' || s === 'card' || s === 'over') && cardStale()) { if (sliceOut()) return true; refreshCardUi(); refreshed = true; }
+    return false;
   }
+  // a refresh may start (UI.SLICE_START_MS) / the draw may follow it (UI.SLICE_MS) only while the frame is under that; at most 2 holds in a row
+  function sliceOut() { return holdN < 2 && performance.now() - frameT0 > UI.SLICE_START_MS; }
+  function drawOut() { return holdN < 2 && performance.now() - frameT0 > UI.SLICE_MS; }
   function uiPreviewStale() { return uiS.pVer !== G.uiVersion || uiPv.c !== G.hc || uiPv.r !== G.hr || uiPv.ok !== G.ghostOk || uiS.pTool !== G.tool || uiS.pRoom !== G.buildRoom; }
   // E3 category tab widths (the three still span 314..411 like the old 32 px tabs; core placement and hit tests are unchanged)
   function uiCatRects() {
@@ -3738,10 +4131,10 @@ function createGame(cfg, text, seed) {
     fxS.last = -9; fxS.bt = -9; fxP[0] = -9; fxP[1] = -9;
     for (let i = 4; i < 40; i += 5) fxG[i] = -9;
   }
+  // E4c0: one blit of the composed build screen for this beat phase (static layer + preview, kept up to date in uiSync)
   function drawBuildUi() {
-    ctx.drawImage(uiB, 0, 0, W, H);
-    ctx.drawImage(uiP[uiS.beat < UI.BEAT * UI.BEAT_ON ? 0 : 1], 0, 0, W, H);
-    drawCount += 2;
+    ctx.drawImage(uiF[uiS.beat < UI.BEAT * UI.BEAT_ON ? 0 : 1], 0, 0, W, H);
+    drawCount++;
   }
   // after-images behind Kaymuse: one ramp step darker per third of their life
   function fxGhosts() {
@@ -3767,24 +4160,47 @@ function createGame(cfg, text, seed) {
   function drawRoomUi(alpha) {
     if (!art.on) fxGhosts();
     fxBurst(alpha);
+    // E4c0: hearts, the full dash meter and the Hero bar are baked into uiH (refreshed when they change); per frame only the
+    // dash meter while it refills (track, then fill, as the meter in uiH is drawn)
+    if (hud.hearts !== G.hearts) hudHearts();
+    if (uiS.bar && hud.hw !== heroBarW()) hudHeroBar();
     ctx.drawImage(uiH, 0, 0); drawCount++;
-    for (let i = 0; i < G.hearts && i < cfg.HEARTS; i++) uSpr(U_HEART, 3 + i * 10, 4);
-    const cd = player.dashCd > 0 ? player.dashCd / cfg.DASH_COOLDOWN : 0, dw = Math.round(UI.DASH_W * (1 - cd));
-    R(UI.DASH_X + 1, 7, dw, 3, UI.DASH_FILL); R(UI.DASH_X + 1, 7, dw, 1, UI.DASH_HI);
-    if (uiS.bar) drawHeroBarUi();
+    if (player.dashCd > 0) {
+      const dw = Math.round(UI.DASH_W * (1 - player.dashCd / cfg.DASH_COOLDOWN));
+      R(UI.DASH_X + 1, 7, UI.DASH_W, 3, UI.CRUEL_TRACK); R(UI.DASH_X + 1, 7, dw, 3, UI.DASH_FILL); R(UI.DASH_X + 1, 7, dw, 1, UI.DASH_HI);
+    }
     if (G.bannerT > 0 && G.banner) { ctx.drawImage(uiBan, 0, UI.BANNER_Y); drawCount++; }
     if (touchUsed) drawTouchUi();
     if (G.paused) { ctx.drawImage(uiPau, 0, OY + 80); drawCount++; }
   }
-  // Hero HP bar in 24 px segments (boss1 and boss2 only, E4b2)
-  function drawHeroBarUi() {
-    const hw = Math.round(UI.BAR_W * (hero.on ? (hero.hp > 0 ? hero.hp / hero.maxhp : 0) : 1)), bx = UI.BAR_X + 1;
-    R(bx, 6, hw, 5, UI.BAR_FILL); R(bx, 6, hw, 1, UI.BAR_HI); R(bx, 10, hw, 1, UI.BAR_LO);
-    for (let k = UI.BAR_SEG; k < UI.BAR_W; k += UI.BAR_SEG) R(bx + k, 6, 1, 5, UI.OUTLINE);
+  // Hero HP bar in 24 px segments (boss1 and boss2 only, E4b2); E4c0: baked into uiH when its width in px changes
+  function heroBarW() { return Math.round(UI.BAR_W * (hero.on ? (hero.hp > 0 ? hero.hp / hero.maxhp : 0) : 1)); }
+  function hudHeroBar() {
+    const g = uiHx, hw = heroBarW(), bx = UI.BAR_X + 1;
+    hud.hw = hw;
+    uiR(g, bx, 6, UI.BAR_W, 5, UI.BAR_TRACK);
+    uiR(g, bx, 6, hw, 5, UI.BAR_FILL); uiR(g, bx, 6, hw, 1, UI.BAR_HI); uiR(g, bx, 10, hw, 1, UI.BAR_LO);
+    for (let s = UI.BAR_SEG; s < UI.BAR_W; s += UI.BAR_SEG) uiR(g, bx + s, 6, 1, 5, UI.OUTLINE);
+  }
+  // E4c0: the hearts baked into uiH (background, the empty ones, then the full ones on top, as the old frame drew them)
+  function hudHearts() {
+    const g = uiHx;
+    hud.hearts = G.hearts;
+    uiR(g, 3, 4, (cfg.HEARTS - 1) * 10 + uW[U_HEART0], uH[U_HEART0], UI.BG);
+    for (let i = 0; i < cfg.HEARTS; i++) g.drawImage(uiImg[UI_ATLAS], uX[U_HEART0], uY[U_HEART0], uW[U_HEART0], uH[U_HEART0], 3 + i * 10, 4, uW[U_HEART0], uH[U_HEART0]);
+    for (let i = 0; i < G.hearts && i < cfg.HEARTS; i++) g.drawImage(uiImg[UI_ATLAS], uX[U_HEART], uY[U_HEART], uW[U_HEART], uH[U_HEART], 3 + i * 10, 4, uW[U_HEART], uH[U_HEART]);
   }
   function uSpr(i, x, y) { ctx.drawImage(uiImg[UI_ATLAS], uX[i], uY[i], uW[i], uH[i], x, y, uW[i], uH[i]); drawCount++; }
   // stick ring (at rest, or where the thumb went down) with the gold knob, DASH / SLASH discs, their press flash
+  // E4c0: press-flash frame of disc i now, -1 when none plays
+  function flashF(i) {
+    if (!pfxS.on) return -1;
+    const o = (i === 0 ? PFX_PRESS_SLASH : PFX_PRESS_DASH) * 8, f = ((room.t - fxP[i]) * pfxN[o + 7]) | 0;
+    return room.t < fxP[i] || f >= pfxN[o + 4] ? -1 : f;
+  }
   function drawTouchUi() {
+    // E4c0: at rest (no thumb on the stick, no flash) the ring, knob and both discs are one cached strip (uiTch), one blit
+    if (stick.id < 0 && flashF(0) < 0 && flashF(1) < 0) { ctx.drawImage(uiTch, 0, tchY, W, tchH, 0, tchY, W, tchH); drawCount++; return; }
     const on = stick.id >= 0, sx = on ? stick.sx : UI.STICK[0], sy = on ? stick.sy : UI.STICK[1];
     let kx = sx, ky = sy;
     if (on) {
@@ -3804,24 +4220,85 @@ function createGame(cfg, text, seed) {
       ctx.drawImage(pfxS.can, pfxN[o] + f * w, pfxN[o + 1], w, h, b.x - pfxN[o + 5], b.y - pfxN[o + 6], w, h); drawCount++; pfxDrawn[1 + i]++;
     }
   }
+  // E4c0: the inputs of a static frame into rkn; true when this vsync should draw (live scene, dirty, or an input changed)
+  function wantDraw() {
+    const s = G.state, ph = s === 'build' && uiS.on && uiS.beat >= UI.BEAT * UI.BEAT_ON ? 1 : 0;
+    rkn[0] = STATE_IX[s] || 0; rkn[1] = G.paused ? 1 : 0; rkn[2] = G.uiVersion; rkn[3] = G.cardT >= cfg.CARD_MIN ? 1 : 0;
+    rkn[4] = G.hc; rkn[5] = G.hr; rkn[6] = G.ghostOk ? 1 : 0; rkn[7] = G.tool; rkn[8] = G.buildRoom; rkn[9] = ph;
+    rkn[10] = stick.id; rkn[11] = stick.cx; rkn[12] = stick.cy; rkn[13] = touchUsed ? 1 : 0;
+    rkn[14] = k; rkn[15] = rotateNeeded ? 1 : 0; rkn[16] = uiS.on ? 1 : 0; rkn[17] = art.on ? 1 : 0;
+    if (dirty) return true;
+    if (!rotateNeeded && (s === 'test' || (s === 'room' && !G.paused))) return true;
+    for (let i = 0; i < RK_N; i++) if (rkn[i] !== rkv[i]) return true;
+    return false;
+  }
+  // E4c0 frame cap: true when this vsync may draw (every vsync at 60; every 2nd at 30, or in auto while drawn frames stay slow)
+  function capAllows() {
+    capS.odd = !capS.odd;
+    const half = capS.mode === 30 || (capS.mode === 'auto' && capS.half);
+    return !half || !capS.odd;
+  }
+  // per callback: the gap since the last one; after a drawn frame its time = its work, or the gap when a vsync was missed
+  function capGap(now) {
+    const gap = capS.prevT ? now - capS.prevT : 0;
+    capS.prevT = now;
+    if (gap > 0 && gap < 250) {
+      if (gap < capS.vsMin) capS.vsMin = gap;
+      if (capS.prevDrew) { capMs[capI] = gap > capS.vs * 1.5 && gap > capS.work ? gap : capS.work; capAt[capI] = now; capI = (capI + 1) & 63; }
+    }
+    if (now - capS.vsAt >= 1000) { if (capS.vsMin < 1e9) capS.vs = capS.vsMin; capS.vsMin = 1e9; capS.vsAt = now; }
+    if (now - capS.evalAt >= 250) capEval(now);
+  }
+  // every 0.25 s: p95 of the drawn-frame times of the last second (sorted copy, no allocation); slowAt / fastAt = when the p95 went
+  // over / under its limit (0 = not now); the mode changes once that has lasted CAP_SLOW_T / CAP_FAST_T
+  function capEval(now) {
+    capS.evalAt = now;
+    let n = 0;
+    for (let i = 0; i < 64; i++) {
+      if (!(capAt[i] > 0) || now - capAt[i] > 1000) continue;
+      const v = capMs[i];
+      let j = n++;
+      while (j > 0 && capTmp[j - 1] > v) { capTmp[j] = capTmp[j - 1]; j--; }
+      capTmp[j] = v;
+    }
+    // static screens draw too few frames to measure: no evidence either way, the timers restart
+    if (n < 8) { capS.slowAt = 0; capS.fastAt = 0; return; }
+    capS.p95 = capTmp[Math.floor(0.95 * (n - 1))];
+    if (capS.p95 > cfg.CAP_SLOW_MS) { if (!capS.slowAt) capS.slowAt = now; capS.fastAt = 0; }
+    else if (capS.p95 < cfg.CAP_FAST_MS) { if (!capS.fastAt) capS.fastAt = now; capS.slowAt = 0; }
+    else { capS.slowAt = 0; capS.fastAt = 0; }
+    if (!capS.half && capS.slowAt && now - capS.slowAt >= cfg.CAP_SLOW_T * 1000) { capS.half = true; capS.slowAt = 0; }
+    else if (capS.half && capS.fastAt && now - capS.fastAt >= cfg.CAP_FAST_T * 1000) { capS.half = false; capS.fastAt = 0; }
+  }
   function frame(now) {
     requestAnimationFrame(frame);
     try {
-      if (fatal) { render(0); return; }
+      const t0 = performance.now();
+      frameT0 = t0;
+      st.frames++;
+      capGap(now);
+      if (fatal) { if (dirty) { dirty = false; render(0); } return; }
       let dt = last ? (now - last) / 1000 : 0;
       last = now;
       if (dt > cfg.MAX_DT) dt = cfg.MAX_DT;
       if (dt < 0) dt = 0;
       if (rotateNeeded && G.state === 'room') G.paused = true;
+      // the stick and keys are read every vsync, drawn or not (E4c0: no extra input latency at the 30 cap)
       readMove();
       acc += dt * timeScale;
       let steps = 0;
       while (acc >= cfg.STEP && steps < 600) { core.update(cfg.STEP); acc -= cfg.STEP; steps++; }
       if (steps >= 600) acc = 0;
-      uiSync(dt);
-      render(acc / cfg.STEP);
+      const hold = uiSync(dt);
+      holdN = hold ? holdN + 1 : 0;
+      capS.prevDrew = false;
+      if (!hold && wantDraw() && capAllows()) {
+        rkv.set(rkn); dirty = false;
+        render(acc / cfg.STEP);
+        capS.prevDrew = true; capS.work = performance.now() - t0;
+      }
     } catch (err) {
-      fatal = err;
+      fatal = err; dirty = true;
       if (window.console) console.error(err);
     }
   }
@@ -3834,7 +4311,17 @@ function createGame(cfg, text, seed) {
     // E4a read-only: art state ('off' switch off, 'loading', 'loaded', 'fallback' with the reason), figure models with cells
     art: function () { return { state: art.state, on: art.on, failed: art.failed, files: ART_INDEX.files.length, figs: art.figs }; },
     // E4b read-only: UI state ('off' switch off, 'loading', 'loaded', 'fallback' with the reason), last preview, touch targets
-    ui: uiHook
+    ui: uiHook,
+    // E4c0 test hooks: lock the frame cap ('auto' | 30 | 60; tests lock it); read the cap state; read-only warm-up log (each image or
+    // cached canvas: the loop frame and state of its first main-canvas draw); read-only card fit (wrapped lines and rows of one card),
+    // backing-store scale k
+    setFrameCap: function (v) { capS.mode = v; capS.half = false; capS.slowAt = 0; capS.fastAt = 0; dirty = true; },
+    frameCap: function () { return { mode: capS.mode, half: capS.half, p95: capS.p95, vs: capS.vs }; },
+    warm: function () { return warmLog.slice(); },
+    cardFit: function (lines, next, state) { return uiS.on ? cardFit(lines, next, state || 'card') : null; },
+    k: function () { return k; },
+    // E4c0 read-only: the cached layers as PNG data URLs (both composed build phases, HUD, card, room layer) for the stale-cache check
+    layers: function () { const o = { room: off.toDataURL() }; if (uiS.on) { o.build0 = uiF[0].toDataURL(); o.build1 = uiF[1].toDataURL(); o.hud = uiH.toDataURL(); o.card = uiCard.toDataURL(); } return o; }
   };
   loadArt();
   loadUi();

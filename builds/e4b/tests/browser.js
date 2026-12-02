@@ -14,6 +14,7 @@ const { spawnAllFigures } = require('./figures_scene.js');
 // E4b: build screen, HUD, touch and effects checks
 const uiChecks = require('./ui_checks.js');
 const results = [];
+const CAP_LOCK = '(function () { var t = setInterval(function () { if (window.__game) { if (window.__game.setFrameCap) window.__game.setFrameCap(60); clearInterval(t); } }, 0); })();';
 const T0 = Date.now();
 function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : detail }); if (process.env.TRACE) console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] ' + (ok ? 'ok ' : 'FAIL ') + name.slice(0, 60)); }
 
@@ -21,6 +22,9 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   const tr = (m) => { if (process.env.TRACE) console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] ' + m); };
   tr('launch');
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] });
+  // E4c0: every page runs with the frame cap locked at 60 (game default 'auto' picks by measured frame time; builds without the hook ignore it)
+  const newCtx = browser.newContext.bind(browser);
+  browser.newContext = async (o) => { const c = await newCtx(o); await c.addInitScript(CAP_LOCK); return c; };
   const errors = [];
   async function page(opts) {
     const ctx = await browser.newContext(opts);
