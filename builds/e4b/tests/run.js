@@ -399,7 +399,9 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 
 // ---------- 9b. fire front burns whoever lingers, with a fair tell ----------
 (function fire() {
-  const r = run({ skill: 'good', seed: 6, idle: true, maxT: 20, allowOver: true, build: ['tar'], stop: (core) => core.G.stats.damage > 0 });
+  // E4e1 fix 9 (owner 00:42, game changed on purpose): Imps no longer spawn on your tar, so one reaches an idle player at the entry before
+  // the fire; Imps off here so the first hit measured is the fire's (its timing and tell are unchanged)
+  const r = run({ skill: 'good', seed: 6, idle: true, maxT: 20, allowOver: true, build: ['tar'], mut: (c) => { c.FEATURES.imps = false; }, stop: (core) => core.G.stats.damage > 0 });
   const t = r.core.room.t, src = r.core.G.lastName;
   const expect = BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME;
   check('fire: a player standing at the entry burns when column 1 ignites (' + t.toFixed(2) + ' s), tell >= 0.4 s', r.finished && src === 'fire' && Math.abs(t - expect) < 0.05 && r.bad.length === 0, 'src ' + src + ' t ' + t.toFixed(2) + ' bad ' + r.bad.join(';'));
@@ -1676,6 +1678,61 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   show.push('Test on Hero ' + toh);
   if (toh < 4) bad.push('Test on Hero ' + toh);
   check(name + ' (' + show.join('; ') + ')', bad.length === 0, bad.join('; '));
+})();
+
+// ---------- 9z. E4e1 fix 9 (owner 2026-12-03 00:42): no monster spawns on a tile a trap or hazard covers ----------
+// 7 room shapes x 8 seeds, every room packed with hazards and monsters (budget lifted), then the good bot climbs (hearts kept full) to the
+// throne. Every monster that appears (room set-up, Bone Summoner skeletons, boss respawns, Charm Bubbles) is checked on the tick it appears
+// against this test's own coverage map: spikes, tar, glyph, pads, riptide, vines, jets, rods, the throne ring, laser lines, saw rails, tesla
+// range, lantern ring reach, the fire and pincer columns at that time.
+(function safeSpawns() {
+  const C = BASE.CONFIG, T = C.TILE, COLS = C.COLS, S = 1 / 60;
+  const PLAN = ['spike', 'summoner', 'tar', 'lantern', 'glyph', 'tesla', 'saw', 'skeleton', 'laser', 'wraith', 'drone', 'turret'];
+  const SPOTS = [[6, 5], [9, 3], [11, 7], [14, 4], [16, 8], [18, 5], [8, 9], [13, 2]];
+  function coverOf(core, k) {
+    const F = core.F, c = k % COLS, r = (k / COLS) | 0, x = (c + 0.5) * T, y = (r + 0.5) * T, t = core.room.t;
+    if (core.map[k] & (F.SPA | F.SPB | F.TAR | F.PAD | F.RING | F.GLYPH | F.JET | F.RIP | F.ROD | F.VINE)) return 'flags ' + core.map[k];
+    if (core.laserMask[k]) return 'laser';
+    if (c <= core.fireCol(t)) return 'fire';
+    if (c >= core.fire2Col(t)) return 'pincer';
+    for (const o of core.lanterns) if (o.on && Math.hypot(x - o.x, y - o.y) < C.LANTERN_R * T + C.LANTERN_RING_W) return 'lantern';
+    for (const o of core.teslas) if (o.on && Math.hypot(x - o.x, y - o.y) < C.TESLA_R * T) return 'tesla';
+    for (const o of core.saws) {
+      if (!o.on) continue;
+      const ax = (x - o.x0) * o.dx + (y - o.y0) * o.dy, px = (x - o.x0) * o.dy - (y - o.y0) * o.dx;
+      if (Math.abs(px) < T / 2 && ax > -T / 2 && ax < o.len + T / 2) return 'saw';
+    }
+    return '';
+  }
+  let spawns = 0, mid = 0, bossN = 0;
+  const bad = [];
+  for (let sh = 0; sh < 7; sh++) for (let seed = 1; seed <= 8; seed++) {
+    const core = BASE.createGame(freshCfg(), BASE.TEXT, seed * 31 + sh), G = core.G;
+    core.startBuild(); pin(core, sh); G.budget = 999;
+    for (let room = 0; room < G.nRooms; room++) for (let j = 0; j < SPOTS.length; j++) near(core, room, PLAN[(j + seed + room) % PLAN.length], SPOTS[j][0], SPOTS[j][1]);
+    const bot = makeBot(core, { skill: 'good', seed, build: 'skip' });
+    const prev = new Uint8Array(core.enemies.length);
+    const look = (label) => {
+      for (let i = 0; i < core.enemies.length; i++) {
+        const e = core.enemies[i];
+        if (e.on && !prev[i]) {
+          spawns++; if (label !== 'room') mid++;
+          const k = Math.floor(e.y / T) * COLS + Math.floor(e.x / T), why = coverOf(core, k);
+          if (why && bad.length < 12) bad.push('shape ' + sh + ' seed ' + seed + ' ' + core.room.kind + ' ' + label + ' ' + e.type + ' tile ' + (k % COLS) + ',' + ((k / COLS) | 0) + ' ' + why);
+          else if (why) bad.push('');
+        }
+        prev[i] = e.on ? 1 : 0;
+      }
+    };
+    G.onEvent = (ev) => { if (ev === 'room') { prev.fill(0); look('room'); if (core.room.kind === 'boss1' || core.room.kind === 'boss2') bossN++; } };
+    core.lockBuild();
+    for (let t = 0; t < 240 && G.cycle === 1 && G.state !== 'over'; t += S) {
+      bot(S); core.update(S);
+      if (G.state === 'room') { G.hearts = C.HEARTS; look('play'); }
+    }
+  }
+  check('E4e1 safe spawns (owner 2026-12-03 00:42): 56 hazard-packed dungeons (7 shapes x 8 seeds), ' + spawns + ' monster spawns (' + mid + ' during play, ' + bossN + ' boss fights): 0 on a tile a trap or hazard covers',
+    bad.length === 0 && spawns > 500 && mid > 50 && bossN > 20, bad.length + ' covered: ' + bad.filter(Boolean).join(' | '));
 })();
 
 // ---------- report ----------

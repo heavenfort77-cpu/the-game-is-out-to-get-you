@@ -223,6 +223,10 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./e4c2_checks.js')({ errors, check, GAME });
   // E4d tutorial, ambush scenes and ending (tests/e4d_checks.js): its own browser, pages over http, without the __noFrontEnd flag
   await require('./e4d_checks.js')({ errors, check, GAME });
+  // E4e1 panel 3 fixes (tests/e4e1_checks.js): Test on Hero HUD, guard banner + line, line minimum time, her build box, pause text, end card, failed requests
+  await require('./e4e1_checks.js')({ errors, check, GAME });
+  // E4e2 sound effects (tests/sfx_checks.js): every event plays, quiet room, one strike per beat, nodes, pause, effects volume
+  await require('./sfx_checks.js')({ errors, check, GAME });
   // lead 2026-12-02 22:40: pixel rebuild / upload rate per moving window (tests/rebuild_checks.js)
   await require('./rebuild_checks.js')({ errors, check, GAME });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
@@ -289,7 +293,9 @@ async function artChecks(browser, errors, page) {
   const src = fs.readFileSync(GAME, 'utf8');
   // E4b added FEATURES.ui after art: with it on the climb HUD is the E3 one, so this E4a comparison turns both switches off
   // (the E4b checks compare ui off against game_before_E4b.html on their own)
-  const offSrc = src.replace('art: true }', 'art: false }').replace('art: true, ui: true }', 'art: false, ui: false }').replace('art: true, ui: false }', 'art: false, ui: false }');
+  // E4e1 fix 9 (owner 2026-12-03 00:42, game changed on purpose): monsters no longer spawn on covered tiles (the throne's ring moves its arena
+  // pieces), so the old spawn tiles are switched back here too (CONFIG.SPAWN_SAFE); this check is about the art switch
+  const offSrc = src.replace('art: true }', 'art: false }').replace('art: true, ui: true }', 'art: false, ui: false }').replace('art: true, ui: false }', 'art: false, ui: false }').replace('SPAWN_SAFE: true,', 'SPAWN_SAFE: false,');
   const offOk = offSrc !== src;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'e4a-'));
   const offFile = path.join(tmp, 'art_off.html');

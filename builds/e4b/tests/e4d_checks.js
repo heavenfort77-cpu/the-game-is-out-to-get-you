@@ -18,7 +18,8 @@ const TUT = ['Four rooms. Four chances for the Hero to trip on something I paid 
   "Test it on a dummy Hero. He won't complain. The real one never shuts up.",
   'Lock and Arm. Then he arrives, and everything goes perfectly. Ha.',
   "My own dungeon. Fine. I'll walk.",
-  'Slash. Works on minions, projectile and my last shred of dignity.',
+  // owner 2026-12-03 00:50 (E4e1): 'projectiles'
+  'Slash. Works on minions, projectiles and my last shred of dignity.',
   'Dash through the worst of it. Gracefully. Mostly.',
   "The fire doesn't care who built the place. Neither do I. Keep moving.",
   'The door opens on the beat. Miss it, wait for the next one. Story of my life.'];
@@ -185,25 +186,34 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     if (s.line !== 9) actBad.push('walk (D): line ' + s.line);
     await rectOk(9, (r) => inside(r, ...capR(U.SLASH_AT)));
     await pg.screenshot({ path: path.join(dir, 'shots', 'e4d_tut_chamber_slash.png') });
-    await key(pg, 'KeyE');
+    // E4e1 fix 3 (game changed on purpose): after her action a line stays up until it has shown TUT.MIN_SHOW s, so wait for the next line
+    const nextLine = (i) => pg.waitForFunction((ii) => window.__game.core.G.tut !== ii, i, { timeout: 2500 }).catch(() => {});
+    await key(pg, 'KeyE'); await nextLine(9);
     s = await ev(pg, () => ({ line: window.__game.core.G.tut }));
     if (s.line !== 10) actBad.push('slash (E, owner 23:41: E instead of J): line ' + s.line);
     await rectOk(10, (r) => inside(r, ...capR(U.DASH_AT)));
-    await key(pg, 'KeyK');
+    await key(pg, 'KeyK'); await nextLine(10);
     s = await ev(pg, () => ({ line: window.__game.core.G.tut }));
     if (s.line !== 11) actBad.push('dash (K): line ' + s.line);
     await rectOk(11, (r) => r[0] === 0 && inside(r, 0, 16, 16, 192));
-    await click(pg, 300, 60);
+    await click(pg, 300, 60); await nextLine(11);
     await rectOk(12, (r) => inside(r, 400, 96, 16, 32));
+    // E4e1: play ran between her action and the next line; a line with no action yet holds the time again (r2 -> r2b)
     const r2 = await ev(pg, () => ({ t: window.__game.core.room.t }));
-    await key(pg, 'Enter', 800);
+    await pg.waitForTimeout(500);
+    const r2b = await ev(pg, () => ({ t: window.__game.core.room.t, line: window.__game.core.G.tut }));
+    await key(pg, 'Enter'); await nextLine(12);
+    // E4e1 (owner 00:50): a chamber whose exit waits for its guards adds her guard line once (part bit 4)
+    const guardLine = await ev(pg, () => window.__game.core.G.tut === 13);
+    if (guardLine) { await key(pg, 'Enter'); await nextLine(13); }
+    await pg.waitForTimeout(800);
     const r3 = await ev(pg, () => ({ t: window.__game.core.room.t, line: window.__game.core.G.tut, done: window.__game.core.G.tutDone }));
     check('E4d tutorial: each of the 13 lines flashes what it names (rectangle holds the target and #fff2a8 frame pixels are on screen; lines seen ' + seq.join(',') + ')',
       rectBad.length === 0 && seq.length === 13, rectBad.slice(0, 4).join(' | '));
     check('E4d tutorial: a line moves on with her action (tab click, key 8, a piece, Test on Hero, walking, J, K) or tap / Enter; Enter never locks while she talks; parts stored (' + stored + ', then ' + r3.done + ')',
-      actBad.length === 0 && stored === '1' && r3.line === -1 && r3.done === 3, actBad.join(' | ') + ' | stored ' + stored + ' end ' + JSON.stringify(r3));
+      actBad.length === 0 && stored === '1' && r3.line === -1 && r3.done === (guardLine ? 7 : 3), actBad.join(' | ') + ' | stored ' + stored + ' end ' + JSON.stringify(r3));
     check('E4d tutorial: the first chamber holds its game time while a line is up (room.t ' + r0.t.toFixed(3) + ' -> ' + r1.t.toFixed(3) + ' -> ' + r2.t.toFixed(3) + ' over ' + r1.tt.toFixed(2) + ' s of her line; fire column ' + r0.fire + ' -> ' + r1.fire + '), and runs after her last line (' + r3.t.toFixed(2) + ')',
-      r0.line === 8 && r0.t === r1.t && r1.t === r2.t && r0.fire === r1.fire && r1.tt > 1.2 && r3.t > 0.4, JSON.stringify({ r0, r1, r2, r3 }));
+      r0.line === 8 && r0.t === r1.t && r2b.line === 12 && r2.t === r2b.t && r0.fire === r1.fire && r1.tt > 1.2 && r3.t > 0.4, JSON.stringify({ r0, r1, r2, r2b, r3 }));
     errors.push(...errs); await ctx.close();
   });
   // 6. no red piece on the screen: her red-frame line is skipped (3 -> 5); phone: the stick and the discs flash (touch)

@@ -114,7 +114,8 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
       await raf(pg); out.push(await shot(pg));
     }
     let restored = null;
-    if (file === GAME) { await pg.evaluate(() => document.getElementById('c').dispatchEvent(new Event('contextrestored'))); await raf(pg); restored = await shot(pg); }
+    // the page under test (E4e1: or its compared copy), not the old build
+    if (file !== befPath) { await pg.evaluate(() => document.getElementById('c').dispatchEvent(new Event('contextrestored'))); await raf(pg); restored = await shot(pg); }
     await pg.context().close();
     return { out, restored };
   }
@@ -123,16 +124,22 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
     const pnames = ['phone touch at rest', 'phone stick held'];
     const res = [];
     let ctrl = 0, rest = [];
+    // E4e1 fix 5 (panel 3, game changed on purpose): the pause bar now names Esc; the compared copy shows the old pause text so the paused
+    // scene still proves no other look change (the new text's fit is checked in tests/e4e1_checks.js)
+    const cmpSrc = src.replace("paused: 'PAUSED (tap, P or Esc to resume)',", "paused: 'PAUSED (tap or P to resume)',");
+    const cmpFile = cmpSrc === src ? GAME : path.join(path.dirname(GAME), '_e4c0_cmp.html');
+    if (cmpFile !== GAME) fs.writeFileSync(cmpFile, cmpSrc);
     if (fs.existsSync(befPath)) {
-      const a = await scenes(GAME, false), b = await scenes(befPath, false);
+      const a = await scenes(cmpFile, false), b = await scenes(befPath, false);
       for (let i = 0; i < names.length; i++) res.push(names[i] + ' ' + (a.out[i] && b.out[i] ? await diff(a.out[i], b.out[i]) : 'missing'));
       ctrl = b.out[0] && b.out[1] ? await diff(b.out[0], b.out[1]) : 0;
       rest.push(a.restored ? await diff(a.restored, b.out[b.out.length - 1]) : 'missing');
-      const pa = await scenes(GAME, true), pb = await scenes(befPath, true);
+      const pa = await scenes(cmpFile, true), pb = await scenes(befPath, true);
       for (let i = 0; i < pnames.length; i++) res.push(pnames[i] + ' ' + (pa.out[i] && pb.out[i] ? await diff(pa.out[i], pb.out[i]) : 'missing'));
       // the phone restore is taken after the stick is released: compare with the at-rest scene
       rest.push(pa.restored ? await diff(pa.restored, pb.out[0]) : 'missing');
     }
+    if (cmpFile !== GAME) fs.unlinkSync(cmpFile);
     const ok = res.length === names.length + pnames.length && res.every((s) => / 0$/.test(s)) && ctrl > 100 && rest.every((x) => x === 0);
     check('E4c0 same pixels as game_before_E4c0.html at play size (desktop 1248x624, phone 844x390 dpr 3: ' + res.length + ' scenes; after a context restore ' + rest.join(', ') + ' px; control: hover changes ' + ctrl + ' px)', ok, res.join(' | ') + ' restore ' + rest.join(','));
   }

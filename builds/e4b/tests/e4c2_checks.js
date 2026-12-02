@@ -179,6 +179,52 @@ module.exports = async function e4c2Checks({ errors, check, GAME }) {
     const p2 = await open(PHONE); await waitMode(p2.pg, 2, 5000); await p2.pg.waitForTimeout(400); await tapAt(p2.pg, 208, 104); await waitMode(p2.pg, 3, 3000); await p2.pg.waitForTimeout(300);
     await p2.pg.screenshot({ path: path.join(shots, 'e4c2_title_phone_844x390.png') }); await p2.ctx.close();
   }
+  // 12. E4e1 fix 10 (owner 00:58: no music on the phone in the claude.ai artifact, a frame served from a sub-path of its own origin): the
+  // page served from /some/dir/index.html fetches both tracks relative to the page (status of each fetch reported), and on a phone one tap
+  // brings the context from 'suspended' to 'running' with the autoplay policy that needs a gesture (the other checks allow autoplay)
+  {
+    // Chrome's default policy (a context made at load starts 'suspended'; probe /tmp/e4e1/ac2.js: the 'user-gesture-required' value let it run)
+    const gb = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=document-user-activation-required'] });
+    const sub = http.createServer((q, r) => {
+      const u = decodeURIComponent(q.url.split('?')[0]);
+      if (!u.startsWith('/some/dir/')) { r.writeHead(404); r.end(); return; }
+      const rel = u.slice('/some/dir/'.length), f = path.join(dir, rel === 'index.html' ? name : rel);
+      if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+      r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+    });
+    await new Promise((ok) => sub.listen(0, '127.0.0.1', ok));
+    const ctx = await gb.newContext(PHONE);
+    await ctx.addInitScript({ content: CAP60 });
+    // the page logs its own context state every 100 ms, the time of the first touch, and each unlock call (resume(), or a buffer source
+    // started while the context is suspended) with the input event being dispatched at that moment. iOS resumes only inside an activating
+    // gesture (touchend, a touch pointerup, click; a touch pointerdown is not one, MDN User activation); Chrome's emulated touch activates
+    // on pointerdown too and Chrome resumes a context later anyway, so the check asks for an unlock call inside an iOS-activating touch
+    // event. A Playwright evaluate counts as a user gesture, so nothing is evaluated until the tap is done
+    await ctx.addInitScript({ content: "(function () { var L = window.__mt = { s: [], tap: -1, un: [], cur: '' }; window.addEventListener('touchstart', function () { if (L.tap < 0) L.tap = performance.now(); }, true);" +
+      " ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (n) { window.addEventListener(n, function (e) { L.cur = n + (e.pointerType ? ':' + e.pointerType : ''); window.addEventListener(n, function () { L.cur = ''; }, { once: true }); }, true); });" +
+      " var r0 = AudioContext.prototype.resume; AudioContext.prototype.resume = function () { L.un.push('resume@' + (L.cur || 'none')); return r0.apply(this, arguments); };" +
+      " var s0 = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function () { if (this.context.state !== 'running') L.un.push('start@' + (L.cur || 'none')); return s0.apply(this, arguments); };" +
+      " setInterval(function () { var g = window.__game; if (g && g.music) { var m = g.music(); L.s.push([performance.now(), m.ctx, m.state]); } }, 100); })();" });
+    const pg = await ctx.newPage(), errs = [], tracks = [];
+    pg.on('pageerror', (e) => errs.push(String(e)));
+    pg.on('response', (r) => { if (/\.mp3$/.test(r.url())) tracks.push(r.status() + ' ' + r.url().replace(/^https?:\/\/[^/]+/, '')); });
+    let before = null, after = null;
+    try {
+      await pg.goto('http://127.0.0.1:' + sub.address().port + '/some/dir/index.html');
+      await pg.waitForTimeout(4000);
+      await tapAt(pg, 208, 104);
+      await pg.waitForTimeout(1500);
+      const L = await pg.evaluate(() => window.__mt);
+      const pre = L.s.filter((x) => x[0] < L.tap), post = L.s.filter((x) => x[0] > L.tap && x[0] < L.tap + 1000);
+      before = pre.length ? { ctx: pre[pre.length - 1][1], state: pre[pre.length - 1][2], n: pre.length } : null;
+      after = post.length ? { ctx: post[post.length - 1][1], state: post[post.length - 1][2], n: post.length, un: L.un } : null;
+    } catch (e) { errs.push('driver: ' + (e && e.message || e)); }
+    check('E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (' + tracks.join(', ') + '), music ' + (after && after.state) + ', context ' + (before && before.ctx) + ' before, ' + (after && after.ctx) + ' after one tap; unlock calls: ' + (after && after.un.join(' ')),
+      tracks.length === 2 && tracks.every((t) => /^200 \/some\/dir\/music\//.test(t)) && !!before && before.ctx === 'suspended' && !!after && after.state === 'loaded' && after.ctx === 'running' && after.un.some((u) => /@(pointerup:touch|touchend|click)$/.test(u)) && errs.length === 0,
+      JSON.stringify({ tracks, before: before && { state: before.state, ctx: before.ctx }, after: after && { state: after.state, ctx: after.ctx }, errs: errs.slice(0, 3) }));
+    errors.push(...errs);
+    await ctx.close(); await gb.close(); sub.close();
+  }
   for (const s of servers) s.close();
   await browser.close();
 };

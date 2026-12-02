@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- E4e1 fix 7 (panel 3): no favicon request (the browser asked for /favicon.ico: 404 on an http page) -->
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>The Game Is Out To Get You</title>
 <style>
@@ -224,6 +226,10 @@ const CONFIG = {
   SIDE_BOSS: 3,
   // Boss fights: seconds before a fallen Sidekick is replaced
   SIDE_RESPAWN: 4,
+  // owner 2026-12-03 00:42 (E4e1 fix 9): no monster spawns on a tile a trap or hazard covers (spikes, tar, glyph, pads, riptide, vines,
+  // jets, rods, the throne ring, lasers, saw rails, tesla range, lantern rings, fire / pincer columns); the nearest free tile under the
+  // spawn's own rules instead, or no spawn. Hazards still hurt monsters that walk in later. Off = the old spawn tiles
+  SPAWN_SAFE: true,
   // Home style of each ranger in loop order (Blue, Yellow, Green, Pink, Red); its bag holds SIDE_HOME_W marbles of it, 1 of each other style, plus learned ones
   SIDE_HOME: ['wall', 'grabber', 'wall', 'herder', 'herder'],
   // Marbles of the home style in a ranger's Sidekick bag
@@ -601,9 +607,12 @@ const CONFIG = {
     KEY: 'tgiootgy.tut',
     // target frame flash: on / off changes per second (12 = 6 Hz, like the other warnings), colour, thickness px
     FLASH_RATE: 12, FLASH_COL: '#fff2a8', FLASH_W: 2,
-    // box top on the build screen when the target is in the upper half (box low) / lower half (box high); box top in the chamber
-    // (below the chamber banner, which stays up while her lines hold the time)
-    BOX_LOW: 120, BOX_HIGH: 37, BOX_ROOM: 42,
+    // box top on the build screen (E4e1 fix 4: BOX_LOW when it is clear of the target, else beside it); box top in the chamber (below
+    // the chamber banner, which stays up while her lines hold the time)
+    BOX_LOW: 120, BOX_ROOM: 42,
+    // E4e1 fix 4 (panel 3): her build box (name tag included) never starts above this y (the category tabs end at 51), px; px kept
+    // between her box and the target's flashing frame
+    BOX_TOP: 53, BOX_GAP: 1,
     // her text: widest line in the box, px (a line wraps once: two lines at most)
     TEXT_W: 380,
     // the bonfire's strip at the room's left edge, tiles wide
@@ -613,7 +622,9 @@ const CONFIG = {
     // key cap widths, px: W A S D, slash (Click), dash (Space) (owner 2026-12-02 23:12: PC layout, left click slash, Space dash)
     CAP_W: [13, 13, 13, 13, 30, 32],
     // stick travel that counts as walking (0..1)
-    MOVE_MIN: 0.5
+    MOVE_MIN: 0.5,
+    // E4e1 fix 3 (panel 3): a chamber line stays up at least this long, s of game time, even when you act sooner (play resumes at once)
+    MIN_SHOW: 1.2
   },
   // menu: E4c2 V logo splash, start menu (START / OPTIONS / CREDITS), intro and music; off = the old title line for line (E4 plan 2026-12-02 11:15)
   // E4c2 front end: files, layout and timings (start screen E1 approved 10:29, intro E2 approved 10:35, V logo v2 approved 15:00, music level 13:42)
@@ -658,7 +669,7 @@ const CONFIG = {
     // dialog colours: outline, rim, fill, top fill, name tag, name text, line text
     BOX_COL: ['#0c0910', '#a86a28', '#2e2430', '#4a3a4c', '#6e1422', '#f0b848', '#efe2c8'],
     // options and credits panel [x, y, w, h]; slider bar [x, y, w]; volume steps
-    PANEL: [40, 20, 336, 168], SLIDER: [108, 92, 200], VOL_STEPS: 10,
+    PANEL: [40, 20, 336, 168], VOL_STEPS: 10,
     // BACK button [x, y, w, h] on the options and credits panels
     BACK: [148, 150, 120, 24],
     // storage keys (localStorage inside try/catch)
@@ -672,7 +683,15 @@ const CONFIG = {
     // music fade on pause, seconds (time constant)
     PAUSE_FADE: 0.08,
     // music fetch + decode cap, seconds (one retry; a failure = a silent, playable game)
-    MUSIC_CAP: 12
+    MUSIC_CAP: 12,
+    // E4e2 (owner approved the 29 sounds 2026-12-03 01:14): SFX bus trim beside the music master, linear (1.0 = the approved peak targets)
+    SFX_VOL: 1.0,
+    // effects volume steps at start (of VOL_STEPS) and its storage key
+    SFX_STEPS0: 10, KEY_SFX: 'tgiootgy.sfx',
+    // the same sound at most SFX_CAP times per SFX_CAP_WIN seconds (audio clock)
+    SFX_CAP: 2, SFX_CAP_WIN: 0.05,
+    // options panel rows: label y, slider [x, y, w]; the music row first (E4e2: two rows)
+    OPT_LABEL_Y: [52, 94], OPT_SLIDER: [[108, 62, 200], [108, 104, 200]], OPT_HINT_Y: 130
   },
   // Colours: dark obsidian and crimson (you) vs gold and ivory (Hero)
   COL: {
@@ -692,7 +711,9 @@ const TEXT = {
   title2: 'You are Kaymuse, the Demon Lord. A smug Hero is coming for your throne.',
   title2b: 'From your throne, plot his death: build the cruellest dungeon you can.',
   // E4c2 options and credits (team drafts); her intro line (E2 approved 2026-12-02 10:35, room.py)
-  optTitle: 'OPTIONS', optMusic: 'Music volume', optHint: 'Left / right or drag the bar', back: 'BACK',
+  optTitle: 'OPTIONS', optMusic: 'Music volume', back: 'BACK',
+  // E4e2: the second options row; the hint names up / down for the row
+  optSfx: 'Effects volume', optHint2: 'Up / down: row. Left / right or drag a bar',
   creditsTitle: 'CREDITS',
   credits: ['Font: Ark Pixel Font by TakWolf (SIL OFL 1.1)', 'Effects: pixelfx by Patch (MIT), adapting', 'Sprite Fusion by Hugo Duprez (MIT)',
     "Music: 'Smile for the Spikes', 'A Hollow Coronation'", 'made by the developer with Google Gemini (Lyria)', 'Made by heavenfort77'],
@@ -708,10 +729,13 @@ const TEXT = {
   tut7: "Test it on a dummy Hero. He won't complain. The real one never shuts up.",
   tut8: 'Lock and Arm. Then he arrives, and everything goes perfectly. Ha.',
   tut9: "My own dungeon. Fine. I'll walk.",
-  tut10: 'Slash. Works on minions, projectile and my last shred of dignity.',
+  // owner 2026-12-03 00:50: 'projectiles'
+  tut10: 'Slash. Works on minions, projectiles and my last shred of dignity.',
   tut11: 'Dash through the worst of it. Gracefully. Mostly.',
   tut12: "The fire doesn't care who built the place. Neither do I. Keep moving.",
   tut13: 'The door opens on the beat. Miss it, wait for the next one. Story of my life.',
+  // owner 2026-12-03 00:50 (E4e1 fix 2): her line, once, in the first chamber whose exit waits for the guards (the exit flashes)
+  tut14: 'Locked. Of course. Kill the help, then the door.',
   // E4d desktop key caps the tutorial shows where the touch controls would be: move (W A S D), slash, dash
   tutCaps: ['W', 'A', 'S', 'D', 'Click', 'Space'],
   title3: 'Tap or press Enter to begin',
@@ -760,6 +784,8 @@ const TEXT = {
   throne: 'Throne Room',
   remix: 'REMIX',
   moved: 'The Hero rearranged your room.',
+  // owner 2026-12-03 00:50 (E4e1 fix 2): the banner of a chamber whose exit waits for the guards
+  guardBanner: 'Guards first. Then the door.',
   testBtn: 'TEST ON HERO',
   testHud: 'Hero hits',
   testTook: 'The Hero took',
@@ -846,7 +872,8 @@ const TEXT = {
     prismball: 'the Prism fires your own shots back. Leave its line or slash the shard.',
     drone: 'drones fire 3-shot bursts. Dash through, then slash.'
   },
-  paused: 'PAUSED (tap or P to resume)',
+  // E4e1 fix 5 (panel 3): Esc also pauses and resumes
+  paused: 'PAUSED (tap, P or Esc to resume)',
   rotate: 'Turn your phone sideways',
   slash: 'SLASH',
   dash: 'DASH',
@@ -868,8 +895,12 @@ function createGame(cfg, text, seed) {
   const F_WALL = 1, F_EXIT = 2, F_SPA = 4, F_SPB = 8, F_TAR = 16, F_PAD = 32, F_RING = 64, F_GLYPH = 128, F_SIDE = 256;
   // signature traps (7d3): Flame Jet, Riptide Floor, Lightning Rod, Vine Snare tiles
   const F_JET = 512, F_RIP = 1024, F_ROD = 2048, F_VINE = 4096;
+  // owner 2026-12-03 00:42 (E4e1 fix 9): the tile flags a monster never spawns on
+  const F_COVER = F_SPA | F_SPB | F_TAR | F_PAD | F_RING | F_GLYPH | F_JET | F_RIP | F_ROD | F_VINE;
   const TYPES = ['spike', 'turret', 'skeleton', 'tar', 'lantern', 'glyph', 'wraith', 'summoner', 'laser', 'tesla', 'saw', 'drone'];
   const DIRECTED = { turret: 1, laser: 1, saw: 1 }, SOLIDP = { turret: 1, laser: 1, tesla: 1, lantern: 1 };
+  // E4e1 fix 9: the pieces that are monsters (placeTrap spawns them)
+  const MONSTERP = { skeleton: 1, wraith: 1, summoner: 1, drone: 1 };
   const COUNTERS = ['ispike', 'prism', 'crusader', 'gust'];
   const COS_ARC = Math.cos(cfg.SLASH_ARC);
   const MAX_ROOMS = 6, DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
@@ -946,6 +977,8 @@ function createGame(cfg, text, seed) {
   };
   const scratch = new Uint8Array(COLS * ROWS), threat = new Uint8Array(COLS * ROWS), climbRoute = new Uint8Array(COLS * ROWS);
   const bfsPrev = new Int16Array(COLS * ROWS), bfsQ = new Int16Array(COLS * ROWS), routeList = new Int16Array(COLS * ROWS);
+  // E4e1 fix 9: tiles a spawn search has queued
+  const spawnSeen = new Uint8Array(COLS * ROWS);
   const distField = new Int16Array(COLS * ROWS), padDir = new Int8Array(COLS * ROWS), counterW = new Float32Array(5);
   const counterLog = [];
   // learning (batch 7d1): what a ranger can learn, hits credited this climb, extra marbles the current ranger carries
@@ -1023,7 +1056,7 @@ function createGame(cfg, text, seed) {
   let testPose = 0, testTile = -1, testLen = 0, testIdx = 0, testStep = 1, chaseT = 0, steerX = 0, steerY = 0;
   const chase = new Int16Array(COLS * ROWS);
   let routeLen = 0;
-  const room = { tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0 };
+  const room = { tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
     buildMsg: '', buildMsgT: 0, hc: -1, hr: -1, ghostOk: false, lockOk: true, testOk: true,
@@ -1037,11 +1070,48 @@ function createGame(cfg, text, seed) {
     testHits: 0, testT: 0,
     // E4d: the cutscene playing on the card (script index, -1 none), its game time, taps that finished a typed line (first view),
     // tutorial line up (-1 none), its time, the value its action changes, switched on by the shell, parts done (1 build, 2 chamber)
-    scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutRef: 0, tutOn: false, tutDone: 0,
+    sfx: null,
+    scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutRef: 0, tutOn: false, tutDone: 0, tutGo: false, bannerN: 0,
     stats: { moved: 0, damage: 0, rooms: 0, cycles: 0, bossDeaths: 0, kills: 0, deaths: 0, hazHits: 0, hazKills: 0, grabs: 0, herds: 0, wallPushes: 0, wallBreaks: 0, rips: 0, charms: 0 }
   };
 
   function emit(name, a) { if (G.onEvent) G.onEvent(name, a); }
+  // E4e2 sound effects (owner approved 2026-12-03 01:14): the core only counts each event (G.sfx[k]++, once per event, an edge); the
+  // shell plays the sound of each count that changed once per frame (several on one tick, e.g. eight spike grids on one beat, = one play)
+  const SFX_EVENTS = ['slash', 'hit', 'minionDie', 'deflect', 'hurt', 'cursedHit', 'dash', 'spikeWarn', 'spikeStrike', 'laserWarn', 'laserBurn',
+    'teslaCharge', 'teslaArc', 'holyWarn', 'holyDash', 'doorOpen', 'doorShut', 'orb', 'fireTick', 'uiMove', 'uiConfirm', 'uiBack', 'place', 'turn',
+    'invalid', 'lockArm', 'death', 'victory', 'ambush'];
+  const X_SLASH = 0, X_HIT = 1, X_DIE = 2, X_DEFLECT = 3, X_HURT = 4, X_CURSED = 5, X_DASH = 6, X_SPIKE_WARN = 7, X_SPIKE = 8, X_LASER_WARN = 9,
+    X_LASER = 10, X_TESLA_WARN = 11, X_TESLA = 12, X_HOLY_WARN = 13, X_HOLY = 14, X_DOOR_OPEN = 15, X_DOOR_SHUT = 16, X_ORB = 17, X_FIRE = 18,
+    X_UI_MOVE = 19, X_UI_OK = 20, X_UI_BACK = 21, X_PLACE = 22, X_TURN = 23, X_INVALID = 24, X_LOCK = 25, X_DEATH = 26, X_VICTORY = 27;
+  function sfx(k) { G.sfx[k]++; }
+  // the beat tells and world edges of the last logic step (spikes A / B, lasers, teslas, the door, the fire front)
+  const sfxPrev = { a: 0, b: 0, ph: 0, door: false, fire: -1, sa: false, sb: false, laser: false, tesla: false };
+  G.sfx = new Int32Array(SFX_EVENTS.length);
+  // a room's sounding hazards (spikes A, Hero spikes B, lasers, teslas) and the edge states at its start (no sound for the entry itself)
+  function sfxRoom() {
+    const P = sfxPrev, t = room.t;
+    P.sa = false; P.sb = false;
+    for (let i = 0; i < room.hazCount; i++) { const f = map[hazList[i]]; if (f & F_SPA) P.sa = true; if (f & F_SPB) P.sb = true; }
+    P.laser = false; P.tesla = false;
+    for (let i = 0; i < lasers.length; i++) if (lasers[i].on) P.laser = true;
+    for (let i = 0; i < teslas.length; i++) if (teslas[i].on) P.tesla = true;
+    P.a = spikeState(t, 0); P.b = spikeState(t, cfg.COUNTER_OFFSET); P.ph = beatPh(t, 0); P.door = room.doorOpen; P.fire = fireCol(t);
+  }
+  // after each room / Test logic step: the beat tells (warn at the tell's start, strike at the hazard), the door on the beat, the fire front
+  function sfxWorld() {
+    const P = sfxPrev, t = room.t, a = spikeState(t, 0), b = spikeState(t, cfg.COUNTER_OFFSET), ph = beatPh(t, 0), fc = fireCol(t);
+    if (a !== P.a) {
+      if (a === 1) { if (P.sa) sfx(X_SPIKE_WARN); if (P.laser) sfx(X_LASER_WARN); }
+      else if (a === 2) { if (P.sa) sfx(X_SPIKE); if (P.laser) sfx(X_LASER); }
+      P.a = a;
+    }
+    if (b !== P.b) { if (P.sb && b === 1) sfx(X_SPIKE_WARN); else if (P.sb && b === 2) sfx(X_SPIKE); P.b = b; }
+    if (P.tesla && ph < P.ph) sfx(X_TESLA_WARN);
+    P.ph = ph;
+    if (room.doorOpen !== P.door) { sfx(room.doorOpen ? X_DOOR_OPEN : X_DOOR_SHUT); P.door = room.doorOpen; }
+    if (fc !== P.fire) { if (fc >= 0) sfx(X_FIRE); P.fire = fc; }
+  }
 
   // ---------- map helpers ----------
   function flagsAt(c, r) { if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return F_WALL; return map[r * COLS + c]; }
@@ -1272,8 +1342,10 @@ function createGame(cfg, text, seed) {
     if (inRect(ui.test, x, y)) { startTest(); return; }
     if (inRect(ui.grid, x, y)) {
       const c = Math.floor((x - ui.grid.ox) / cfg.BUILD_TILE), r = Math.floor((y - ui.grid.oy) / cfg.BUILD_TILE);
-      const m = placeAt(G.buildRoom, TOOLS[G.tool], c, r);
+      const L = layouts[G.buildRoom], np0 = L.np, npl0 = L.npl, tool = TOOLS[G.tool], m = placeAt(G.buildRoom, tool, c, r);
       if (m) buildMsg(m); else G.uiVersion++;
+      // E4e2: a refused or red piece buzzes; a new piece or pillar thunks; an aimed piece clicked again turns; erase is the back click
+      sfx(m || (L.np > np0 && !L.pieces[L.np - 1].ok) ? X_INVALID : tool === 'erase' ? X_UI_BACK : L.np > np0 || L.npl > npl0 ? X_PLACE : X_TURN);
       hover(x, y);
     }
   }
@@ -1296,7 +1368,8 @@ function createGame(cfg, text, seed) {
   const lockFill = [];
   let lockI = 0;
   function lockBuild() {
-    if (!allLayoutsOk()) { buildMsg('msgFixRed'); return; }
+    if (!allLayoutsOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
+    sfx(X_LOCK);
     if (G.tut >= 0) { G.tutDone |= 1; G.tut = -1; }
     const amb = sceneFor(G.cycle);
     lockFill.length = 0; lockI = 0;
@@ -1391,7 +1464,7 @@ function createGame(cfg, text, seed) {
     else if (id === 'pactSeal') showPactReveal();
     else if (id === 'restart') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); startBuild(); }
     else if (id === 'end') {
-      showCard([text.endTitle, '', text.endLine1, text.endLine2, '', text.endRangers + ': ' + G.cycle, text.score + ': ' + G.banked, '', text.endBack], 'title');
+      showCard([text.endTitle, '', text.endLine1, text.endLine2, '', text.endRangers + ': ' + G.cycle, text.score + ': ' + G.banked], 'title');
       // E4d: her monologue (the "ending" script) plays first, then this score card
       if (scn.ok && cfg.FEATURES.scenes && scn.ending >= 0) startScene(scn.ending);
       emit('ending', G.banked);
@@ -1417,9 +1490,14 @@ function createGame(cfg, text, seed) {
   }
   // each start counts (the shell resets its per-scene state on a new count, also when the same script plays again)
   function startScene(i) { G.scene = i; G.sceneT = 0; G.sceneTap = 0; G.sceneN++; }
-  // tutorial: TUT_N lines; 0-7 on the first build screen, 8-12 in the first chamber
-  const TUT_N = 13, TUT_BUILD = 8;
-  function tutStart(i) { G.tut = i; G.tutT = 0; G.tutRef = tutVal(i); }
+  // tutorial: TUT_N lines; 0-7 on the first build screen, 8-12 in the first chamber; line 13 (E4e1, owner 2026-12-03 00:50) once, in the
+  // first chamber whose exit waits for the guards (parts done: bit 1 build, 2 chamber, 4 guard line)
+  const TUT_N = 13, TUT_BUILD = 8, TUT_GUARD = 13, TUT_ALL = 14;
+  function tutStart(i) { G.tut = i; G.tutT = 0; G.tutGo = false; G.tutRef = tutVal(i); }
+  // the guard line is due: tutorial on, not seen, a plain or remix chamber whose exit is shut until its guards die
+  function tutGuardDue() {
+    return G.tutOn && cfg.FEATURES.tutorial && !(G.tutDone & 4) && (room.kind === 'plain' || room.kind === 'remix') && room.guards > 0 && !room.exitOpen;
+  }
   // the number each line's action changes: the room tab, the category, pieces placed, the cruelty spent (0 = no action, tap only)
   function tutVal(i) {
     if (i === 0) return G.buildRoom;
@@ -1436,8 +1514,9 @@ function createGame(cfg, text, seed) {
     let i = G.tut + 1;
     if (i === 3 && redPiece() < 0) i++;
     if (i === TUT_BUILD) { G.tutDone |= 1; i = -1; }
-    else if (i >= TUT_N) { G.tutDone |= 2; i = -1; }
-    G.tut = i; G.tutT = 0;
+    else if (i === TUT_N) { G.tutDone |= 2; i = tutGuardDue() ? TUT_GUARD : -1; }
+    else if (i > TUT_GUARD) { G.tutDone |= 4; i = -1; }
+    G.tut = i; G.tutT = 0; G.tutGo = false;
     if (i >= 0) G.tutRef = tutVal(i);
   }
 
@@ -1475,6 +1554,72 @@ function createGame(cfg, text, seed) {
       return e;
     }
     return null;
+  }
+  // owner 2026-12-03 00:42 (E4e1 fix 9): does a trap or hazard cover tile k now (the F_COVER flags, a laser line, a saw rail, tesla
+  // range, a lantern's ring reach, a fire or pincer column)
+  function covered(k) {
+    const c = k % COLS, r = (k / COLS) | 0, x = tileX(c), y = tileX(r);
+    if ((map[k] & F_COVER) || laserMask[k] || c <= fireCol(room.t) || c >= fire2Col(room.t)) return true;
+    const RL = cfg.LANTERN_R * T + cfg.LANTERN_RING_W, RT = cfg.TESLA_R * T;
+    for (let i = 0; i < lanterns.length; i++) { const o = lanterns[i]; if (o.on && (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y) < RL * RL) return true; }
+    for (let i = 0; i < teslas.length; i++) { const o = teslas[i]; if (o.on && (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y) < RT * RT) return true; }
+    for (let i = 0; i < saws.length; i++) {
+      const o = saws[i];
+      if (!o.on) continue;
+      const ax = (x - o.x0) * o.dx + (y - o.y0) * o.dy, px = (x - o.x0) * o.dy - (y - o.y0) * o.dx;
+      if (Math.abs(px) < T / 2 && ax > -T / 2 && ax < o.len + T / 2) return true;
+    }
+    return false;
+  }
+  // a spawn's own rule for tile k: 0 any floor tile; 1 a chamber route spawn (column 5 on); 2 a boss arena spawn (5 tiles from you, 3 from
+  // the Hero); 3 a boss arena piece (BOSS_PIECE_GAP from the entry and the Hero's spot, as placeBossPieces); never on a Shield Wall link
+  function spawnOk(k, rule) {
+    const c = k % COLS, r = (k / COLS) | 0, x = tileX(c), y = tileX(r);
+    if (!floorAt(c, r) || (map[k] & F_SIDE)) return false;
+    if (rule === 1) return c >= 5;
+    if (rule === 2) return c >= 2 && c <= COLS - 3 && Math.abs(x - player.x) + Math.abs(y - player.y) >= 5 * T && !(hero.on && Math.abs(x - hero.x) + Math.abs(y - hero.y) < 3 * T);
+    if (rule === 3) return Math.max(c - 1, Math.min(Math.abs(r - 5), Math.abs(r - 6))) >= cfg.BOSS_PIECE_GAP && Math.max(Math.abs(c - 20), Math.abs(r - 6)) >= cfg.BOSS_PIECE_GAP;
+    return true;
+  }
+  // the tile nearest k0 (walking on floor, not through a Shield Wall) that the rule allows and no hazard covers: k0 itself when free,
+  // -1 when none (the spawn is skipped). SPAWN_SAFE off = k0
+  function spawnTile(k0, rule) {
+    if (!cfg.SPAWN_SAFE) return k0;
+    spawnSeen.fill(0);
+    let head = 0, tail = 0;
+    spawnSeen[k0] = 1; bfsQ[tail++] = k0;
+    while (head < tail) {
+      const k = bfsQ[head++], c = k % COLS, r = (k / COLS) | 0;
+      if (spawnOk(k, rule) && !covered(k)) return k;
+      for (let d = 0; d < 4; d++) {
+        const nc = c + DX[d], nr = r + DY[d], nk = nr * COLS + nc;
+        if (!floorAt(nc, nr) || spawnSeen[nk] || (map[nk] & F_SIDE)) continue;
+        spawnSeen[nk] = 1; bfsQ[tail++] = nk;
+      }
+    }
+    return -1;
+  }
+  // the monsters a room's set-up spawned (your pieces, Hero counters, boss pieces) moved off covered tiles once every hazard is in
+  // (boss arenas: keeping the boss pieces' gap from the entry and the Hero); Shield Wall links keep their gate (findGate skips covered tiles)
+  function settleSpawns() {
+    if (!cfg.SPAWN_SAFE) return;
+    const rule = room.kind === 'boss1' || room.kind === 'boss2' ? 3 : 0;
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (!e.on || e.type === 'wall') continue;
+      const k0 = Math.floor(e.y / T) * COLS + Math.floor(e.x / T), k = spawnTile(k0, rule);
+      if (k === k0) continue;
+      if (k < 0) { e.on = false; if (e.guard) room.guards--; continue; }
+      e.x = e.px = tileX(k % COLS); e.y = e.py = tileX((k / COLS) | 0);
+    }
+  }
+  // a Bone Summoner's skeleton (summoner index i): on the nearest free tile to the summoner, its centre (SPAWN_SAFE off: the summoner's spot)
+  function summonSkeleton(e, i) {
+    if (e.kids >= cfg.SUMMON_MAX) return;
+    const k = spawnTile(Math.floor(e.y / T) * COLS + Math.floor(e.x / T), 0);
+    if (k < 0) return;
+    const s = cfg.SPAWN_SAFE ? spawnEnemy('skeleton', tileX(k % COLS), tileX((k / COLS) | 0), e.owner, 1) : spawnEnemy('skeleton', e.x, e.y, e.owner, 1);
+    if (s) { s.parent = i; e.kids++; }
   }
   function addTurret(x, y, phase, dir, spread, owner, mini) {
     for (let i = 0; i < turrets.length; i++) {
@@ -1666,7 +1811,9 @@ function createGame(cfg, text, seed) {
   // Charm Bubble (7d3): one at room.charmK; respawns CHARM_RESPAWN after it pops
   function spawnCharm() {
     room.charmT = cfg.CHARM_RESPAWN;
-    const e = spawnEnemy('charm', tileX(room.charmK % COLS), tileX((room.charmK / COLS) | 0), 'hero', cfg.CHARM_HP);
+    const k = spawnTile(room.charmK, 0);
+    if (k < 0) return;
+    const e = spawnEnemy('charm', tileX(k % COLS), tileX((k / COLS) | 0), 'hero', cfg.CHARM_HP);
     if (e) { e.guard = false; room.guards--; }
   }
   // 7c item 1 (owner 2026-12-02 00:28, Furi/Cuphead): BOSS_PIECES of the pieces you placed this cycle, drawn weighted by cruelty, pop up in the arena
@@ -1685,7 +1832,7 @@ function createGame(cfg, text, seed) {
         const c = 2 + rad + ((rnd() * (COLS - 4 - 2 * rad)) | 0), r = 1 + rad + ((rnd() * (ROWS - 2 - 2 * rad)) | 0);
         if (Math.max(c - 1, Math.min(Math.abs(r - 5), Math.abs(r - 6))) < cfg.BOSS_PIECE_GAP + rad || Math.max(Math.abs(c - 20), Math.abs(r - 6)) < cfg.BOSS_PIECE_GAP + rad) continue;
         let free = true;
-        for (let dr = -rad; dr <= rad && free; dr++) for (let dc = -rad; dc <= rad && free; dc++) { const k = (r + dr) * COLS + c + dc; if (!floorAt(c + dc, r + dr) || (map[k] & (F_SPA | F_TAR | F_GLYPH)) || laserMask[k] || enemyOn(k)) free = false; }
+        for (let dr = -rad; dr <= rad && free; dr++) for (let dc = -rad; dc <= rad && free; dc++) { const k = (r + dr) * COLS + c + dc; if (!floorAt(c + dc, r + dr) || (map[k] & (F_SPA | F_TAR | F_GLYPH)) || laserMask[k] || enemyOn(k) || (cfg.SPAWN_SAFE && MONSTERP[type] && covered(k))) free = false; }
         if (!free) continue;
         if (solidT) { const k = r * COLS + c, old = map[k]; map[k] = F_WALL; mapScratch(); const ok = findRoute(climbRoute); map[k] = old; if (!ok) continue; }
         const dir = type === 'saw' ? (c < COLS / 2 ? 0 : 2) : (r < ROWS / 2 ? 1 : 3);
@@ -1845,7 +1992,7 @@ function createGame(cfg, text, seed) {
         if (scratch[r * COLS + c] || !scratch[(r - dr) * COLS + c - dc]) continue;
         let len = 0, cc = c, rr = r, ok = true;
         while (!scratch[rr * COLS + cc]) {
-          if (len >= 3 || !inBuild(cc, rr) || enemyOn(rr * COLS + cc)) { ok = false; break; }
+          if (len >= 3 || !inBuild(cc, rr) || enemyOn(rr * COLS + cc) || (cfg.SPAWN_SAFE && covered(rr * COLS + cc))) { ok = false; break; }
           gateRun[len++] = rr * COLS + cc; cc += dc; rr += dr;
         }
         if (!ok || !len || passWithout(len, climbRoute)) continue;
@@ -1884,12 +2031,15 @@ function createGame(cfg, text, seed) {
         if (c >= 5 && floorAt(c, r) && !(map[kk] & (F_SPA | F_SIDE)) && !laserMask[kk]) k = kk;
       }
       if (k < 0) k = k0;
+      k = spawnTile(k, 1);
+      if (k < 0) return null;
     } else {
       for (let tries = 0; tries < 60 && k < 0; tries++) {
         const c = 2 + ((rnd() * (COLS - 4)) | 0), r = 1 + ((rnd() * (ROWS - 2)) | 0), x = tileX(c), y = tileX(r);
         if (!floorAt(c, r) || Math.abs(x - player.x) + Math.abs(y - player.y) < 5 * T || (hero.on && Math.abs(x - hero.x) + Math.abs(y - hero.y) < 3 * T)) continue;
         k = r * COLS + c;
       }
+      if (k >= 0) k = spawnTile(k, 2);
       if (k < 0) return null;
     }
     const e = spawnEnemy(style, tileX(k % COLS), tileX((k / COLS) | 0), imp ? 'yours' : 'hero', imp ? cfg.IMP_HP : cfg.SIDE_HP);
@@ -1942,6 +2092,7 @@ function createGame(cfg, text, seed) {
       startHero(2);
       if (sigKey() && cfg.SIG_BOSS) applyCounter(sigKey(), climbL);
     }
+    settleSpawns();
     room.sideN = 0; room.walls = 0; room.sideT = cfg.SIDE_RESPAWN;
     if (cfg.FEATURES.sidekicks) placeSidekicks(ch.kind);
     if (cfg.FEATURES.imps) placeImps(ch.kind);
@@ -1949,11 +2100,14 @@ function createGame(cfg, text, seed) {
     for (let k = 0; k < map.length; k++) if (map[k] & (F_SPA | F_SPB | F_PAD | F_RING | F_JET | F_RIP | F_ROD)) hazList[n++] = k;
     room.hazCount = n;
     room.exitOpen = room.guards === 0 && !hero.on;
+    // E4e1 fix 2 (owner 2026-12-03 00:50): a chamber whose exit waits for the guards says so in the banner after its entry banner
+    room.guardBan = !room.exitOpen && (ch.kind === 'plain' || ch.kind === 'remix');
     room.fire2 = cfg.FEATURES.pincer && cfg.FEATURES.fire && ch.kind === 'remix';
     room.doorOpen = doorOpenAt(0);
     room.safeWindow = computeSafeWindow();
     chaseT = 0;
     room.fire = cfg.FEATURES.fire && (ch.kind === 'plain' || ch.kind === 'remix');
+    sfxRoom();
     computeDistField();
     const p = player;
     p.x = p.px = 1.5 * T; p.y = p.py = 6 * T; p.fx = 1; p.fy = 0; p.inv = 0; p.dashT = 0; p.dashInv = 0; p.dashCd = 0;
@@ -1961,6 +2115,7 @@ function createGame(cfg, text, seed) {
     // E4d tutorial, chamber part: the first chamber of a new player's first climb (its game time is held while a line is up)
     G.tut = -1;
     if (G.tutOn && cfg.FEATURES.tutorial && !(G.tutDone & 2) && G.cycle === 1 && i === 0 && ch.kind === 'plain') tutStart(TUT_BUILD);
+    else if (tutGuardDue()) tutStart(TUT_GUARD);
     G.state = 'room';
     room.version++;
     G.uiVersion++;
@@ -1997,7 +2152,10 @@ function createGame(cfg, text, seed) {
     if (i === 4) { placeBossPieces(); return true; }
     if (i === 5) { clearPools(); applyTempo(chambers[G.chamberCount - 1]); room.doorOpen = doorOpenAt(0); startHero(2); return true; }
     if (i === 6) { setupRoom(G.chamberCount - 1); return true; }
-    i -= 7;
+    // E4e1 fix 9: the spawn search in full (covered tiles, the walk outwards, every rule), so a room entry never runs it cold
+    if (i === 7) { for (let k = COLS + 1; k < map.length - COLS; k += 5) { spawnTile(k, 0); spawnTile(k, 1); } return true; }
+    if (i === 8) { for (let k = COLS + 3; k < map.length - COLS; k += 5) { spawnTile(k, 2); spawnTile(k, 3); } settleSpawns(); return true; }
+    i -= 9;
     // each chamber: its setup, then WARM_PLAY_SLICES steps of WARM_PLAY_STEPS logic steps of play
     const per = 1 + cfg.WARM_PLAY_SLICES, ci = Math.floor(i / per);
     if (ci >= G.chamberCount) return false;
@@ -2029,9 +2187,11 @@ function createGame(cfg, text, seed) {
     cfg.BEAT = tempoBase.BEAT; cfg.SPIKE_UP = tempoBase.SPIKE_UP; cfg.COUNTER_OFFSET = tempoBase.COUNTER_OFFSET; room.tempo = 1;
     room.kind = 'test'; room.layout = G.buildRoom; room.counter = ''; room.t = 0; room.guards = 0; room.fire = false;
     applyLayout(L);
+    settleSpawns();
     let n = 0;
     for (let k = 0; k < map.length; k++) if (map[k] & (F_SPA | F_SPB | F_PAD | F_RING | F_JET | F_RIP | F_ROD)) hazList[n++] = k;
     room.hazCount = n; room.exitOpen = true; room.doorOpen = true; room.fire2 = false;
+    sfxRoom();
     mapScratch(); findRoute(climbRoute);
     testLen = routeLen; for (let i = 0; i < routeLen; i++) testRoute[i] = routeList[i]; testIdx = 0; testStep = 1; chaseT = 0; testPose = 0; testTile = -1;
     computeDistField();
@@ -2052,8 +2212,8 @@ function createGame(cfg, text, seed) {
   function hurt(owner, name, tell) {
     const p = player;
     if (p.inv > 0 || p.dashInv > 0 || (G.state !== 'room' && G.state !== 'test')) return false;
-    if (G.state === 'test') { G.testHits++; p.inv = 0.6; burst(p.x, p.y, true, 6); G.uiVersion++; return true; }
-    G.lastCursed = p.cursed;
+    if (G.state === 'test') { G.testHits++; p.inv = 0.6; burst(p.x, p.y, true, 6); G.uiVersion++; sfx(X_HIT); return true; }
+    G.lastCursed = p.cursed; sfx(p.cursed ? X_CURSED : X_HURT);
     G.hearts -= p.cursed ? 2 : 1; p.cursed = false; if (G.hearts < 0) G.hearts = 0; p.inv = cfg.HIT_IFRAMES; G.lastSrc = owner; G.lastName = name; G.stats.damage++;
     // batch 8a: what shoved, held or bewitched you into it (the learning credit window), and the climb tally by source
     G.lastVia = p.creditT > 0 && p.creditKey !== name ? p.creditKey : '';
@@ -2068,7 +2228,7 @@ function createGame(cfg, text, seed) {
     return true;
   }
   function die() {
-    G.stats.deaths++;
+    G.stats.deaths++; sfx(X_DEATH);
     if (room.kind === 'boss1' || room.kind === 'boss2') {
       G.bossDeaths++; G.stats.bossDeaths++;
       showCard(cfg.FEATURES.deathCard ? [text.bossRetry1, text.bossRetry2, ''].concat(explainLines(false)) : [text.bossRetry1, text.bossRetry2], 'retry');
@@ -2110,7 +2270,7 @@ function createGame(cfg, text, seed) {
   function heroDefeated() {
     hero.on = false;
     if (hero.phase === 1) { showCard([text.heroFlee1, text.heroFlee2], 'next'); return; }
-    learnFromClimb();
+    learnFromClimb(); sfx(X_VICTORY);
     const s = scoreCycle(G.hearts);
     G.banked += s; G.lastScore = s; G.stats.cycles++;
     if (cfg.FEATURES.ending && ranger.i === cfg.ENDING_RANGER) {
@@ -2146,7 +2306,7 @@ function createGame(cfg, text, seed) {
       G.cardT += dt;
       if (G.cardNext === 'choice') updateChoice();
       else if (G.cardNext === 'pact') updatePact();
-      else if ((input.tap || input.confirm) && G.cardT >= cfg.CARD_MIN) goNext(G.cardNext);
+      else if ((input.tap || input.confirm) && G.cardT >= cfg.CARD_MIN) { sfx(X_UI_OK); goNext(G.cardNext); }
     } else if (G.state === 'room') { if (G.tut >= 0) tutRoom(dt); else updateRoom(dt); }
     else if (G.state === 'test') updateTest(dt);
     clearEdges();
@@ -2160,11 +2320,14 @@ function createGame(cfg, text, seed) {
     if (tapped || G.tutRef !== tutVal(G.tut)) tutNext();
   }
   // E4d tutorial in the first chamber: game time is held (no room update, the fire never moves) until a tap or Enter, or the action
-  // she names (walking, slash, dash)
+  // she names (walking, slash, dash). E4e1 fix 3: play resumes at that action, the line stays up until it has shown TUT.MIN_SHOW s
   function tutRoom(dt) {
     G.tutT += dt;
     const i = G.tut, mv = input.mx * input.mx + input.my * input.my >= cfg.TUT.MOVE_MIN * cfg.TUT.MOVE_MIN;
-    if (input.tap || input.confirm || (i === 8 && mv) || (i === 9 && input.slash) || (i === 10 && input.dash)) tutNext();
+    if (input.tap || input.confirm || (i === 8 && mv) || (i === 9 && input.slash) || (i === 10 && input.dash)) G.tutGo = true;
+    if (!G.tutGo) return;
+    if (G.tutT >= cfg.TUT.MIN_SHOW) tutNext();
+    else updateRoom(dt);
   }
   // E4d cutscene on the card, on game time: a tap or Enter finishes the typed line (first view), skips to the caption (seen), or
   // ends it on the caption; at its end the card under it (cardT from 0) takes over and the script counts as seen
@@ -2184,22 +2347,22 @@ function createGame(cfg, text, seed) {
   }
   // ending card: 1 / left picks GO ON, 2 / right picks END HERE, Enter confirms; a tap or click on a button confirms it
   function updateChoice() {
-    if (input.sel === 0 || input.sel === 1) { if (G.choice !== input.sel) { G.choice = input.sel; G.uiVersion++; } }
-    else if (input.mx < -0.5 && G.choice !== 0) { G.choice = 0; G.uiVersion++; }
-    else if (input.mx > 0.5 && G.choice !== 1) { G.choice = 1; G.uiVersion++; }
+    if (input.sel === 0 || input.sel === 1) { if (G.choice !== input.sel) { G.choice = input.sel; G.uiVersion++; sfx(X_UI_MOVE); } }
+    else if (input.mx < -0.5 && G.choice !== 0) { G.choice = 0; G.uiVersion++; sfx(X_UI_MOVE); }
+    else if (input.mx > 0.5 && G.choice !== 1) { G.choice = 1; G.uiVersion++; sfx(X_UI_MOVE); }
     if (G.cardT < cfg.CARD_MIN) return;
     const on = cfg.FEATURES.pact ? 'pact' : 'cycle';
-    if (input.tap) { if (inRect(ui.choice[0], input.tx, input.ty)) goNext(on); else if (inRect(ui.choice[1], input.tx, input.ty)) goNext('end'); }
-    else if (input.confirm) goNext(G.choice === 0 ? on : 'end');
+    if (input.tap) { if (inRect(ui.choice[0], input.tx, input.ty)) { sfx(X_UI_OK); goNext(on); } else if (inRect(ui.choice[1], input.tx, input.ty)) { sfx(X_UI_OK); goNext('end'); } }
+    else if (input.confirm) { sfx(X_UI_OK); goNext(G.choice === 0 ? on : 'end'); }
   }
   // pact card: 1-4 or a tap toggles a punishment; Enter or SEAL confirms
   function updatePact() {
-    if (input.sel >= 0 && input.sel < 4) { G.pactSel ^= 1 << input.sel; G.uiVersion++; }
+    if (input.sel >= 0 && input.sel < 4) { G.pactSel ^= 1 << input.sel; G.uiVersion++; sfx(X_UI_MOVE); }
     if (G.cardT < cfg.CARD_MIN) return;
     if (input.tap) {
-      for (let b = 0; b < 4; b++) if (inRect(ui.pact[b], input.tx, input.ty)) { G.pactSel ^= 1 << b; G.uiVersion++; }
-      if (inRect(ui.pactGo, input.tx, input.ty)) goNext('pactSeal');
-    } else if (input.confirm) goNext('pactSeal');
+      for (let b = 0; b < 4; b++) if (inRect(ui.pact[b], input.tx, input.ty)) { G.pactSel ^= 1 << b; G.uiVersion++; sfx(X_UI_MOVE); }
+      if (inRect(ui.pactGo, input.tx, input.ty)) { sfx(X_UI_OK); goNext('pactSeal'); }
+    } else if (input.confirm) { sfx(X_UI_OK); goNext('pactSeal'); }
   }
   function clearEdges() { input.slash = false; input.dash = false; input.confirm = false; input.tap = false; input.sel = -1; }
 
@@ -2224,12 +2387,14 @@ function createGame(cfg, text, seed) {
     updatePlayer(dt);
     updateTurrets(dt); updateShots(dt); updateEnemies(dt); updateTraps(dt); monsterHazards();
     playerHazards(); updateSparks(dt);
+    sfxWorld();
     if (G.state === 'test' && G.testT >= cfg.TEST_TIME) endTest();
   }
   function updateRoom(dt) {
     room.t += dt; G.climbTime += dt;
     chaseT -= dt; if (chaseT <= 0) { chaseT = cfg.CHASE_EVERY; computeChase(); }
     if (G.bannerT > 0) G.bannerT -= dt;
+    else if (room.guardBan) { room.guardBan = false; if (!room.exitOpen) { G.banner = 'guards'; G.bannerT = cfg.BANNER_TIME; G.bannerN++; } }
     updatePlayer(dt);
     if (G.state !== 'room') return;
     updateTurrets(dt);
@@ -2245,10 +2410,11 @@ function createGame(cfg, text, seed) {
     updateSparks(dt);
     for (let i = 0; i < orbs.length; i++) {
       const o = orbs[i];
-      if (o.on && Math.abs(o.x - player.x) < 10 && Math.abs(o.y - player.y) < 10) { o.on = false; if (G.hearts < cfg.HEARTS) G.hearts++; }
+      if (o.on && Math.abs(o.x - player.x) < 10 && Math.abs(o.y - player.y) < 10) { o.on = false; sfx(X_ORB); if (G.hearts < cfg.HEARTS) G.hearts++; }
     }
     if (!room.exitOpen && room.guards === 0 && !hero.on && (room.kind === 'plain' || room.kind === 'remix')) { room.exitOpen = true; room.version++; }
     room.doorOpen = doorOpenAt(room.t);
+    sfxWorld();
     // 7c item 5: a player touching the open doorway is pulled through before it shuts
     if (room.doorOpen && player.x + cfg.PLAYER_SIZE / 2 > (COLS - 1) * T - 1 && player.y > 5 * T && player.y < 7 * T) player.x = (COLS - 1) * T + 3;
     if (G.state === 'room' && player.x > (COLS - 1) * T + 2) nextChamber();
@@ -2269,10 +2435,10 @@ function createGame(cfg, text, seed) {
     if (ml > 1) { mx /= ml; my /= ml; }
     if (ml > 0.2) { p.fx = mx / (ml > 1 ? 1 : ml); p.fy = my / (ml > 1 ? 1 : ml); const fl = Math.sqrt(p.fx * p.fx + p.fy * p.fy); p.fx /= fl; p.fy /= fl; }
     if (input.dash && p.dashCd <= 0 && p.kbT <= 0) {
-      p.dashT = cfg.DASH_TIME; p.dashInv = cfg.DASH_TIME + cfg.DASH_GRACE; p.dashCd = cfg.DASH_COOLDOWN;
+      p.dashT = cfg.DASH_TIME; p.dashInv = cfg.DASH_TIME + cfg.DASH_GRACE; p.dashCd = cfg.DASH_COOLDOWN; sfx(X_DASH);
       p.dvx = p.fx * cfg.DASH_SPEED; p.dvy = p.fy * cfg.DASH_SPEED;
     }
-    if (input.slash && p.slashCd <= 0) { p.slashT = cfg.SLASH_TIME; p.slashCd = cfg.SLASH_COOLDOWN; p.slashId++; }
+    if (input.slash && p.slashCd <= 0) { p.slashT = cfg.SLASH_TIME; p.slashCd = cfg.SLASH_COOLDOWN; p.slashId++; sfx(X_SLASH); }
     let vx, vy;
     if (p.kbT > 0) { p.kbT -= dt; vx = p.kbVx; vy = p.kbVy; }
     else if (p.dashT > 0) { p.dashT -= dt; vx = p.dvx * (p.held ? cfg.GRAB_SLOW : 1); vy = p.dvy * (p.held ? cfg.GRAB_SLOW : 1); }
@@ -2292,23 +2458,23 @@ function createGame(cfg, text, seed) {
   function slashDamage() { return cfg.SLASH_DMG + G.cruelty * cfg.CRUELTY_DMG; }
   function applySlash() {
     const p = player, dmg = slashDamage();
-    for (let i = 0; i < shots.length; i++) { const s = shots[i]; if (s.on && inArc(s.x, s.y, cfg.SLASH_RANGE)) { s.on = false; p.cursed = false; burst(s.x, s.y, s.owner === 'hero', 3); } }
+    for (let i = 0; i < shots.length; i++) { const s = shots[i]; if (s.on && inArc(s.x, s.y, cfg.SLASH_RANGE)) { s.on = false; p.cursed = false; burst(s.x, s.y, s.owner === 'hero', 3); sfx(X_DEFLECT); } }
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (!e.on || e.hitId === p.slashId || (e.type === 'wraith' && e.st === 1) || !inArc(e.x, e.y, cfg.SLASH_RANGE + 5)) continue;
       e.hitId = p.slashId;
       if (e.type === 'crusader' && !e.broken && angDiff(e.face, Math.atan2(p.y - e.y, p.x - e.x)) < cfg.CRUS_BLOCK) {
         e.blocks++; if (e.blocks >= cfg.CRUS_BREAK) { e.broken = true; burst(e.x, e.y, true, 10); }
-        burst(e.x, e.y, true, 3);
+        burst(e.x, e.y, true, 3); sfx(X_DEFLECT);
         p.kbT = 0.12; p.kbVx = -p.fx * 130; p.kbVy = -p.fy * 130;
         continue;
       }
-      e.hp -= dmg; e.flash = 0.12; p.cursed = false;
+      e.hp -= dmg; e.flash = 0.12; p.cursed = false; sfx(X_HIT);
       if (e.hp <= 0) killEnemy(e);
     }
     const h = hero;
     if (h.on && h.hitId !== p.slashId && inArc(h.x, h.y, cfg.SLASH_RANGE + 6)) {
-      h.hitId = p.slashId; h.hp -= dmg; h.flash = 0.12; p.cursed = false; burst(h.x, h.y, true, 4);
+      h.hitId = p.slashId; h.hp -= dmg; h.flash = 0.12; p.cursed = false; burst(h.x, h.y, true, 4); sfx(X_HIT);
       if (h.hp <= 0) heroDefeated();
     }
   }
@@ -2339,6 +2505,7 @@ function createGame(cfg, text, seed) {
     }
   }
   function killEnemy(e) {
+    sfx(X_DIE);
     e.on = false; if (e.guard) room.guards--; G.stats.kills++;
     if (e.type === 'grabber' && e.st === 3) player.held = 0;
     if (e.type === 'wall') {
@@ -2368,7 +2535,7 @@ function createGame(cfg, text, seed) {
       if (!o.on) continue;
       if (o.arc > 0) o.arc -= dt;
       if ((prev < cfg.TESLA_CHARGE || ph < prev) && ph >= cfg.TESLA_CHARGE) {
-        o.arc = 0.15;
+        o.arc = 0.15; sfx(X_TESLA);
         const dx = p.x - o.x, dy = p.y - o.y;
         if (dx * dx + dy * dy < Rt * Rt) hurt('yours', 'tesla', cfg.TESLA_CHARGE);
         for (let j = 0; j < enemies.length; j++) {
@@ -2496,7 +2663,7 @@ function createGame(cfg, text, seed) {
         e.tm -= dt;
         if (e.tm <= 0) {
           e.tm = cfg.SUMMON_GAP;
-          if (e.kids < cfg.SUMMON_MAX) { const k = spawnEnemy('skeleton', e.x, e.y, e.owner, 1); if (k) { k.parent = i; e.kids++; } }
+          summonSkeleton(e, i);
         }
       } else if (e.type === 'drone') {
         let mx = 0, my = 0;
@@ -2597,18 +2764,18 @@ function createGame(cfg, text, seed) {
       if (d > 110) { mx = dx / d; my = dy / d; } else if (d < 70) { mx = -dx / d; my = -dy / d; } else { mx = -dy / d; my = dx / d; }
       moveBox(h, 6, mx * cfg.HERO_SPEED * dt, my * cfg.HERO_SPEED * dt);
       h.gap -= dt;
-      if (h.gap <= 0) { h.st = 1; h.tm = cfg.HOLY_WARN; h.dx = dx / d; h.dy = dy / d; }
+      if (h.gap <= 0) { h.st = 1; h.tm = cfg.HOLY_WARN; h.dx = dx / d; h.dy = dy / d; sfx(X_HOLY_WARN); }
     } else if (h.st === 1) {
       h.tm -= dt;
       if (h.tm > cfg.HOLY_LOCK) { h.dx = dx / d; h.dy = dy / d; }
-      if (h.tm <= 0) { h.st = 2; h.tm = cfg.HOLY_TIME; }
+      if (h.tm <= 0) { h.st = 2; h.tm = cfg.HOLY_TIME; sfx(X_HOLY); }
     } else if (h.st === 2) {
       const blocked = moveBox(h, 6, h.dx * cfg.HOLY_SPEED * dt, h.dy * cfg.HOLY_SPEED * dt);
       h.tm -= dt;
       if (Math.abs(h.x - p.x) < 11 && Math.abs(h.y - p.y) < 11) hurt('hero', 'holy', cfg.HOLY_LOCK + (cfg.HOLY_TIME - h.tm));
       // 7c item 1: below HOLY_CHAIN_HP he chains a second dash with its own full tell
       if (h.tm <= 0 || blocked) {
-        if (cfg.FEATURES.doubleDash && !h.chain && h.hp < h.maxhp * cfg.HOLY_CHAIN_HP) { h.chain = 1; h.st = 1; h.tm = cfg.HOLY_WARN; h.dx = dx / d; h.dy = dy / d; }
+        if (cfg.FEATURES.doubleDash && !h.chain && h.hp < h.maxhp * cfg.HOLY_CHAIN_HP) { h.chain = 1; h.st = 1; h.tm = cfg.HOLY_WARN; h.dx = dx / d; h.dy = dy / d; sfx(X_HOLY_WARN); }
         else { h.chain = 0; h.st = 3; h.tm = cfg.HOLY_RECOVER; }
       }
     } else {
@@ -2683,10 +2850,538 @@ function createGame(cfg, text, seed) {
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY,
     startBuild, layoutBuild, scoreCycle, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
-    scn, setScenes, sceneFor, redPiece, TUT_N, TUT_BUILD
+    scn, setScenes, sceneFor, redPiece, TUT_N, TUT_BUILD, TUT_GUARD, TUT_ALL, SFX_EVENTS
   };
 }
 /*CORE-END*/
+// ---- E4e2: the approved sound effects (owner 2026-12-03 01:14), /home/claude/sfx/sfx.js pasted verbatim (sounds not to be changed) ----
+/* SFX sample set for "The Game Is Out To Get You" (code-generated, no files, no third-party audio).
+   Usage:
+     await SFX.init(ctx, masterGain);      // renders every sound once, one per time slice
+     var HIT = SFX.id('hit');              // resolve names once, outside the frame loop
+     SFX.play(HIT);                        // now
+     SFX.play(SFX.id('spikeWarn'), t0);    // at tell start (audio clock)
+     SFX.play(SFX.id('spikeStrike'), t0 + CONFIG.SPIKE_WARN);  // at the real hazard
+   Per play: one BufferSource into a group GainNode that was built once. Nothing else is created. */
+var SFX = (function () {
+  'use strict';
+
+  var CONFIG = {
+    // SFX bus gain, linear (1.0 = buffers play at their peak targets below; music sits at about -24 LUFS)
+    BUS_GAIN: 1.0,
+    // Group trims, linear (one GainNode each, built once at init)
+    GROUP_GAIN: { combat: 1.0, tells: 1.0, world: 1.0, ui: 1.0, stinger: 1.0 },
+    // Same sound replayed closer than this is skipped, seconds (stacked copies would sum past the peak target)
+    RETRIGGER: 0.03,
+    // Fade at the end of every buffer, seconds (no end click)
+    END_FADE: 0.006,
+    // Highpass on every sound, Hz (removes DC and sub rumble small speakers cannot play)
+    HPF: 35,
+    // Print computed note frequencies to the console once at init
+    PRINT_NOTES: true
+  };
+
+  // ---------- deterministic noise ----------
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hashName(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  // ---------- notes ----------
+  var PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function noteHz(name) {
+    var m = /^([A-G])(#|b)?(-?\d)$/.exec(name);
+    var pc = PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+    var midi = (parseInt(m[3], 10) + 1) * 12 + pc;
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  // ---------- graph builder for one offline render ----------
+  function Builder(o, sr, dur, seed, noteLog) {
+    var rng = mulberry32(seed);
+    var sum = o.createGain();
+    var hp = o.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = CONFIG.HPF; hp.Q.value = 0.7071;
+    sum.connect(hp); hp.connect(o.destination);
+    var nlen = Math.ceil((dur + 0.5) * sr);
+    var bufs = {};
+
+    function noiseBuf(kind) {
+      if (bufs[kind]) return bufs[kind];
+      var b = o.createBuffer(1, nlen, sr), d = b.getChannelData(0), last = 0;
+      for (var i = 0; i < nlen; i++) {
+        var w = rng() * 2 - 1;
+        if (kind === 'brown') { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+      }
+      bufs[kind] = b;
+      return b;
+    }
+    function env(param, t, a, d, peak, hold, shape) {
+      var lo = peak * 0.001;
+      if (shape === 'swell') {
+        param.setValueAtTime(lo, t);
+        param.exponentialRampToValueAtTime(peak, t + d - 0.012);
+        param.linearRampToValueAtTime(0, t + d);
+        return;
+      }
+      param.setValueAtTime(0, t);
+      param.linearRampToValueAtTime(peak, t + a);
+      if (hold) param.setValueAtTime(peak, t + a + hold);
+      param.exponentialRampToValueAtTime(lo, t + d);
+      param.linearRampToValueAtTime(0, t + d + 0.005);
+    }
+    function n(name) { var f = noteHz(name); noteLog[name] = f; return f; }
+    function filt(type, f, q, dest, f1, t, d) {
+      var b = o.createBiquadFilter();
+      b.type = type; b.frequency.setValueAtTime(f, t || 0); b.Q.value = q || 0.7071;
+      if (f1) b.frequency.exponentialRampToValueAtTime(f1, (t || 0) + d);
+      b.connect(dest || sum);
+      return b;
+    }
+    function shape(drive, dest) {
+      var ws = o.createWaveShaper(), c = new Float32Array(1025), k = Math.tanh(drive);
+      for (var i = 0; i < 1025; i++) { var x = i / 512 - 1; c[i] = Math.tanh(drive * x) / k; }
+      ws.curve = c; ws.connect(dest || sum);
+      return ws;
+    }
+    // p: t start, d length, type, f start Hz, f1 end Hz, fd sweep length, g peak, a attack, hold, shape, vib [rateHz, depthHz], cents, dest
+    function tone(p) {
+      var t = p.t || 0, d = p.d;
+      var osc = o.createOscillator();
+      osc.type = p.type || 'sine';
+      osc.frequency.setValueAtTime(p.f, t);
+      if (p.f1) osc.frequency.exponentialRampToValueAtTime(p.f1, t + (p.fd || d));
+      if (p.cents) osc.detune.value = p.cents;
+      if (p.vib) {
+        var l = o.createOscillator(), lg = o.createGain();
+        l.frequency.value = p.vib[0]; lg.gain.value = p.vib[1];
+        l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + d + 0.02);
+      }
+      var g = o.createGain();
+      env(g.gain, t, p.a || 0.003, d, p.g, p.hold || 0, p.shape);
+      osc.connect(g); g.connect(p.dest || sum);
+      osc.start(t); osc.stop(t + d + 0.02);
+      return g;
+    }
+    // p: t, d, g, a, type (filter), f, f1, q, color ('white' | 'brown'), shape, dest
+    function noise(p) {
+      var t = p.t || 0, d = p.d;
+      var src = o.createBufferSource();
+      src.buffer = noiseBuf(p.color || 'white');
+      var f = filt(p.type || 'bandpass', p.f, p.q || 1, p.dest, p.f1, t, d);
+      var g = o.createGain();
+      env(g.gain, t, p.a || 0.002, d, p.g, p.hold || 0, p.shape);
+      src.connect(g); g.connect(f);
+      src.start(t, rng() * 0.4); src.stop(t + d + 0.02);
+      return g;
+    }
+    // inharmonic partials, higher ones decay faster
+    function bell(p) {
+      var r = p.ratios || [1, 2.0, 2.76, 5.4];
+      for (var i = 0; i < r.length; i++) {
+        tone({ t: p.t || 0, f: p.f * r[i], d: p.d / (1 + i * 0.6), g: p.g / (1 + i * 0.8), a: p.a || 0.002, type: p.type || 'sine', dest: p.dest });
+      }
+    }
+    // a short percussive hit: saturated pitch-dropped sine + 1-4 kHz click + noise snap
+    function hit(t, lo, click, g) {
+      tone({ t: t, f: lo, f1: lo * 0.3, d: 0.1, g: 0.3 * g, dest: shape(2) });
+      tone({ t: t, type: 'square', f: click, f1: click * 0.5, d: 0.06, g: 0.3 * g });
+      noise({ t: t, f: click, q: 0.8, d: 0.09, g: 1.2 * g });
+      tone({ t: t, type: 'triangle', f: click * 0.75, f1: click * 0.55, d: 0.12, g: 0.45 * g });
+    }
+    return { o: o, sr: sr, out: sum, rng: rng, n: n, tone: tone, noise: noise, filt: filt, shape: shape, bell: bell, hit: hit };
+  }
+
+  // ---------- the sounds (priority order = render order) ----------
+  // fields: name, group, dur s, peak dBFS target, critical (needs 1-4 kHz), desc, build(B)
+  var DEFS = [
+    // ===== combat =====
+    { name: 'slash', group: 'combat', dur: 0.22, peak: -15, critical: false,
+      desc: 'slash swing: rising band-passed air whoosh + thin saw glide',
+      build: function (B) {
+        B.noise({ f: 900, f1: 3800, q: 1.3, d: 0.18, a: 0.05, g: 1.0 });
+        B.tone({ type: 'sawtooth', f: 500, f1: 1600, d: 0.14, a: 0.03, g: 0.08 });
+      } },
+    { name: 'hit', group: 'combat', dur: 0.2, peak: -12, critical: true,
+      desc: 'slash hits a minion: saturated thump + 2.4 kHz click + noise snap',
+      build: function (B) { B.hit(0, 190, 2400, 1); } },
+    { name: 'minionDie', group: 'combat', dur: 0.45, peak: -14, critical: true,
+      desc: 'minion death: deflating square squeak with wobble + poof + thud (comic)',
+      build: function (B) {
+        var lp = B.filt('lowpass', 4000, 0.8);
+        B.tone({ type: 'square', f: 1600, f1: 300, d: 0.34, a: 0.005, g: 0.3, vib: [26, 60], dest: lp });
+        B.noise({ f: 2200, f1: 900, q: 1.2, d: 0.25, g: 0.7 });
+        B.tone({ f: 300, f1: 80, d: 0.16, g: 0.4, dest: B.shape(2) });
+      } },
+    { name: 'deflect', group: 'combat', dur: 0.5, peak: -13, critical: true,
+      desc: 'projectile cleared by the slash: metal ping D6 (inharmonic) + 2.3 kHz tick',
+      build: function (B) {
+        B.bell({ f: B.n('D6'), ratios: [1, 2.76, 5.4], d: 0.46, g: 0.5 });
+        B.noise({ type: 'bandpass', f: 3500, q: 2, d: 0.03, g: 0.7 });
+        B.tone({ type: 'square', f: B.n('D7'), f1: 1760, d: 0.05, g: 0.12 });
+      } },
+    { name: 'hurt', group: 'combat', dur: 0.5, peak: -10, critical: true,
+      desc: 'heart lost: D6+Eb6 sour saw stab over D5+Eb5 body, drooping + low thump + 2 kHz crack',
+      build: function (B) {
+        var lp = B.filt('lowpass', 5000, 0.9);
+        B.tone({ type: 'sawtooth', f: B.n('D6'), f1: 1040, d: 0.4, g: 0.3, dest: lp });
+        B.tone({ type: 'sawtooth', f: B.n('Eb6'), f1: 1102, d: 0.4, g: 0.3, dest: lp });
+        B.tone({ type: 'triangle', f: B.n('D5'), f1: 520, d: 0.4, g: 0.2 });
+        B.tone({ type: 'triangle', f: B.n('Eb5'), f1: 551, d: 0.4, g: 0.2 });
+        B.tone({ f: 140, f1: 45, d: 0.18, g: 0.35, dest: B.shape(2) });
+        B.tone({ type: 'square', f: 2000, f1: 1500, d: 0.08, g: 0.3 });
+        B.noise({ f: 2200, q: 1, d: 0.12, g: 0.7 });
+      } },
+    { name: 'cursedHit', group: 'combat', dur: 0.55, peak: -11, critical: true,
+      desc: 'cursed double-hit: two hits 0.12 s apart + warbling D5/Ab5 tritone ring',
+      build: function (B) {
+        B.hit(0, 200, 2400, 1);
+        B.hit(0.12, 160, 1900, 0.9);
+        B.tone({ t: 0.12, type: 'triangle', f: B.n('D5'), d: 0.42, g: 0.16, vib: [7, 9] });
+        B.tone({ t: 0.12, type: 'triangle', f: B.n('Ab5'), d: 0.42, g: 0.16, vib: [6, 11] });
+      } },
+    { name: 'dash', group: 'combat', dur: 0.32, peak: -16, critical: false,
+      desc: 'Shadow Step dash: fast rising whoosh + sine glide + A5 shadow shimmer',
+      build: function (B) {
+        B.noise({ f: 500, f1: 2600, q: 1.5, d: 0.22, a: 0.06, g: 1.0 });
+        B.tone({ f: 260, f1: 780, d: 0.18, a: 0.03, g: 0.3 });
+        B.tone({ t: 0.12, type: 'triangle', f: B.n('A5'), d: 0.18, g: 0.08, vib: [14, 20] });
+      } },
+
+    // ===== tells: warn (lead, length = the game's tell time) then strike (play at the real hazard) =====
+    { name: 'spikeWarn', group: 'tells', dur: 0.5, peak: -14, critical: true, lead: 0.5,
+      desc: 'spike tell (= SPIKE_WARN 0.5 s): accelerating A6 ticks + rising triangle swell',
+      build: function (B) {
+        var ts = [0, 0.16, 0.28, 0.37, 0.43, 0.47];
+        var a6 = B.n('A6');
+        for (var i = 0; i < ts.length; i++) B.tone({ t: ts[i], type: 'square', f: a6, d: 0.025, g: 0.25 + i * 0.07 });
+        B.tone({ type: 'triangle', f: 440, f1: 880, d: 0.5, g: 0.25, shape: 'swell' });
+      } },
+    { name: 'spikeStrike', group: 'tells', dur: 0.26, peak: -12, critical: true,
+      desc: 'spikes strike: beating metal shing (E7/F7 saws) + scrape + thunk',
+      build: function (B) {
+        var bp = B.filt('bandpass', 2600, 1.5);
+        B.tone({ type: 'sawtooth', f: B.n('E7'), f1: 2350, d: 0.16, g: 0.6, dest: bp });
+        B.tone({ type: 'sawtooth', f: B.n('F7'), f1: 2490, d: 0.16, g: 0.6, dest: bp });
+        B.noise({ f: 4000, f1: 2200, q: 2, d: 0.14, g: 0.8 });
+        B.tone({ f: 220, f1: 70, d: 0.1, g: 0.35, dest: B.shape(3) });
+      } },
+    { name: 'laserWarn', group: 'tells', dur: 0.5, peak: -14, critical: true, lead: 0.5,
+      desc: 'laser tell (= TURRET_WARN 0.5 s): charging whine 600 Hz to 2.4 kHz, vibrato, swell',
+      build: function (B) {
+        B.tone({ f: 600, f1: 2400, d: 0.5, g: 0.5, vib: [18, 30], shape: 'swell' });
+        var lp = B.filt('lowpass', 2500, 0.8);
+        B.tone({ type: 'square', f: 300, f1: 1200, d: 0.5, g: 0.12, shape: 'swell', dest: lp });
+      } },
+    { name: 'laserBurn', group: 'tells', dur: 0.6, peak: -12, critical: true,
+      desc: 'laser burn: zap + beating A6 saw sizzle + band-passed hiss, 0.45 s sustain',
+      build: function (B) {
+        var lp = B.filt('lowpass', 4000, 0.9);
+        B.tone({ f: 3000, f1: 800, d: 0.06, g: 0.5 });
+        B.tone({ type: 'sawtooth', f: B.n('A6'), d: 0.58, hold: 0.3, g: 0.18, dest: lp });
+        B.tone({ type: 'sawtooth', f: 1767, d: 0.58, hold: 0.3, g: 0.18, dest: lp });
+        B.tone({ type: 'sawtooth', f: B.n('A3'), d: 0.58, hold: 0.3, g: 0.12, dest: lp });
+        B.noise({ f: 3000, q: 0.8, d: 0.58, hold: 0.3, g: 0.35 });
+      } },
+    { name: 'teslaCharge', group: 'tells', dur: 0.6, peak: -14, critical: true, lead: 0.6,
+      desc: 'tesla tell (= TESLA_CHARGE 0.6 s): rising saw hum 110 to 440 Hz + quickening 2-3 kHz sparks',
+      build: function (B) {
+        var lp = B.filt('lowpass', 900, 1.5, null, 3000, 0, 0.6);
+        B.tone({ type: 'sawtooth', f: 110, f1: 440, d: 0.6, g: 0.5, shape: 'swell', dest: lp });
+        var t = 0.05;
+        while (t < 0.56) {
+          B.tone({ t: t, type: 'square', f: 2000 + B.rng() * 1000, d: 0.012, g: 0.12 + t * 0.35 });
+          t += 0.11 * (1 - t / 0.75) + 0.012;
+        }
+      } },
+    { name: 'teslaArc', group: 'tells', dur: 0.45, peak: -12, critical: true,
+      desc: 'tesla arc: rich 98 Hz buzz + stuttering 3 kHz arc noise + 2.9 kHz spits',
+      build: function (B) {
+        var o = B.o;
+        var lp = B.filt('lowpass', 3500, 0.8);
+        B.tone({ type: 'sawtooth', f: B.n('G2'), d: 0.43, hold: 0.2, g: 0.25, dest: lp });
+        B.tone({ type: 'square', f: B.n('G2') * 1.01, d: 0.43, hold: 0.2, g: 0.12, dest: lp });
+        var g = B.noise({ f: 3000, q: 0.7, d: 0.42, hold: 0.25, g: 1.0 });
+        var am = o.createGain();
+        g.disconnect(); g.connect(am);
+        am.connect(B.filt('bandpass', 3000, 0.7));
+        for (var t = 0; t < 0.42; t += 0.018) am.gain.setValueAtTime(0.25 + B.rng() * 0.75, t);
+        for (var k = 0; k < 5; k++) B.tone({ t: k * 0.08, type: 'square', f: 2900, f1: 1800, d: 0.02, g: 0.2 });
+      } },
+    { name: 'holyWarn', group: 'tells', dur: 0.6, peak: -13, critical: true, lead: 0.6,
+      desc: 'Holy Dash tell (= HOLY_WARN 0.6 s): smug D-major brass swell + rising 1.2-3.6 kHz glint',
+      build: function (B) {
+        var lp = B.filt('lowpass', 1200, 0.9, null, 3500, 0, 0.6);
+        var ch = ['D4', 'F#4', 'A4', 'D5'];
+        for (var i = 0; i < ch.length; i++) B.tone({ type: 'sawtooth', f: B.n(ch[i]), d: 0.6, g: 0.14, cents: (i - 1.5) * 6, shape: 'swell', dest: lp });
+        B.tone({ f: 1200, f1: 3600, d: 0.6, g: 0.18, shape: 'swell' });
+      } },
+    { name: 'holyDash', group: 'tells', dur: 0.45, peak: -12, critical: true,
+      desc: 'Holy Dash launch: big whoosh + D4 to D6 saw rip + A6 bell',
+      build: function (B) {
+        B.noise({ f: 800, f1: 3000, q: 1, d: 0.35, a: 0.02, g: 1.0 });
+        var lp = B.filt('lowpass', 3500, 0.8);
+        B.tone({ type: 'sawtooth', f: B.n('D4'), f1: B.n('D6'), fd: 0.15, d: 0.25, g: 0.2, dest: lp });
+        B.bell({ f: B.n('A6'), ratios: [1, 2.0, 2.76], d: 0.4, g: 0.25 });
+      } },
+
+    // ===== world =====
+    { name: 'doorOpen', group: 'world', dur: 0.9, peak: -13, critical: false,
+      desc: 'exit door opens (on the beat: hard onset at t=0): thunk + D5/F5/A5 bell chord + stone grind',
+      build: function (B) {
+        B.tone({ f: 120, f1: 55, d: 0.2, g: 0.8, dest: B.shape(3) });
+        var ch = ['D5', 'F5', 'A5'];
+        for (var i = 0; i < ch.length; i++) B.bell({ t: i * 0.04, f: B.n(ch[i]), ratios: [1, 2.0, 3.0], d: 0.84 - i * 0.04, g: 0.22 });
+        B.noise({ t: 0.03, type: 'lowpass', f: 700, f1: 300, q: 0.7, d: 0.5, a: 0.05, g: 0.4, color: 'brown' });
+      } },
+    { name: 'doorShut', group: 'world', dur: 0.6, peak: -14, critical: false,
+      desc: 'door shuts: low slam + noise thump + Eb5 metal clank',
+      build: function (B) {
+        B.tone({ f: 100, f1: 40, d: 0.3, g: 1.0, dest: B.shape(3) });
+        B.noise({ type: 'lowpass', f: 1200, q: 0.7, d: 0.12, g: 0.6 });
+        B.bell({ t: 0.01, f: B.n('Eb5'), ratios: [1, 2.76, 5.4], d: 0.5, g: 0.2 });
+      } },
+    { name: 'orb', group: 'world', dur: 0.45, peak: -15, critical: false,
+      desc: 'Soul Orb pickup: D6 F6 A6 rising arpeggio with octave shimmer',
+      build: function (B) {
+        var ar = ['D6', 'F6', 'A6'];
+        for (var i = 0; i < ar.length; i++) {
+          var f = B.n(ar[i]);
+          B.tone({ t: i * 0.05, type: 'triangle', f: f, d: 0.3, g: 0.3 });
+          B.tone({ t: i * 0.05, f: f * 2, d: 0.2, g: 0.08, vib: [9, 12] });
+        }
+      } },
+    { name: 'fireTick', group: 'world', dur: 0.09, peak: -26, critical: false,
+      desc: 'fire front advances one column: quiet wooden tick 1.4 kHz + low pop (tonal, not crackle)',
+      build: function (B) {
+        B.tone({ f: 1400, f1: 900, d: 0.025, g: 1.0 });
+        B.noise({ f: 2500, q: 2, d: 0.015, g: 0.25 });
+        B.tone({ f: 180, f1: 120, d: 0.06, g: 0.3 });
+      } },
+
+    // ===== build and UI =====
+    { name: 'uiMove', group: 'ui', dur: 0.06, peak: -22, critical: false,
+      desc: 'menu move: short D6 tick',
+      build: function (B) {
+        var lp = B.filt('lowpass', 5000, 0.7);
+        B.tone({ type: 'square', f: B.n('D6'), d: 0.03, g: 0.4, dest: lp });
+        B.tone({ f: B.n('D5'), d: 0.04, g: 0.3 });
+      } },
+    { name: 'uiConfirm', group: 'ui', dur: 0.22, peak: -18, critical: false,
+      desc: 'confirm: D5 then A5, triangle + soft square',
+      build: function (B) {
+        var lp = B.filt('lowpass', 4000, 0.7);
+        B.tone({ type: 'triangle', f: B.n('D5'), d: 0.12, g: 0.5 });
+        B.tone({ t: 0.06, type: 'triangle', f: B.n('A5'), d: 0.16, g: 0.5 });
+        B.tone({ t: 0.06, type: 'square', f: B.n('A5'), d: 0.08, g: 0.08, dest: lp });
+      } },
+    { name: 'uiBack', group: 'ui', dur: 0.2, peak: -19, critical: false,
+      desc: 'back: A5 then D5, falling',
+      build: function (B) {
+        B.tone({ type: 'triangle', f: B.n('A5'), d: 0.1, g: 0.5 });
+        B.tone({ t: 0.055, type: 'triangle', f: B.n('D5'), d: 0.14, g: 0.5 });
+      } },
+    { name: 'place', group: 'ui', dur: 0.2, peak: -16, critical: false,
+      desc: 'piece placed: stone thunk 260 Hz + 1.8 kHz click',
+      build: function (B) {
+        B.tone({ f: 260, f1: 110, d: 0.12, g: 0.9, dest: B.shape(2.5) });
+        B.tone({ type: 'square', f: 1800, f1: 1400, d: 0.02, g: 0.18 });
+        B.noise({ type: 'lowpass', f: 1500, q: 0.7, d: 0.05, g: 0.35 });
+      } },
+    { name: 'turn', group: 'ui', dur: 0.18, peak: -18, critical: false,
+      desc: 'piece turned: three-click ratchet 2.2 kHz over a 600 Hz knock',
+      build: function (B) {
+        for (var i = 0; i < 3; i++) {
+          B.tone({ t: i * 0.045, type: 'square', f: 2200 - i * 120, d: 0.016, g: 0.35 });
+          B.tone({ t: i * 0.045, f: 600, d: 0.03, g: 0.3 });
+        }
+      } },
+    { name: 'invalid', group: 'ui', dur: 0.32, peak: -15, critical: false,
+      desc: 'red / invalid placement: two sour Bb2+B2 saw buzzes ("nuh-uh")',
+      build: function (B) {
+        var lp = B.filt('lowpass', 2600, 1.2);
+        B.tone({ type: 'sawtooth', f: B.n('Bb2'), d: 0.11, hold: 0.06, g: 0.35, dest: lp });
+        B.tone({ type: 'sawtooth', f: B.n('B2'), d: 0.11, hold: 0.06, g: 0.35, dest: lp });
+        B.tone({ t: 0.15, type: 'sawtooth', f: B.n('A2'), d: 0.15, hold: 0.08, g: 0.35, dest: lp });
+        B.tone({ t: 0.15, type: 'sawtooth', f: B.n('Bb2'), d: 0.15, hold: 0.08, g: 0.35, dest: lp });
+      } },
+    { name: 'lockArm', group: 'ui', dur: 1.6, peak: -11, critical: false,
+      desc: 'Lock & Arm stinger: lock clank + clack, then D3/A3/D4/Ab4 organ swell (tritone) + D5 bell toll',
+      build: function (B) {
+        B.tone({ f: 150, f1: 50, d: 0.25, g: 0.9, dest: B.shape(3) });
+        B.bell({ f: 740, ratios: [1, 2.76, 5.4], d: 0.35, g: 0.25 });
+        B.tone({ t: 0.12, type: 'square', f: 1600, d: 0.02, g: 0.25 });
+        var lp = B.filt('lowpass', 1400, 0.9);
+        var ch = ['D3', 'A3', 'D4', 'Ab4'];
+        for (var i = 0; i < ch.length; i++) B.tone({ t: 0.15, type: 'sawtooth', f: B.n(ch[i]), d: 1.42, a: 0.12, hold: 0.55, g: 0.13, cents: (i % 2 ? 5 : -5), dest: lp });
+        B.bell({ t: 0.15, f: B.n('D5'), d: 1.4, g: 0.2 });
+      } },
+
+    // ===== stingers (up to 3 s) =====
+    { name: 'death', group: 'stinger', dur: 2.8, peak: -10, critical: false,
+      desc: 'death card: thud + D4 bell toll + D-minor organ that sags 30% (tape stop) + thin A5 ringing flatline',
+      build: function (B) {
+        B.tone({ f: 110, f1: 38, d: 0.4, g: 0.9, dest: B.shape(3) });
+        B.bell({ f: B.n('D4'), d: 2.6, g: 0.35 });
+        var lp = B.filt('lowpass', 1600, 0.8, null, 350, 0, 2.6);
+        var ch = ['D3', 'F3', 'A3', 'D4'];
+        for (var i = 0; i < ch.length; i++) {
+          var f = B.n(ch[i]);
+          B.tone({ type: 'sawtooth', f: f, f1: f * 0.7, fd: 2.6, d: 2.75, a: 0.03, hold: 0.6, g: 0.16, cents: (i - 1.5) * 7, dest: lp });
+        }
+        B.tone({ t: 0.3, f: B.n('A5'), d: 2.45, a: 0.4, hold: 1.4, g: 0.06 });
+      } },
+    { name: 'victory', group: 'stinger', dur: 2.8, peak: -10, critical: false,
+      desc: 'throne retaken: D4 F#4 A4 D5 brass fanfare into a held D-major chord + D3 gong + D6 bell',
+      build: function (B) {
+        var lp = B.filt('lowpass', 2400, 0.9);
+        var ar = ['D4', 'F#4', 'A4', 'D5'];
+        for (var i = 0; i < ar.length; i++) {
+          var f = B.n(ar[i]), t = i * 0.12;
+          B.tone({ t: t, type: 'sawtooth', f: f, d: 2.75 - t, a: 0.02, hold: 1.1 - t, g: 0.14, cents: (i - 1.5) * 5, dest: lp });
+          B.tone({ t: t, type: 'sawtooth', f: f, d: 2.75 - t, a: 0.02, hold: 1.1 - t, g: 0.08, cents: (1.5 - i) * 7, dest: lp });
+        }
+        B.bell({ t: 0.36, f: B.n('D3'), ratios: [1, 2.0, 2.76, 5.4], d: 2.4, g: 0.35 });
+        B.bell({ t: 0.36, f: B.n('D6'), ratios: [1, 2.0], d: 1.6, g: 0.12 });
+      } },
+    { name: 'ambush', group: 'stinger', dur: 2.0, peak: -11, critical: false,
+      desc: 'ambush trapdoor: creak, clunk, falling whistle, then splash with bubbles',
+      build: function (B) {
+        var o = B.o;
+        // creak: stepped-pitch saw into a resonant bandpass gliding 350-850-450 Hz
+        var osc = o.createOscillator(); osc.type = 'sawtooth';
+        for (var t = 0; t < 0.5; t += 0.02) osc.frequency.setValueAtTime(90 + B.rng() * 50, t);
+        var bp = o.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 14;
+        bp.frequency.setValueAtTime(350, 0); bp.frequency.linearRampToValueAtTime(850, 0.25); bp.frequency.linearRampToValueAtTime(450, 0.5);
+        var g = o.createGain(); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(1.4, 0.05); g.gain.setValueAtTime(1.4, 0.42); g.gain.linearRampToValueAtTime(0, 0.5);
+        osc.connect(bp); bp.connect(g); g.connect(B.out); osc.start(0); osc.stop(0.52);
+        // clunk
+        B.tone({ t: 0.5, f: 120, f1: 45, d: 0.25, g: 0.9, dest: B.shape(3) });
+        B.noise({ t: 0.5, type: 'lowpass', f: 1200, q: 0.7, d: 0.1, g: 0.5 });
+        // falling whistle
+        B.tone({ t: 0.55, f: 1800, f1: 350, d: 0.6, a: 0.05, hold: 0.4, g: 0.18 });
+        // splash
+        B.noise({ t: 1.15, type: 'lowpass', f: 3000, f1: 600, q: 0.7, d: 0.55, g: 0.9 });
+        B.noise({ t: 1.15, f: 2000, q: 1, d: 0.3, g: 0.45 });
+        B.tone({ t: 1.15, f: 90, f1: 40, d: 0.2, g: 0.6, dest: B.shape(2) });
+        for (var k = 0; k < 9; k++) {
+          var tb = 1.2 + B.rng() * 0.65;
+          B.tone({ t: tb, f: 300 + B.rng() * 300, f1: 900 + B.rng() * 600, d: 0.04, g: 0.18 * (1.9 - tb) });
+        }
+      } }
+  ];
+
+  // ---------- runtime state (built once) ----------
+  var ctx = null, bus = null;
+  var N = DEFS.length;
+  var BUF = new Array(N);
+  var GAIN_OF = new Array(N);
+  var LAST = new Float64Array(N);
+  var IDX = {};
+  var LIST = [];
+  var INFO = [];
+  for (var i = 0; i < N; i++) { IDX[DEFS[i].name] = i; LIST.push(DEFS[i].name); LAST[i] = -1e9; }
+  var groups = {};
+  var api = { list: LIST, info: INFO, ready: false, renderMs: 0, maxSliceMs: 0, noteLog: '', CONFIG: CONFIG };
+
+  function renderOne(o) {
+    return new Promise(function (res, rej) {
+      o.oncomplete = function (e) { res(e.renderedBuffer); };
+      var p = o.startRendering();
+      if (p && p.then) p.then(res, rej);
+    });
+  }
+  function yieldSlice() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+  // Renders all sounds once. Time-sliced: each sound is one slice (build its small graph on the main thread,
+  // render it on the audio render thread via OfflineAudioContext, normalise in place), then yields with setTimeout(0)
+  // before the next, so no frame carries more than one sound's graph build and scan.
+  function init(audioCtx, masterGain, opts) {
+    opts = opts || {};
+    ctx = audioCtx;
+    var sr = ctx.sampleRate;
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    bus = ctx.createGain(); bus.gain.value = CONFIG.BUS_GAIN; bus.connect(masterGain || ctx.destination);
+    for (var gname in CONFIG.GROUP_GAIN) {
+      var gg = ctx.createGain(); gg.gain.value = CONFIG.GROUP_GAIN[gname]; gg.connect(bus); groups[gname] = gg;
+    }
+    api.bus = bus;
+    var t0 = performance.now();
+    var noteLines = [];
+    var i = 0;
+    function step() {
+      if (i >= N) {
+        api.renderMs = performance.now() - t0;
+        api.ready = true;
+        api.noteLog = noteLines.join('\n');
+        if (CONFIG.PRINT_NOTES && typeof console !== 'undefined') console.log('SFX note frequencies (Hz):\n' + api.noteLog);
+        return Promise.resolve({ ms: api.renderMs, count: N, maxSliceMs: api.maxSliceMs });
+      }
+      var d = DEFS[i], s0 = performance.now();
+      var len = Math.ceil(d.dur * sr);
+      var o = new OAC(1, len, sr);
+      var notes = {};
+      d.build(Builder(o, sr, d.dur, hashName(d.name), notes));
+      var buildMs = performance.now() - s0;
+      return renderOne(o).then(function (b) {
+        var s1 = performance.now();
+        var x = b.getChannelData(0), pk = 0, nan = 0, j;
+        for (j = 0; j < x.length; j++) { var v = x[j]; if (v !== v) { nan++; x[j] = 0; } else if (v > pk) pk = v; else if (-v > pk) pk = -v; }
+        var k = pk > 0 ? Math.pow(10, d.peak / 20) / pk : 0;
+        var fl = Math.max(1, Math.round(CONFIG.END_FADE * sr)), st = x.length - fl;
+        for (j = 0; j < x.length; j++) x[j] *= (j < st ? k : k * (x.length - j) / fl);
+        BUF[i] = b; GAIN_OF[i] = groups[d.group];
+        var mainMs = buildMs + (performance.now() - s1);
+        if (mainMs > api.maxSliceMs) api.maxSliceMs = mainMs;
+        INFO[i] = { name: d.name, group: d.group, dur: d.dur, peakDb: d.peak, critical: d.critical, lead: d.lead || 0, desc: d.desc, nanFixed: nan, rawPeak: pk, mainMs: mainMs };
+        var parts = [];
+        for (var nm in notes) parts.push(nm + '=' + notes[nm].toFixed(2));
+        if (parts.length) noteLines.push(d.name + ': ' + parts.join(' '));
+        i++;
+        if (opts.onProgress) opts.onProgress(i, N, d.name);
+        return yieldSlice().then(step);
+      });
+    }
+    return step();
+  }
+
+  // id: number from SFX.id(name) (preferred in per-frame code) or the name string. when: audio-clock time (default now).
+  function play(id, when) {
+    var i = typeof id === 'number' ? id : IDX[id];
+    if (i === undefined || !ctx) return false;
+    var b = BUF[i];
+    if (!b) return false;
+    var now = ctx.currentTime;
+    var t = when === undefined || when < now ? now : when;
+    var dt = t - LAST[i];
+    if (dt < CONFIG.RETRIGGER && dt > -CONFIG.RETRIGGER) return false;
+    LAST[i] = t;
+    var s = ctx.createBufferSource();
+    s.buffer = b;
+    s.connect(GAIN_OF[i]);
+    s.start(t);
+    return true;
+  }
+  function id(name) { var i = IDX[name]; return i === undefined ? -1 : i; }
+  function lead(name) { var i = IDX[name]; return i === undefined ? 0 : DEFS[i].lead || 0; }
+  function setVolume(v) { if (bus) bus.gain.setTargetAtTime(v, ctx.currentTime, 0.02); }
+  function setGroup(g, v) { if (groups[g]) groups[g].gain.setTargetAtTime(v, ctx.currentTime, 0.02); }
+  function buffer(i) { return BUF[i]; }
+
+  api.init = init; api.play = play; api.id = id; api.lead = lead;
+  api.setVolume = setVolume; api.setGroup = setGroup; api.buffer = buffer; api.noteHz = noteHz;
+  return api;
+})();
+// ---- end of the SFX block ----
 
 (function shell() {
   const cfg = CONFIG, W = cfg.W, H = cfg.H, T = cfg.TILE, OY = cfg.HUD, C = cfg.COL;
@@ -3475,11 +4170,14 @@ function createGame(cfg, text, seed) {
     uiS.mid = G.state === 'test' ? TEXT.testHud + ': ' + G.testHits : uiRoomLabel(kind, G.cycle, core.chamberNumber(G.ci), G.nRooms * 2);
     g.clearRect(0, 0, W, UI.HUD_H + 2);
     uiR(g, 0, 0, W, UI.HUD_H, UI.BG); uiR(g, 0, UI.HUD_H, W, 1, UI.HUD_GOLD); uiR(g, 0, UI.HUD_H + 1, W, 1, UI.OUTLINE);
-    for (let i = 0; i < cfg.HEARTS; i++) uiBlit(g, 'heart_empty', 3 + i * 10, 4);
-    uiText(g, TEXT.hudDash, UI.DASH_LABEL_X, 2, UI.TXT_IDLE, 'left');
-    uiR(g, UI.DASH_X, 6, UI.DASH_W + 2, 5, UI.OUTLINE); uiR(g, UI.DASH_X + 1, 7, UI.DASH_W, 3, UI.CRUEL_TRACK);
-    // E4c0: the full dash meter (at rest) baked in; drawRoomUi draws over it only while it refills
-    uiR(g, UI.DASH_X + 1, 7, UI.DASH_W, 3, UI.DASH_FILL); uiR(g, UI.DASH_X + 1, 7, UI.DASH_W, 1, UI.DASH_HI);
+    // E4e1 fix 1 (panel 3): Test on Hero shows only what a builder sees (Hero name, hits, pause): no hearts, no Dash meter
+    if (G.state !== 'test') {
+      for (let i = 0; i < cfg.HEARTS; i++) uiBlit(g, 'heart_empty', 3 + i * 10, 4);
+      uiText(g, TEXT.hudDash, UI.DASH_LABEL_X, 2, UI.TXT_IDLE, 'left');
+      uiR(g, UI.DASH_X, 6, UI.DASH_W + 2, 5, UI.OUTLINE); uiR(g, UI.DASH_X + 1, 7, UI.DASH_W, 3, UI.CRUEL_TRACK);
+      // E4c0: the full dash meter (at rest) baked in; drawRoomUi draws over it only while it refills
+      uiR(g, UI.DASH_X + 1, 7, UI.DASH_W, 3, UI.DASH_FILL); uiR(g, UI.DASH_X + 1, 7, UI.DASH_W, 1, UI.DASH_HI);
+    }
     if (G.brutal) uiText(g, TEXT.hudBrutal, UI.BRUTAL_X, 2, UI.BRUTAL_COL, 'left');
     uiText(g, TEXT.rangers[ri], UI.NAME_X, 2, UI.NAME_COL[ri], 'left');
     if (uiS.bar) { uiR(g, UI.BAR_X, 5, UI.BAR_W + 2, 7, UI.OUTLINE); uiR(g, UI.BAR_X + 1, 6, UI.BAR_W, 5, UI.BAR_TRACK); }
@@ -3520,7 +4218,7 @@ function createGame(cfg, text, seed) {
   function refreshCardUi() {
     const g = uiCx, s = G.state, rot = rotateNeeded ? 1 : 0;
     // only the tap line appeared (CARD_MIN after the card): drawn onto the card as it is (its rows are kept free by cardLayout)
-    if (cardS.st === s && cardS.ver === G.uiVersion && cardS.rot === rot && cardS.tap === 0 && cardTap() === 1) { cardS.tap = 1; uiTextMid(g, TEXT.tapOn, W / 2, H - UI.CARD_TAP_DY, C.dim); return; }
+    if (cardS.st === s && cardS.ver === G.uiVersion && cardS.rot === rot && cardS.tap === 0 && cardTap() === 1) { cardS.tap = 1; uiTextMid(g, cardTapText(), W / 2, H - UI.CARD_TAP_DY, C.dim); return; }
     cardS.st = s; cardS.ver = G.uiVersion; cardS.tap = cardTap(); cardS.rot = rot;
     uiR(g, 0, 0, W, H, C.card);
     if (rotateNeeded) { uiTextMid(g, TEXT.rotate, W / 2, H / 2, C.text); return; }
@@ -3551,7 +4249,7 @@ function createGame(cfg, text, seed) {
       }
       const p = core.ui.pactGo;
       uiR(g, p.x, p.y, p.w, p.h, C.you); uiTextMid(g, TEXT.pactGo, Math.round(p.x + p.w / 2), Math.round(p.y + p.h / 2), C.ivory);
-    } else if (cardS.tap) uiTextMid(g, TEXT.tapOn, W / 2, H - UI.CARD_TAP_DY, C.dim);
+    } else if (cardS.tap) uiTextMid(g, cardTapText(), W / 2, H - UI.CARD_TAP_DY, C.dim);
   }
   // E4c0 read-only fit check of one card (hook): wrapped lines, spacing, ink rows inside the card's text area
   function cardFit(lines, next, state) {
@@ -3631,9 +4329,10 @@ function createGame(cfg, text, seed) {
     }
     const nk = Object.keys(TEXT.names), half = (str) => Math.floor(uiTw(str) / 2);
     fit(TEXT.moved, W / 2 - half(TEXT.moved), 2, W - 2);
+    fit(TEXT.guardBanner, W / 2 - half(TEXT.guardBanner), 2, W - 2);
     for (let i = 0; i < nk.length; i++) { const b = TEXT.remix + ': ' + TEXT.names[nk[i]]; fit(b, W / 2 - half(b), 2, W - 2); }
     // E4c0: pixel-font title, rotate, tap and pause lines on the screen; card button labels inside their buttons
-    const one = [TEXT.title1, TEXT.title2, TEXT.title2b, TEXT.title3, TEXT.rotate, TEXT.tapOn, TEXT.paused];
+    const one = [TEXT.title1, TEXT.title2, TEXT.title2b, TEXT.title3, TEXT.rotate, TEXT.tapOn, TEXT.endBack, TEXT.paused];
     for (let i = 0; i < one.length; i++) fit(one[i], W / 2 - half(one[i]), 2, W - 2);
     const u = core.ui, btns = [[TEXT.endGo, u.choice[0]], [TEXT.endStop, u.choice[1]], [TEXT.pactGo, u.pactGo]];
     for (let i = 0; i < 4; i++) btns.push([TEXT.pactOpts[i], u.pact[i]]);
@@ -3685,7 +4384,7 @@ function createGame(cfg, text, seed) {
   // modes: 0 off (old title), 1 loading (dark), 2 splash, 3 menu, 4 options, 5 credits, 6 intro
   const FE = cfg.FE, FE_OFF = 0, FE_LOAD = 1, FE_SPLASH = 2, FE_MENU = 3, FE_OPT = 4, FE_CRED = 5, FE_INTRO = 6;
   const fe = { on: false, state: 'off', mode: FE_OFF, t: 0, idx: 0, ver: 0, cver: -1, sel: 0, torch: 0, vol: FE.VOL_STEPS, introSeen: false, skipOk: false,
-    go: false, drag: -1, got: 0, want: 0, timer: 0, logo: false, key: 0, total: 0, tapCan: null };
+    sfx: FE.SFX_STEPS0, row: 0, dragRow: 0, go: false, drag: -1, got: 0, want: 0, timer: 0, logo: false, key: 0, total: 0, tapCan: null };
   const feImg = [], feRetry = new Uint8Array(8);
   // cumulative end times of the logo frames and of the intro frames, seconds (built once)
   const logoEnd = new Float32Array(FE.LOGO_N), introEnd = new Float32Array(FE.ZOOM_N + 1 + FE.IRIS_N + FE.PUSH_N + FE.TYPE_N);
@@ -3705,15 +4404,18 @@ function createGame(cfg, text, seed) {
     try {
       const v = window.localStorage.getItem(FE.KEY_VOL);
       if (v !== null && v !== '') { const n = Number(v); if (n >= 0 && n <= FE.VOL_STEPS) fe.vol = Math.round(n); }
+      const sv = window.localStorage.getItem(FE.KEY_SFX);
+      if (sv !== null && sv !== '') { const n = Number(sv); if (n >= 0 && n <= FE.VOL_STEPS) fe.sfx = Math.round(n); }
       fe.introSeen = window.localStorage.getItem(FE.KEY_INTRO) === '1';
-      // E4d: tutorial parts done (0-3), cutscenes seen (bits)
+      // E4d: tutorial parts done (0-7: 1 build, 2 chamber, 4 guard line), cutscenes seen (bits); E4e1: a player who has done the chamber
+      // part (also a save from the previous release, 3) is a returning player, so the guard line is skipped too
       const tu = Number(window.localStorage.getItem(TU.KEY)), sn = Number(window.localStorage.getItem(SC.KEY_SEEN));
-      if (tu >= 0 && tu <= 3) G.tutDone = tu | 0;
+      if (tu >= 0 && tu <= 7) G.tutDone = (tu & 2) ? (tu | 4) : (tu | 0);
       if (sn > 0) sc.seen0 = sn | 0;
     } catch (err) { /* storage blocked: defaults, the game carries on */ }
   }
   function fePrefsSave() {
-    try { window.localStorage.setItem(FE.KEY_VOL, String(fe.vol)); window.localStorage.setItem(FE.KEY_INTRO, fe.introSeen ? '1' : '0'); } catch (err) { /* storage blocked */ }
+    try { window.localStorage.setItem(FE.KEY_VOL, String(fe.vol)); window.localStorage.setItem(FE.KEY_SFX, String(fe.sfx)); window.localStorage.setItem(FE.KEY_INTRO, fe.introSeen ? '1' : '0'); } catch (err) { /* storage blocked */ }
   }
   // images load at start beside the UI font; the dark loading screen shows until both are in (cap FE.LOAD_CAP, then the old title)
   // test hook (listed): window.__noFrontEnd set before load = the old title, no music (the checks of the other screens run unchanged)
@@ -3806,10 +4508,12 @@ function createGame(cfg, text, seed) {
   function feChoose(i) { if (i === 0) feEnter(FE_INTRO); else if (i === 1) feEnter(FE_OPT); else feEnter(FE_CRED); }
   // the intro is over: the core's title step starts the build screen on the next logic step (as a tap on the old title did)
   function feGo() { fe.introSeen = true; fePrefsSave(); fe.mode = FE_OFF; fe.go = true; fe.ver++; dirty = true; }
-  function feVol(v) {
+  // the volume of options row 0 (music) or 1 (effects; E4e2), with a tick
+  function feVol(v, row) {
     v = v < 0 ? 0 : v > FE.VOL_STEPS ? FE.VOL_STEPS : v;
-    if (v === fe.vol) return;
-    fe.vol = v; fe.ver++; fePrefsSave(); musVolume();
+    if (v === (row ? fe.sfx : fe.vol)) return;
+    if (row) { fe.sfx = v; sfxVolume(); } else { fe.vol = v; musVolume(); }
+    fe.ver++; fePrefsSave(); sfxUi(SX_UI_MOVE);
   }
   // the menu, options or credits screen into feCan (only when fe.ver changed: hover, torch frame, volume, mode)
   function feCompose() {
@@ -3837,11 +4541,14 @@ function createGame(cfg, text, seed) {
     uiR(g, p[0], p[1], p[2], p[3], B[0]); uiR(g, p[0] + 1, p[1] + 1, p[2] - 2, p[3] - 2, B[1]); uiR(g, p[0] + 2, p[1] + 2, p[2] - 4, p[3] - 4, B[2]);
     if (m === FE_OPT) {
       uiTextMid(g, TEXT.optTitle, W / 2, p[1] + 18, B[5]);
-      uiTextMid(g, TEXT.optMusic, W / 2, p[1] + 50, C.text);
-      const s = FE.SLIDER, seg = s[2] / FE.VOL_STEPS;
-      uiR(g, s[0] - 1, s[1] - 1, s[2] + 2, 12, B[0]);
-      for (let i = 0; i < FE.VOL_STEPS; i++) uiR(g, s[0] + i * seg + 1, s[1] + 1, seg - 2, 8, i < fe.vol ? C.you : B[3]);
-      uiTextMid(g, TEXT.optHint, W / 2, s[1] + 30, C.dim);
+      // E4e2: music and effects rows; the selected row's label in gold
+      for (let r = 0; r < 2; r++) {
+        const s = FE.OPT_SLIDER[r], seg = s[2] / FE.VOL_STEPS, v = r ? fe.sfx : fe.vol;
+        uiTextMid(g, r ? TEXT.optSfx : TEXT.optMusic, W / 2, FE.OPT_LABEL_Y[r], r === fe.row ? B[5] : C.text);
+        uiR(g, s[0] - 1, s[1] - 1, s[2] + 2, 12, B[0]);
+        for (let i = 0; i < FE.VOL_STEPS; i++) uiR(g, s[0] + i * seg + 1, s[1] + 1, seg - 2, 8, i < v ? C.you : B[3]);
+      }
+      uiTextMid(g, TEXT.optHint2, W / 2, FE.OPT_HINT_Y, C.dim);
     } else {
       uiTextMid(g, TEXT.creditsTitle, W / 2, p[1] + 18, B[5]);
       for (let i = 0; i < TEXT.credits.length; i++) uiTextMid(g, TEXT.credits[i], W / 2, p[1] + 40 + i * 15, C.text);
@@ -3853,7 +4560,7 @@ function createGame(cfg, text, seed) {
 
   // ---------- E4c2 music: Web Audio, two looping tracks, one master gain (the volume slider); unlocked by the first key or tap ----------
   const mus = { ctx: null, master: null, g: [null, null], buf: [null, null], src: [null, null], state: 'off', want: -1, cur: -1, unlocked: false,
-    paused: 0, hidden: 0, tries: [0, 0], timer: 0, nodes: 0, failed: '' };
+    paused: 0, hidden: 0, tries: [0, 0], timer: 0, nodes: 0, failed: '', silent: null, gestures: 0, resumeErr: '' };
   function musDb(i) { return Math.pow(10, FE.MUSIC_DB[i] / 20); }
   function musLoad() {
     if (!cfg.FEATURES.menu || window.__noFrontEnd) return;
@@ -3866,6 +4573,8 @@ function createGame(cfg, text, seed) {
       mus.master = mus.ctx.createGain(); mus.master.gain.value = fe.vol / FE.VOL_STEPS; mus.master.connect(mus.ctx.destination);
       for (let i = 0; i < 2; i++) { mus.g[i] = mus.ctx.createGain(); mus.g[i].gain.value = 0; mus.g[i].connect(mus.master); }
       mus.nodes = 3;
+      // E4e1 fix 10: the one-sample silent buffer an unlock gesture plays (the iOS unlock)
+      mus.silent = mus.ctx.createBuffer(1, 1, 22050);
     } catch (err) { mus.ctx = null; mus.state = 'off'; mus.failed = 'context'; return; }
     mus.state = 'loading';
     mus.timer = setTimeout(function () { if (mus.state === 'loading') { mus.state = 'fallback'; mus.failed = 'timeout'; } }, FE.MUSIC_CAP * 1000);
@@ -3885,11 +4594,24 @@ function createGame(cfg, text, seed) {
         if (!mus.buf[0] && !mus.buf[1]) mus.state = 'fallback';
       });
   }
-  // first key or tap anywhere: resume the context (iOS: play through the silent switch where the browser allows it)
+  // E4e1 fix 10 (owner 00:58, music silent on the owner's phone): every user-activation gesture resumes the context until it runs. Only
+  // keydown, mousedown, a mouse pointerdown, a touch / pen pointerup and touchend activate a page (MDN, User activation): the old unlock ran
+  // once, from a touch pointerdown, which does not activate, so a phone never resumed. In the gesture: audio session 'playback' (iOS: past
+  // the silent switch), one silent buffer started (the iOS unlock), resume(); iOS 'interrupted' resumes on the next gesture the same way
   function musUnlock() {
-    mus.unlocked = true;
+    if (mus.unlocked && (!mus.ctx || mus.ctx.state === 'running')) return;
+    mus.unlocked = true; mus.gestures++;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (err) { /* not supported */ }
-    if (mus.ctx && mus.ctx.state !== 'running' && !mus.hidden) mus.ctx.resume().catch(function () {});
+    if (!mus.ctx || mus.hidden) return;
+    try { const s = mus.ctx.createBufferSource(); s.buffer = mus.silent; s.connect(mus.ctx.destination); s.start(0); } catch (err) { mus.resumeErr = 'silent: ' + (err && err.name || err); }
+    if (mus.ctx.state !== 'running') mus.ctx.resume().then(function () { mus.resumeErr = ''; }, function (err) { mus.resumeErr = 'resume: ' + (err && err.name || err); });
+  }
+  // touch and pen: the gestures that activate (touchend, pointerup, click), each a chance to unlock
+  function musGesture() { if (mus.ctx && mus.ctx.state !== 'running') musUnlock(); }
+  // one line for the #fps readout (timer only): music state, context state, track, volume, the failure if any
+  function musLine() {
+    return 'music ' + mus.state + ' ctx ' + (mus.ctx ? mus.ctx.state : 'none') + ' track ' + mus.cur + ' vol ' + fe.vol + ' taps ' + mus.gestures +
+      (mus.failed ? ' failed ' + mus.failed : '') + (mus.resumeErr ? ' ' + mus.resumeErr : '');
   }
   // crossfade to track i on the audio clock: its source starts (one per start), the other fades out and stops
   function musSwitch(i) {
@@ -3920,6 +4642,44 @@ function createGame(cfg, text, seed) {
     if (!mus.ctx) return;
     if (h) mus.ctx.suspend().catch(function () {}); else if (mus.unlocked) mus.ctx.resume().catch(function () {});
   }
+  // ---------- E4e2 sound effects: the SFX block on the music's context, its own gain beside the music master ----------
+  // Rendered once (SFX.init: one sound per setTimeout(0) slice, combat first) as soon as the music fetch + decode is not running (loaded,
+  // failed or off), normally on the title; a sound not rendered yet is silent. The core counts events (core.G.sfx); sfxPump plays the
+  // sound of each count that changed, once per frame; the shell plays the menu / options sounds and the ambush trapdoor directly
+  const SFX_N = core.SFX_EVENTS.length, SX_UI_MOVE = core.SFX_EVENTS.indexOf('uiMove'), SX_UI_OK = core.SFX_EVENTS.indexOf('uiConfirm');
+  const SX_UI_BACK = core.SFX_EVENTS.indexOf('uiBack'), SX_AMBUSH = core.SFX_EVENTS.indexOf('ambush');
+  const sfxS = { state: 'off', gain: null, ids: new Int16Array(SFX_N), seen: new Int32Array(SFX_N), win: new Float64Array(SFX_N), cnt: new Uint8Array(SFX_N),
+    plays: new Int32Array(SFX_N), total: 0, frameCalls: 0, ms: 0 };
+  function sfxStart() {
+    if (sfxS.state !== 'off' || !mus.ctx || mus.state === 'loading') return;
+    try {
+      sfxS.gain = mus.ctx.createGain(); sfxS.gain.gain.value = FE.SFX_VOL * fe.sfx / FE.VOL_STEPS; sfxS.gain.connect(mus.ctx.destination);
+      for (let k = 0; k < SFX_N; k++) sfxS.ids[k] = SFX.id(core.SFX_EVENTS[k]);
+      sfxS.state = 'rendering';
+      SFX.init(mus.ctx, sfxS.gain).then(function (r) { sfxS.state = 'ready'; sfxS.ms = r.ms; }, function () { sfxS.state = 'failed'; });
+    } catch (err) { sfxS.state = 'failed'; }
+  }
+  function sfxVolume() { if (sfxS.gain) sfxS.gain.gain.setTargetAtTime(FE.SFX_VOL * fe.sfx / FE.VOL_STEPS, mus.ctx.currentTime, 0.02); }
+  // one play of event k now: none while paused or hidden (the context is suspended then too), at most SFX_CAP per SFX_CAP_WIN s
+  function sfxPlay(k) {
+    if (G.paused || mus.hidden || !mus.ctx || sfxS.state === 'off' || sfxS.state === 'failed') return;
+    const now = mus.ctx.currentTime;
+    if (now - sfxS.win[k] > FE.SFX_CAP_WIN) { sfxS.win[k] = now; sfxS.cnt[k] = 0; }
+    if (sfxS.cnt[k] >= FE.SFX_CAP) return;
+    if (SFX.play(sfxS.ids[k])) { sfxS.cnt[k]++; sfxS.plays[k]++; sfxS.total++; }
+  }
+  // menu / options sounds (event time)
+  function sfxUi(k) { sfxPlay(k); }
+  // per frame: the core's event counts that changed since the last frame, one play each (counts made before the start are skipped)
+  function sfxPump() {
+    const n = G.sfx, sn = sfxS.seen;
+    if (sfxS.state === 'off') { for (let k = 0; k < SFX_N; k++) sn[k] = n[k]; return; }
+    for (let k = 0; k < SFX_N; k++) if (n[k] !== sn[k]) { sn[k] = n[k]; sfxS.frameCalls++; sfxPlay(k); }
+  }
+  // test hook data (read-only): state, plays per event name order, total, nodes the music made
+  function sfxInfo() {
+    return { state: sfxS.state, ready: SFX.ready, total: sfxS.total, plays: Array.from(sfxS.plays), names: core.SFX_EVENTS.slice(), gain: sfxS.gain ? sfxS.gain.gain.value : -1, vol: fe.sfx, ms: sfxS.ms, maxSliceMs: SFX.maxSliceMs };
+  }
   // test hook data (read-only)
   function musInfo() {
     return { state: mus.state, failed: mus.failed, unlocked: mus.unlocked, ctx: mus.ctx ? mus.ctx.state : 'none', want: mus.want, cur: mus.cur, nodes: mus.nodes,
@@ -3934,7 +4694,7 @@ function createGame(cfg, text, seed) {
   const SC = cfg.SCENE, TU = cfg.TUT;
   // x of each desktop key cap in capsCan (W A S D, slash, dash), set when the caps are painted
   const keyCapX = new Int16Array(6);
-  const sc = { state: 'off', failed: '', json: null, sit: null, sitImg: null, sitTry: 0, timer: 0, part: 0, ask: false, seen0: 0, seenSaved: -1,
+  const sc = { trapSeen: 0, state: 'off', failed: '', json: null, sit: null, sitImg: null, sitTry: 0, timer: 0, part: 0, ask: false, seen0: 0, seenSaved: -1,
     cur: -1, tapSeen: 0, fullSay: -1, sayOn: -1, sayNl: 1, sayTot: 0, capSeen: 0, frames: 0, last: -1, lastCap: 0, fit: 0, cps: 45, walk: 38, run: 80,
     wfps: 6, tutSaved: -1, tutLine: -1, tutBoxY: 0, names: null, ending: -1, cutT: -1, cutN: 0, cutTot: 0, prevT: 0, fps: 12, picKey: -1, puts: 0, curN: -1 };
   const SC_N = 16, SC_S = 24, SC_SAY = 64, SC_LN = 128;
@@ -4204,7 +4964,7 @@ function createGame(cfg, text, seed) {
   let tutCan = null, capsCan = null;
   // once the UI font is in (front end start): wrap each line to TU.TEXT_W, the box canvas, the desktop key caps
   function tutPrep() {
-    for (let i = 0; i < core.TUT_N; i++) {
+    for (let i = 0; i < core.TUT_ALL; i++) {
       const words = TEXT['tut' + (i + 1)].split(' ');
       let a = '', k = 0;
       while (k < words.length && uiTw(a ? a + ' ' + words[k] : words[k]) <= TU.TEXT_W) { a = a ? a + ' ' + words[k] : words[k]; k++; }
@@ -4239,7 +4999,7 @@ function createGame(cfg, text, seed) {
   /*FRAME*/
   function onKeyDown(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (!mus.unlocked) musUnlock();
+    if (!mus.unlocked || mus.ctx) musUnlock();
     if (fe.mode !== FE_OFF && G.state === 'title') { if (!e.repeat) feKey(e.code); e.preventDefault(); return; }
     const dir = KEYMAP[e.code];
     if (dir) { held[dir] = 1; e.preventDefault(); return; }
@@ -4276,7 +5036,7 @@ function createGame(cfg, text, seed) {
     e.preventDefault();
     const x = lx(e), y = ly(e);
     if (e.pointerType === 'touch') touchUsed = true;
-    if (!mus.unlocked) musUnlock();
+    if (e.pointerType === 'mouse' && (!mus.unlocked || mus.ctx)) musUnlock();
     if (fe.mode !== FE_OFF && G.state === 'title') { feTap(x, y, e.pointerId); return; }
     if (G.state === 'room' && !G.paused) {
       if (x >= btnPause.x && y < btnPause.h) { input.pause = true; return; }
@@ -4299,6 +5059,8 @@ function createGame(cfg, text, seed) {
     if (G.state === 'build') { const x = lx(e); core.hover(x, liftY(e, x, ly(e))); }
   }
   function onUp(e) {
+    // E4e1 fix 10: a touch / pen pointerup activates the page (a touch pointerdown does not)
+    if (e.pointerType !== 'mouse') musGesture();
     if (e.pointerId === fe.drag) fe.drag = -1;
     if (e.pointerId === stick.id) stick.id = -1;
     if (e.pointerId === pressId) { pressId = -1; if (G.state === 'build') { const x = lx(e); core.queueTap(x, liftY(e, x, ly(e))); } }
@@ -4310,6 +5072,9 @@ function createGame(cfg, text, seed) {
   canvas.addEventListener('pointerdown', onDown);
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
+  // E4e1 fix 10: the touch gestures that activate a page unlock the music (iOS unlocks on touchend)
+  window.addEventListener('touchend', musGesture, { passive: true });
+  window.addEventListener('click', musGesture);
   window.addEventListener('pointercancel', onUp);
   window.addEventListener('blur', releaseAll);
   document.addEventListener('visibilitychange', function () {
@@ -4423,13 +5188,15 @@ function createGame(cfg, text, seed) {
   function layerSpr(id, x, y) { octx.drawImage(artImg[sprImg[id]], sprX[id], sprY[id], sprW[id], sprH[id], x, y, sprW[id], sprH[id]); }
 
   // ---------- cached strings (rebuilt only when their inputs change) ----------
+  // the HUD strip's key: room, Test hits, banner changes (E4e1: the guard banner follows the entry banner)
+  function hudKey() { return (room.version * 64 + G.testHits) * 8 + (G.bannerN & 7); }
   function refreshHud() {
-    hud.key = room.version * 64 + G.testHits;
+    hud.key = hudKey();
     const kind = room.kind;
     hud.mid = kind === 'boss1' ? TEXT.midBoss : (kind === 'boss2' ? TEXT.throne : TEXT.chamber + ' ' + core.chamberNumber(G.ci) + '/' + (G.nRooms * 2));
     hud.left = TEXT.cycle + ' ' + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '');
     hud.right = TEXT.cruelty + ' ' + G.cruelty;
-    hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner ? TEXT.remix + ': ' + TEXT.names[G.banner] : '');
+    hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner === 'guards' ? TEXT.guardBanner : (G.banner ? TEXT.remix + ': ' + TEXT.names[G.banner] : ''));
     if (G.state === 'test') { hud.mid = TEXT.testHud + ': ' + G.testHits; hud.left = TEXT.shapes[core.layouts[G.buildRoom].shape]; }
     if (uiS.on) { refreshHudUi(); rasterNow(uiH); }
   }
@@ -4535,6 +5302,8 @@ function createGame(cfg, text, seed) {
     st.rects = drawCount; st.spr = sprCount; st.fig = figCount; if (drawCount > st.maxRects) st.maxRects = drawCount; st.draws++;
   }
   // E4c0 title, cards and the rotate screen in the Ark pixel font: one cached 1x canvas, redrawn only when its inputs change
+  // E4e1 fix 6 (panel 3): the card's one tap prompt (THE END names the title; its lines no longer carry a second prompt)
+  function cardTapText() { return G.cardNext === 'title' ? TEXT.endBack : TEXT.tapOn; }
   function cardTap() { return G.state === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact' && G.cardT >= cfg.CARD_MIN ? 1 : 0; }
   function cardStale() { return cardS.st !== G.state || cardS.ver !== G.uiVersion || cardS.tap !== cardTap() || cardS.rot !== (rotateNeeded ? 1 : 0); }
   function cardBlit() {
@@ -4573,7 +5342,7 @@ function createGame(cfg, text, seed) {
       }
       const g = core.ui.pactGo;
       R(g.x, g.y, g.w, g.h, C.you); txt(TEXT.pactGo, g.x + g.w / 2, g.y + g.h / 2, C.ivory, 'center');
-    } else if (G.state === 'card' && G.cardT >= cfg.CARD_MIN) txt(TEXT.tapOn, W / 2, H - 14, C.dim, 'center');
+    } else if (G.state === 'card' && G.cardT >= cfg.CARD_MIN) txt(cardTapText(), W / 2, H - 14, C.dim, 'center');
   }
   function drawBuild() {
     if (uiS.on) { drawBuildUi(); if (G.tut >= 0) drawTut(); return; }
@@ -4588,24 +5357,26 @@ function createGame(cfg, text, seed) {
   function lerp(a, b, t) { return a + (b - a) * t; }
   function drawRoom(alpha) {
     if (roomVer !== room.version) buildRoomLayer();
-    if (hud.key !== room.version * 64 + G.testHits) refreshHud();
+    if (hud.key !== hudKey()) refreshHud();
     // E4c0: with the UI on, the opaque HUD canvas (uiH) covers this strip
     if (!uiS.on) R(0, 0, W, OY, C.hud);
     ctx.drawImage(off, 0, OY); drawCount++;
     if (art.on) drawRoomArt(alpha); else drawRoomBoxes(alpha);
     if (uiS.on) { drawRoomUi(alpha); if (G.tut >= 0 && G.state === 'room') drawTut(); return; }
-    for (let i = 0; i < cfg.HEARTS; i++) R(6 + i * 10, 4, 8, 8, i < G.hearts ? C.you : C.btn);
+    // E4e1 fix 1: no hearts, Dash meter or touch controls in Test on Hero
+    const climb = G.state !== 'test';
+    if (climb) for (let i = 0; i < cfg.HEARTS; i++) R(6 + i * 10, 4, 8, 8, i < G.hearts ? C.you : C.btn);
     txt(hud.left, 62, 8, C.dim, 'left');
     txt(hud.mid, W / 2, 8, C.text, 'center');
     txt(hud.right, W - 40, 8, C.dim, 'right');
     const cd = player.dashCd > 0 ? player.dashCd / cfg.DASH_COOLDOWN : 0;
-    R(110, 12, 40, 2, C.btn); R(110, 12, 40 * (1 - cd), 2, cd > 0 ? C.dim : C.ivory);
+    if (climb) { R(110, 12, 40, 2, C.btn); R(110, 12, 40 * (1 - cd), 2, cd > 0 ? C.dim : C.ivory); }
     R(btnPause.x + 9, 4, 3, 8, C.dim); R(btnPause.x + 16, 4, 3, 8, C.dim);
     if (G.bannerT > 0 && G.banner) {
       R(0, OY + 72, W, 26, C.card);
       txt(hud.banner, W / 2, OY + 85, C.hero, 'center');
     }
-    if (touchUsed) drawTouch();
+    if (climb && touchUsed) drawTouch();
     if (G.paused) { R(0, OY + 80, W, 30, C.card); txt(TEXT.paused, W / 2, OY + 95, C.text, 'center'); }
   }
   // the old box drawing (art off or failed to load), unchanged line for line
@@ -5046,7 +5817,7 @@ function createGame(cfg, text, seed) {
     refreshed = false;
     if (s === 'room' || s === 'test') {
       if (roomVer !== room.version) { if (sliceOut()) return true; buildRoomLayer(); refreshed = true; }
-      if (hud.key !== room.version * 64 + G.testHits) { if (sliceOut()) return true; refreshHud(); refreshed = true; }
+      if (hud.key !== hudKey()) { if (sliceOut()) return true; refreshHud(); refreshed = true; }
     }
     if (!uiS.on) return false;
     if (s === 'build') {
@@ -5126,15 +5897,17 @@ function createGame(cfg, text, seed) {
     fxBurst(alpha);
     // E4c0: hearts, the full dash meter and the Hero bar are baked into uiH (refreshed when they change); per frame only the
     // dash meter while it refills (track, then fill, as the meter in uiH is drawn)
-    if (hud.hearts !== G.hearts) hudHearts();
+    // E4e1 fix 1: Test on Hero draws no hearts, no Dash meter and no touch controls (it plays itself; a tap ends it)
+    const climb = G.state !== 'test';
+    if (climb && hud.hearts !== G.hearts) hudHearts();
     if (uiS.bar && hud.hw !== heroBarW()) hudHeroBar();
     ctx.drawImage(uiH, 0, 0); drawCount++;
-    if (player.dashCd > 0) {
+    if (climb && player.dashCd > 0) {
       const dw = Math.round(UI.DASH_W * (1 - player.dashCd / cfg.DASH_COOLDOWN));
       R(UI.DASH_X + 1, 7, UI.DASH_W, 3, UI.CRUEL_TRACK); R(UI.DASH_X + 1, 7, dw, 3, UI.DASH_FILL); R(UI.DASH_X + 1, 7, dw, 1, UI.DASH_HI);
     }
     if (G.bannerT > 0 && G.banner) { ctx.drawImage(uiBan, 0, UI.BANNER_Y); drawCount++; }
-    if (touchUsed) drawTouchUi();
+    if (climb && touchUsed) drawTouchUi();
     if (G.paused) { ctx.drawImage(uiPau, 0, OY + 80); drawCount++; }
   }
   // Hero HP bar in 24 px segments (boss1 and boss2 only, E4b2); E4c0: baked into uiH when its width in px changes
@@ -5241,18 +6014,19 @@ function createGame(cfg, text, seed) {
     const m = fe.mode, ok = code === 'Enter' || code === 'Space' || code === 'KeyE', back = code === 'Escape' || code === 'Backspace';
     if (m === FE_SPLASH) { if (fe.t >= FE.SKIP_AFTER) feEnter(FE_MENU); return; }
     if (m === FE_MENU) {
-      if (code === 'ArrowUp' || code === 'KeyW') { fe.sel = (fe.sel + 2) % 3; fe.ver++; }
-      else if (code === 'ArrowDown' || code === 'KeyS') { fe.sel = (fe.sel + 1) % 3; fe.ver++; }
-      else if (ok) feChoose(fe.sel);
+      if (code === 'ArrowUp' || code === 'KeyW') { fe.sel = (fe.sel + 2) % 3; fe.ver++; sfxUi(SX_UI_MOVE); }
+      else if (code === 'ArrowDown' || code === 'KeyS') { fe.sel = (fe.sel + 1) % 3; fe.ver++; sfxUi(SX_UI_MOVE); }
+      else if (ok) { sfxUi(SX_UI_OK); feChoose(fe.sel); }
       return;
     }
     if (m === FE_OPT) {
-      if (code === 'ArrowLeft' || code === 'KeyA') feVol(fe.vol - 1);
-      else if (code === 'ArrowRight' || code === 'KeyD') feVol(fe.vol + 1);
-      else if (ok || back) feEnter(FE_MENU);
+      if (code === 'ArrowLeft' || code === 'KeyA') feVol((fe.row ? fe.sfx : fe.vol) - 1, fe.row);
+      else if (code === 'ArrowRight' || code === 'KeyD') feVol((fe.row ? fe.sfx : fe.vol) + 1, fe.row);
+      else if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowDown' || code === 'KeyS') { fe.row = 1 - fe.row; fe.ver++; sfxUi(SX_UI_MOVE); }
+      else if (ok || back) { sfxUi(SX_UI_BACK); feEnter(FE_MENU); }
       return;
     }
-    if (m === FE_CRED) { if (ok || back) feEnter(FE_MENU); return; }
+    if (m === FE_CRED) { if (ok || back) { sfxUi(SX_UI_BACK); feEnter(FE_MENU); } return; }
     if (m === FE_INTRO) feSkip();
   }
   // the intro ends on input only once she has said her line, or at once for a returning player (after SKIP_AFTER)
@@ -5264,14 +6038,18 @@ function createGame(cfg, text, seed) {
   function feTap(x, y, id) {
     const m = fe.mode;
     if (m === FE_SPLASH) { if (fe.t >= FE.SKIP_AFTER) feEnter(FE_MENU); return; }
-    if (m === FE_MENU) { const i = feBtnAt(x, y); if (i >= 0) { if (fe.sel !== i) { fe.sel = i; fe.ver++; } feChoose(i); } return; }
+    if (m === FE_MENU) { const i = feBtnAt(x, y); if (i >= 0) { if (fe.sel !== i) { fe.sel = i; fe.ver++; } sfxUi(SX_UI_OK); feChoose(i); } return; }
     const b = FE.BACK;
-    if ((m === FE_OPT || m === FE_CRED) && x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) { feEnter(FE_MENU); return; }
-    if (m === FE_OPT) { const s = FE.SLIDER; if (y >= s[1] - 12 && y < s[1] + 22 && x >= s[0] - 12 && x < s[0] + s[2] + 12) { fe.drag = id; feDragTo(x); } return; }
-    if (m === FE_CRED) { feEnter(FE_MENU); return; }
+    if ((m === FE_OPT || m === FE_CRED) && x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) { sfxUi(SX_UI_BACK); feEnter(FE_MENU); return; }
+    if (m === FE_OPT) {
+      // E4e2: two bars, each with a touch band of half the gap between them
+      for (let r = 0; r < 2; r++) { const s = FE.OPT_SLIDER[r]; if (y >= s[1] - 12 && y < s[1] + 22 && x >= s[0] - 12 && x < s[0] + s[2] + 12) { if (fe.row !== r) { fe.row = r; fe.ver++; } fe.drag = id; fe.dragRow = r; feDragTo(x); return; } }
+      return;
+    }
+    if (m === FE_CRED) { sfxUi(SX_UI_BACK); feEnter(FE_MENU); return; }
     if (m === FE_INTRO) feSkip();
   }
-  function feDragTo(x) { const s = FE.SLIDER; feVol(Math.round((x - s[0]) / s[2] * FE.VOL_STEPS)); }
+  function feDragTo(x) { const s = FE.OPT_SLIDER[fe.dragRow]; feVol(Math.round((x - s[0]) / s[2] * FE.VOL_STEPS), fe.dragRow); }
   function feMove(x, y, id, mouse) {
     if (fe.mode === FE_OPT && id === fe.drag) { feDragTo(x); return; }
     if (fe.mode === FE_MENU && mouse) { const i = feBtnAt(x, y); if (i >= 0 && i !== fe.sel) { fe.sel = i; fe.ver++; } }
@@ -5403,12 +6181,14 @@ function createGame(cfg, text, seed) {
   }
   function drawScene() {
     const i = G.scene, t = G.sceneT;
-    if (G.sceneN !== sc.curN) { sc.curN = G.sceneN; sc.cur = i; sc.tapSeen = 0; sc.fullSay = -1; sc.capSeen = 0; sc.frames = 0; sc.cutT = -1; sc.picKey = -1; }
+    if (G.sceneN !== sc.curN) { sc.curN = G.sceneN; sc.cur = i; sc.tapSeen = 0; sc.fullSay = -1; sc.capSeen = 0; sc.frames = 0; sc.cutT = -1; sc.picKey = -1; sc.trapSeen = 0; }
     // the picture (room, effects, sprites) is the preview's: one per 1/FPS of game time (12 fps, ambush.py CONFIG FPS), painted and
     // uploaded only when that key changes; the push zoom, her typed line and the fade are cheap draws on every frame (cached canvases)
     const key = Math.floor(t * sc.fps);
     if (key !== sc.picKey && !scPic(i, key)) sc.picKey = key;
     scEval(i, t);
+    // E4e2: the ambush stinger as the trapdoor opens (edge)
+    if (ss.trap !== sc.trapSeen) { if (ss.trap) sfxPlay(SX_AMBUSH); sc.trapSeen = ss.trap; }
     if (G.sceneTap !== sc.tapSeen) { sc.tapSeen = G.sceneTap; sc.fullSay = ss.say; }
     sc.frames++;
     if (ss.cap >= 0) { scCaption(t); sc.capSeen = 1; return; }
@@ -5726,7 +6506,8 @@ function createGame(cfg, text, seed) {
     }
     return x1 > x0 ? tutSet(x0, y0, x1 - x0, y1 - y0) : 0;
   }
-  // chamber lines: the stick / W A S D caps, the SLASH disc / J cap, the DASH disc / K cap, the bonfire strip, the exit stairs
+  // chamber lines: the stick / W A S D caps, the SLASH disc / E cap, the DASH disc / Space cap, the bonfire strip, the exit stairs (lines
+  // 13 and the guard line)
   function tutRoomRect(i) {
     const c = TU.CAP, h = c >> 1, sx = UI.STICK[0], sy = UI.STICK[1], R2 = UI.BTN_R;
     if (i === 8) return touchUsed ? tutSet(sx - cfg.STICK_R, sy - cfg.STICK_R, cfg.STICK_R * 2, cfg.STICK_R * 2) : tutSet(sx - h - c - 1, sy - h - c - 1, 3 * c + 2, 2 * c + 1);
@@ -5741,13 +6522,24 @@ function createGame(cfg, text, seed) {
     const i = G.tut, room = i >= core.TUT_BUILD, on = Math.floor(G.tutT * TU.FLASH_RATE) % 2 === 0, has = tutRect(i);
     if (sc.tutLine !== i) tutRender(i);
     if (room && !touchUsed && i <= 10) tutCaps(i);
-    sc.tutBoxY = room ? TU.BOX_ROOM : has && tutR[1] + tutR[3] / 2 < H / 2 ? TU.BOX_LOW : TU.BOX_HIGH;
+    sc.tutBoxY = room ? TU.BOX_ROOM : tutBoxAt(i, has);
     ctx.drawImage(tutCan, 0, sc.tutBoxY - 8); drawCount++;
     if (!on || !has) return;
     const f = TU.FLASH_W, col = TU.FLASH_COL;
     if (i === 2) { tutDots(col); return; }
     R(tutR[0] - f, tutR[1] - f, tutR[2] + 2 * f, f, col); R(tutR[0] - f, tutR[1] + tutR[3], tutR[2] + 2 * f, f, col);
     R(tutR[0] - f, tutR[1], f, tutR[3], col); R(tutR[0] + tutR[2], tutR[1], f, tutR[3], col);
+  }
+  // E4e1 fix 4 (panel 3): her build box top, clear of the room and category tabs and of the target's flashing frame: BOX_LOW when
+  // that is clear, else just below the target, else just above it (her box spans the screen's width, so only rows count)
+  function tutBoxAt(i, has) {
+    const h = 14 + 15 * (tutB[i] ? 2 : 1), top = TU.BOX_TOP, f = TU.FLASH_W + TU.BOX_GAP;
+    if (!has) return TU.BOX_LOW;
+    const t0 = tutR[1] - f, t1 = tutR[1] + tutR[3] + f;
+    if (TU.BOX_LOW + h <= t0 || TU.BOX_LOW - 8 >= t1) return TU.BOX_LOW;
+    const below = Math.max(t1, top) + 8;
+    if (below + h <= H) return below;
+    return t0 - h;
   }
   // line 3: the route itself flashes (a dot on each route tile in the grid view)
   function tutDots(col) {
@@ -5807,6 +6599,9 @@ function createGame(cfg, text, seed) {
       // back on the title after a run: the start menu (no splash, no intro skip change)
       if (fe.on && G.state === 'title' && s0 !== 'title') feEnter(FE_MENU);
       musTick();
+      // E4e2: the SFX render starts once the music decode is not running; then the core's sound events of this frame
+      if (sfxS.state === 'off' && mus.ctx && mus.state !== 'loading') sfxStart();
+      sfxPump();
       const hold = uiSync(dt), after = refreshed || holdN > 0;
       holdN = hold ? holdN + 1 : 0;
       capS.prevDrew = false;
@@ -5853,8 +6648,10 @@ function createGame(cfg, text, seed) {
     // E4c2 read-only: front end (mode 0 off, 1 loading, 2 splash, 3 menu, 4 options, 5 credits, 6 intro) and music state
     fe: function () { return { state: fe.state, on: fe.on, failed: fe.failed || '', mode: fe.mode, idx: fe.idx, sel: fe.sel, vol: fe.vol, introSeen: fe.introSeen, logo: fe.logo, game: G.state }; },
     music: musInfo,
+    // E4e2 read-only: SFX state, plays per event (core.SFX_EVENTS order), total, effects gain and volume
+    sfx: sfxInfo,
     // E4c2 read-only: widest options / credits text in px (font widths), and how many were measured
-    textW: function () { if (!uiS.on) return null; const t = [TEXT.optTitle, TEXT.optMusic, TEXT.optHint, TEXT.back, TEXT.creditsTitle].concat(TEXT.credits); let m = 0; for (let i = 0; i < t.length; i++) m = Math.max(m, uiTw(t[i])); return { max: m, n: t.length }; },
+    textW: function () { if (!uiS.on) return null; const t = [TEXT.optTitle, TEXT.optMusic, TEXT.optSfx, TEXT.optHint2, TEXT.back, TEXT.creditsTitle].concat(TEXT.credits); let m = 0; for (let i = 0; i < t.length; i++) m = Math.max(m, uiTw(t[i])); return { max: m, n: t.length }; },
     k: function () { return k; },
     // E4d read-only: cutscenes (load state, scripts, cycle map, the scene on show: time, caption / cut reached, frames, the widest say
     // line in px) and the tutorial (line up, time, parts done, its target rectangle, her box top)
@@ -5883,7 +6680,8 @@ function createGame(cfg, text, seed) {
     document.body.appendChild(fpsEl);
     let f0 = st.frames, d0 = st.draws, t0 = performance.now();
     setInterval(function () {
-      const t = performance.now(), dt = (t - t0) / 1000, txtS = 'loop ' + Math.round((st.frames - f0) / dt) + '/s  drawn ' + Math.round((st.draws - d0) / dt) + '/s  cap ' + (capS.half ? 30 : 60);
+      // E4e1 fix 10 (owner 00:58): the music state on the same line, so a phone test shows why it is silent
+      const t = performance.now(), dt = (t - t0) / 1000, txtS = 'loop ' + Math.round((st.frames - f0) / dt) + '/s  drawn ' + Math.round((st.draws - d0) / dt) + '/s  cap ' + (capS.half ? 30 : 60) + '  ' + musLine();
       if (fpsEl.textContent !== txtS) fpsEl.textContent = txtS;
       f0 = st.frames; d0 = st.draws; t0 = t;
     }, 500);
