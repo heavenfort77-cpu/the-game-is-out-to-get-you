@@ -33,7 +33,8 @@ const CONFIG = {
   // Largest frame gap accepted, seconds (bigger gaps are clamped)
   MAX_DT: 0.05,
   // Hearts at the start of every climb (owner 2026-12-02 00:28, 7c item 2: 3 hearts, +1 at each boss door; was 5)
-  HEARTS: 3,
+  // owner-agreed retune 2026-12-03 02:30 (E4e3 single-route shapes, 216 seeds full build: good 0.2 -> 5.1, mid 0.2 -> 4.8, weak 0 -> 1.2 clears per 12): was 3
+  HEARTS: 5,
   // Invulnerable time after a hit, seconds
   HIT_IFRAMES: 1.0,
   // Player walk speed, px/s
@@ -137,9 +138,11 @@ const CONFIG = {
   // Holy Dash keeps re-aiming until this long before launch, seconds (the locked tell; never below 0.4)
   HOLY_LOCK: 0.4,
   // Fire front: seconds after entering before column 0 ignites (owner decision 2026-12-01: fire chases you)
-  FIRE_DELAY: 3,
+  // owner-agreed retune 2026-12-03 02:30 (E4e3 single-route shapes, 216 seeds full build: good 0.2 -> 5.1, mid 0.2 -> 4.8, weak 0 -> 1.2 clears per 12): was 3 (the fire caught the bots on the 32-67 tile routes: 128 of the good bot's deaths)
+  FIRE_DELAY: 10,
   // Fire front: seconds per column (2026-12-02 cruelty 60 retune, 216 seeds: good bot burned in denser rooms; was 1.5)
-  FIRE_COL_TIME: 1.7,
+  // owner-agreed retune 2026-12-03 02:30 (E4e3 single-route shapes, 216 seeds full build: good 0.2 -> 5.1, mid 0.2 -> 4.8, weak 0 -> 1.2 clears per 12): was 1.7
+  FIRE_COL_TIME: 3.4,
   // Fire front: flicker warning before a column ignites, seconds
   FIRE_WARN: 0.5,
   // Throne phase 2: seconds between new sabotage rings
@@ -195,7 +198,8 @@ const CONFIG = {
   // Rooms per cycle: min(cycle + 3, ROOM_CAP) (owner decision 2026-12-01: cap at 6)
   ROOM_CAP: 6,
   // Cruelty budget per room; the whole dungeon shares the total (owner decision 2026-12-01 21:29: 40 for 4 rooms) (owner 2026-12-02 03:33: cruelty 60 = 15 per room for the first 4-room dungeon; was 10)
-  BUDGET_PER_ROOM: 15,
+  // owner-agreed retune 2026-12-03 02:30 (E4e3 single-route shapes, 216 seeds full build: good 0.2 -> 5.1, mid 0.2 -> 4.8, weak 0 -> 1.2 clears per 12): was 15 (corridors make each piece hit more often)
+  BUDGET_PER_ROOM: 7,
   // Fewest pieces per room; the Hero silently tops a room up to this (owner decision 2026-12-01)
   MIN_PIECES: 2,
   // Most pieces per room, pillars not counted (owner decision 2026-12-01 21:29: up to 8)
@@ -303,7 +307,8 @@ const CONFIG = {
   // 7c item 5: the open stairwell flashes this long before it shuts, s (a player already in the doorway is pulled through)
   EXIT_FLASH: 0.4,
   // 7c item 3 (Spelunky ghost): remix chambers only: a second fire front from the exit side starts this long after entry, s (7c 2026-12-02: 8 made it the top killer, good bot 4.2 clears per 12; 12 measured good 5.0/7.0, mid 5.1/5.4) (2026-12-02 cruelty 60 retune, 216 seeds: denser rooms; was 12)
-  FIRE2_DELAY: 16,
+  // owner-agreed retune 2026-12-03 02:30 (E4e3 single-route shapes, 216 seeds full build: good 0.2 -> 5.1, mid 0.2 -> 4.8, weak 0 -> 1.2 clears per 12): was 16
+  FIRE2_DELAY: 40,
   // 7c item 4 (owner 2026-12-02 00:28, Loop Hero): at Lock & Arm every GREED_STEP cruelty you placed adds 1 learned marble to the counter matching the piece type you spent most cruelty on (cumulative, capped at LEARN_CAP) (2026-12-02 cruelty 60 retune, 216 seeds: at 56 cruelty step 5 always hit the cap; was 5)
   GREED_STEP: 15,
   // 7c item 7 (Hades pact, misdirection): each punishment picked "for the Hero" after GO ON adds this to the score multiplier (they all apply to you, on top of Brutal)
@@ -515,7 +520,9 @@ const CONFIG = {
     // E4b2 (owner-delegated panel decisions 2026-12-02 13:37): no cruelty in the climb HUD; Hero bar only in boss1 / boss2; C<n> before the
     // chamber label; crimson Brutal tag. To fit 'C99 Midway Boss' (81 px Ark) beside the bar, the left group moved 10 px left (3 hearts end
     // at x 32), the bar is 4 segments of 24 px (was 5, E3 120 px) and the name starts at 141 (was 150); measured by the check E4b2 HUD and labels
-    HUD_H: 16, HUD_GOLD: '#a86a28', DASH_LABEL_X: 38, DASH_X: 64, DASH_W: 40, DASH_FILL: '#3ad1c4', DASH_HI: '#9cf2e8',
+    // owner-agreed retune 2026-12-03 02:30: 5 hearts end at x 52, so the Dash label and meter moved right (was DASH_LABEL_X 38, DASH_X 64,
+    // DASH_W 40); the meter is shorter so the Brutal tag keeps its place before the name
+    HUD_H: 16, HUD_GOLD: '#a86a28', DASH_LABEL_X: 54, DASH_X: 77, DASH_W: 28, DASH_FILL: '#3ad1c4', DASH_HI: '#9cf2e8',
     BRUTAL_X: 109, BRUTAL_COL: '#c0283a',
     NAME_X: 141, BAR_X: 209, BAR_W: 96, BAR_SEG: 24, BAR_FILL: '#e8c24a', BAR_HI: '#fff2a8', BAR_LO: '#a86a28', BAR_TRACK: '#3a2a14', CHAMBER_R: 395,
     // gap kept between HUD labels and their neighbours, px (fit check)
@@ -597,9 +604,7 @@ const CONFIG = {
     // kaylook dots colour and rate; bubble centre above her feet, px; dizzy stars above her feet, px
     SHAKE_PX: 2, SHAKE_HZ: 24, SPLASH_T: 0.6, POP_T: 0.3, LOOK_COL: '#b4acbe', LOOK_HZ: 4, BUBBLE_DY: 13, DIZZY_DY: 30,
     // ending: typing speed as a share of TYPE_CPS; colour of the cut and the fade
-    END_CPS: 0.55, CUT_COL: '#000000',
-    // the card under a scene is built after this much scene time, s (E4d entry gate: not on the scene's first frames)
-    CARD_AFTER: 1.0
+    END_CPS: 0.55, CUT_COL: '#000000'
   },
   // E4d tutorial (owner 2026-12-02 11:27): her box and the flashing frame on what she names
   TUT: {
@@ -624,7 +629,10 @@ const CONFIG = {
     // stick travel that counts as walking (0..1)
     MOVE_MIN: 0.5,
     // E4e1 fix 3 (panel 3): a chamber line stays up at least this long, s of game time, even when you act sooner (play resumes at once)
-    MIN_SHOW: 1.2
+    MIN_SHOW: 1.2,
+    // hunt 2026-12-03 (e4d flake): Kaymuse takes no damage while one of her lines is up (the line's MIN_SHOW play window included), so a
+    // new player cannot die inside the lesson; lead decision 2026-12-03 03:10 after the bug hunt (false = the E4e1 behaviour)
+    SAFE: true
   },
   // menu: E4c2 V logo splash, start menu (START / OPTIONS / CREDITS), intro and music; off = the old title line for line (E4 plan 2026-12-02 11:15)
   // E4c2 front end: files, layout and timings (start screen E1 approved 10:29, intro E2 approved 10:35, V logo v2 approved 15:00, music level 13:42)
@@ -772,6 +780,8 @@ const TEXT = {
   msgFull: 'This room is full (4 pieces).',
   msgBudget: 'Over your cruelty budget.',
   msgBlocks: 'That would wall off the exit.',
+  // E4e3 (owner 2026-12-03 01:12, "cannot build wall to wall"): a pillar that walls in a pocket or runs wall to wall across a corridor
+  msgWallIn: 'Pillars, not prison walls. Leave a gap.',
   msgEmpty: 'Nothing to erase there.',
   // E4b3 (panel 2026-12-02, M2): says how to turn a piece (a second tap with the same tool turns turrets, lasers and saws);
   // the strip holds 2 lines of 154 px (fit check), so 'miss the path and every gate' became 'hit nothing'
@@ -792,7 +802,8 @@ const TEXT = {
   testHits: 'hits in your room.',
   testZero: 'Not a scratch. He is laughing at you.',
   testMore: 'He limps on. Build it crueller.',
-  shapes: ['Zigzag', 'Hourglass', 'Island', 'Comb', 'Split', 'Gauntlet', 'Keyhole'],
+  // owner 2026-12-03 01:22: the 7 single-route shapes, in SHAPES order
+  shapes: ['Zigzag', 'Serpentine', 'Spiral', 'Comb', 'Switchback', 'Gauntlet', 'Staircase'],
   betrayal1: 'Kaymuse waits on her throne. The Hero strolls in. Unharmed. Yawning.',
   betrayalAgain: '"Never again," she swore. The Hero strolls in again. Yawning.',
   betrayal2: '"Cute dungeon. I made it better."',
@@ -979,6 +990,8 @@ function createGame(cfg, text, seed) {
   const bfsPrev = new Int16Array(COLS * ROWS), bfsQ = new Int16Array(COLS * ROWS), routeList = new Int16Array(COLS * ROWS);
   // E4e1 fix 9: tiles a spawn search has queued
   const spawnSeen = new Uint8Array(COLS * ROWS);
+  // E4e3: tiles the pillar check reached from the entry; pillar group labels
+  const pillarSeen = new Uint8Array(COLS * ROWS), pillarGrp = new Int8Array(cfg.PILLARS);
   const distField = new Int16Array(COLS * ROWS), padDir = new Int8Array(COLS * ROWS), counterW = new Float32Array(5);
   const counterLog = [];
   // learning (batch 7d1): what a ranger can learn, hits credited this climb, extra marbles the current ranger carries
@@ -1039,14 +1052,17 @@ function createGame(cfg, text, seed) {
   }
   // room shapes: interior wall rectangles [c0, r0, c1, r1] (owner decision 2026-12-01 21:29: each room a different shape)
   // owner decision 2026-12-01 22:23: no open rooms; every shape forces the route through 2+ gates at most 3 tiles wide (Hall removed)
+  // owner 2026-12-03 01:22: one route per room (01:12), 7 single-route shapes approved (/home/claude/shapes/shapes.json, designer check.js:
+  // 0 loops, 0 islands, widest open square 3); rects [c0, r0, c1, r1]; walls also in the doorway columns 1-2 and 23-24 except the entry
+  // and exit tiles (col 1 and 24, rows 5-6). Order: Zigzag, Serpentine, Spiral, Comb, Switchback, Gauntlet, Staircase
   const SHAPES = [
-    [[8, 1, 9, 7], [16, 4, 17, 10]],
-    [[7, 1, 8, 4], [7, 8, 8, 10], [17, 1, 18, 3], [17, 7, 18, 10]],
-    [[6, 1, 6, 3], [6, 7, 6, 10], [11, 4, 14, 7], [19, 1, 19, 4], [19, 8, 19, 10]],
-    [[6, 1, 6, 7], [11, 4, 11, 10], [16, 1, 16, 7], [20, 4, 20, 10]],
-    [[4, 1, 4, 3], [4, 7, 4, 10], [8, 4, 17, 7], [21, 1, 21, 4], [21, 7, 21, 10]],
-    [[5, 1, 10, 3], [5, 7, 10, 10], [15, 1, 20, 4], [15, 8, 20, 10]],
-    [[7, 1, 7, 4], [7, 7, 7, 10], [18, 1, 18, 3], [18, 6, 18, 10], [12, 4, 13, 7]]];
+    [[1, 1, 11, 2], [15, 1, 24, 2], [1, 3, 10, 3], [16, 3, 24, 3], [3, 4, 9, 4], [17, 4, 23, 4], [4, 5, 8, 5], [12, 5, 14, 10], [18, 5, 22, 5], [5, 6, 7, 6], [11, 6, 11, 10], [15, 6, 15, 10], [19, 6, 21, 6], [1, 7, 2, 10], [10, 7, 10, 10], [16, 7, 16, 10], [24, 7, 24, 10], [3, 8, 3, 10], [9, 8, 9, 10], [17, 8, 17, 10], [23, 8, 23, 10], [4, 9, 4, 10], [8, 9, 8, 10], [18, 9, 18, 10], [22, 9, 22, 10]],
+    [[7, 1, 7, 7], [15, 1, 15, 7], [23, 1, 24, 4], [3, 4, 3, 10], [11, 4, 11, 5], [19, 4, 19, 5], [12, 5, 12, 9], [20, 5, 20, 9], [1, 7, 2, 10], [23, 7, 24, 10], [11, 9, 11, 10], [19, 9, 19, 10]],
+    [[22, 1, 24, 4], [3, 3, 18, 3], [3, 4, 3, 10], [15, 4, 18, 5], [22, 5, 22, 8], [7, 6, 11, 8], [1, 7, 2, 10], [12, 8, 21, 8]],
+    [[15, 1, 15, 7], [19, 1, 19, 7], [22, 1, 24, 4], [3, 4, 3, 10], [7, 4, 7, 10], [11, 4, 11, 10], [22, 5, 22, 7], [1, 7, 2, 10]],
+    [[1, 1, 3, 4], [6, 3, 22, 3], [22, 4, 22, 10], [3, 5, 3, 7], [7, 6, 11, 6], [4, 7, 7, 7], [11, 7, 13, 7], [17, 7, 19, 7], [23, 7, 24, 10], [13, 8, 17, 8]],
+    [[1, 1, 4, 4], [8, 1, 8, 4], [12, 1, 12, 4], [16, 1, 16, 4], [20, 1, 20, 4], [22, 1, 24, 4], [6, 5, 6, 10], [10, 5, 10, 10], [14, 5, 14, 10], [18, 5, 18, 10], [1, 7, 3, 10], [22, 7, 24, 10]],
+    [[1, 1, 24, 1], [1, 2, 8, 4], [17, 2, 24, 4], [3, 5, 5, 7], [11, 5, 14, 10], [20, 5, 22, 7], [8, 8, 10, 10], [15, 8, 17, 10]]];
   const shapeMask = pool(SHAPES.length, () => new Uint8Array(COLS * ROWS));
   for (let si = 0; si < SHAPES.length; si++) for (const q of SHAPES[si]) for (let r = q[1]; r <= q[3]; r++) for (let c = q[0]; c <= q[2]; c++) shapeMask[si][r * COLS + c] = 1;
   const shapeBag = makeBag([0, 1, 2, 3, 4, 5, 6]);
@@ -1217,6 +1233,42 @@ function createGame(cfg, text, seed) {
   }
   function layoutOk(L) { if (!L.pathOk) return false; for (let i = 0; i < L.np; i++) if (!L.pieces[i].ok) return false; return true; }
   function allLayoutsOk() { for (let i = 0; i < G.nRooms; i++) if (!layoutOk(layouts[i])) return false; return true; }
+  // owner 2026-12-03 01:12 (E4e3, "cannot build wall to wall"): the pillars of L wall something in when (a) an open floor tile (not a room
+  // wall or a pillar) cannot be reached from the entry, or (b) a pillar group (8-connected) touches the room walls on two opposite sides
+  // (north and south, or west and east): a wall-to-wall line across a corridor
+  function pillarAt(L, c, r) { for (let i = 0; i < L.npl; i++) if (L.pillars[i].c === c && L.pillars[i].r === r) return i; return -1; }
+  function pillarWallsIn(L) {
+    pillarSeen.fill(0);
+    let head = 0, tail = 0;
+    for (let r = 5; r <= 6; r++) { const k = r * COLS + 1; if (!wallAt(L, 1, r) && pillarAt(L, 1, r) < 0) { pillarSeen[k] = 1; bfsQ[tail++] = k; } }
+    while (head < tail) {
+      const k = bfsQ[head++], c = k % COLS, r = (k / COLS) | 0;
+      for (let d = 0; d < 4; d++) {
+        const nc = c + DX[d], nr = r + DY[d], nk = nr * COLS + nc;
+        if (wallAt(L, nc, nr) || pillarSeen[nk] || pillarAt(L, nc, nr) >= 0) continue;
+        pillarSeen[nk] = 1; bfsQ[tail++] = nk;
+      }
+    }
+    for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) if (!wallAt(L, c, r) && pillarAt(L, c, r) < 0 && !pillarSeen[r * COLS + c]) return true;
+    return pillarWallToWall(L);
+  }
+  // (b): pillar groups by 8-neighbours (at most cfg.PILLARS pillars), the sides where a pillar of the group meets a room wall
+  function pillarWallToWall(L) {
+    for (let i = 0; i < L.npl; i++) pillarGrp[i] = i;
+    for (let n = 0; n < L.npl; n++) for (let i = 0; i < L.npl; i++) for (let j = 0; j < L.npl; j++) {
+      const a = L.pillars[i], b = L.pillars[j];
+      if (Math.abs(a.c - b.c) <= 1 && Math.abs(a.r - b.r) <= 1 && pillarGrp[j] > pillarGrp[i]) pillarGrp[j] = pillarGrp[i];
+    }
+    for (let g = 0; g < L.npl; g++) {
+      let sides = 0;
+      for (let i = 0; i < L.npl; i++) {
+        if (pillarGrp[i] !== g) continue;
+        for (let d = 0; d < 4; d++) if (wallAt(L, L.pillars[i].c + DX[d], L.pillars[i].r + DY[d])) sides |= 1 << d;
+      }
+      if ((sides & 5) === 5 || (sides & 10) === 10) return true;
+    }
+    return false;
+  }
   function buildable(L, c, r) { return inBuild(c, r) && !shapeMask[L.shape][r * COLS + c]; }
   // E4b3: a wall tile of the build grid (outer wall or the room shape's walls); the other unbuildable tiles are the doorway columns
   function wallAt(L, c, r) { return c <= 0 || r <= 0 || c >= COLS - 1 || r >= ROWS - 1 || shapeMask[L.shape][r * COLS + c] !== 0; }
@@ -1265,6 +1317,7 @@ function createGame(cfg, text, seed) {
       L.pillars[L.npl].c = c; L.pillars[L.npl].r = r; L.npl++;
       evalLayout(L);
       if (!L.pathOk) { L.npl--; evalLayout(L); return 'msgBlocks'; }
+      if (pillarWallsIn(L)) { L.npl--; evalLayout(L); return 'msgWallIn'; }
       recalcCruelty(); return '';
     }
     if (L.np >= cfg.MAX_PIECES) return 'msgFull';
@@ -2212,6 +2265,7 @@ function createGame(cfg, text, seed) {
   function hurt(owner, name, tell) {
     const p = player;
     if (p.inv > 0 || p.dashInv > 0 || (G.state !== 'room' && G.state !== 'test')) return false;
+    if (G.tut >= 0 && G.state === 'room' && cfg.TUT.SAFE) return false;
     if (G.state === 'test') { G.testHits++; p.inv = 0.6; burst(p.x, p.y, true, 6); G.uiVersion++; sfx(X_HIT); return true; }
     G.lastCursed = p.cursed; sfx(p.cursed ? X_CURSED : X_HURT);
     G.hearts -= p.cursed ? 2 : 1; p.cursed = false; if (G.hearts < 0) G.hearts = 0; p.inv = cfg.HIT_IFRAMES; G.lastSrc = owner; G.lastName = name; G.stats.damage++;
@@ -2228,6 +2282,9 @@ function createGame(cfg, text, seed) {
     return true;
   }
   function die() {
+    // hunt 2026-12-03: the room's tutorial line ends with the room (scene-owned state); its part is not marked done, so it shows again
+    // the next time it is due
+    G.tut = -1; G.tutT = 0; G.tutGo = false;
     G.stats.deaths++; sfx(X_DEATH);
     if (room.kind === 'boss1' || room.kind === 'boss2') {
       G.bossDeaths++; G.stats.bossDeaths++;
@@ -3422,7 +3479,7 @@ var SFX = (function () {
   const btnDash = { x: W - 76, y: H - 24, r: 15 };
   const btnPause = { x: W - 30, y: 0, w: 30, h: 26 };
   // E4c0: hearts and Hero bar width now baked into uiH (-1 = bake on the next room frame)
-  const hud = { key: -1, left: '', mid: '', right: '', banner: '', hearts: -1, hw: -1 };
+  const hud = { key: -1, left: '', mid: '', right: '', banner: '', hearts: -1, hw: -1, banBaked: '' };
   const bui = { ver: -1 };
   const boff = document.createElement('canvas');
   const bctx = boff.getContext('2d');
@@ -3635,6 +3692,9 @@ var SFX = (function () {
   const uiF = [null, null], uiFx = [null, null];
   let uiGrid = null, uiGx = null, gridKey = -1;
   const pvR = new Int16Array([0, 0, -1, -1]);
+  // render audit fix (lead 2026-12-03): the rect each beat phase still has to repaint (x0, y0, x1, y1; empty when x1 <= x0) and whether
+  // its mini grid must be redrawn; only the phase on screen is painted now, the other when the beat shows it
+  const pvPend = new Int16Array([W, H, -1, -1, W, H, -1, -1]), pvMini = new Uint8Array(2);
   // strip mini grid size: 7 x 5 cells with 1 px gaps, px
   const MINI_W = 7 * (UI.STRIP_CELL + 1) - 1, MINI_H = 5 * (UI.STRIP_CELL + 1) - 1;
   // E4c0 slab and mini-grid cache: one atlas, a slab or mini grid is drawn into it once (key -> x, y, w, h), then blitted
@@ -3719,7 +3779,7 @@ var SFX = (function () {
   }
   function onUiTimeout() { if (uiS.state === 'loading') uiFallback('timeout'); }
   // E4c0: back to the old drawing and the text backing-store cap (resize), drawn again
-  function uiFallback(why) { uiS.state = 'fallback'; uiS.failed = why; uiS.on = false; clearTimeout(uiS.timer); bui.ver = -1; hud.key = -1; resize(); }
+  function uiFallback(why) { uiS.state = 'fallback'; uiS.failed = why; uiS.on = false; clearTimeout(uiS.timer); bui.ver = -1; hud.key = -1; hud.banBaked = ''; resize(); }
   function uiReady() {
     clearTimeout(uiS.timer);
     const fw = UIX.font.w;
@@ -3748,7 +3808,7 @@ var SFX = (function () {
     uiPaint();
     // E4c0 first use under the title: every UI image and cached canvas drawn once into the main canvas on the next drawn frame
     warmPending = true;
-    uiS.state = 'loaded'; uiS.on = true; uiS.ver = -1; uiS.pVer = -1; bui.ver = -1; hud.key = -1;
+    uiS.state = 'loaded'; uiS.on = true; uiS.ver = -1; uiS.pVer = -1; bui.ver = -1; hud.key = -1; hud.banBaked = '';
     // the pixel font is on: 2x backing store (owner 2026-12-02), drawn again
     resize();
   }
@@ -3843,8 +3903,8 @@ var SFX = (function () {
     }
   }
   // a dark band with gold lines and one centred line of text (paused, room banner); ty = text cell top (default: centred cell)
+  // (render audit: no clearRect first, the opaque UI.BG fill covers the band; the clear made a version that was never shown)
   function uiBand(g, s, h, ty) {
-    g.clearRect(0, 0, W, h);
     uiR(g, 0, 0, W, h, UI.BG); uiR(g, 0, 0, W, 1, UI.HUD_GOLD); uiR(g, 0, h - 1, W, 1, UI.HUD_GOLD);
     uiText(g, s, W / 2, ty === undefined ? Math.floor(h / 2) - 8 : ty, UI.TXT_TEST, 'center');
   }
@@ -4115,17 +4175,29 @@ var SFX = (function () {
     rx0 = Math.max(0, rx0); ry0 = Math.max(0, ry0); rx1 = Math.min(W, rx1); ry1 = Math.min(H, ry1);
     if (rx1 <= rx0 || ry1 <= ry0) return;
     const S = UI.STRIP, mx = S[0] + 6, my = S[1] + 5, mini = full || (rx0 < mx + MINI_W && rx1 > mx && ry0 < my + MINI_H && ry1 > my);
+    // both phases owe this rect; the phase on screen is painted now (render audit: the hidden phase was repainted before shown, 11x)
     for (let ph = 0; ph < 2; ph++) {
-      const g = uiFx[ph];
-      g.drawImage(uiB, rx0, ry0, rx1 - rx0, ry1 - ry0, rx0, ry0, rx1 - rx0, ry1 - ry0);
-      if (uiPv.type) for (let k = 0; k < uiThreat.length; k++) {
-        const tc = k % cfg.COLS, tr = (k / cfg.COLS) | 0;
-        if (!uiThreat[k] || !uiInWin(tc, tr) || uiSolid(L, tc, tr) || uiPillarAt(L, tc, tr)) continue;
-        uiBlit(g, 'pat' + cat + (ph ? '_off' : '_on'), gx + tc * BTL, gy + tr * BTL);
-      }
-      if (G.hc >= 0) uiGhost(g, t);
-      if (mini) uiMiniGridC(g, t, cat, ph, mx, my);
+      const o = ph * 4;
+      pvPend[o] = Math.min(pvPend[o], rx0); pvPend[o + 1] = Math.min(pvPend[o + 1], ry0); pvPend[o + 2] = Math.max(pvPend[o + 2], rx1); pvPend[o + 3] = Math.max(pvPend[o + 3], ry1);
+      if (mini) pvMini[ph] = 1;
     }
+    uiPhasePaint(uiS.beat < UI.BEAT * UI.BEAT_ON ? 0 : 1);
+  }
+  // beat phase ph of the build screen: its owed rect from the static layer, then the current preview (pattern tiles, ghost, mini grid)
+  function uiPhasePaint(ph) {
+    const o = ph * 4, rx0 = pvPend[o], ry0 = pvPend[o + 1], rx1 = pvPend[o + 2], ry1 = pvPend[o + 3];
+    if (rx1 <= rx0 || ry1 <= ry0) return;
+    pvPend[o] = W; pvPend[o + 1] = H; pvPend[o + 2] = -1; pvPend[o + 3] = -1;
+    const L = core.layouts[G.buildRoom], t = core.TOOLS[G.tool], cat = uiCatOf(t), BTL = cfg.BUILD_TILE, gx = core.ui.grid.ox, gy = core.ui.grid.oy;
+    const S = UI.STRIP, mx = S[0] + 6, my = S[1] + 5, g = uiFx[ph];
+    g.drawImage(uiB, rx0, ry0, rx1 - rx0, ry1 - ry0, rx0, ry0, rx1 - rx0, ry1 - ry0);
+    if (uiPv.type) for (let k = 0; k < uiThreat.length; k++) {
+      const tc = k % cfg.COLS, tr = (k / cfg.COLS) | 0;
+      if (!uiThreat[k] || !uiInWin(tc, tr) || uiSolid(L, tc, tr) || uiPillarAt(L, tc, tr)) continue;
+      uiBlit(g, 'pat' + cat + (ph ? '_off' : '_on'), gx + tc * BTL, gy + tr * BTL);
+    }
+    if (G.hc >= 0) uiGhost(g, t);
+    if (pvMini[ph]) { pvMini[ph] = 0; uiMiniGridC(g, t, cat, ph, mx, my); }
   }
   function uiPillarAt(L, c, r) { for (let i = 0; i < L.npl; i++) if (L.pillars[i].c === c && L.pillars[i].r === r) return true; return false; }
   function uiGhost(g, t) {
@@ -4183,7 +4255,8 @@ var SFX = (function () {
     if (uiS.bar) { uiR(g, UI.BAR_X, 5, UI.BAR_W + 2, 7, UI.OUTLINE); uiR(g, UI.BAR_X + 1, 6, UI.BAR_W, 5, UI.BAR_TRACK); }
     uiText(g, uiS.mid, UI.CHAMBER_R, 2, UI.TXT_BODY, 'right');
     g.drawImage(uiImg[UI_ATLAS], uX[U_PAUSE], uY[U_PAUSE], uW[U_PAUSE], uH[U_PAUSE], W - 20, 1, uW[U_PAUSE], uH[U_PAUSE]);
-    if (hud.banner) uiBand(uiBan.getContext('2d'), hud.banner, UI.BANNER_H, UI.BANNER_TEXT_Y);
+    // the banner band only when its text changes (render audit: it was repainted on every HUD refresh, 9 versions never shown)
+    if (hud.banner && hud.banner !== hud.banBaked) { hud.banBaked = hud.banner; uiBand(uiBan.getContext('2d'), hud.banner, UI.BANNER_H, UI.BANNER_TEXT_Y); }
   }
   // ---- E4c0 title, cards and the rotate screen in the Ark pixel font (owner 2026-12-02), one cached 1x canvas (uiCard) ----
   const cardTxt = [], cardSrc = [];
@@ -4292,7 +4365,7 @@ var SFX = (function () {
   // E4c0 context restored: font rows, discs, bands and the touch strip painted again, every cached layer marked stale, warmed again
   function ctxRestored() {
     ctxReset();
-    roomVer = -1; hud.key = -1; bui.ver = -1; floorRows = 0;
+    roomVer = -1; hud.key = -1; hud.banBaked = ''; bui.ver = -1; floorRows = 0;
     if (uiS.on) { uiPaint(); uiS.ver = -1; uiS.pVer = -1; }
     if (pfxS.on) pfxPaint();
     if (fe.on) feRepaint();
@@ -5868,7 +5941,10 @@ var SFX = (function () {
   }
   // E4c0: one blit of the composed build screen for this beat phase (static layer + preview, kept up to date in uiSync)
   function drawBuildUi() {
-    ctx.drawImage(uiF[uiS.beat < UI.BEAT * UI.BEAT_ON ? 0 : 1], 0, 0, W, H);
+    const ph = uiS.beat < UI.BEAT * UI.BEAT_ON ? 0 : 1;
+    // render audit fix: the phase coming on screen catches up on what changed while it was hidden
+    if (pvPend[ph * 4 + 2] > pvPend[ph * 4]) uiPhasePaint(ph);
+    ctx.drawImage(uiF[ph], 0, 0, W, H);
     drawCount++;
   }
   // after-images behind Kaymuse: one ramp step darker per third of their life
@@ -6185,8 +6261,9 @@ var SFX = (function () {
     // the picture (room, effects, sprites) is the preview's: one per 1/FPS of game time (12 fps, ambush.py CONFIG FPS), painted and
     // uploaded only when that key changes; the push zoom, her typed line and the fade are cheap draws on every frame (cached canvases)
     const key = Math.floor(t * sc.fps);
-    if (key !== sc.picKey && !scPic(i, key)) sc.picKey = key;
+    // render audit (lead 2026-12-03): no picture is painted on a frame that shows the caption or the cut (it was never shown)
     scEval(i, t);
+    if (key !== sc.picKey && ss.cap < 0 && !ss.cut) { if (!scPic(i, key)) sc.picKey = key; scEval(i, t); }
     // E4e2: the ambush stinger as the trapdoor opens (edge)
     if (ss.trap !== sc.trapSeen) { if (ss.trap) sfxPlay(SX_AMBUSH); sc.trapSeen = ss.trap; }
     if (G.sceneTap !== sc.tapSeen) { sc.tapSeen = G.sceneTap; sc.fullSay = ss.say; }
@@ -6212,8 +6289,9 @@ var SFX = (function () {
     sceneX.putImageData(sceneImg, 0, 0); sc.puts++;
     return false;
   }
-  // E4d: the card under a cutscene is built once the scene is SC.CARD_AFTER in (not on its first frames, which the entry gate measures)
-  function scCardWait(s) { return s === 'card' && !rotateNeeded && G.scene >= 0 && G.sceneT < SC.CARD_AFTER; }
+  // the card under a cutscene waits until the scene is over. Cause (render audit, lead 2026-12-03): built at 1 s of scene (E4d CARD_AFTER),
+  // it was repainted before it was ever shown when Lock & Arm finished filling under the scene (2x, 4.7 ms, one 4.0 ms frame)
+  function scCardWait(s) { return s === 'card' && !rotateNeeded && G.scene >= 0; }
   // the first cut frame (test hook data): when, and how much of her line the last frame before it showed, out of how much
   function scCutAt(i, t) {
     sc.cutT = t; sc.cutN = 0; sc.cutTot = 0;
