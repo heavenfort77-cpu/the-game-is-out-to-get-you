@@ -1,0 +1,1 @@
+pixelfx renders from https://github.com/patch-gg/pixelfx commit 5294518 (MIT): melee/sword-slash and impacts/hit-spark, rendered with --sheet --no-actor and the game ramps (see bake_pfx.py CONFIG).
