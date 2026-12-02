@@ -33,6 +33,8 @@ async function gate(browser, GAME, errors) {
   const others = browser.contexts().reduce((n, c) => n + c.pages().length, 0);
   const ctx = await browser.newContext(PHONE);
   await ctx.addInitScript({ content: CAP60 });
+  // E4c2: the measured entries are the build screen and the rooms; the front end (splash, menu, intro) has its own gate in e4c2_checks.js
+  await ctx.addInitScript({ content: 'window.__noFrontEnd = true;' });
   await ctx.addInitScript({ content: REC });
   const pg = await ctx.newPage();
   pg.on('pageerror', (e) => errors.push(String(e)));

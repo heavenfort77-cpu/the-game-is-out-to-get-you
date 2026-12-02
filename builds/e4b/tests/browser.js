@@ -14,7 +14,7 @@ const { spawnAllFigures } = require('./figures_scene.js');
 // E4b: build screen, HUD, touch and effects checks
 const uiChecks = require('./ui_checks.js');
 const results = [];
-const CAP_LOCK = '(function () { var t = setInterval(function () { if (window.__game) { if (window.__game.setFrameCap) window.__game.setFrameCap(60); clearInterval(t); } }, 0); })();';
+const CAP_LOCK = 'window.__noFrontEnd = true; (function () { var t = setInterval(function () { if (window.__game) { if (window.__game.setFrameCap) window.__game.setFrameCap(60); clearInterval(t); } }, 0); })();';
 const T0 = Date.now();
 function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : detail }); if (process.env.TRACE) console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] ' + (ok ? 'ok ' : 'FAIL ') + name.slice(0, 60)); }
 
@@ -24,6 +24,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] });
   // E4c0: every page runs with the frame cap locked at 60 (game default 'auto' picks by measured frame time; builds without the hook ignore it)
   const newCtx = browser.newContext.bind(browser);
+  browser.__rawNewContext = newCtx;
   browser.newContext = async (o) => { const c = await newCtx(o); await c.addInitScript(CAP_LOCK); return c; };
   const errors = [];
   async function page(opts) {
@@ -216,6 +217,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   // E4c0b item 7 gate (tests/e4c0b_checks.js): a frame-time measurement, so it runs last, with this suite's browser and its open pages
   // closed first (control /tmp/e4c0b/crowd.js: 7 other live game pages on this 2-core runner push entries to 4.2-5.5 ms, none 2.7 ms)
   await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]);
+  // E4c2 front end and music (tests/e4c2_checks.js): its own browser, pages over http, without the __noFrontEnd flag
+  await require('./e4c2_checks.js')({ errors, check, GAME });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));
@@ -328,7 +331,8 @@ async function artChecks(browser, errors, page) {
   fs.mkdirSync(path.join(bdir, 'assets'), { recursive: true });
   fs.copyFileSync(GAME, path.join(bdir, 'game.html'));
   const adir = path.join(path.dirname(GAME), 'assets');
-  if (fs.existsSync(adir)) for (const f of fs.readdirSync(adir)) if (f !== BLOCK) fs.copyFileSync(path.join(adir, f), path.join(bdir, 'assets', f));
+  // E4c2: assets/ now holds the scene/ folder too: folders are copied whole (fs.cpSync), files as before
+  if (fs.existsSync(adir)) for (const f of fs.readdirSync(adir)) if (f !== BLOCK) fs.cpSync(path.join(adir, f), path.join(bdir, 'assets', f), { recursive: true });
   const bctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const bp = await bctx.newPage();
   const berr = [];
