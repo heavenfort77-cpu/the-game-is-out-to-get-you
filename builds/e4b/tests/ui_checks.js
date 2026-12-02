@@ -198,6 +198,7 @@ module.exports = async function uiChecks(o) {
     !!fxA && fxA.opaque > 1000 && alpha.length === 3 && alpha.every(x => x.semi === 0), idx ? JSON.stringify(alpha) : 'no "ui" entry in the index block');
 
   await e4b2Checks(o, src, tmp, idx);
+  await e4b3Checks(o);
 };
 
 // ---------- E4b2 (lead brief 2026-12-02 13:50). Both fail cleanly on game_before_E4b2.html: no "pfx" entry in the index block and
@@ -286,6 +287,121 @@ async function e4b2Checks(o, src, tmp, idx) {
   check('E4b2 HUD and labels: C<n> chamber label, Hero bar only in boss1/boss2, crimson Brutal tag; ' + (fit ? fit.n + ' labels measured, ' + fit.bad.length + ' over their slot' : 'no fit hook'),
     hasNew && rows.length === 3 && bad.length === 0 && !!fit && fit.n >= 20 && fit.bad.length === 0,
     JSON.stringify({ rows, fit }));
+}
+
+// ---------- E4b3 (panel 2026-12-02). Both fail cleanly on game_before_E4b3.html: no banner / you fields in the __game.ui hook,
+// no G.testOk ----------
+// pixel counts of several exact colours inside box [x0, y0, x1, y1] of a PNG (one page for all colours)
+async function colorCounts(browser, buf, box, hexes) {
+  const ap = await (await browser.newContext()).newPage();
+  const r = await ap.evaluate(async ([b, box, hexes]) => {
+    const im = new Image(); im.src = 'data:image/png;base64,' + b; await im.decode();
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data, rgb = hexes.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), n = hexes.map(() => 0);
+    for (let y = Math.max(0, box[1]); y < Math.min(c.height, box[3]); y++) for (let x = Math.max(0, box[0]); x < Math.min(c.width, box[2]); x++) {
+      const i = (y * c.width + x) * 4;
+      for (let k = 0; k < rgb.length; k++) if (d[i] === rgb[k][0] && d[i + 1] === rgb[k][1] && d[i + 2] === rgb[k][2]) n[k]++;
+    }
+    return n;
+  }, [buf.toString('base64'), box, hexes]);
+  await ap.context().close();
+  return r;
+}
+const raf3 = (pg) => pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+
+async function e4b3Checks(o) {
+  const { browser, page, check } = o;
+  // 10. M1: in chambers 1 and 2 the room banner shows, drawn where the hook says (gold top line, banner text pixels), and its rect
+  // overlaps no walkable tile, no door (exit tiles and the entry door on the left wall) and not Kaymuse's sprite at spawn; desktop
+  // 1248x624 and phone 844x390 (touch), where the band also sits inside the screen with text at least 12 CSS px tall
+  async function bannerRun(opts, tag) {
+    const pg = await page(opts);
+    await pg.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 10000 });
+    const UIc = await pg.evaluate(() => window.__game.core.cfg.UI), rows = [];
+    for (let k = 0; k < 2; k++) {
+      await pg.evaluate((k) => {
+        const c = window.__game.core;
+        window.__game.setTimeScale(0);
+        if (k === 0) { c.G.state = 'build'; c.startBuild(); c.lockBuild(); c.goNext('climb'); } else { c.G.ci = 0; c.goNext('next'); }
+      }, k);
+      await raf3(pg);
+      const r = await pg.evaluate(() => {
+        const g = window.__game, c = g.core, u = g.ui ? g.ui() : null;
+        if (!u || !u.banner || !u.you) return { hook: false };
+        const b = u.banner, T = c.cfg.TILE, OY = c.cfg.HUD, F = c.F, br = [b.x, b.y, b.w, b.h];
+        const over = (a, q) => a[0] < q[0] + q[2] && q[0] < a[0] + a[2] && a[1] < q[1] + q[3] && q[1] < a[1] + a[3];
+        const floor = [], doors = [];
+        for (let r = 0; r < c.cfg.ROWS; r++) for (let cc = 0; cc < c.cfg.COLS; cc++) {
+          const f = c.flagsAt(cc, r), rect = [cc * T, OY + r * T, T, T];
+          if (f & F.EXIT) { doors.push(rect, [0, OY + r * T, T, T]); continue; }
+          if (!(f & (F.WALL | F.SIDE)) && over(br, rect)) floor.push(cc + ',' + r);
+        }
+        return { hook: true, kind: c.room.kind, ci: c.G.ci, shown: b.shown, text: b.text, rect: br, you: u.you, floor: floor.length, doors: doors.length,
+          doorHit: doors.filter(d => over(br, d)).length, youHit: over(br, u.you), hud: b.y >= c.cfg.UI.HUD_H, err: g.getError() };
+      });
+      // s = CSS px per logical px; p = screenshot px per logical px (device scale); gold = the middle screenshot row of the top gold line
+      const bb = await pg.locator('canvas').boundingBox(), shot = await pg.locator('canvas').screenshot(), s = bb.width / 416, p = s * (opts.deviceScaleFactor || 1);
+      if (r.hook) {
+        const gy = Math.floor((r.rect[1] + 0.5) * p), wPx = Math.round(416 * p);
+        const px = await colorCounts(browser, shot, [0, gy, wPx, gy + 1], [UIc.HUD_GOLD]);
+        const tp = await colorCounts(browser, shot, [0, Math.round(r.rect[1] * p), wPx, Math.round((r.rect[1] + r.rect[3]) * p)], [UIc.TXT_TEST]);
+        r.gold = px[0]; r.textPx = tp[0]; r.goldNeed = Math.round(wPx * 0.9);
+        r.inScreen = bb.y + r.rect[1] * s >= 0 && bb.y + (r.rect[1] + r.rect[3]) * s <= (opts.viewport.height) && bb.x >= 0 && bb.x + bb.width <= opts.viewport.width + 1;
+        r.textCss = +(10 * s).toFixed(1);
+      }
+      rows.push(r);
+    }
+    await pg.context().close();
+    return rows.map(r => Object.assign({ tag }, r));
+  }
+  const all = (await bannerRun({ viewport: { width: 1248, height: 624 } }, 'desktop')).concat(await bannerRun({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, 'phone'));
+  const badB = all.filter(r => !r.hook || !r.shown || !r.text || r.floor !== 0 || r.doors < 2 || r.doorHit !== 0 || r.youHit || !r.hud || r.err || r.gold < r.goldNeed || !(r.textPx > 0) || !r.inScreen || r.textCss < 12);
+  check('E4b3 banner (M1): chambers 1 and 2, desktop and phone 844x390: banner shown on the top wall row (' + (all[0] && all[0].rect ? 'y ' + all[0].rect[1] + '..' + (all[0].rect[1] + all[0].rect[3] - 1) : 'no rect') + '), drawn there, over no walkable tile, no door and not Kaymuse at spawn; inside the phone screen, text >= 12 CSS px',
+    all.length === 4 && badB.length === 0, JSON.stringify(badB.length ? badB : all));
+
+  // 11. m1: with a red piece in the shown room, Test on Hero looks exactly like Lock & Arm off (stone face, idle rim, dim text) and a
+  // click on it shows msgFixRed and stays in build; with the piece fixed both are lit (canvas pixels at 3x)
+  const d = await page({ viewport: { width: 1248, height: 624 } });
+  await d.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 10000 });
+  const UIc = await d.evaluate(() => window.__game.core.cfg.UI);
+  const red = await d.evaluate(() => {
+    const c = window.__game.core, G = c.G, L = c.layouts[0];
+    G.state = 'build'; c.startBuild(); for (let i = 0; i < 6; i++) c.setShape(i, 0);
+    for (let r = 1; r < 11; r++) for (let cc = 3; cc < 23; cc++) {
+      if (L.np || c.placeAt(0, 'turret', cc, r) !== '') continue;
+      for (let k = 0; k < 4 && L.pieces[0].ok; k++) c.placeAt(0, 'turret', cc, r);
+      if (!L.pieces[0].ok) { G.uiVersion++; return { c: cc, r: r }; }
+      c.placeAt(0, 'erase', cc, r);
+    }
+    return null;
+  });
+  const look = async () => {
+    await raf3(d);
+    const u = await d.evaluate(() => ({ lock: window.__game.core.ui.lock, test: window.__game.core.ui.test, G: { lockOk: window.__game.core.G.lockOk, testOk: window.__game.core.G.testOk } }));
+    const shot = await d.locator('canvas').screenshot(), bx = (q) => [q.x * 3, q.y * 3, (q.x + q.w) * 3, (q.y + q.h) * 3];
+    const off = [UIc.STONE[1], UIc.IDLE_RIM[2], UIc.TXT_NUM];
+    const lk = await colorCounts(browser, shot, bx(u.lock), off.concat([UIc.LOCK_FACE[1], UIc.GOLD[2], UIc.TXT_LOCK]));
+    const ts = await colorCounts(browser, shot, bx(u.test), off.concat([UIc.TEST_FACE[1], UIc.GOLD[2], UIc.TXT_TEST]));
+    const lit = (n) => n[0] === 0 && n[2] === 0 && n[3] > 0 && n[4] > 0 && n[5] > 0, dim = (n) => n[0] > 0 && n[1] > 0 && n[2] > 0 && n[3] === 0 && n[4] === 0 && n[5] === 0;
+    return { G: u.G, lock: lk, test: ts, lockLit: lit(lk), testLit: lit(ts), lockDim: dim(lk), testDim: dim(ts), rect: u.test };
+  };
+  let a1 = null, a2 = null, clk = null;
+  if (red) {
+    a1 = await look();
+    const bb = await d.locator('canvas').boundingBox(), t = a1.rect;
+    await d.evaluate(() => { window.__game.core.G.buildMsg = ''; });
+    await d.mouse.click(bb.x + (t.x + t.w / 2) * 3, bb.y + (t.y + t.h / 2) * 3);
+    await raf3(d);
+    clk = await d.evaluate(() => ({ s: window.__game.core.G.state, msg: window.__game.core.G.buildMsg, err: window.__game.getError() }));
+    await d.evaluate((p) => { const c = window.__game.core, L = c.layouts[0]; for (let k = 0; k < 4 && !L.pieces[0].ok; k++) c.placeAt(0, 'turret', p.c, p.r); c.G.buildMsg = ''; c.G.uiVersion++; }, red);
+    a2 = await look();
+  }
+  const okT = !!a1 && !!a2 && a1.G.lockOk === false && a1.G.testOk === false && a1.lockDim && a1.testDim && clk.s === 'build' && clk.msg === 'msgFixRed' && !clk.err &&
+    a2.G.lockOk === true && a2.G.testOk === true && a2.lockLit && a2.testLit;
+  check('E4b3 Test on Hero (m1): red piece -> greyed exactly like Lock & Arm (stone face, idle rim, dim text) and a click shows msgFixRed; fixed -> both lit (' +
+    (a1 ? 'red ' + a1.G.lockOk + '/' + a1.G.testOk + ', click ' + (clk && clk.msg) + ', fixed ' + a2.G.lockOk + '/' + a2.G.testOk : 'no red turret') + ')',
+    okT, JSON.stringify({ red, a1, clk, a2 }));
+  await d.context().close();
 }
 
 // 7. heaviest scene with the UI on: run from browser.js on its timed throne page (draws and UI state), plus 3 s of touch controls,

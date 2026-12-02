@@ -502,6 +502,9 @@ const CONFIG = {
     STICK: [52, 158], KNOB_MAX: 22, SLASH_AT: [382, 176], DASH_AT: [332, 176], BTN_R: 22,
     // dash after-images (pixelfx-adapted, fx_atlas.png): spacing and life (pixelfx GHOST_LIFE), s
     GHOST_EVERY: 0.033, GHOST_LIFE: 0.16,
+    // E4b3 (panel 2026-12-02, M1): the room banner sits on the top wall row under the HUD (logical y 16..31: wall only, no floor,
+    // door or spawn under it; was an opaque band at y 88..114 over the spawn row); band y, band height, text cell top inside the band
+    BANNER_Y: 16, BANNER_H: 16, BANNER_TEXT_Y: -1,
     // E4b2 real pixelfx effects (fx_pixelfx.png, owner 2026-12-02 13:37 "run"): slash burst mirrored for these 8-dir facings
     // (dir8 order E, SE, S, SW, W, NW, N, NE: mirrored for W, NW, SW; the render faces right)
     PFX_MIRROR: [0, 0, 0, 1, 1, 1, 0, 0]
@@ -556,13 +559,17 @@ const TEXT = {
   hudCycle: 'C',
   hudBrutal: 'Brutal',
   msgArea: 'Keep the doorways clear.',
+  // E4b3 (panel 2026-12-02, M3): a tap on a wall tile gets its own line; msgArea is only for the doorway columns
+  msgWall: 'That\'s a wall. Even you can\'t build in stone.',
   msgOccupied: 'Something is already there.',
   msgPillars: 'No pillars left in this room.',
   msgFull: 'This room is full (4 pieces).',
   msgBudget: 'Over your cruelty budget.',
   msgBlocks: 'That would wall off the exit.',
   msgEmpty: 'Nothing to erase there.',
-  msgFixRed: 'Red pieces miss the path and every gate. Move or turn them.',
+  // E4b3 (panel 2026-12-02, M2): says how to turn a piece (a second tap with the same tool turns turrets, lasers and saws);
+  // the strip holds 2 lines of 154 px (fit check), so 'miss the path and every gate' became 'hit nothing'
+  msgFixRed: 'Red pieces hit nothing. Move them, or tap again to turn.',
   cruelty: 'Cruelty',
   slashDmg: 'Slash dmg',
   cycle: 'Cycle',
@@ -837,7 +844,7 @@ function createGame(cfg, text, seed) {
   const room = { tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0 };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
-    buildMsg: '', buildMsgT: 0, hc: -1, hr: -1, ghostOk: false, lockOk: true,
+    buildMsg: '', buildMsgT: 0, hc: -1, hr: -1, ghostOk: false, lockOk: true, testOk: true,
     choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0,
     hearts: cfg.HEARTS, bossDeaths: 0, climbTime: 0, banked: 0, lastScore: 0,
     cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0,
@@ -956,6 +963,8 @@ function createGame(cfg, text, seed) {
   function layoutOk(L) { if (!L.pathOk) return false; for (let i = 0; i < L.np; i++) if (!L.pieces[i].ok) return false; return true; }
   function allLayoutsOk() { for (let i = 0; i < G.nRooms; i++) if (!layoutOk(layouts[i])) return false; return true; }
   function buildable(L, c, r) { return inBuild(c, r) && !shapeMask[L.shape][r * COLS + c]; }
+  // E4b3: a wall tile of the build grid (outer wall or the room shape's walls); the other unbuildable tiles are the doorway columns
+  function wallAt(L, c, r) { return c <= 0 || r <= 0 || c >= COLS - 1 || r >= ROWS - 1 || shapeMask[L.shape][r * COLS + c] !== 0; }
   function fits(L, type, c, r) {
     const k = radius(type);
     for (let dr = -k; dr <= k; dr++) for (let dc = -k; dc <= k; dc++) if (!buildable(L, c + dc, r + dr) || occupiedBy(L, c + dc, r + dr) !== -1) return false;
@@ -982,6 +991,8 @@ function createGame(cfg, text, seed) {
     for (let i = 0; i < G.nRooms; i++) { const L = layouts[i]; for (let j = 0; j < L.np; j++) if (!L.pieces[j].hero) c += cfg.CRUELTY[L.pieces[j].type]; }
     G.cruelty = c;
     G.lockOk = allLayoutsOk();
+    // E4b3 (panel 2026-12-02, m1): Test on Hero is live exactly when its room (the one shown) has no red piece; greyed like Lock & Arm
+    G.testOk = layoutOk(layouts[G.buildRoom]);
   }
   function placeAt(ri, tool, c, r) {
     const L = layouts[ri];
@@ -990,7 +1001,7 @@ function createGame(cfg, text, seed) {
       if (o >= 0) removePiece(L, o); else if (o === -2) removePillar(L, c, r); else return 'msgEmpty';
       evalLayout(L); recalcCruelty(); return '';
     }
-    if (!buildable(L, c, r)) return 'msgArea';
+    if (!buildable(L, c, r)) return wallAt(L, c, r) ? 'msgWall' : 'msgArea';
     const o = occupiedBy(L, c, r);
     if (o >= 0 && DIRECTED[tool] && L.pieces[o].type === tool) { L.pieces[o].dir = (L.pieces[o].dir + 1) % 4; evalLayout(L); recalcCruelty(); return ''; }
     if (tool === 'pillar') {
@@ -1066,7 +1077,7 @@ function createGame(cfg, text, seed) {
   function inRect(b, x, y) { return x >= b.x && y >= b.y && x < b.x + b.w && y < b.y + b.h; }
   function buildMsg(key) { G.buildMsg = key; G.buildMsgT = cfg.BUILD_MSG_TIME; G.uiVersion++; }
   function buildTap(x, y) {
-    for (let i = 0; i < G.nRooms; i++) if (inRect(ui.tabs[i], x, y)) { G.buildRoom = i; G.uiVersion++; return; }
+    for (let i = 0; i < G.nRooms; i++) if (inRect(ui.tabs[i], x, y)) { G.buildRoom = i; G.testOk = layoutOk(layouts[i]); G.uiVersion++; return; }
     for (let i = 0; i < 3; i++) if (inRect(ui.cats[i], x, y)) { G.cat = i; G.tool = i * 4; G.uiVersion++; return; }
     for (let i = 0; i < 6; i++) if (inRect(ui.tools[i], x, y)) { G.tool = i < 4 ? G.cat * 4 + i : 8 + i; G.uiVersion++; return; }
     if (inRect(ui.lock, x, y)) { lockBuild(); return; }
@@ -1129,8 +1140,9 @@ function createGame(cfg, text, seed) {
     // plot (owner 2026-12-02 03:33): from cycle 2 "it happened again"; after Red the multiverse rangers come
     const lines = [G.cycle > 1 ? text.betrayalAgain : text.betrayal1, text.betrayal2, text.betrayal3, cfg.FEATURES.imps ? text.impReveal : ''];
     if (cfg.FEATURES.rangers) {
-      lines.unshift(multiverse() ? text.rollCallMulti[ranger.i] : text.rollCall[ranger.i]);
-      if (G.cycle > 5) lines.splice(1, 0, text.rollAgain);
+      // E4b3 (panel 2026-12-02, m5): the story line sets the scene first, then the roll call (and "kept notes" after the loop)
+      lines.splice(1, 0, multiverse() ? text.rollCallMulti[ranger.i] : text.rollCall[ranger.i]);
+      if (G.cycle > 5) lines.splice(2, 0, text.rollAgain);
       const ll = cfg.FEATURES.learning ? learnedLine() : '';
       if (ll) lines.splice(lines.length - 1, 0, text.learnLead, ll);
     }
@@ -2493,6 +2505,7 @@ function createGame(cfg, text, seed) {
   // preview: the tiles the piece under the ghost can hurt (port of core markThreat), its facing, the ghost tile
   const uiThreat = new Uint8Array(cfg.COLS * cfg.ROWS);
   const uiPv = { type: '', c: -1, r: -1, dir: 0, ok: false };
+  let uiWrapW = 0;
   let fontTint = null, fontTx = null, uiB = null, uiBx = null, uiH = null, uiHx = null, uiBan = null, uiPau = null;
   const uiP = [null, null], uiPx = [null, null], uiBtn = [null, null];
 
@@ -2579,7 +2592,7 @@ function createGame(cfg, text, seed) {
     uiB = uiCanvas(W, H); uiBx = uiB.getContext('2d');
     for (let i = 0; i < 2; i++) { uiP[i] = uiCanvas(W, H); uiPx[i] = uiP[i].getContext('2d'); }
     uiH = uiCanvas(W, UI.HUD_H + 2); uiHx = uiH.getContext('2d');
-    uiBan = uiCanvas(W, 26); uiPau = uiCanvas(W, 30);
+    uiBan = uiCanvas(W, UI.BANNER_H); uiPau = uiCanvas(W, 30);
     uiBand(uiPau.getContext('2d'), TEXT.paused, 30);
     const at = [UI.SLASH_AT, UI.DASH_AT], keys = ['disc_slash', 'disc_dash'], labs = [TEXT.slash, TEXT.dash];
     for (let i = 0; i < 2; i++) {
@@ -2648,11 +2661,11 @@ function createGame(cfg, text, seed) {
       }
     }
   }
-  // a dark band with gold lines and one centred line of text (paused, remix banner)
-  function uiBand(g, s, h) {
+  // a dark band with gold lines and one centred line of text (paused, room banner); ty = text cell top (default: centred cell)
+  function uiBand(g, s, h, ty) {
     g.clearRect(0, 0, W, h);
     uiR(g, 0, 0, W, h, UI.BG); uiR(g, 0, 0, W, 1, UI.HUD_GOLD); uiR(g, 0, h - 1, W, 1, UI.HUD_GOLD);
-    uiTextMid(g, s, W / 2, Math.floor(h / 2), UI.TXT_TEST);
+    uiText(g, s, W / 2, ty === undefined ? Math.floor(h / 2) - 8 : ty, UI.TXT_TEST, 'center');
   }
   // ---- build screen: walls, floor and pieces of the selected room (port of build_ui.draw_grid on the game's own layout) ----
   function uiSolid(L, c, r) {
@@ -2780,27 +2793,32 @@ function createGame(cfg, text, seed) {
     uiSlab(g, l.x, l.y, l.w, l.h, G.lockOk ? UI.GOLD : UI.IDLE_RIM, G.lockOk ? UI.LOCK_FACE : UI.STONE);
     uiTextMid(g, TEXT.lock, l.x + 49, l.y + 13, G.lockOk ? UI.TXT_LOCK : UI.TXT_NUM);
     const tb = ui.test;
-    uiSlab(g, tb.x, tb.y, tb.w, tb.h, UI.GOLD, UI.TEST_FACE);
-    uiTextMid(g, TEXT.testBtn, tb.x + 50, tb.y + 15, UI.TXT_TEST);
+    uiSlab(g, tb.x, tb.y, tb.w, tb.h, G.testOk ? UI.GOLD : UI.IDLE_RIM, G.testOk ? UI.TEST_FACE : UI.STONE);
+    uiTextMid(g, TEXT.testBtn, tb.x + 50, tb.y + 15, G.testOk ? UI.TXT_TEST : UI.TXT_NUM);
     uiStripText(g);
   }
   // pattern strip: slab, the tool's name and its pattern line; a build message replaces both lines (wrapped, red) while it shows
   function uiStripText(g) {
     const S = UI.STRIP, t = core.TOOLS[G.tool], cat = uiCatOf(t), x = S[0] + UI.STRIP_TEXT_X, wmax = S[0] + S[2] - 4 - x;
     uiSlab(g, S[0], S[1], S[2], S[3], UI.IDLE_RIM, UI.STONE);
-    if (G.buildMsg) {
-      const words = TEXT[G.buildMsg].split(' ');
-      let line = '', y = S[1] + 2;
-      for (let i = 0; i < words.length; i++) {
-        const tryL = line ? line + ' ' + words[i] : words[i];
-        if (line && uiTw(tryL) > wmax) { uiText(g, line, x, y, UI.BAD, 'left'); y += 14; line = words[i]; } else line = tryL;
-      }
-      uiText(g, line, x, y, UI.BAD, 'left');
-      return;
-    }
+    if (G.buildMsg) { uiWrap(g, TEXT[G.buildMsg], x, S[1] + 2, wmax); return; }
     const s = TEXT.tools[t], sp = s.lastIndexOf(' ');
     uiText(g, cat >= 0 ? s.slice(0, sp) : s, x, S[1] + 2, cat >= 0 ? UI.CAT_NAME[cat] : UI.TXT_IDLE, 'left');
     uiText(g, TEXT.patterns[t], x, S[1] + 16, UI.TXT_BODY, 'left');
+  }
+  // word wrap of a strip build message in red, 14 px lines (E4b3: shared with the fit check, which passes g = null to count only);
+  // returns the number of lines, the widest line's width goes to uiWrapW
+  function uiWrap(g, s, x, y, wmax) {
+    const words = s.split(' ');
+    let line = '', n = 0;
+    uiWrapW = 0;
+    for (let i = 0; i < words.length; i++) {
+      const tryL = line ? line + ' ' + words[i] : words[i];
+      if (line && uiTw(tryL) > wmax) { if (g) uiText(g, line, x, y + n * 14, UI.BAD, 'left'); uiWrapW = Math.max(uiWrapW, uiTw(line)); n++; line = words[i]; } else line = tryL;
+    }
+    if (g) uiText(g, line, x, y + n * 14, UI.BAD, 'left');
+    uiWrapW = Math.max(uiWrapW, uiTw(line));
+    return n + 1;
   }
   // the facing the piece under the ghost would get: the next facing on its own directed piece (a tap turns it), else the one
   // core placeAt picks (aimTurret), read by placing it and erasing it again (both through core; the layout is left as it was)
@@ -2869,7 +2887,7 @@ function createGame(cfg, text, seed) {
     if (uiS.bar) { uiR(g, UI.BAR_X, 5, UI.BAR_W + 2, 7, UI.OUTLINE); uiR(g, UI.BAR_X + 1, 6, UI.BAR_W, 5, UI.BAR_TRACK); }
     uiText(g, uiS.mid, UI.CHAMBER_R, 2, UI.TXT_BODY, 'right');
     g.drawImage(uiImg[UI_ATLAS], uX[U_PAUSE], uY[U_PAUSE], uW[U_PAUSE], uH[U_PAUSE], W - 20, 1, uW[U_PAUSE], uH[U_PAUSE]);
-    if (hud.banner) uiBand(uiBan.getContext('2d'), hud.banner, 26);
+    if (hud.banner) uiBand(uiBan.getContext('2d'), hud.banner, UI.BANNER_H, UI.BANNER_TEXT_Y);
   }
   function uiRoomLabel(kind, cycle, n, of) {
     const name = kind === 'boss1' ? TEXT.hudMidBoss : (kind === 'boss2' ? TEXT.hudThrone : TEXT.chamber + ' ' + n + '/' + of);
@@ -2892,6 +2910,17 @@ function createGame(cfg, text, seed) {
     for (let i = 0; i < labels.length; i++) fit(labels[i][0], UI.CHAMBER_R - uiTw(labels[i][0]), labels[i][1], W - 20);
     const S = UI.STRIP, sx = S[0] + UI.STRIP_TEXT_X, keys = Object.keys(TEXT.patterns);
     for (let i = 0; i < keys.length; i++) fit(TEXT.patterns[keys[i]], sx, sx, S[0] + S[2] - 4);
+    // E4b3: every build message (TEXT msg*) wraps into the strip's 2 lines; every room banner line fits the band
+    const wmax = S[0] + S[2] - 4 - sx, maxL = Math.floor((S[3] - 18) / 14) + 1, tk = Object.keys(TEXT);
+    for (let i = 0; i < tk.length; i++) {
+      if (tk[i].indexOf('msg') !== 0) continue;
+      out.n++;
+      const nl = uiWrap(null, TEXT[tk[i]], sx, 0, wmax);
+      if (nl > maxL || uiWrapW > wmax) out.bad.push(tk[i] + ' ' + nl + ' lines, widest ' + uiWrapW + ' slot ' + maxL + ' x ' + wmax);
+    }
+    const nk = Object.keys(TEXT.names), half = (str) => Math.floor(uiTw(str) / 2);
+    fit(TEXT.moved, W / 2 - half(TEXT.moved), 2, W - 2);
+    for (let i = 0; i < nk.length; i++) { const b = TEXT.remix + ': ' + TEXT.names[nk[i]]; fit(b, W / 2 - half(b), 2, W - 2); }
     return out;
   }
   // E4b read-only hook: UI state, the last preview (type, tile, facing, threat tiles), the touch targets in logical px;
@@ -2901,7 +2930,10 @@ function createGame(cfg, text, seed) {
     for (let k = 0; k < uiThreat.length; k++) if (uiThreat[k]) tiles.push(k);
     const u = core.ui;
     const pfx = { state: pfxS.state, failed: pfxS.failed, drawn: [pfxDrawn[0], pfxDrawn[1], pfxDrawn[2]] };
-    return { pfx: pfx, hud: { bar: uiS.bar, mid: uiS.mid, brutal: G.brutal }, fit: uiS.on ? uiFit() : null,
+    // E4b3: room banner rect (logical px) and whether it shows; Kaymuse's 32 px sprite rect now (feet pivot, as artPlayer draws it)
+    const banner = { x: 0, y: UI.BANNER_Y, w: W, h: UI.BANNER_H, shown: G.bannerT > 0 && !!G.banner, text: hud.banner };
+    const you = [Math.round(player.x) - 16, Math.round(OY + player.y + cfg.ART.FEET_YOU) - groundK, 32, 32];
+    return { pfx: pfx, hud: { bar: uiS.bar, mid: uiS.mid, brutal: G.brutal }, fit: uiS.on ? uiFit() : null, banner: banner, you: you,
       state: uiS.state, on: uiS.on, failed: uiS.failed, files: UIX.files.length, preview: { type: uiPv.type, c: uiPv.c, r: uiPv.r, dir: uiPv.dir, ok: uiPv.ok, tiles: tiles },
       targets: { slash: [(btnSlash.r + 6) * 2, (btnSlash.r + 6) * 2], dash: [(btnDash.r + 6) * 2, (btnDash.r + 6) * 2], pause: [btnPause.w, btnPause.h], lock: [u.lock.w, u.lock.h], test: [u.test.w, u.test.h],
         tools: [u.tools[0].w, u.tools[0].h], pillarErase: [u.tools[4].w, u.tools[4].h], roomTabs: [u.tabs[0].w, u.tabs[0].h],
@@ -3740,7 +3772,7 @@ function createGame(cfg, text, seed) {
     const cd = player.dashCd > 0 ? player.dashCd / cfg.DASH_COOLDOWN : 0, dw = Math.round(UI.DASH_W * (1 - cd));
     R(UI.DASH_X + 1, 7, dw, 3, UI.DASH_FILL); R(UI.DASH_X + 1, 7, dw, 1, UI.DASH_HI);
     if (uiS.bar) drawHeroBarUi();
-    if (G.bannerT > 0 && G.banner) { ctx.drawImage(uiBan, 0, OY + 72); drawCount++; }
+    if (G.bannerT > 0 && G.banner) { ctx.drawImage(uiBan, 0, UI.BANNER_Y); drawCount++; }
     if (touchUsed) drawTouchUi();
     if (G.paused) { ctx.drawImage(uiPau, 0, OY + 80); drawCount++; }
   }

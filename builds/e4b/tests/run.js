@@ -260,7 +260,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const fails = [];
   { const live = BASE.createGame(freshCfg(), BASE.TEXT, 9); live.startBuild(); if (live.G.nRooms !== 4 || live.G.budget !== 60) fails.push('owner budget 60 for the first dungeon, got ' + live.G.budget); }
   if (core.placeAt(0, 'tar', 2, 5) !== 'msgArea') fails.push('doorway not refused');
-  if (core.placeAt(0, 'tar', 8, 3) !== 'msgArea') fails.push('room-shape wall not refused');
+  // E4b3 (panel 2026-12-02, M3): a wall tap gets its own message (was msgArea)
+  if (core.placeAt(0, 'tar', 8, 3) !== 'msgWall') fails.push('room-shape wall not refused with msgWall');
   const tp = near(core, 0, 'turret', 10, 2);
   if (!tp) fails.push('turret refused everywhere');
   const L = core.layouts[0], t = L.pieces[0];
@@ -715,12 +716,14 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (i === 1) continue;
     const ri = (cyc - 1) % 5, lines = r.cards[i];
     // plot (owner 2026-12-02 03:33): multiverse rangers after the first loop
-    if (lines[0] !== (cyc > 5 ? T.rollCallMulti : T.rollCall)[ri]) fails.push('cycle ' + cyc + ' card starts ' + lines[0]);
-    if (lines.indexOf(cyc > 1 ? T.betrayalAgain : T.betrayal1) < 0) fails.push('cycle ' + cyc + ' story line missing');
+    // E4b3 (panel 2026-12-02, m5): story line first, then the roll call, then "kept notes" (after the loop), then the Hero's line
+    if (lines[0] !== (cyc > 1 ? T.betrayalAgain : T.betrayal1)) fails.push('cycle ' + cyc + ' card starts ' + lines[0]);
+    if (lines[1] !== (cyc > 5 ? T.rollCallMulti : T.rollCall)[ri]) fails.push('cycle ' + cyc + ' roll call is not line 2: ' + lines[1]);
+    if (lines[cyc > 5 ? 3 : 2] !== T.betrayal2) fails.push('cycle ' + cyc + ' Hero line not after the roll call: ' + lines.slice(0, 4).join(' | '));
     if ((cyc > 5) !== lines.includes(T.rollAgain)) fails.push('cycle ' + cyc + ' rollAgain ' + lines.includes(T.rollAgain));
     if ((cyc > 1) !== lines.includes(T.learnLead)) fails.push('cycle ' + cyc + ' learned line ' + lines.includes(T.learnLead));
   }
-  check('rangers: Red, Blue, Yellow, Green, Pink by cycle, then Red again; boss colour, roll-call line on every betrayal card, "kept notes" line after the loop (' + r.order.join('') + ')', fails.length === 0, fails.join('; '));
+  check('rangers: Red, Blue, Yellow, Green, Pink by cycle, then Red again; boss colour, story line then roll-call line on every betrayal card, "kept notes" line after the loop (' + r.order.join('') + ')', fails.length === 0, fails.join('; '));
   const lf = [];
   if (r.names !== 'spike,spike,ispike') lf.push('scripted hits were ' + r.names);
   if (r.hits !== J({ ispike: 1, gust: 1 })) lf.push('credited ' + r.hits);
@@ -1601,6 +1604,43 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 })();
 
 // ---------- 12. owner's balance targets (2026-12-01 22:50; 216 seeds, exact, owner 2026-12-02 03:03) ----------
+// E4b3 (panel 2026-12-02): M3 wall taps vs doorway taps on every shape; m1 Test on Hero state follows its room's red pieces like Lock & Arm
+(function e4b3Build() {
+  const T = BASE.TEXT, fails = [];
+  const core = BASE.createGame(freshCfg(), BASE.TEXT, 41), G = core.G;
+  core.startBuild();
+  let walls = 0, doors = 0;
+  for (let sh = 0; sh < core.SHAPES.length; sh++) {
+    pin(core, sh);
+    const mask = core.shapeMask[core.layouts[0].shape];
+    for (let r = 1; r < 11; r++) for (let c = 2; c < 24; c++) {
+      const wall = mask[r * 26 + c] !== 0, door = !wall && (c < 3 || c > 22), m = core.placeAt(0, 'spike', c, r);
+      if (m === '') core.placeAt(0, 'erase', c, r);
+      if (wall) { walls++; if (m !== 'msgWall') fails.push('shape ' + sh + ' wall ' + c + ',' + r + ' gave ' + m); }
+      else if (door) { doors++; if (m !== 'msgArea') fails.push('shape ' + sh + ' doorway ' + c + ',' + r + ' gave ' + m); }
+      else if (m === 'msgArea' || m === 'msgWall') fails.push('shape ' + sh + ' floor ' + c + ',' + r + ' gave ' + m);
+    }
+  }
+  if (typeof T.msgWall !== 'string' || !T.msgWall || T.msgWall === T.msgArea) fails.push('TEXT.msgWall missing');
+  if (!/turn/.test(T.msgFixRed)) fails.push('msgFixRed does not say how to turn: ' + T.msgFixRed);
+  // m1: a red turret in the shown room -> Lock & Arm and Test on Hero both off; a tap on Test shows msgFixRed and stays in build
+  const t2 = BASE.createGame(freshCfg(), BASE.TEXT, 9), G2 = t2.G;
+  t2.startBuild(); pin(t2);
+  const tp = near(t2, 0, 'turret', 10, 2), tu = t2.layouts[0].pieces[0], seen = [];
+  if (!tp) fails.push('turret refused everywhere');
+  for (let i = 0; tp && i < 4 && tu.ok; i++) t2.placeAt(0, 'turret', tp[0], tp[1]);
+  if (tp && !tu.ok) {
+    seen.push('red ' + G2.lockOk + '/' + G2.testOk);
+    if (G2.lockOk || G2.testOk) fails.push('red turret in the shown room: lock ' + G2.lockOk + ' test ' + G2.testOk);
+    G2.buildMsg = ''; t2.startTest();
+    if (G2.state !== 'build' || G2.buildMsg !== 'msgFixRed') fails.push('Test with a red piece: state ' + G2.state + ' msg ' + G2.buildMsg);
+    for (let i = 0; i < 4 && !tu.ok; i++) t2.placeAt(0, 'turret', tp[0], tp[1]);
+    seen.push('fixed ' + G2.lockOk + '/' + G2.testOk);
+    if (!tu.ok || !G2.lockOk || !G2.testOk) fails.push('turret fixed: ok ' + tu.ok + ' lock ' + G2.lockOk + ' test ' + G2.testOk);
+  } else fails.push('no red turret facing found');
+  check('E4b3 build messages and Test state: wall tap = msgWall, doorway tap = msgArea on all ' + core.SHAPES.length + ' shapes (' + walls + ' wall / ' + doors + ' doorway taps); msgFixRed says how to turn; red piece -> Lock & Arm and Test on Hero off, Test tap refused with msgFixRed (' + seen.join(', ') + ')',
+    fails.length === 0 && walls > 0 && doors > 0, fails.slice(0, 6).join('; '));
+})();
 (function targets() {
   const name = "balance targets (cycle 1, full build, 216 seeds): clears per 12 good 4-8, mid 2-6, weak 0-2; boss restarts per run mid and weak >= 1, good > 0; your pieces > 50% of chamber hits; Test on Hero full build >= 4";
   if (process.env.NOBAL) { check(name + ' — NOT RUN (NOBAL set), not a pass', false, 'skipped'); return; }

@@ -138,11 +138,11 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
     let widest = 0, line = '';
     for (const s of G.cardLines) { const w = cx.measureText(s).width; if (w > widest) { widest = w; line = s; } }
     const nl = G.cardLines.length, sp = nl > 13 ? Math.floor(190 / nl) : 14;
-    const out = { n: nl, sp, greed: G.greedN, widest: Math.round(widest), line, top: 208 / 2 - (nl - 1) * sp / 2, bottom: 208 / 2 + (nl - 1) * sp / 2, first: G.cardLines[0], col: core.ranger.col };
+    const out = { n: nl, sp, greed: G.greedN, widest: Math.round(widest), line, top: 208 / 2 - (nl - 1) * sp / 2, bottom: 208 / 2 + (nl - 1) * sp / 2, first: G.cardLines[0], second: G.cardLines[1], story: core.text.betrayalAgain, col: core.ranger.col };
     for (const k of core.LEARN_KEYS) core.learnBag[k] = 0;
     return out;
   });
-  check('betrayal card (cycle 6, learned bag, greed line, Hero fill for 5 rooms): every line under 410 px wide and inside the screen, Blue roll call first (Brutal loop 2)', card.widest < 410 && card.top >= 8 && card.bottom <= 200 && card.greed > 0 && card.n >= 14 && /BLUE RANGER/.test(card.first), JSON.stringify(card));
+  check('betrayal card (cycle 6, learned bag, greed line, Hero fill for 5 rooms): every line under 410 px wide and inside the screen, story line first and the Blue roll call second (E4b3 panel 2026-12-02 m5; Brutal loop 2)', card.widest < 410 && card.top >= 8 && card.bottom <= 200 && card.greed > 0 && card.n >= 14 && card.first === card.story && /BLUE RANGER/.test(card.second), JSON.stringify(card));
 
   // ---- phone landscape 844x390, touch ----
   const m = await page({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
