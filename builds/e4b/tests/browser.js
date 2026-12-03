@@ -62,6 +62,13 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   check('desktop: mouse places pieces and a pillar on the room grids (tabs, tools, tiles)', placed === 'spike@6,5 turret@14,2 pillars 0 | skeleton@10,6 tar@14,5 pillars 1', placed);
   const lk = await toCss(d, ui.lock.x + 20, ui.lock.y + 10); await d.mouse.click(lk.x, lk.y);
   await d.waitForFunction(() => window.__game.core.G.state === 'card');
+  // ask1 (owner 2026-12-03 14:28): the click opens the confirm window on KEEP BUILDING; Enter there goes back, then 1 + Enter locks
+  const ask = await d.evaluate(() => { const G = window.__game.core.G; return G.cardNext + ' ' + G.choiceKind + ' ' + G.choice + ' ' + G.cardLines[0]; });
+  await d.waitForTimeout(500); await d.keyboard.press('Enter'); await d.waitForTimeout(100);
+  const back = await d.evaluate(() => window.__game.core.G.state + ' ' + window.__game.core.layouts[1].np);
+  await d.mouse.click(lk.x, lk.y); await d.waitForTimeout(500); await d.keyboard.press('Digit1'); await d.keyboard.press('Enter');
+  await d.waitForFunction(() => window.__game.core.G.state !== 'build' && window.__game.core.G.choiceKind === '');
+  check('desktop: LOCK & ARM opens a confirm window on KEEP BUILDING (Enter goes back, nothing lost); 1 + Enter locks', ask === 'choice lock 1 LOCK & ARM? After this you cannot build.' && back === 'build 2', ask + ' / ' + back);
   await d.waitForTimeout(500);
   await d.keyboard.press('Enter');
   await d.waitForFunction(() => window.__game.core.G.state === 'room');
@@ -166,6 +173,9 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   const tars = await m.evaluate(() => window.__game.core.layouts.slice(0, 4).map(L => L.np).join(','));
   check('phone: touch builds 2 tar pits in each of 4 rooms', tars === '2,2,2,2', tars);
   c = await toCss(m, mui.lock.x + 20, mui.lock.y + 10); await m.touchscreen.tap(c.x, c.y);
+  // ask1: the confirm window; tap SEND HIM IN
+  await m.waitForTimeout(600);
+  c = await toCss(m, mui.choice[0].x + 60, mui.choice[0].y + 15); await m.touchscreen.tap(c.x, c.y);
   await m.waitForTimeout(600);
   c = await toCss(m, 208, 100); await m.touchscreen.tap(c.x, c.y);
   await m.waitForFunction(() => window.__game.core.G.state === 'room');
@@ -236,6 +246,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./cont_checks.js')({ errors, check, GAME });
   // keys1 (tester 2026-12-03, keys dead on laptop): the game inside an itch-style cross-origin iframe (tests/iframe_checks.js)
   await require('./iframe_checks.js')({ errors, check, GAME });
+  // ask1 (owner video 2026-12-03 14:31): phone taps turn / erase the piece under the finger (tests/touch_checks.js)
+  await require('./touch_checks.js')({ errors, check, GAME });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));

@@ -1966,6 +1966,45 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
 
+// ask1 (owner 2026-12-03 14:28: testers pressed the flashing LOCK & ARM at once and climbed with 1 turret): LOCK & ARM (tap or Enter) and
+// TEST ON HERO open a confirm window first. Lock starts on KEEP BUILDING and names unspent cruelty and the rooms the Hero fills; Enter there goes
+// back with nothing lost, Esc too; 1 + Enter locks; TEST asks, START TEST runs it; with FEATURES.ask off a tap locks at once. Fails on game_before_ask1.html
+(function askWindows() {
+  const NAME = 'ask1: LOCK & ARM and TEST ON HERO ask first (lock on KEEP BUILDING with unspent cruelty and Hero-filled rooms; Enter / Esc back, nothing lost; 1 + Enter locks; START TEST tests; switch off locks at once)';
+  try {
+    const errs = [];
+    const mk = (mut) => { const c = BASE.createGame(freshCfg(mut), BASE.TEXT, 21); c.G.tutOn = false; c.startBuild(); pin(c, 0); return c; };
+    const step = (c, n) => { for (let i = 0; i < n; i++) c.update(1 / 60); };
+    const tapRect = (c, b) => { c.queueTap(b.x + b.w / 2, b.y + b.h / 2); step(c, 1); };
+    const c = mk(), G = c.G;
+    near(c, 0, 'turret', 7, 5);
+    const spent = G.cruelty, np0 = c.layouts[0].np;
+    tapRect(c, c.ui.lock);
+    const lines = (G.cardLines || []).join(' | ');
+    if (!(G.state === 'card' && G.cardNext === 'choice' && G.choiceKind === 'lock' && G.choice === 1)) errs.push('lock tap: ' + G.state + ' ' + G.cardNext + ' ' + G.choiceKind + ' ' + G.choice);
+    if (lines.indexOf('Unspent: ' + (G.budget - spent)) < 0 || lines.indexOf('Room 2, 3, 4') < 0) errs.push('lock lines: ' + lines);
+    step(c, 30); c.input.confirm = true; step(c, 1);
+    if (G.state !== 'build' || c.layouts[0].np !== np0 || G.chamberCount && G.cardNext === 'climb') errs.push('Enter on KEEP BUILDING: ' + G.state + ' np ' + c.layouts[0].np);
+    tapRect(c, c.ui.lock); step(c, 30); c.input.pause = true; step(c, 1);
+    if (G.state !== 'build' || c.input.pause) errs.push('Esc on the window: ' + G.state + ' pause left ' + c.input.pause);
+    c.input.confirm = true; step(c, 1);
+    if (G.state !== 'card' || G.choiceKind !== 'lock') errs.push('Enter on the build screen: ' + G.state + ' ' + G.choiceKind);
+    step(c, 30); c.input.sel = 0; c.input.confirm = true; step(c, 1);
+    if (G.state === 'build' || G.choiceKind !== '') errs.push('1 + Enter did not lock: ' + G.state + ' ' + G.choiceKind);
+    const t = mk(), T = t.G;
+    near(t, 0, 'spike', 7, 5);
+    tapRect(t, t.ui.test);
+    if (!(T.state === 'card' && T.choiceKind === 'test' && T.choice === 0)) errs.push('test tap: ' + T.state + ' ' + T.choiceKind + ' ' + T.choice);
+    step(t, 30); t.input.confirm = true; step(t, 1);
+    if (T.state !== 'test') errs.push('START TEST: ' + T.state);
+    const off = mk((cf) => { cf.FEATURES.ask = false; });
+    near(off, 0, 'turret', 7, 5);
+    tapRect(off, off.ui.lock);
+    if (off.G.choiceKind === 'lock' || off.G.state === 'build') errs.push('switch off still asks: ' + off.G.state + ' ' + off.G.choiceKind);
+    check(NAME, errs.length === 0, errs.join('\n'));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
+
 // ---------- report ----------
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }

@@ -248,12 +248,16 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
     await tap(ui.grid.x + 8 * BT + 7, ui.grid.y + 4 * BT + 25);
     await pg.evaluate(() => { const c = window.__game.core, G = c.G; for (let r = 0; r < G.nRooms; r++) { const L = c.layouts[r]; for (let i = L.np - 1; i >= 0; i--) if (!L.pieces[i].ok) c.placeAt(r, 'erase', L.pieces[i].c, L.pieces[i].r); } c.G.testOk = true; c.G.uiVersion++; });
     await tap(ui.test.x + ui.test.w / 2, ui.test.y + ui.test.h / 2);
+    // ask1: START TEST on the confirm window
+    await pg.waitForTimeout(500); await tap(ui.choice[0].x + 60, ui.choice[0].y + 15);
     await pg.evaluate(() => window.__game.setTimeScale(8));
     await pg.waitForFunction(() => window.__game.core.G.state !== 'test', null, { timeout: 8000 }).catch(() => {});
     await pg.evaluate(() => window.__game.setTimeScale(1));
     if (await pg.evaluate(() => window.__game.core.G.state === 'card')) { await pg.waitForTimeout(500); await tap(208, 104); }
     await pg.waitForFunction(() => window.__game.core.G.state === 'build', null, { timeout: 4000 }).catch(() => {});
     await tap(ui.lock.x + ui.lock.w / 2, ui.lock.y + ui.lock.h / 2);
+    // ask1: SEND HIM IN on the confirm window
+    await pg.waitForTimeout(500); await tap(ui.choice[0].x + 60, ui.choice[0].y + 15);
     await pg.waitForTimeout(600); await tap(208, 104);
     await pg.waitForFunction(() => window.__game.core.G.state === 'room', null, { timeout: 4000 }).catch(() => {});
     await pg.evaluate(() => { window.__game.core.player.inv = 99; });

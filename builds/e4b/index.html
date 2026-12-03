@@ -621,7 +621,8 @@ const CONFIG = {
   // scenes: E4d ambush scene after Lock & Arm and the ending monologue (E2 approved 2026-12-02 10:35-10:51), tutorial: E4d (owner 11:27),
   // both need the front end (menu) on; off = the old betrayal and end cards line for line, no tutorial
   // cont: E4f continue (owner 2026-12-03 12:21): after a retaken throne a death offers CONTINUE from that cycle's build or NEW RUN; saved on the device
-  FEATURES: { skelThrow: true, cont: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // ask (owner 2026-12-03 14:28, tester flow): LOCK & ARM (button or Enter) and TEST ON HERO open a confirm window first; lock starts on KEEP BUILDING
+  FEATURES: { skelThrow: true, cont: true, ask: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -845,6 +846,18 @@ const TEXT = {
   // owner 2026-12-03 00:50 (E4e1 fix 2): the banner of a chamber whose exit waits for the guards
   guardBanner: 'Guards first. Then the door.',
   testBtn: 'TEST ON HERO',
+  // ask1 (owner 2026-12-03 14:28): the confirm windows on LOCK & ARM and TEST ON HERO; {u} {b} {r} {list} {n} {s} are filled in when one opens
+  lockAsk: 'LOCK & ARM? After this you cannot build.',
+  lockSpent: 'Cruelty spent: {u} of {b}.',
+  lockLeft: 'Unspent: {r}. More cruelty = harder slash, bigger score.',
+  lockAll: 'Every point spent. Delightfully petty.',
+  lockFill: 'Under 2 pieces: Room {list}. The Hero fills those his way.',
+  lockGo: 'SEND HIM IN',
+  lockBack: 'KEEP BUILDING',
+  testAsk: 'TEST ON HERO? A dummy walks Room {n} for {s} s.',
+  testSafe: 'Nothing gets locked. You come back here after.',
+  testGo: 'START TEST',
+  testBack: 'BACK',
   testHud: 'Hero hits',
   testTook: 'The Hero took',
   testHits: 'hits in your room.',
@@ -1487,8 +1500,8 @@ function createGame(cfg, text, seed) {
     for (let i = 0; i < G.nRooms; i++) if (inRect(ui.tabs[i], x, y)) { G.buildRoom = i; G.testOk = layoutOk(layouts[i]); G.uiVersion++; return; }
     for (let i = 0; i < 3; i++) if (inRect(ui.cats[i], x, y)) { G.cat = i; G.tool = i * 4; G.uiVersion++; return; }
     for (let i = 0; i < 6; i++) if (inRect(ui.tools[i], x, y)) { G.tool = i < 4 ? G.cat * 4 + i : 8 + i; G.uiVersion++; return; }
-    if (inRect(ui.lock, x, y)) { lockBuild(); return; }
-    if (inRect(ui.test, x, y)) { startTest(); return; }
+    if (inRect(ui.lock, x, y)) { askLock(); return; }
+    if (inRect(ui.test, x, y)) { askTest(); return; }
     if (inRect(ui.grid, x, y)) {
       const c = Math.floor((x - ui.grid.ox) / cfg.BUILD_TILE), r = Math.floor((y - ui.grid.oy) / cfg.BUILD_TILE);
       const L = layouts[G.buildRoom], np0 = L.np, npl0 = L.npl, tool = TOOLS[G.tool], m = placeAt(G.buildRoom, tool, c, r);
@@ -1516,6 +1529,24 @@ function createGame(cfg, text, seed) {
   // calls run in the same order as one call did, so the random draws and the result are unchanged. Without it, all in one call as before.
   const lockFill = [];
   let lockI = 0;
+  // ask1 (owner 2026-12-03 14:28): players pressed the flashing LOCK & ARM at once and climbed with 1 turret; both buttons ask first.
+  // Lock shows what is spent and which rooms the Hero will fill, and starts on KEEP BUILDING (a masher stays in the build); test starts on START.
+  function askLock() {
+    if (!cfg.FEATURES.ask) { lockBuild(); return; }
+    if (!allLayoutsOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
+    const left = G.budget - G.cruelty, few = [];
+    for (let i = 0; i < G.nRooms; i++) if (layouts[i].np < cfg.MIN_PIECES) few.push(String(i + 1));
+    const lines = [text.lockAsk, '', text.lockSpent.replace('{u}', String(G.cruelty)).replace('{b}', String(G.budget)), left > 0 ? text.lockLeft.replace('{r}', String(left)) : text.lockAll];
+    if (few.length) lines.push(text.lockFill.replace('{list}', few.join(', ')));
+    G.choice = 1; G.choiceKind = 'lock'; G.hc = -1; G.hr = -1;
+    showCard(lines, 'choice');
+  }
+  function askTest() {
+    if (!cfg.FEATURES.ask) { startTest(); return; }
+    if (!layoutOk(layouts[G.buildRoom])) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
+    G.choice = 0; G.choiceKind = 'test'; G.hc = -1; G.hr = -1;
+    showCard([text.testAsk.replace('{n}', String(G.buildRoom + 1)).replace('{s}', String(cfg.TEST_TIME)), '', text.testSafe], 'choice');
+  }
   function lockBuild() {
     if (!allLayoutsOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
     sfx(X_LOCK);
@@ -1612,7 +1643,10 @@ function createGame(cfg, text, seed) {
     else if (id === 'retry') { G.hearts = cfg.HEARTS; setupRoom(G.ci); }
     else if (id === 'cycle') { G.cycle++; contSave(); startBuild(); }
     else if (id === 'cont') contUse();
-    else if (id === 'backToBuild') { G.state = 'build'; G.hc = -1; G.hr = -1; for (let i = 0; i < G.nRooms; i++) evalLayout(layouts[i]); G.uiVersion++; }
+    // ask1: the confirm windows (the tutorial's Test on Hero line moves on when the test really starts, as a direct click did before)
+    else if (id === 'lockGo') { G.choiceKind = ''; G.state = 'build'; lockBuild(); }
+    else if (id === 'testGo') { G.choiceKind = ''; G.state = 'build'; startTest(); if (G.tut === 6 && G.state === 'test') tutNext(); }
+    else if (id === 'backToBuild') { G.choiceKind = ''; G.state = 'build'; G.hc = -1; G.hr = -1; for (let i = 0; i < G.nRooms; i++) evalLayout(layouts[i]); G.uiVersion++; }
     else if (id === 'pact') { G.pactSel = 0; showCard([text.pactTitle, text.pactSub + cfg.PACT_MULT], 'pact'); }
     else if (id === 'pactSeal') showPactReveal();
     else if (id === 'restart') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); startBuild(); }
@@ -2463,7 +2497,8 @@ function createGame(cfg, text, seed) {
       input.tap = true; input.tx = tapQ[0]; input.ty = tapQ[1]; tapN--;
       for (let i = 0; i < tapN * 2; i++) tapQ[i] = tapQ[i + 2];
     }
-    if (input.pause) { input.pause = false; if (G.state === 'room') G.paused = !G.paused; }
+    // ask1: Esc / P on a confirm window means KEEP BUILDING / BACK (left for updateChoice)
+    if (input.pause && !(G.state === 'card' && (G.choiceKind === 'lock' || G.choiceKind === 'test'))) { input.pause = false; if (G.state === 'room') G.paused = !G.paused; }
     if (G.paused) { if (input.tap || input.confirm) G.paused = false; clearEdges(); return; }
     if (G.state === 'title') { if (input.tap || input.confirm) { if (contReady()) showResume(); else startBuild(); } }
     else if (G.state === 'build') {
@@ -2475,7 +2510,7 @@ function createGame(cfg, text, seed) {
       else if (input.sel === 4 || input.sel === 5) { G.tool = 8 + input.sel; G.uiVersion++; }
       else if (input.sel >= 6 && input.sel <= 8) { G.cat = input.sel - 6; G.tool = G.cat * 4; G.uiVersion++; }
       if (input.tap) buildTap(input.tx, input.ty);
-      else if (input.confirm) lockBuild();
+      else if (input.confirm) askLock();
       if (G.tut >= 0) tutBuild(dt, tapTut);
     } else if (G.scene >= 0) updateScene(dt);
     else if (G.state === 'card' || G.state === 'over') {
@@ -2532,7 +2567,9 @@ function createGame(cfg, text, seed) {
     else if (input.mx < -0.5 && G.choice !== 0) { G.choice = 0; G.uiVersion++; sfx(X_UI_MOVE); }
     else if (input.mx > 0.5 && G.choice !== 1) { G.choice = 1; G.uiVersion++; sfx(X_UI_MOVE); }
     if (G.cardT < cfg.CARD_MIN) return;
-    const on = G.choiceKind === 'cont' ? 'cont' : (cfg.FEATURES.pact ? 'pact' : 'cycle'), off = G.choiceKind === 'cont' ? 'restart' : 'end';
+    const k = G.choiceKind, ask = k === 'lock' || k === 'test';
+    const on = k === 'cont' ? 'cont' : (k === 'lock' ? 'lockGo' : (k === 'test' ? 'testGo' : (cfg.FEATURES.pact ? 'pact' : 'cycle'))), off = k === 'cont' ? 'restart' : (ask ? 'backToBuild' : 'end');
+    if (ask && input.pause) { input.pause = false; sfx(X_UI_OK); goNext(off); return; }
     if (input.tap) { if (inRect(ui.choice[0], input.tx, input.ty)) { sfx(X_UI_OK); goNext(on); } else if (inRect(ui.choice[1], input.tx, input.ty)) { sfx(X_UI_OK); goNext(off); } }
     else if (input.confirm) { sfx(X_UI_OK); goNext(G.choice === 0 ? on : off); }
   }
@@ -5270,7 +5307,22 @@ var SFX = (function () {
     const u = core.ui, g = u.grid, t = u.test, l = u.lock, y2 = y - cfg.TOUCH_LIFT;
     if (e.pointerType !== 'touch') return y;
     if ((x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h) || (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h)) return y;
+    // ask1 (owner video 2026-12-03 14:31: turning a laser always veered off): a tap on a piece the tool acts on (same aimed type turns it, Erase removes it)
+    // stays on the finger's tile; so does a tap on floor whose lifted tile is wall
+    if (keepFinger(x, y)) return y;
     return x >= g.x && x < g.x + g.w && y2 >= g.y && y2 < g.y + g.h ? y2 : y;
+  }
+  function keepFinger(x, y) {
+    const g = core.ui.grid, BT = cfg.BUILD_TILE, COLS = cfg.COLS;
+    if (x < g.x || x >= g.x + g.w || y < g.y || y >= g.y + g.h) return false;
+    const c = Math.floor((x - g.ox) / BT), r = Math.floor((y - g.oy) / BT), L = core.layouts[G.buildRoom], t = core.TOOLS[G.tool], mask = core.shapeMask[L.shape];
+    for (let i = 0; i < L.np; i++) {
+      const p = L.pieces[i], k = p.type === 'spike' || p.type === 'tar' || p.type === 'glyph' ? 1 : 0;
+      if (Math.abs(c - p.c) <= k && Math.abs(r - p.r) <= k) return t === 'erase' || (core.DIRECTED[t] === 1 && p.type === t);
+    }
+    if (t === 'erase') { for (let i = 0; i < L.npl; i++) if (L.pillars[i].c === c && L.pillars[i].r === r) return true; return false; }
+    const r2 = Math.floor((y - cfg.TOUCH_LIFT - g.oy) / BT);
+    return core.inBuild(c, r) && !mask[r * COLS + c] && (!core.inBuild(c, r2) || mask[r2 * COLS + c] === 1);
   }
   function ly(e) { return (e.clientY - oy) / cssScale; }
   function onDown(e) {
@@ -5554,7 +5606,12 @@ var SFX = (function () {
   // E4e1 fix 6 (panel 3): the card's one tap prompt (THE END names the title; its lines no longer carry a second prompt)
   function cardTapText() { return G.cardNext === 'title' ? TEXT.endBack : TEXT.tapOn; }
   // E4f: the two choice buttons read GO ON / END HERE at Red's ending, CONTINUE / NEW RUN after a death or on the title
-  function choiceLbl(i) { return G.choiceKind === 'cont' ? (i === 0 ? TEXT.contGo : TEXT.contNew) : (i === 0 ? TEXT.endGo : TEXT.endStop); }
+  function choiceLbl(i) {
+    const k = G.choiceKind;
+    if (k === 'lock') return i === 0 ? TEXT.lockGo : TEXT.lockBack;
+    if (k === 'test') return i === 0 ? TEXT.testGo : TEXT.testBack;
+    return k === 'cont' ? (i === 0 ? TEXT.contGo : TEXT.contNew) : (i === 0 ? TEXT.endGo : TEXT.endStop);
+  }
   function cardTap() { return G.state === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact' && G.cardT >= cfg.CARD_MIN ? 1 : 0; }
   function cardStale() { return cardS.st !== G.state || cardS.ver !== G.uiVersion || cardS.tap !== cardTap() || cardS.rot !== (rotateNeeded ? 1 : 0); }
   function cardBlit() {

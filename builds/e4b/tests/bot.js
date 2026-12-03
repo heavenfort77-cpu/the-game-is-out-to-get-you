@@ -315,6 +315,8 @@
         return;
       }
       opts._queued = false; opts._fixed = false;
+      // ask1: on the LOCK & ARM / TEST ON HERO confirm window the bot picks the first button (SEND HIM IN / START TEST)
+      if (s === 'card' && (G.choiceKind === 'lock' || G.choiceKind === 'test')) { if (G.cardT >= cfg.CARD_MIN) { inp.sel = 0; inp.confirm = true; } return; }
       if (s === 'card' || s === 'over') { if (G.cardT >= cfg.CARD_MIN) inp.confirm = true; return; }
       if (s !== 'room' || G.paused) return;
       if (opts.idle) return;

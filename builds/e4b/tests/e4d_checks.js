@@ -168,6 +168,11 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     await key(pg, 'Enter');
     await rectOk(6, (r) => inside(r, exp.test.x, exp.test.y, exp.test.w, exp.test.h));
     await click(pg, exp.test.x + 50, exp.test.y + 15);
+    // ask1: the click opens the confirm window (her line waits); START TEST runs the test and moves her on
+    const askT = await ev(pg, () => window.__game.core.G.choiceKind + ' ' + window.__game.core.G.tut);
+    if (askT !== 'test 6') actBad.push('test click: window ' + askT);
+    await pg.waitForTimeout(500);
+    { const ch = await ev(pg, () => window.__game.core.ui.choice[0]); await click(pg, ch.x + 60, ch.y + 15); }
     s = await ev(pg, () => ({ line: window.__game.core.G.tut, st: window.__game.core.G.state }));
     if (s.line !== 7 || s.st !== 'test') actBad.push('test click: line ' + s.line + ' state ' + s.st);
     // Enter ends the test run (its result card), Enter again (after CARD_MIN) back to the build screen: her Lock & Arm line is still up
