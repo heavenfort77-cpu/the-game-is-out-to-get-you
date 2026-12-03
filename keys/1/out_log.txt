@@ -1,0 +1,10 @@
+sha cdbcff9bf497
+chromium base      A(no click)=0/5 B(after click)=0/5 title err=no 
+chromium noprevent A(no click)=0/5 B(after click)=5/5 title err=no 
+chromium focusfix  A(no click)=5/5 B(after click)=5/5 title err=no 
+firefox  base      A(no click)=0/5 B(after click)=0/5 title err=no 
+firefox  noprevent A(no click)=0/5 B(after click)=5/5 title err=no 
+firefox  focusfix  A(no click)=5/5 B(after click)=5/5 title err=no 
+webkit   base      A(no click)=0/5 B(after click)=0/5 title err=no 
+webkit   noprevent A(no click)=0/5 B(after click)=5/5 title err=no 
+webkit   focusfix  A(no click)=0/5 B(after click)=5/5 title err=no 
