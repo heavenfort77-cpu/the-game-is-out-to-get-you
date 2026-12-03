@@ -7,7 +7,7 @@ const path = require('path');
 const { chromium } = require(process.env.PW || 'playwright');
 module.exports = async function touchChecks({ errors, check, GAME }) {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
-  const r = { turn: '', erase: '', place: '', err: '' };
+  const r = { turn: '', erase: '', place: '', err: '', spots: '' };
   try {
     const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
     await ctx.addInitScript({ content: 'window.__noFrontEnd = true;' });
@@ -24,21 +24,29 @@ module.exports = async function touchChecks({ errors, check, GAME }) {
     };
     const tool = (t) => pg.evaluate((tt) => { const c = window.__game.core; c.G.tool = c.TOOLS.indexOf(tt); c.G.cat = c.G.tool < 12 ? c.G.tool >> 2 : c.G.cat; c.G.uiVersion++; }, t);
     const list = () => pg.evaluate(() => { const L = window.__game.core.layouts[0]; return L.pieces.slice(0, L.np).map(p => p.type + '@' + p.c + ',' + p.r + ':' + p.dir).join(' '); });
-    // a laser at (12, 6), floor above it (Zigzag)
-    await pg.evaluate(() => { window.__game.core.placeAt(0, 'laser', 12, 6); window.__game.core.G.uiVersion++; });
+    // a laser on a floor tile whose tile above is also open floor (so a lifted tap lands somewhere else), and an empty floor tile with floor above
+    const spots = await pg.evaluate(() => {
+      const c = window.__game.core, L = c.layouts[0], open = (cc, rr) => c.inBuild(cc, rr) && !c.shapeMask[L.shape][rr * 26 + cc];
+      let laser = null, empty = null;
+      for (let r = 3; r < 10 && !laser; r++) for (let cc = 4; cc < 22 && !laser; cc++) if (open(cc, r) && open(cc, r - 1) && c.placeAt(0, 'laser', cc, r) === '') laser = [cc, r];
+      for (let r = 3; r < 10 && !empty; r++) for (let cc = 4; cc < 22 && !empty; cc++) if (open(cc, r) && open(cc, r - 1) && c.fits(L, 'tesla', cc, r) && c.fits(L, 'tesla', cc, r - 1) && Math.abs(cc - laser[0]) > 2) empty = [cc, r];
+      c.G.uiVersion++; return { laser, empty };
+    });
+    r.spots = JSON.stringify(spots);
+    const LX = spots.laser[0], LY = spots.laser[1], EX = spots.empty[0], EY = spots.empty[1];
     const before = await list(), d0 = await pg.evaluate(() => window.__game.core.layouts[0].pieces[0].dir);
-    await tool('laser'); await tapTile(12, 6);
+    await tool('laser'); await tapTile(LX, LY);
     const afterTurn = await list(), d1 = await pg.evaluate(() => window.__game.core.layouts[0].pieces[0].dir);
     r.turn = before + ' -> ' + afterTurn;
-    const turnOk = afterTurn.split(' ').length === 1 && afterTurn.startsWith('laser@12,6:') && d1 === (d0 + 1) % 4;
-    await tool('erase'); await tapTile(12, 6);
+    const turnOk = afterTurn.split(' ').length === 1 && afterTurn.startsWith('laser@' + LX + ',' + LY + ':') && d1 === (d0 + 1) % 4;
+    await tool('erase'); await tapTile(LX, LY);
     r.erase = await list();
     const eraseOk = r.erase === '';
-    await tool('tesla'); await tapTile(5, 6);
+    await tool('tesla'); await tapTile(EX, EY);
     r.place = await list();
-    const placeOk = r.place.startsWith('tesla@5,5:');
+    const placeOk = r.place.startsWith('tesla@' + EX + ',' + (EY - 1) + ':');
     r.err = await pg.evaluate(() => window.__game.getError());
-    check('phone: a tap on a laser with Laser picked turns that laser, no new piece (was lifted onto the tile above)', turnOk && !r.err, r.turn + ' ' + r.err);
+    check('phone: a tap on a laser with Laser picked turns that laser, no new piece (was lifted onto the tile above)', turnOk && !r.err, r.turn + ' spots ' + r.spots + ' ' + r.err);
     check('phone: a tap on a piece with Erase removes that piece', eraseOk && !r.err, r.erase + ' ' + r.err);
     check('phone: a tap on empty floor still places one tile above the finger (lift kept for new pieces)', placeOk && !r.err, r.place + ' ' + r.err);
   } catch (e) {

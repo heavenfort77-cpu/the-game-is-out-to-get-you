@@ -369,7 +369,8 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     const { pg, ctx, errs } = await open(PHONE, "try { localStorage.setItem('tgiootgy.tut', '3'); } catch (e) {}");
     const cdp = await ctx.newCDPSession(pg); await cdp.send('Performance.enable');
     const task = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value;
-    await ev(pg, () => { const c = window.__game.core; c.goNext('build'); for (let i = 0; i < 6; i++) c.setShape(i, 0); });
+    // ask1: this gate times the ambush that Lock & Arm starts, so Enter locks straight away here (switch off); the window has its own checks
+    await ev(pg, () => { const c = window.__game.core; c.cfg.FEATURES.ask = false; c.goNext('build'); for (let i = 0; i < 6; i++) c.setShape(i, 0); });
     await pg.waitForTimeout(1500);
     const n0 = await ev(pg, () => window.__sR.n), k0 = await task(), w0 = Date.now(), p0 = (await scn(pg)).puts;
     await key(pg, 'Enter', 50);

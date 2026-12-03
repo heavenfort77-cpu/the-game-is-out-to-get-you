@@ -221,6 +221,8 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
           const c = window.__game.core, G = c.G, L = c.layouts[G.buildRoom];
           if (q.sh !== undefined) c.setShape(G.buildRoom, q.sh);
           if (q.red !== undefined) {
+            // path1: red pieces exist only with the threat rule (LEGAL_ANY off)
+            c.cfg.LEGAL_ANY = false;
             // E4e3: red pieces need a tile that threatens nothing; the single-route shapes have almost none, so the pre-E4e3 Zigzag
             const m0 = c.shapeMask[0]; m0.fill(0); [[8, 1, 9, 7], [16, 4, 17, 10]].forEach(function (z) { for (let r = z[1]; r <= z[3]; r++) for (let x = z[0]; x <= z[2]; x++) m0[r * 26 + x] = 1; });
             c.setShape(G.buildRoom, 0);

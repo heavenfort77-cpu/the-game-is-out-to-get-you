@@ -43,6 +43,11 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
     await pg.evaluate(() => { const c = window.__game.core, G = c.G; for (let r = 0; r < G.nRooms; r++) { const L = c.layouts[r]; for (let i = L.np - 1; i >= 0; i--) if (!L.pieces[i].ok) c.placeAt(r, 'erase', L.pieces[i].c, L.pieces[i].r); } G.uiVersion++; });
     await pg.keyboard.press('Enter');
     await pg.waitForFunction(() => window.__game.core.G.state === 'card');
+    // ask1: Enter opens the LOCK & ARM window first; 1 + Enter sends him in, and the betrayal card is the static card measured below
+    if (await pg.evaluate(() => window.__game.core.G.choiceKind === 'lock')) {
+      await pg.waitForTimeout(500); await pg.keyboard.press('Digit1'); await pg.keyboard.press('Enter');
+      await pg.waitForFunction(() => window.__game.core.G.state === 'card' && window.__game.core.G.choiceKind === '');
+    }
     await pg.waitForTimeout(600);
     res.card = await cnt(3000);
     await pg.keyboard.press('Enter');
@@ -402,12 +407,19 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
       const u = await pg.evaluate((w) => window.__game.core.ui[w], which);
       await tap(u.x + u.w / 2, u.y + u.h / 2);
       await pg.waitForTimeout(300);
+      // ask1: the tap opens the confirm window (checked here); its first button at its centre starts the test / locks
+      const ask = await pg.evaluate(() => window.__game.core.G.choiceKind);
+      if (ask !== which) { await pg.context().close(); return 'no window: ' + ask; }
+      await pg.waitForTimeout(300);
+      const c0 = await pg.evaluate(() => window.__game.core.ui.choice[0]);
+      await tap(c0.x + c0.w / 2, c0.y + c0.h / 2);
+      await pg.waitForTimeout(300);
       const s = await pg.evaluate(() => window.__game.core.G.state + ':' + window.__game.core.G.cardNext);
       await pg.context().close();
       return s;
     };
     const t = await one('test'), l = await one('lock');
-    check('E4c0 phone 844x390: a touch tap at the centre of TEST ON HERO starts the test (' + t + ') and at the centre of LOCK & ARM locks (' + l + ')', /^test/.test(t) && /^card/.test(l), t + ' / ' + l);
+    check('E4c0 phone 844x390: a touch tap at the centre of TEST ON HERO / LOCK & ARM opens its window, a tap at the centre of its first button starts the test (' + t + ') / locks (' + l + ')', /^test/.test(t) && /^card/.test(l), t + ' / ' + l);
   }
 
   // ---- 8. font blocked (fallback): the old system-font title and the old k cap (4), same pixels as game_before_E4c0.html ----
