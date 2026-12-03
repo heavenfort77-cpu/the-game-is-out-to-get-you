@@ -1,13 +1,17 @@
-# NEXT SESSION: The Game Is Out To Get You (2026-12-03 18:10 UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (2026-12-03 19:00 UTC+8)
 
 ## State
-- main: cf72cd8 = keys1 (itch iframe focus fix) on 48bc7758. Its full suite never ran (CI blocked from run 4).
-- Branch wip-ask1 (latest 445ee34): build builds/e4b/index.html sha a9f61d2f4de2. NOT merged, NOT released.
-  - Checked locally (this session machine, Chrome only): run.js 68/68; browser.js 89/91; jam bots 8/8 reach the climb (tapper 35 s / 9 s, others 6-13 s).
-  - browser.js open: E4c2 entry gate (same build 2.6-7.1 ms run to run, old build 2.5-3.5 in 3 runs: unresolved, needs a real-GPU run);
-    E4c0b title warm-up gap 33.4 ms once (passed 3/3 standalone on both builds).
-- GitHub Actions: refused since run 4 (billing / spending limit on the private repo). Pushing the game to public dawnpunk was refused (safety). Owner decides billing.
+- main = c8c6ff6 (+ release commit): build builds/e4b/index.html sha 3e03fa5a3789. run.js 69/69 + browser.js 94/94 = 163/163 on this build
+  (this session machine, Chrome). browser.js runs its older flows on a copy with the kid1 switches off; kid_checks.js, iframe and touch checks use the real build.
+- Release zip "The Game Is Out To Get You (3e03fa5a).zip" (index.html, assets, music) sent to the owner; screenshots in release/screenshots from the served zip
+  (0 page errors; blocked ui/figures atlas fall back; itch iframe keys 2/2). Owner uploads to itch.
+- GitHub Actions refused since 14:21 (billing on the private repo); public dawnpunk push refused (safety). Firefox/WebKit, real-GPU perf, real phone: not run.
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright; run.js, browser.js, ci/build_jam.js <game> <out> 2.
+
+## kid1 (owner 18:13) in this build
+- 3 s safe start (cycle 1 chamber 1); ranger badge on Grabbers/Herders; first-sight name banners (Shield Wall, Grabber, Herder, Imps, Holy Bonfire);
+  betrayal card in up to 3 short cards (same lines); cycle-1 death card: killed by + tip + score; rising again restores the locked build.
+  Switches: FEATURES safeStart sideTag seenBanner splitCards plainDeath keepBuild; SAFE_START 3.
 
 ## Done on wip-ask1 (owner 2026-12-03)
 - keys1: canvas/window focus on click and load (itch iframe). ask1: confirm window on LOCK & ARM (Enter too) and TEST ON HERO.
@@ -18,11 +22,10 @@
 - jam2: LOCK & ARM pulses when nothing is left to place; msgSpent.
 
 ## Open
-1. Owner: approve the look (screens sent 2026-12-03), then merge wip-ask1 to main.
-2. Kid review majors not fixed: climb start (6 text taps, dies fast, rangers look like the Hero), wall-of-text betrayal card,
-   death card names unseen things, empty rebuild after death, dull 10 s test.
+1. Owner: approve the kid1 look (cards, banner, badge, death card screens sent 18:5x).
+2. Kid review: the dull 10 s Test on Hero is left as is (owner 18:13 did not pick a test change); chamber-1 tutorial still 6 lines (owner kept it).
 3. Firefox/WebKit iframe key check on the new build, real-GPU perf, real phone: need CI.
-4. Release zip + screenshots + itch upload (testers still have cdbcff9b with dead laptop keys).
+4. itch upload of the 3e03fa5a zip (owner).
 
 ## Owner decisions 2026-12-03 (binding)
 - Budget 60, hearts 3, BOSS_TRIES 8, fire option A, sidekicks 2/3, ORB_CHANCE 0.2, lantern cost 3, BEAT 2.4.
