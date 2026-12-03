@@ -63,7 +63,7 @@ module.exports = async function sfxChecks({ errors, check, GAME }) {
     await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(100); await pg.keyboard.press('ArrowLeft'); await pg.waitForTimeout(100); await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(100);
     await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
     // build: spikes, a laser and a tesla in room 1 by taps, a turret turned, a refused tap, an erase
-    await ev(pg, () => { const c = window.__game.core; c.goNext('build'); c.G.tut = -1; c.G.tutDone = 7; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.G.budget = 999; });
+    await ev(pg, () => { const c = window.__game.core; c.goNext('build'); c.G.tut = -1; c.G.tutDone = 7; (function (k) { const m = k.shapeMask[0]; m.fill(0); [[8, 1, 9, 7], [16, 4, 17, 10]].forEach(function (q) { for (let r = q[1]; r <= q[3]; r++) for (let x = q[0]; x <= q[2]; x++) m[r * 26 + x] = 1; }); })(c); for (let i = 0; i < 6; i++) c.setShape(i, 0); c.G.budget = 999; });
     await pg.waitForTimeout(200);
     const tap = async (tool, cc, rr) => { await ev(pg, ([t, x, y]) => { const c = window.__game.core, g = c.ui.grid, B = c.cfg.BUILD_TILE; c.G.tool = c.TOOLS.indexOf(t); c.G.buildRoom = 0; c.queueTap(g.ox + (x + 0.5) * B, g.oy + (y + 0.5) * B); }, [tool, cc, rr]); await pg.waitForTimeout(120); };
     await tap('spike', 7, 5); await tap('spike', 12, 3); await tap('spike', 17, 7); await tap('tesla', 10, 8); await tap('laser', 14, 9);
@@ -86,7 +86,9 @@ module.exports = async function sfxChecks({ errors, check, GAME }) {
     await alive(pg, 300);
     await ev(pg, () => { window.__game.core.player.inv = 0; window.__game.core.player.dashInv = 0; window.__game.core.player.cursed = true; }); await shotAt(pg, 0); await alive(pg, 1300);
     await ev(pg, () => { window.__game.core.player.inv = 0; }); await shotAt(pg, 0); await alive(pg, 300);
-    await alive(pg, 6000);
+    // E4e4: the fire front starts FIRE_DELAY s after entry; wait on room time for FIRE_DELAY + FIRE_COL_TIME + 1 s (bounded) so fireTick can fire
+    const fireAt = await ev(pg, () => { const c = window.__game.core; return c.cfg.FIRE_DELAY + c.cfg.FIRE_COL_TIME + 1; });
+    for (let w = 0; w < (fireAt * 1000 + 6000) * 2; w += 500) { await alive(pg, 500); if (await ev(pg, (fa) => { const c = window.__game.core; return c.G.state !== 'room' || c.room.t >= fa; }, fireAt)) break; }
     // the throne: Holy Dash tell and launch, a death (retry card), then the Hero slashed down (victory)
     await ev(pg, () => { const c = window.__game.core; let i = 0; while (c.chambers[i].kind !== 'boss2') i++; c.G.ci = i - 1; c.goNext('next'); });
     await alive(pg, 4000);
@@ -105,7 +107,7 @@ module.exports = async function sfxChecks({ errors, check, GAME }) {
   // 2-4. a quiet room: no plays in 5 s; paused: no plays; one strike per beat for several spike grids; nodes: one BufferSource per play
   await safe('quiet room, pause, one strike, nodes', 4, async () => {
     const { pg, ctx, errs } = await open();
-    await ev(pg, () => { const c = window.__game.core; c.goNext('build'); c.G.tut = -1; c.G.tutDone = 7; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); });
+    await ev(pg, () => { const c = window.__game.core; c.goNext('build'); c.G.tut = -1; c.G.tutDone = 7; (function (k) { const m = k.shapeMask[0]; m.fill(0); [[8, 1, 9, 7], [16, 4, 17, 10]].forEach(function (q) { for (let r = q[1]; r <= q[3]; r++) for (let x = q[0]; x <= q[2]; x++) m[r * 26 + x] = 1; }); })(c); for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); });
     // Lock & Arm fills the rooms a step at a time under the ambush scene: wait for it, then empty every room
     await pg.waitForFunction(() => !window.__game.core.G.lockPend, null, { timeout: 8000 }).catch(() => {});
     await ev(pg, () => { const c = window.__game.core; c.G.scene = -1;
@@ -118,7 +120,7 @@ module.exports = async function sfxChecks({ errors, check, GAME }) {
     const q1 = await info(pg);
     const quiet = await ev(pg, () => { const c = window.__game.core; return { state: c.G.state, enemies: c.enemies.filter((e) => e.on).length, haz: c.room.hazCount, t: c.room.t }; });
     // eight spike grids in one chamber, one beat apart: strikes per beat
-    await ev(pg, () => { const c = window.__game.core; c.G.state = 'build'; c.startBuild(); c.G.tut = -1; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.G.budget = 999;
+    await ev(pg, () => { const c = window.__game.core; c.G.state = 'build'; c.startBuild(); c.G.tut = -1; (function (k) { const m = k.shapeMask[0]; m.fill(0); [[8, 1, 9, 7], [16, 4, 17, 10]].forEach(function (q) { for (let r = q[1]; r <= q[3]; r++) for (let x = q[0]; x <= q[2]; x++) m[r * 26 + x] = 1; }); })(c); for (let i = 0; i < 6; i++) c.setShape(i, 0); c.G.budget = 999;
       for (const [x, y] of [[5, 2], [9, 2], [13, 2], [17, 2], [5, 9], [9, 9], [13, 9], [17, 9]]) c.placeAt(0, 'spike', x, y); c.lockBuild(); c.G.scene = -1; c.goNext('climb'); c.G.tut = -1; });
     await pg.waitForTimeout(200);
     // per frame in the page: spike A strike edges and spikeStrike plays

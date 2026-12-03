@@ -114,7 +114,8 @@ const CONFIG = {
   // Zealot Crusader: blocked slashes before his shield breaks for good (owner decision 2026-12-01 21:29)
   CRUS_BREAK: 2,
   // Chance a guard drops a Soul Orb
-  ORB_CHANCE: 0.2,
+  // owner 2026-12-03 option A (hearts 3, budget 15; 72 seeds good bot 2.3 clears per 12, target 4-8 missed and accepted): was 0.2
+  ORB_CHANCE: 1.0,
   // Damage a hazard (fire, spikes, laser, lantern, tesla, saw, shots) deals to a monster standing in it (owner decision 2026-12-01 22:23: traps hurt monsters too)
   HAZARD_DMG: 1,
   // Invulnerable time for a monster after a hazard hit, seconds
@@ -138,11 +139,11 @@ const CONFIG = {
   // Holy Dash keeps re-aiming until this long before launch, seconds (the locked tell; never below 0.4)
   HOLY_LOCK: 0.4,
   // Fire front: seconds after entering before column 0 ignites (owner decision 2026-12-01: fire chases you)
-  // owner-agreed retune 2026-12-03 02:30 (E4e3 single-route shapes, 216 seeds full build: good 0.2 -> 5.1, mid 0.2 -> 4.8, weak 0 -> 1.2 clears per 12): was 3 (the fire caught the bots on the 32-67 tile routes: 128 of the good bot's deaths)
-  FIRE_DELAY: 10,
+  // owner 2026-12-03 option A (hearts 3, budget 15; 72 seeds good bot 2.3 clears per 12, target 4-8 missed and accepted): was 10 (02:30 retune, void), originally 3
+  FIRE_DELAY: 30,
   // Fire front: seconds per column (2026-12-02 cruelty 60 retune, 216 seeds: good bot burned in denser rooms; was 1.5)
-  // owner-agreed retune 2026-12-03 02:30 (E4e3 single-route shapes, 216 seeds full build: good 0.2 -> 5.1, mid 0.2 -> 4.8, weak 0 -> 1.2 clears per 12): was 1.7
-  FIRE_COL_TIME: 3.4,
+  // owner 2026-12-03 option A (hearts 3, budget 15; 72 seeds good bot 2.3 clears per 12, target 4-8 missed and accepted): was 3.4 (02:30 retune, void), originally 1.7
+  FIRE_COL_TIME: 8,
   // Fire front: flicker warning before a column ignites, seconds
   FIRE_WARN: 0.5,
   // Throne phase 2: seconds between new sabotage rings
@@ -152,7 +153,8 @@ const CONFIG = {
   // Throne phase 2: number of rings
   RING_MAX: 3,
   // Cruelty cost of each piece type (pillars are free)
-  CRUELTY: { spike: 3, turret: 3, skeleton: 2, tar: 1, lantern: 2, glyph: 1, wraith: 2, summoner: 3, laser: 2, tesla: 2, saw: 3, drone: 3 },
+  // owner 2026-12-03 08:07: "increase cost of lantern" (lanterns were the top killer of the player): lantern 2 -> 3
+  CRUELTY: { spike: 3, turret: 3, skeleton: 2, tar: 1, lantern: 3, glyph: 1, wraith: 2, summoner: 3, laser: 2, tesla: 2, saw: 3, drone: 3 },
   // Soul Lantern: ring reach, tiles (owner decision 2026-12-01: mystic + tech pieces)
   LANTERN_R: 4,
   // Soul Lantern: time for the ring to reach full size, seconds
@@ -223,9 +225,11 @@ const CONFIG = {
   // Sidekicks lock the exit like guards? (7d2: no; the Shield Wall still blocks its gate until broken. With true the fire caught even the good bot: journey 3/6)
   SIDE_LOCKS_EXIT: false,
   // Sidekicks per plain chamber (a Shield Wall counts as one, however many links)
-  SIDE_PLAIN: 2,
+  // owner 2026-12-03 option A (hearts 3, budget 15; 72 seeds good bot 2.3 clears per 12, target 4-8 missed and accepted): was 2
+  SIDE_PLAIN: 0,
   // Sidekicks per remix chamber
-  SIDE_REMIX: 3,
+  // owner 2026-12-03 option A (hearts 3, budget 15; 72 seeds good bot 2.3 clears per 12, target 4-8 missed and accepted): was 3
+  SIDE_REMIX: 0,
   // Sidekicks alive at once in each boss fight; they respawn
   SIDE_BOSS: 3,
   // Boss fights: seconds before a fallen Sidekick is replaced
@@ -307,8 +311,8 @@ const CONFIG = {
   // 7c item 5: the open stairwell flashes this long before it shuts, s (a player already in the doorway is pulled through)
   EXIT_FLASH: 0.4,
   // 7c item 3 (Spelunky ghost): remix chambers only: a second fire front from the exit side starts this long after entry, s (7c 2026-12-02: 8 made it the top killer, good bot 4.2 clears per 12; 12 measured good 5.0/7.0, mid 5.1/5.4) (2026-12-02 cruelty 60 retune, 216 seeds: denser rooms; was 12)
-  // owner-agreed retune 2026-12-03 02:30 (E4e3 single-route shapes, 216 seeds full build: good 0.2 -> 5.1, mid 0.2 -> 4.8, weak 0 -> 1.2 clears per 12): was 16
-  FIRE2_DELAY: 40,
+  // owner 2026-12-03 option A (hearts 3, budget 15; 72 seeds good bot 2.3 clears per 12, target 4-8 missed and accepted): was 40 (02:30 retune, void), originally 16
+  FIRE2_DELAY: 90,
   // 7c item 4 (owner 2026-12-02 00:28, Loop Hero): at Lock & Arm every GREED_STEP cruelty you placed adds 1 learned marble to the counter matching the piece type you spent most cruelty on (cumulative, capped at LEARN_CAP) (2026-12-02 cruelty 60 retune, 216 seeds: at 56 cruelty step 5 always hit the cap; was 5)
   GREED_STEP: 15,
   // 7c item 7 (Hades pact, misdirection): each punishment picked "for the Hero" after GO ON adds this to the score multiplier (they all apply to you, on top of Brutal)

@@ -279,8 +279,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const core = BASE.createGame(freshCfg((c) => { c.BUDGET_PER_ROOM = 10; }), BASE.TEXT, 9), G = core.G;
   core.startBuild(); pinFix(core);
   const fails = [];
-  { const live = BASE.createGame(freshCfg(), BASE.TEXT, 9); live.startBuild(); // owner-agreed retune 2026-12-03 02:30: 7 per room = 28 for the first dungeon (was 60)
-    if (live.G.nRooms !== 4 || live.G.budget !== 28) fails.push('owner budget 28 for the first dungeon, got ' + live.G.budget); }
+  { const live = BASE.createGame(freshCfg(), BASE.TEXT, 9); live.startBuild(); // owner 2026-12-03 07:36: the cruelty budget stays 60 total (15 per room); the 02:30 retune to 28 is void
+    if (live.G.nRooms !== 4 || live.G.budget !== 60) fails.push('owner budget 60 for the first dungeon, got ' + live.G.budget); }
   if (core.placeAt(0, 'tar', 2, 5) !== 'msgArea') fails.push('doorway not refused');
   // E4b3 (panel 2026-12-02, M3): a wall tap gets its own message (was msgArea)
   if (core.placeAt(0, 'tar', 8, 3) !== 'msgWall') fails.push('room-shape wall not refused with msgWall');
@@ -411,7 +411,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 (function fire() {
   // E4e1 fix 9 (owner 00:42, game changed on purpose): Imps no longer spawn on your tar, so one reaches an idle player at the entry before
   // the fire; Imps off here so the first hit measured is the fire's (its timing and tell are unchanged)
-  const r = run({ skill: 'good', seed: 6, idle: true, maxT: 20, allowOver: true, build: ['tar'], mut: (c) => { c.FEATURES.imps = false; }, stop: (core) => core.G.stats.damage > 0 });
+  // E4e4 (owner 2026-12-03 option A: FIRE_DELAY 30, FIRE_COL_TIME 8): the run is bounded by the configured ignition time + 2 s, not a fixed 20 s
+  const r = run({ skill: 'good', seed: 6, idle: true, maxT: BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME + 2, allowOver: true, build: ['tar'], mut: (c) => { c.FEATURES.imps = false; }, stop: (core) => core.G.stats.damage > 0 });
   const t = r.core.room.t, src = r.core.G.lastName;
   const expect = BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME;
   check('fire: a player standing at the entry burns when column 1 ignites (' + t.toFixed(2) + ' s), tell >= 0.4 s', r.finished && src === 'fire' && Math.abs(t - expect) < 0.05 && r.bad.length === 0, 'src ' + src + ' t ' + t.toFixed(2) + ' bad ' + r.bad.join(';'));
@@ -957,7 +958,9 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (G.hearts !== BR.HEARTS) bf.push('climb starts with ' + G.hearts + ' hearts');
     // a new run puts every value back
     G.hearts = 1; core.player.inv = 0;
-    for (let n = 0; n < 1200 && G.state === 'room'; n++) { core.player.inv = 0; core.player.x = 1.5 * 16; core.player.y = 6.5 * 16; core.update(S); }
+    // E4e4: bounded by the configured fire timing (column 1 ignites at FIRE_DELAY + FIRE_COL_TIME) + 5 s, not a fixed 20 s
+    const dieN = Math.ceil((core.cfg.FIRE_DELAY + 2 * core.cfg.FIRE_COL_TIME + 5) / S);
+    for (let n = 0; n < dieN && G.state === 'room'; n++) { core.player.inv = 0; core.player.x = 1.5 * 16; core.player.y = 6.5 * 16; core.update(S); }
     G.cardT = 1; core.input.confirm = true; core.update(S);
     const back = core.cfg;
     if (!(G.state === 'build' && G.cycle === 1 && !G.brutal && back.HEARTS === normal.HEARTS && back.SKEL_HP === normal.SKEL_HP && back.HOLY_GAP === normal.HOLY_GAP && back.FIRE_COL_TIME === normal.FIRE_COL_TIME))
@@ -1427,8 +1430,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     G.hearts = C.HEARTS; toBoss(core, 'boss2'); got.push(G.hearts);
     const off = dungeon(301, (c) => { c.FEATURES.bossHeal = false; }); off.G.hearts = 1; toBoss(off, 'boss1');
     rows.push('hearts ' + C.HEARTS + ', boss door 1 -> ' + got[0] + ', full stays ' + got[1] + ', off ' + off.G.hearts);
-    // owner's numbers: +1 at the door; hearts 5 (owner-agreed retune 2026-12-03 02:30, was 3)
-    if (C.HEARTS !== 5 || got[0] !== 2 || got[1] !== C.HEARTS || off.G.hearts !== 1) fails.push('heal: ' + rows[rows.length - 1]); }
+    // owner's numbers: +1 at the door; hearts 3 (owner 2026-12-03 07:37: hearts stay 3; the 02:30 retune to 5 is void)
+    if (C.HEARTS !== 3 || got[0] !== 2 || got[1] !== C.HEARTS || off.G.hearts !== 1) fails.push('heal: ' + rows[rows.length - 1]); }
   // item 1: your pieces in both arenas: BOSS_PIECES of them, >= 3 tiles (owner) from the entry and the Hero, path kept, only types you placed, weighted by cruelty
   { const bad = []; let placedN = 0, arenas = 0;
     for (let seed = 1; seed <= 10; seed++) for (const kind of ['boss1', 'boss2']) {

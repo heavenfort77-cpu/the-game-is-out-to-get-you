@@ -272,3 +272,12 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
 - Jobs: none running, none killed (the last screens finished before the STOP).
 - Screens with hearts 3 / budget 15 (72 seeds, good, full build): FD20 FCT5 F2D60 ORB0.5 SIDE 1/1 -> 1.8 clears (yours 74%); FD30 FCT8 F2D90 ORB1.0 SIDE 0/0 -> 2.3 (yours 72%). No setting of the allowed knobs reached good 4 (target 4-8). Top killer is now the player's own lantern, then fire.
 - Next exact step: the owner picks a candidate or relaxes a fixed knob. Then set the chosen FIRE_*/ORB/SIDE values in CONFIG with fresh comments, finish sfx_checks (fixture + wait FIRE_DELAY + FIRE_COL_TIME + 1 s for fireTick), and run run.js, browser.js and balance.js once under flock on the final file.
+
+## E4e4 release (lead, 2026-12-03 08:00-08:30)
+- Owner 07:5x: balance option A: FIRE_DELAY 30, FIRE_COL_TIME 8, FIRE2_DELAY 90, ORB_CHANCE 1.0, SIDE_PLAIN 0, SIDE_REMIX 0 (6284ed174b6f).
+- Owner 08:07: "increase cost of lantern": CRUELTY.lantern 2 -> 3 (0ca67688d67e = release build). Owner then ordered the release (cover, screenshots, page text, zip) without the remaining fixes.
+- Checks brought to the owner's current decisions (game changed on purpose): run.js budget 60 (was 28), hearts 3 (was 5), fire and Brutal waits from CONFIG (were fixed 20 s); game_before_E4e3.html restored from 2eff35b for the shape mutation check; sfx_checks reference-room fixture + fire wait.
+- run.js on 0ca67688: 58/61 (/tmp/e4e4/run3.log). FAIL combos (glyph+any 0/3: trace shows the good bot standing still in chamber 1 with exit open, guards 0, no damage, for 80 s: bot stall, cause not yet named), fuzz 27/40 (same stall), balance (good 2.6 accepted miss; mid 1.9 < 2 and mid restarts 0.63 < 1 NEW misses; Test on Hero 3.4 accepted).
+- browser.js on 6284ed17 (before the lantern change): 78/82; 4 FAIL = switch-off pixel comparisons via the new cmp_copy.js (control shows 0 px with the switch on: the comparison does not draw; check fault suspected, not proven). Not re-run on 0ca67688.
+- Real-GPU perf CI not run on this build.
+- Release: release/ (cover_630x500.png from tower_bg + title plate at exact 2x, 5 screenshots from the unzipped zip served over http, 0 page errors; ITCH_PAGE.md). Zip: index.html + assets + music, 5.5 MB, secret scan clean.
