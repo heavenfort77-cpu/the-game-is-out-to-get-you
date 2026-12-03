@@ -246,16 +246,16 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     const arm = (safeOn) => ev(pg, (sOn) => { const c = window.__game.core, G = c.G, cfg = c.cfg, p = c.player; cfg.TUT.SAFE = sOn;
       G.tut = c.TUT_GUARD; G.tutT = 0; G.tutGo = false; G.hearts = 1; p.inv = 0; p.dashInv = 0; p.x = p.px = 1.5 * cfg.TILE;
       c.room.t = cfg.FIRE_DELAY + 2 * cfg.FIRE_COL_TIME; window.__t0 = c.room.t; return { kind: c.room.kind, fire: c.fireCol(c.room.t), state: G.state }; }, safeOn);
-    // the moment the line ends (or the room ends, or 1.5 s of play), game time is frozen in the same callback, so the reading is that moment's state
-    // (2026-12-03: reading one round trip later let the fire land after her line on a slow trip: same build passed once, failed once)
-    const settle = () => pg.waitForFunction(() => { const c = window.__game.core, done = c.G.state !== 'room' || c.G.tut !== c.TUT_GUARD || c.room.t - window.__t0 > 1.5; if (done) window.__game.setTimeScale(0); return done; }, null, { timeout: 10000, polling: 'raf' }).catch(() => {});
     const read = () => ev(pg, () => { const c = window.__game.core; return { state: c.G.state, line: c.G.tut, hearts: c.G.hearts, dt: +(c.room.t - window.__t0).toFixed(2) }; });
     await ev(pg, () => window.__game.setTimeScale(1));
-    const a0 = await arm(true); await key(pg, 'Enter'); await settle(); const a = await read();
+    // audit1 (2 of 4 full runs on 2026-12-04 failed here, 0 of 3 standalone: a loaded frame ran the step that ended her line and the fire's
+    // step before the poll froze time): the play window is stepped in the page one logic step at a time (game time, rule 18), no frames
+    const step = () => ev(pg, () => { const c = window.__game.core; for (let k = 0; k < 200; k++) { if (c.G.state !== 'room' || c.G.tut !== c.TUT_GUARD || c.room.t - window.__t0 > 1.5) break; c.update(c.cfg.STEP); } });
+    const a0 = await arm(true); await ev(pg, () => window.__game.setTimeScale(0)); await key(pg, 'Enter'); await step(); const a = await read();
     check('E4d tutorial safety: with TUT.SAFE on, standing in the fire through the guard line\'s play window costs no heart and the line goes after MIN_SHOW (' + JSON.stringify(a) + ')',
       a0.state === 'room' && a0.fire >= 1 && a.state === 'room' && a.hearts === 1 && a.line === -1, JSON.stringify({ a0, a }));
     await ev(pg, () => window.__game.setTimeScale(1));
-    const b0 = await arm(false); await key(pg, 'Enter'); await settle(); const b = await read();
+    const b0 = await arm(false); await ev(pg, () => window.__game.setTimeScale(0)); await key(pg, 'Enter'); await step(); const b = await read();
     await ev(pg, () => window.__game.setTimeScale(1));
     check('E4d tutorial safety: with TUT.SAFE off she dies in the fire and the guard line ends with the room (' + JSON.stringify(b) + ')',
       b0.state === 'room' && b.state !== 'room' && b.line === -1, JSON.stringify({ b0, b }));
@@ -307,7 +307,9 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     for (let n = 1; n <= 12; n++) {
       const st = await ev(pg, (cyc) => { const c = window.__game.core; c.G.cycle = cyc; c.goNext('build'); for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); return c.G.scene; }, n);
       await pg.waitForFunction(() => window.__game.core.G.scene < 0, null, { timeout: 20000 }).catch(() => {});
-      const r = await ev(pg, () => { const g = window.__game, s = g.scene ? g.scene() : null, G = g.core.G; return { sc: s && s.cur, cap: s && s.capSeen, fr: s && s.frames, err: g.getError(), state: G.state, next: G.cardNext, lines: G.cardLines.slice(), live: G.scene }; });
+      // audit1 (shipped settings): the card's lines may go on in short cards (kid1 G.cardQ); the chain ends in the climb
+      const r = await ev(pg, () => { const g = window.__game, s = g.scene ? g.scene() : null, G = g.core.G, q = G.cardQ || []; let lines = G.cardLines.slice(); for (const x of q) lines = lines.concat(x);
+        return { sc: s && s.cur, cap: s && s.capSeen, fr: s && s.frames, err: g.getError(), state: G.state, next: G.cardNext === 'cardq' && q.length ? 'climb' : (G.cardNext === 'cardq' ? 'cardq-empty' : G.cardNext), lines, live: G.scene }; });
       const open = r.lines.filter((l) => OPEN.indexOf(l) >= 0);
       runs.push(NAMES[st] + ':' + (r.cap ? 'cap' : 'NO-CAP') + '/' + r.fr);
       if (st !== want[n - 1] || !r.cap || r.fr < 10 || r.err || r.state !== 'card' || r.next !== 'climb' || r.live !== -1 || open.length || !r.lines.some((l) => l === TEXT.fillLead || l === TEXT.noFill)) bad.push('cycle ' + n + ' ' + JSON.stringify({ st, cap: r.cap, fr: r.fr, err: r.err.slice(0, 80), state: r.state, open }));
@@ -336,7 +338,8 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     await key(pg, 'Enter', 100);
     const b = await scn(pg);
     await key(pg, 'Enter', 200);
-    const c = await ev(pg, () => ({ scene: window.__game.core.G.scene, state: window.__game.core.G.state, next: window.__game.core.G.cardNext }));
+    // audit1 (shipped settings): a short-card chain (kid1) counts as leading to the climb
+    const c = await ev(pg, () => { const G = window.__game.core.G, q = G.cardQ || []; return { scene: G.scene, state: G.state, next: G.cardNext === 'cardq' && q.length ? 'climb' : G.cardNext }; });
     check('E4d ambush: first view, Enter finishes her line (tap ' + (a && a.tap) + ', t ' + (a && a.t.toFixed(2)) + ' < caption ' + (a && a.capT.toFixed(1)) + '); seen is stored (' + stored + ') and after a reload Enter skips to the caption (t ' + t0.toFixed(2) + ' -> ' + (b && b.t.toFixed(2)) + '), Enter again shows the card',
       !!a && a.tap === 1 && a.fullSay >= 0 && a.t < a.capT && stored === '1' && !!b && b.cur === 0 && b.t >= b.capT && c.scene === -1 && c.state === 'card' && c.next === 'climb', JSON.stringify({ a, stored, b, c }));
     errors.push(...errs); await ctx.close();

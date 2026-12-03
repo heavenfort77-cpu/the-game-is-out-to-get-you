@@ -166,7 +166,10 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
       const { pg, ctx, errs } = await open(DESK, "try { localStorage.setItem('tgiootgy.intro', '1'); localStorage.setItem('tgiootgy.tut', '" + v + "'); } catch (e) {}");
       await ev(pg, () => window.__game.core.goNext('build')); await pg.waitForTimeout(200);
       // the first chamber, then on to the first plain or remix chamber whose exit waits for guards
-      const r = await ev(pg, () => { const c = window.__game.core; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); c.G.scene = -1; c.goNext('climb');
+      // audit1 (2026-12-04, one full run reached no guard chamber in 8 tries): a skeleton in every room, so the guard chambers are there
+      const r = await ev(pg, () => { const c = window.__game.core; for (let i = 0; i < 6; i++) c.setShape(i, 0);
+        for (let k = 0; k < c.G.nRooms; k++) { let n = 0; for (let y = 2; y < 10 && !n; y++) for (let x = 4; x < 22 && !n; x++) if (c.placeAt(k, 'skeleton', x, y) === '') n++; }
+        c.lockBuild(); c.G.scene = -1; c.goNext('climb');
         for (let n = 0; n < 8 && !((c.room.kind === 'plain' || c.room.kind === 'remix') && c.room.guards > 0 && !c.room.exitOpen); n++) {
           let i = c.G.ci + 1; while (i < c.chambers.length - 1 && c.chambers[i].kind !== 'plain' && c.chambers[i].kind !== 'remix') i++; c.G.ci = i - 1; c.goNext('next'); }
         return { ci: c.G.ci, guards: c.room.guards, line: c.G.tut, done: c.G.tutDone, on: c.G.tutOn }; });
@@ -183,7 +186,9 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
     await ev(pg, () => { const c = window.__game.core; c.G.tut = -1; c.G.tutDone = 1; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); c.G.scene = -1; c.goNext('climb'); });
     await pg.waitForFunction(() => window.__game.core.G.tut === 8, null, { timeout: 3000 }).catch(() => {});
     // per-frame record of the line, its time and room time from the action: D at once on the walk line, E at once on the slash line
-    await ev(pg, () => { const c = window.__game.core, o = window.__rec = []; (function f() { o.push([c.G.tut, c.G.tutT, c.room.t]); if (o.length < 240) requestAnimationFrame(f); })(); });
+    // audit1 (2026-12-04, failed once in a loaded full run: a frame that ran several steps hid the line's last step): one record per logic
+    // step: the line up during the step, how long it had been up at the step's end (before a change resets it), room time after the step
+    await ev(pg, () => { const c = window.__game.core, o = window.__rec = [], u = c.update; c.update = function (dt) { const l = c.G.tut, t = c.G.tutT; u(dt); if (o.length < 240) o.push([l, l >= 0 && c.G.state === 'room' ? t + dt : 0, c.room.t]); }; });
     await pg.keyboard.down('KeyD');
     await pg.waitForFunction(() => window.__game.core.G.tut === 9, null, { timeout: 4000 }).catch(() => {});
     await pg.keyboard.up('KeyD');

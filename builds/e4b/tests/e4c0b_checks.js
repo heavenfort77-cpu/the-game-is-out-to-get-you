@@ -99,7 +99,8 @@ async function gate(browser, GAME, errors) {
     await act(place, PIECES);
     await act('c.lockBuild();');
     m = await mark();
-    await act('c.G.cardT = 9; c.input.confirm = true;');
+    // audit1 (shipped settings): the short betrayal cards before the last go by here; the last card's confirm is left to a real frame (the entry measured)
+    await act('while (c.G.state === "card" && c.G.cardNext === "cardq") { c.G.cardT = 9; c.input.confirm = true; c.update(1 / 60); } c.G.cardT = 9; c.input.confirm = true;');
     await entry('plain ' + cyc, m);
     for (const k of ['remix', 'boss1', 'boss2']) { m = await mark(); await act(jump, k); await entry(k + ' ' + cyc, m); }
   }

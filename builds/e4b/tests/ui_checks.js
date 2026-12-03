@@ -168,7 +168,7 @@ module.exports = async function uiChecks(o) {
     await bp.waitForFunction(() => window.__game.core.G.state === 'build');
     await bp.waitForTimeout(200);
     const brects = await bp.evaluate(() => window.__game.stats.rects);
-    await bp.evaluate(() => { const core = window.__game.core; core.lockBuild(); core.G.cardT = 1; core.input.confirm = true; });
+    await bp.evaluate(() => { const core = window.__game.core; core.lockBuild(); while (core.G.state === 'card') { core.G.cardT = 1; core.input.confirm = true; core.update(1 / 60); } });
     await bp.waitForFunction(() => window.__game.core.G.state === 'room');
     await bp.waitForTimeout(300);
     const x0 = await bp.evaluate(() => window.__game.core.player.x);

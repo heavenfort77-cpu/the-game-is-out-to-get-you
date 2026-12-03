@@ -50,7 +50,8 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
     }
     await pg.waitForTimeout(600);
     res.card = await cnt(3000);
-    await pg.keyboard.press('Enter');
+    // audit1 (shipped settings): the betrayal is up to 3 short cards (kid1); Enter through them
+    for (let i = 0; i < 6 && await pg.evaluate(() => window.__game.core.G.state) !== 'room'; i++) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(500); }
     await pg.waitForFunction(() => window.__game.core.G.state === 'room');
     await pg.evaluate(() => { window.__game.core.player.inv = 99; });
     await pg.keyboard.press('KeyP');

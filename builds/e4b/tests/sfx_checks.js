@@ -74,7 +74,8 @@ module.exports = async function sfxChecks({ errors, check, GAME }) {
     await ev(pg, () => { const c = window.__game.core; for (let r = 0; r < c.G.nRooms; r++) { const L = c.layouts[r]; for (let i = L.np - 1; i >= 0; i--) if (!L.pieces[i].ok) c.placeAt(r, 'erase', L.pieces[i].c, L.pieces[i].r); } c.lockBuild(); });
     await waitPlay(pg, 'ambush', 12000);
     await ev(pg, () => { const c = window.__game.core; c.G.scene = -1; c.G.cardT = 9; });
-    await pg.waitForTimeout(150); await pg.keyboard.press('Enter');
+    // audit1 (shipped settings): the betrayal is up to 3 short cards (kid1); Enter through them
+    for (let i = 0; i < 6 && await ev(pg, () => window.__game.core.G.state) !== 'room'; i++) { await pg.waitForTimeout(450); await ev(pg, () => { window.__game.core.G.cardT = 9; }); await pg.keyboard.press('Enter'); }
     await pg.waitForFunction(() => window.__game.core.G.state === 'room', null, { timeout: 5000 }).catch(() => {});
     // the chamber: slash, dash, a skeleton slashed, a shot deflected, a Soul Orb, a cursed hit, a hit; then the beat tells and the door
     await ev(pg, () => { const c = window.__game.core; c.G.tut = -1; c.player.fx = 1; c.player.fy = 0; c.player.x = 5 * 16; c.player.y = 3 * 16; c.room.exitOpen = true; });

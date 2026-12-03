@@ -9,9 +9,12 @@ const fs = require('fs');
 // rebuild; they run on a copy of the game with the six kid1 switches off (as run.js does). GAME_REAL (the build as shipped) runs the iframe,
 // touch and kid1 checks. A build without the kid1 switches is copied unchanged
 const GAME_REAL = path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html'));
-const GAME = path.join(path.dirname(GAME_REAL), '__legacy_' + path.basename(GAME_REAL));
-fs.writeFileSync(GAME, fs.readFileSync(GAME_REAL, 'utf8').replace('safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true,', 'safeStart: false, sideTag: false, seenBanner: false, splitCards: false, plainDeath: false, keepBuild: false,'));
-process.on('exit', () => { try { fs.unlinkSync(GAME); } catch (e) { /* already gone */ } });
+// audit1 (owner 2026-12-03 23:27, audit Q16 "fix them"): every flow runs the build AS SHIPPED; GAME_KID0 (kid1 switches off) is kept only for
+// a check that asks for it by name
+const GAME_KID0 = path.join(path.dirname(GAME_REAL), '__legacy_' + path.basename(GAME_REAL));
+const GAME = GAME_REAL;
+fs.writeFileSync(GAME_KID0, fs.readFileSync(GAME_REAL, 'utf8').replace('safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true,', 'safeStart: false, sideTag: false, seenBanner: false, splitCards: false, plainDeath: false, keepBuild: false,'));
+process.on('exit', () => { try { fs.unlinkSync(GAME_KID0); } catch (e) { /* already gone */ } });
 const FILE = 'file://' + GAME;
 const os = require('os');
 const BOT = path.join(__dirname, 'bot.js');
@@ -75,8 +78,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await d.mouse.click(lk.x, lk.y); await d.waitForTimeout(500); await d.keyboard.press('Digit1'); await d.keyboard.press('Enter');
   await d.waitForFunction(() => window.__game.core.G.state !== 'build' && window.__game.core.G.choiceKind === '');
   check('desktop: LOCK & ARM opens a confirm window on KEEP BUILDING (Enter goes back, nothing lost); 1 + Enter locks', ask === 'choice lock 1 LOCK & ARM? After this you cannot build.' && back === 'build 2', ask + ' / ' + back);
-  await d.waitForTimeout(500);
-  await d.keyboard.press('Enter');
+  // audit1 (shipped settings): the betrayal is up to 3 short cards (kid1); Enter through them
+  for (let i = 0; i < 6 && await d.evaluate(() => window.__game.core.G.state) !== 'room'; i++) { await d.waitForTimeout(500); await d.keyboard.press('Enter'); }
   await d.waitForFunction(() => window.__game.core.G.state === 'room');
   const p0 = await d.evaluate(() => window.__game.core.player.x);
   await d.keyboard.down('KeyD'); await d.waitForTimeout(400); await d.keyboard.up('KeyD');
@@ -109,7 +112,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
     core.G.state = 'build'; core.startBuild(); for (let i = 0; i < 6; i++) core.setShape(i, 0);
     // 7c: your pieces pop up in the throne arena; the heaviest is a lantern-only dungeon (8 lanterns, the pool cap, 24 ring dots each)
     for (let room = 0; room < core.G.nRooms; room++) for (let r = 1; r < 11; r++) for (let c = 3; c < 23; c++) if (core.placeAt(room, 'lantern', c, r) === '') { const L = core.layouts[room]; if (!L.pieces[L.np - 1].ok) core.placeAt(room, 'erase', c, r); }
-    core.lockBuild(); core.G.cardT = 1; core.input.confirm = true;
+    core.lockBuild(); while (core.G.state === 'card') { core.G.cardT = 1; core.input.confirm = true; core.update(1 / 60); }
   });
   await d.waitForFunction(() => window.__game.core.G.state === 'room');
   await d.evaluate(() => {
@@ -154,10 +157,15 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
     for (let r = 1; r < 11 && G.cruelty < core.cfg.GREED_STEP; r++) for (let c = 3; c < 23 && G.cruelty < core.cfg.GREED_STEP; c++) if (core.placeAt(0, 'spike', c, r) === '') { const L = core.layouts[0]; if (!L.pieces[L.np - 1].ok) core.placeAt(0, 'erase', c, r); }
     core.lockBuild();
     const cx = document.createElement('canvas').getContext('2d'); cx.font = '8px monospace';
-    let widest = 0, line = '';
-    for (const s of G.cardLines) { const w = cx.measureText(s).width; if (w > widest) { widest = w; line = s; } }
-    const nl = G.cardLines.length, sp = nl > 13 ? Math.floor(190 / nl) : 14;
-    const out = { n: nl, sp, greed: G.greedN, widest: Math.round(widest), line, top: 208 / 2 - (nl - 1) * sp / 2, bottom: 208 / 2 + (nl - 1) * sp / 2, first: G.cardLines[0], second: G.cardLines[1], story: core.text.betrayalAgain, col: core.ranger.col };
+    // audit1 (shipped settings): the same lines in up to 3 short cards (kid1): every card is measured, n counts all their lines
+    const groups = [G.cardLines].concat(G.cardQ || []);
+    let widest = 0, line = '', nAll = 0, top = 208, bottom = 0, sp = 14;
+    for (const g of groups) {
+      for (const s of g) { const w = cx.measureText(s).width; if (w > widest) { widest = w; line = s; } }
+      const nl = g.length, gsp = nl > 13 ? Math.floor(190 / nl) : 14; nAll += nl; sp = Math.min(sp, gsp);
+      top = Math.min(top, 208 / 2 - (nl - 1) * gsp / 2); bottom = Math.max(bottom, 208 / 2 + (nl - 1) * gsp / 2);
+    }
+    const out = { n: nAll, cards: groups.length, sp, greed: G.greedN, widest: Math.round(widest), line, top, bottom, first: G.cardLines[0], second: G.cardLines[1], story: core.text.betrayalAgain, col: core.ranger.col };
     for (const k of core.LEARN_KEYS) core.learnBag[k] = 0;
     return out;
   });
@@ -183,7 +191,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await m.waitForTimeout(600);
   c = await toCss(m, mui.choice[0].x + 60, mui.choice[0].y + 15); await m.touchscreen.tap(c.x, c.y);
   await m.waitForTimeout(600);
-  c = await toCss(m, 208, 100); await m.touchscreen.tap(c.x, c.y);
+  c = await toCss(m, 208, 100);
+  for (let i = 0; i < 6 && await m.evaluate(() => window.__game.core.G.state) !== 'room'; i++) { await m.touchscreen.tap(c.x, c.y); await m.waitForTimeout(600); }
   await m.waitForFunction(() => window.__game.core.G.state === 'room');
   const s0 = await m.evaluate(() => window.__game.core.player.slashId);
   c = await toCss(m, 416 - 34, 208 - 34); await m.touchscreen.tap(c.x, c.y);
@@ -212,7 +221,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
     const core = window.__game.core, G = core.G, p = core.player, h = core.hero, S = 1 / 60;
     G.paused = false;
     // 7d1c: Red is the 5th ranger; start a cycle-5 dungeon and enter it
-    G.cycle = 5; core.startBuild(); for (let i = 0; i < 6; i++) core.setShape(i, 0); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
+    G.cycle = 5; core.startBuild(); for (let i = 0; i < 6; i++) core.setShape(i, 0); core.lockBuild(); while (G.state === 'card') { G.cardT = 1; core.input.confirm = true; core.update(S); }
     let idx = 0; while (core.chambers[idx].kind !== 'boss2') idx++;
     G.ci = idx - 1; p.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S);
     for (let n = 0; n < 600 && G.state === 'room'; n++) {
@@ -256,6 +265,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./touch_checks.js')({ errors, check, GAME: GAME_REAL });
   // kid1: the shipped settings end to end on a phone (tests/kid_checks.js)
   await require('./kid_checks.js')({ errors, check, GAME: GAME_REAL });
+  // audit1 (owner 23:27): the build screen through real pointer events
+  await require('./audit1_checks.js')({ errors, check, GAME: GAME_REAL });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));
@@ -322,7 +333,7 @@ async function artChecks(browser, errors, page) {
   // (the E4b checks compare ui off against game_before_E4b.html on their own)
   // E4e1 fix 9 (owner 2026-12-03 00:42, game changed on purpose): monsters no longer spawn on covered tiles (the throne's ring moves its arena
   // pieces), so the old spawn tiles are switched back here too (CONFIG.SPAWN_SAFE); this check is about the art switch
-  const offSrc = src.replace('art: true }', 'art: false }').replace('art: true, ui: true }', 'art: false, ui: false }').replace('art: true, ui: false }', 'art: false, ui: false }').replace('SPAWN_SAFE: true,', 'SPAWN_SAFE: false,');
+  const offSrc = require('./cmp_copy.js').spawnOff(src).replace('art: true }', 'art: false }').replace('art: true, ui: true }', 'art: false, ui: false }').replace('art: true, ui: false }', 'art: false, ui: false }').replace('SPAWN_SAFE: true,', 'SPAWN_SAFE: false,');
   const offOk = offSrc !== src;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'e4a-'));
   const offFile = path.join(tmp, 'art_off.html');
@@ -385,7 +396,7 @@ async function artChecks(browser, errors, page) {
   const bst = await bp.waitForFunction(() => window.__game.art && window.__game.art().state !== 'loading', null, { timeout: 10000 }).then(() => bp.evaluate(() => window.__game.art())).catch(() => null);
   await bp.keyboard.press('Enter');
   await bp.waitForFunction(() => window.__game.core.G.state === 'build');
-  await bp.evaluate(() => { const core = window.__game.core; core.lockBuild(); core.G.cardT = 1; core.input.confirm = true; });
+  await bp.evaluate(() => { const core = window.__game.core; core.lockBuild(); while (core.G.state === 'card') { core.G.cardT = 1; core.input.confirm = true; core.update(1 / 60); } });
   await bp.waitForFunction(() => window.__game.core.G.state === 'room');
   await bp.waitForTimeout(300);
   const bx0 = await bp.evaluate(() => window.__game.core.player.x);

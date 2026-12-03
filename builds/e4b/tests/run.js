@@ -37,10 +37,15 @@ function onPiece(core, type) { const L = core.climbL; for (let i = 0; i < L.np; 
 // The new rule has its own check (path1) with the switch on
 // a config compiled from any build's source with this file's old-behaviour switches (LEGAL_ANY and kid1 off where the build has them), as freshCfg
 function legacyCfg(C0) { const c = JSON.parse(JSON.stringify(C0)); if ('LEGAL_ANY' in c) c.LEGAL_ANY = false; for (const k of ['safeStart', 'sideTag', 'seenBanner', 'splitCards', 'plainDeath', 'keepBuild']) if (k in c.FEATURES) c.FEATURES[k] = false; return c; }
-function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.STEP = 1 / 60; c.LEGAL_ANY = false;
-  // kid1 (owner 18:13): these checks keep the cards, death lines, entry grace and empty rebuild they were written for; kid1 has its own check
-  for (const k of ['safeStart', 'sideTag', 'seenBanner', 'splitCards', 'plainDeath', 'keepBuild']) c.FEATURES[k] = false;
-  if (mut) mut(c); return c; }
+// audit1 (owner 2026-12-03 23:27, audit Q16 "fix them"): every check runs the SHIPPED settings unless it says otherwise. A check that tests
+// the rule the owner removed at 14:42 (threat rule, red pieces) or the pre-kid1 cards asks for it by name with oldRuleCfg
+function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.STEP = 1 / 60; if (mut) mut(c); return c; }
+// audit1: confirm the card up (CARD_MIN passed); with the shipped split betrayal cards (kid1), on through the whole chain to the climb
+function passCard(core, dt) { for (let i = 0; i < 8; i++) { const was = core.G.cardNext; core.G.cardT = 1; core.input.confirm = true; core.update(dt || 1 / 60); if (was !== 'cardq' || core.G.state !== 'card') break; } }
+// the betrayal and death lines as one card (kid1 splitCards / plainDeath off): for checks that read a card's lines; the kid1 check
+// proves the split cards carry exactly these lines, and the shipped full death card is the one from cycle 2 on
+function oneCardCfg(mut) { return freshCfg((c) => { c.FEATURES.splitCards = false; c.FEATURES.plainDeath = false; if (mut) mut(c); }); }
+function oldRuleCfg(mut) { return freshCfg((c) => { c.LEGAL_ANY = false; for (const k of ['safeStart', 'sideTag', 'seenBanner', 'splitCards', 'plainDeath', 'keepBuild']) c.FEATURES[k] = false; if (mut) mut(c); }); }
 // every learning key (7d3: 12), zero unless given
 const KEYS = ['ispike', 'prism', 'crusader', 'gust', 'wall', 'grabber', 'herder', 'riptide', 'rod', 'vine', 'charm', 'flamejet'];
 const J = (o) => { const z = {}; for (const k of KEYS) z[k] = (o && o[k]) || 0; return JSON.stringify(z); };
@@ -283,6 +288,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 
 // ---------- 7. build rules ----------
 (function buildRules() {
+  // audit1 (owner 23:27): shipped settings except: red pieces and the threat rule: the owner removed them at 14:42 (LEGAL_ANY on); this keeps the switch-off path honest
+  const freshCfg = oldRuleCfg;
   // the budget mechanism is checked at the old 10 per room (numbers below); the live budget is checked against the owner's 60 at the end
   const core = BASE.createGame(freshCfg((c) => { c.BUDGET_PER_ROOM = 10; }), BASE.TEXT, 9), G = core.G;
   core.startBuild(); pinFix(core);
@@ -396,7 +403,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     } });
   const G = r.core.G;
   check('death in a chamber ends the run with the "own creation" breakdown', r.finished && G.overYours === true && G.cardLines[0] === BASE.TEXT.overYours, 'state ' + G.state + ' src ' + G.lastSrc + ' line ' + G.cardLines[0]);
-  const core = r.core; core.G.cardT = 1; core.input.confirm = true; core.update(1 / 60);
+  const core = r.core; passCard(core, 1 / 60);
   check('game over tap restarts at the cycle 1 build', core.G.state === 'build' && core.G.cycle === 1, core.G.state + ' cycle ' + core.G.cycle);
 
   const r2 = run({
@@ -409,7 +416,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   });
   let ok = false, detail = 'never reached boss retry';
   if (r2.finished) {
-    const c = r2.core; c.G.cardT = 1; c.input.confirm = true; c.update(1 / 60);
+    const c = r2.core; passCard(c, 1 / 60);
     ok = c.G.state === 'room' && c.room.kind === c.chambers[c.G.ci].kind && c.G.hearts === BASE.CONFIG.HEARTS && c.G.bossDeaths === 1 && c.hero.hp === c.hero.maxhp;
     detail = c.G.state + ' ' + c.room.kind + ' hearts ' + c.G.hearts + ' bossDeaths ' + c.G.bossDeaths;
   }
@@ -421,7 +428,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   // E4e1 fix 9 (owner 00:42, game changed on purpose): Imps no longer spawn on your tar, so one reaches an idle player at the entry before
   // the fire; Imps off here so the first hit measured is the fire's (its timing and tell are unchanged)
   // E4e4 (owner 2026-12-03 option A: FIRE_DELAY 30, FIRE_COL_TIME 8): the run is bounded by the configured ignition time + 2 s, not a fixed 20 s
-  const r = run({ skill: 'good', seed: 6, idle: true, maxT: BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME + 2, allowOver: true, build: ['tar'], mut: (c) => { c.FEATURES.imps = false; }, stop: (core) => core.G.stats.damage > 0 });
+  // audit1 (shipped settings: the betrayal is up to 3 cards): + 5 s of game time for the build and the cards before the room clock starts
+  const r = run({ skill: 'good', seed: 6, idle: true, maxT: BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME + 2 + 5, allowOver: true, build: ['tar'], mut: (c) => { c.FEATURES.imps = false; }, stop: (core) => core.G.stats.damage > 0 });
   const t = r.core.room.t, src = r.core.G.lastName;
   const expect = BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME;
   check('fire: a player standing at the entry burns when column 1 ignites (' + t.toFixed(2) + ' s), tell >= 0.4 s', r.finished && src === 'fire' && Math.abs(t - expect) < 0.05 && r.bad.length === 0, 'src ' + src + ' t ' + t.toFixed(2) + ' bad ' + r.bad.join(';'));
@@ -431,7 +439,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 (function curse() {
   const core = BASE.createGame(freshCfg(), BASE.TEXT, 21), G = core.G, p = core.player;
   core.startBuild(); pinFix(core); near(core, 0, 'glyph', 7, 5); near(core, 0, 'spike', 14, 5); core.lockBuild();
-  G.cardT = 1; core.input.confirm = true; core.update(1 / 60);
+  passCard(core, 1 / 60);
   let q = onPiece(core, 'glyph'); p.x = q[0]; p.y = q[1]; core.update(1 / 60);
   const cursed = p.cursed;
   q = onPiece(core, 'spike');
@@ -439,7 +447,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const hearts = G.hearts;
   const core2 = BASE.createGame(freshCfg(), BASE.TEXT, 22), p2 = core2.player;
   core2.startBuild(); pinFix(core2); near(core2, 0, 'glyph', 7, 5); near(core2, 0, 'turret', 14, 2); core2.lockBuild();
-  core2.G.cardT = 1; core2.input.confirm = true; core2.update(1 / 60);
+  passCard(core2, 1 / 60);
   q = onPiece(core2, 'glyph'); p2.x = q[0]; p2.y = q[1]; core2.update(1 / 60);
   const tu = core2.climbL.pieces.find(x => x.type === 'turret'), DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
   let lifted = false;
@@ -596,7 +604,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     for (let room = 0; room < 4; room++) { const L = core.layouts[room]; for (let g = 0; g < 10 && !core.layoutOk(L); g++) for (let i = L.np - 1; i >= 0; i--) if (!L.pieces[i].ok) core.placeAt(room, 'erase', L.pieces[i].c, L.pieces[i].r); }
     core.lockBuild();
     if (G.state !== 'card') { bad.push('seed ' + seed + ' lock refused ' + G.buildMsg); continue; }
-    G.cardT = 1; core.input.confirm = true; core.update(1 / 60);
+    passCard(core, 1 / 60);
     for (let ci = 0; ci < 2; ci++) {
       const src = core.layouts[core.chambers[G.ci].room], dst = core.climbL;
       if (!core.layoutOk(dst)) bad.push('seed ' + seed + ' relocated room not legal');
@@ -618,7 +626,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const core = BASE.createGame(freshCfg(), BASE.TEXT, 51), G = core.G, p = core.player;
   core.startBuild(); pinFix(core); near(core, 0, 'tar', 12, 5); core.lockBuild();
   core.chambers[0].kind = 'remix'; core.chambers[0].counter = 'crusader';
-  G.cardT = 1; core.input.confirm = true; core.update(1 / 60);
+  passCard(core, 1 / 60);
   const e = core.enemies.find(x => x.on && x.type === 'crusader');
   let blocks = 0;
   for (let i = 0; i < 600 && e && !e.broken; i++) {
@@ -640,7 +648,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const wasTest = G.state === 'test';
   let n = 0; while (G.state === 'test' && n++ < 60 * 20) core.update(1 / 60);
   const hits = G.testHits, card = G.state === 'card' && G.cardLines[0].indexOf(String(hits)) >= 0;
-  G.cardT = 1; core.input.confirm = true; core.update(1 / 60);
+  passCard(core, 1 / 60);
   const after = JSON.stringify(core.layouts[0].pieces.slice(0, core.layouts[0].np));
   check('test on Hero: the dummy walks the room as built, takes hits (' + hits + '), shows them on a card, and returns to the same build', wasTest && hits >= 1 && card && G.state === 'build' && before === after && G.hearts === BASE.CONFIG.HEARTS, 'state ' + G.state + ' hits ' + hits + ' same ' + (before === after));
 })();
@@ -655,7 +663,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     for (const [type, c, r] of pieces) if (!near(core, 0, type, c, r)) fails.push(type + ' did not fit');
     core.lockBuild();
     core.chambers[0].kind = kind || 'plain'; core.chambers[0].counter = counter || '';
-    core.G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     for (const e of core.enemies) if (e.on) { e.on = false; core.room.guards--; }
     return core;
   }
@@ -724,7 +732,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const S = 1 / 60;
   const core = BASE.createGame(freshCfg((c) => { c.ORB_CHANCE = 1; c.FEATURES.sidekicks = false; }), BASE.TEXT, 84), G = core.G, p = core.player;
   core.startBuild(); pinFix(core); near(core, 0, 'skeleton', 6, 5); near(core, 0, 'tar', 14, 9); core.lockBuild();
-  G.cardT = 1; core.input.confirm = true; core.update(S);
+  passCard(core, S);
   const e = core.enemies.find(x => x.on && x.type === 'skeleton');
   const exit0 = core.room.exitOpen, kills0 = G.stats.kills;
   // E4e3 retune: the fire starts at FIRE_DELAY (was 3 s, now 10 s)
@@ -754,6 +762,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 
 // ---------- 9j. Sentai rangers and learning (batch 7d1) ----------
 (function rangers() {
+  // audit1 (owner 23:27): shipped settings except: reads the betrayal card's lines
+  const freshCfg = oneCardCfg;
   const S = 1 / 60;
   function goTo(core, idx) {
     const G = core.G; G.ci = idx - 1; core.player.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0;
@@ -771,13 +781,13 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     // 7d1b: beating the ending ranger shows the GO ON / END HERE card; confirm with the default picks GO ON
     const won = G.state === 'card' && (G.cardNext === 'cycle' || G.cardNext === 'choice');
     core._lastWinCard = G.cardNext;
-    G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     passPact(core);
     return won;
   }
-  function enterClimb(core) { core.G.cardT = 1; core.input.confirm = true; core.update(S); }
+  function enterClimb(core) { passCard(core, S); }
   // 7c item 7: GO ON at the Red ending opens the pact card; seal it empty and confirm the reveal
-  function passPact(core) { const G = core.G; if (G.state === 'card' && G.cardNext === 'pact') { G.cardT = 1; core.input.confirm = true; core.update(S); G.cardT = 1; core.input.confirm = true; core.update(S); } }
+  function passPact(core) { const G = core.G; if (G.state === 'card' && G.cardNext === 'pact') { passCard(core, S); passCard(core, S); } }
   // one hit while standing on the first tile that test() picks; prep() runs every frame before the hit lands
   function hitOn(core, test, prep) {
     const G = core.G, p = core.player, d0 = G.stats.damage;
@@ -904,7 +914,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
           p.inv = 99; if (p.slashCd <= 0) { core.input.slash = true; core.input.mx = 0.3; core.input.my = 0; }
           core.update(S);
         }
-        if (c < cycles) { G.cardT = 1; core.input.confirm = true; core.update(S); passPact(core); }
+        if (c < cycles) { passCard(core, S); passPact(core); }
       }
       return core;
     }
@@ -914,7 +924,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (!(G.state === 'card' && G.cardNext === 'choice' && G.cardLines[0].indexOf(T.rangers[4]) === 0 && T.rangers[4] === 'Red Ranger' && G.cardLines.includes(T.endAsk) && G.cardLines.includes(T.endWarn) && G.choice === 0)) fails.push('Red win card: ' + G.state + ' ' + G.cardNext + ' ' + G.cardLines[0]);
     G.cardT = 0.1; core.input.confirm = true; core.update(S);
     if (G.state !== 'card') fails.push('choice accepted before CARD_MIN');
-    G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     if (G.cardNext !== 'pact') fails.push('GO ON did not open the pact card');
     passPact(core);
     if (!(G.state === 'build' && G.cycle === 6 && core.ranger.i === 0)) fails.push('GO ON (Enter): ' + G.state + ' c' + G.cycle);
@@ -931,11 +941,11 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (!(k2 === 1 && kl === 0 && kr === 1 && offTap)) fails.push('keys: 2->' + k2 + ' left->' + kl + ' right->' + kr + ' off-button tap kept card ' + offTap);
     // END HERE (Enter on the selection): final card with the banked score, then the title with a fresh run
     const banked = G.banked;
-    G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     const endOk = G.state === 'card' && G.cardNext === 'title' && G.cardLines[0] === T.endTitle && G.cardLines.includes(T.score + ': ' + banked) && G.cardLines.includes(T.endRangers + ': 5');
     if (!endOk) fails.push('end card: ' + G.cardNext + ' ' + G.cardLines.join(' | '));
     core.learnBag.ispike = 3;
-    G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     if (!(G.state === 'title' && G.cycle === 1 && G.banked === 0 && core.learnBag.ispike === 0)) fails.push('after end: ' + G.state + ' c' + G.cycle + ' banked ' + G.banked + ' bag ' + core.learnBag.ispike);
     core.input.confirm = true; core.update(S);
     if (!(G.state === 'build' && G.cycle === 1 && core.ranger.i === 0 && T.rangers[0] === 'Blue Ranger')) fails.push('title -> build: ' + G.state + ' ranger ' + core.ranger.i);
@@ -958,7 +968,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     core = toWinCard(94, 5); G = core.G;
     const cfgN = core.cfg, normal = { HEARTS: cfgN.HEARTS, SKEL_HP: cfgN.SKEL_HP, HERO_HP_P2: cfgN.HERO_HP_P2, HOLY_GAP: cfgN.HOLY_GAP, FIRE_COL_TIME: cfgN.FIRE_COL_TIME };
     if (G.brutal) bf.push('brutal before the loop ended');
-    G.cardT = 1; core.input.confirm = true; core.update(S); passPact(core);
+    passCard(core, S); passPact(core);
     const c6 = core.cfg;
     if (!(G.brutal && c6.HEARTS === BR.HEARTS && c6.ORB_CHANCE === 0 && c6.LEARN_CAP === BR.LEARN_CAP && c6.SKEL_HP === normal.SKEL_HP * BR.x.SKEL_HP && c6.HERO_HP_P2 === normal.HERO_HP_P2 * BR.x.HERO_HP_P2 && Math.abs(c6.HOLY_GAP - normal.HOLY_GAP * BR.x.HOLY_GAP) < 1e-9 && Math.abs(c6.FIRE_COL_TIME - normal.FIRE_COL_TIME * BR.x.FIRE_COL_TIME) < 1e-9))
       bf.push('cycle 6 values: brutal ' + G.brutal + ' hearts ' + c6.HEARTS + ' skel ' + c6.SKEL_HP + ' hero ' + c6.HERO_HP_P2 + ' gap ' + c6.HOLY_GAP);
@@ -1007,7 +1017,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     core.startBuild(); pinFix(core);
     for (const [type, c, r] of pieces) near(core, 0, type, c, r);
     core.lockBuild(); core.chambers[0].kind = kind || 'plain'; core.chambers[0].counter = counter || '';
-    core.G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     for (const e of core.enemies) if (e.on) { e.on = false; if (e.guard) core.room.guards--; }
     core.room.fire = false;
     return core;
@@ -1036,7 +1046,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   }
   // 2. every chamber gets its Sidekicks; boss fights keep 3 alive; the exit rule is unchanged
   { const core = BASE.createGame(freshCfg(), BASE.TEXT, 102), G = core.G, p = core.player, bad = [];
-    core.startBuild(); pinFix(core); for (let room = 0; room < 4; room++) near(core, room, 'tar', 7, 5); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.startBuild(); pinFix(core); for (let room = 0; room < 4; room++) near(core, room, 'tar', 7, 5); core.lockBuild(); passCard(core, S);
     for (let ci = 0; ci < G.chamberCount; ci++) {
       if (ci > 0) { G.ci = ci - 1; p.x = 25.5 * T16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) if (e.guard) e.on = false; core.update(S); }
       const k = core.room.kind, alive = core.enemies.filter(isSide).length, want = k === 'plain' ? BASE.CONFIG.SIDE_PLAIN : (k === 'remix' ? BASE.CONFIG.SIDE_REMIX : BASE.CONFIG.SIDE_BOSS);
@@ -1153,12 +1163,14 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   check('sidekicks: wall-, grabber- and herder-heavy dungeons stay passable: the good bot clears the first 4 chambers in 2 of 3 seeds each, tells, safe windows and paths hold (' + heavy.join(', ') + ')', heavyBad.length === 0 && !fails.some(f => /-heavy/.test(f)), heavyBad.slice(0, 4).join(' | ') + ' ' + fails.filter(f => /-heavy/.test(f)).join(' '));
   // 8. switch off
   { const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; }), BASE.TEXT, 108);
-    core.startBuild(); pinFix(core); core.lockBuild(); core.G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.startBuild(); pinFix(core); core.lockBuild(); passCard(core, S);
     check('sidekicks: none with the switch off', !core.enemies.some(isSide) && core.room.sideN === 0, 'sideN ' + core.room.sideN); }
 })();
 
 // ---------- 9n. Imps: the Demon Lord's own minions turn on him (batch 7d2b) ----------
 (function imps() {
+  // audit1 (owner 23:27): shipped settings except: reads the betrayal card's lines
+  const freshCfg = oneCardCfg;
   const S = 1 / 60, T = BASE.TEXT, fails = [], rows = [];
   const isImp = (e) => e.on && e.type === 'imp';
   // 1. hidden while building: no build/title/test string mentions them; cruelty and Test on Hero unchanged
@@ -1168,7 +1180,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const core = BASE.createGame(freshCfg(mut), T, seed || 121);
     core.startBuild(); pinFix(core); near(core, 0, 'spike', 7, 5); near(core, 0, 'skeleton', 14, 6);
     core.startTest(); const testImps = core.enemies.filter(isImp).length; core.G.cardT = 1; core.input.tap = true; while (core.G.state === 'test') core.update(S);
-    core.G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     const cruelty = core.G.cruelty; core.lockBuild();
     return { core, testImps, cruelty, card: core.G.cardLines.slice() };
   }
@@ -1177,7 +1189,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   if (!on.card.includes(T.impReveal) || off.card.includes(T.impReveal)) fails.push('card reveal on ' + on.card.includes(T.impReveal) + ' off ' + off.card.includes(T.impReveal));
   // 2. present in every chamber and both boss fights; trap chambers still open on arrival
   { const core = on.core, G = core.G, p = core.player, got = [];
-    G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     for (let ci = 0; ci < G.chamberCount; ci++) {
       if (ci > 0) { G.ci = ci - 1; p.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) if (e.guard) e.on = false; core.update(S); }
       const k = core.room.kind, n = core.enemies.filter(isImp).length, want = k === 'boss1' || k === 'boss2' ? BASE.CONFIG.IMP_BOSS : BASE.CONFIG.IMP_COUNT;
@@ -1190,7 +1202,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   function oneImp(seed) {
     const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; }), T, seed);
     core.startBuild(); pinFix(core); near(core, 0, 'tar', 12, 9); near(core, 0, 'tar', 16, 2); core.lockBuild();
-    core.G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     const imps = core.enemies.filter(isImp);
     for (let i = 1; i < imps.length; i++) imps[i].on = false;
     core.room.fire = false;
@@ -1212,13 +1224,13 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (!(G.state === 'over' && G.overYours && G.cardLines[0] === T.overYours && G.cardLines[2].indexOf(T.names.imp) >= 0)) fails.push('imp death: ' + G.state + ' ' + G.cardLines.join(' | ')); }
   // 5. your spikes kill them
   { const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; }), T, 124);
-    core.startBuild(); pinFix(core); near(core, 0, 'spike', 12, 9); near(core, 0, 'tar', 16, 2); core.lockBuild(); core.G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.startBuild(); pinFix(core); near(core, 0, 'spike', 12, 9); near(core, 0, 'tar', 16, 2); core.lockBuild(); passCard(core, S);
     let sp = -1; for (let k = 0; k < 312 && sp < 0; k++) if (core.map[k] & core.F.SPA) sp = k;
     const e = core.enemies.find(isImp); core.player.inv = 99; core.player.x = 1.5 * 16; core.player.y = 1.5 * 16;
     for (let t = 0; t < 3 && e.on; t += S) { e.x = e.px = (sp % 26 + 0.5) * 16; e.y = e.py = (((sp / 26) | 0) + 0.5) * 16; e.st = 3; e.tm = 9; core.update(S); }
     if (e.on) fails.push('imp survived your spikes'); }
   // 6. switch off
-  { const core = off.core; core.G.cardT = 1; core.input.confirm = true; core.update(S);
+  { const core = off.core; passCard(core, S);
     if (core.enemies.some(isImp)) fails.push('imps with the switch off'); }
   check('imps: never shown or costed while building and absent from Test on Hero; revealed on the betrayal card; ' + BASE.CONFIG.IMP_COUNT + ' per chamber and ' + BASE.CONFIG.IMP_BOSS + ' per boss fight; exit rule unchanged; >= 0.4 s crouch; hits and deaths count as your own creation; rangers learn nothing from them; your spikes kill them; off with its switch (' + rows.join('; ') + ')', fails.length === 0, fails.join('\n'));
 })();
@@ -1235,7 +1247,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     core.G.cycle = ri + 1; core.startBuild(); pinFix(core);
     for (const [type, c, r] of (pieces || [['tar', 12, 9], ['tar', 16, 2]])) near(core, 0, type, c, r);
     core.lockBuild(); core.chambers[0].kind = 'remix'; core.chambers[0].counter = SIG[ri];
-    core.G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     for (const e of core.enemies) if (e.on && e.type !== 'charm') { e.on = false; if (e.guard) core.room.guards--; }
     core.room.fire = false;
     return core;
@@ -1268,7 +1280,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
         const core = BASE.createGame(freshCfg((c) => { if (off) c.FEATURES.signature = false; }), BASE.TEXT, 140 + ri), G = core.G, p = core.player;
         G.cycle = ri + 1; core.startBuild(); pinFix(core); core.lockBuild();
         if (!off) core.chambers[1].counter = SIG[ri];
-        G.cardT = 1; core.input.confirm = true; core.update(S);
+        passCard(core, S);
         const seen = [];
         for (let ci = 0; ci < G.chamberCount; ci++) {
           if (ci > 0) { G.ci = ci - 1; p.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) if (e.guard) e.on = false; core.update(S); }
@@ -1397,7 +1409,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
       const r = run({ skill: 'good', seed, maxT: 400, allowOver: true, flow: true,
         setup(core) {
           core.G.cycle = ri + 1; core.startBuild(); pinFix(core); core.lockBuild();
-          core.G.cardT = 1; core.input.confirm = true; core.update(1 / 60);
+          passCard(core, 1 / 60);
           let idx = 0; while (core.chambers[idx].kind !== 'boss1') idx++;
           core.G.ci = idx - 1; core.player.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(1 / 60);
         },
@@ -1432,7 +1444,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const core = BASE.createGame(freshCfg(mut), BASE.TEXT, seed);
     core.startBuild(); pinFix(core);
     for (const [room, type, c, r] of (pieces || [[0, 'spike', 7, 5], [0, 'turret', 14, 2], [1, 'laser', 10, 3], [1, 'skeleton', 12, 6], [2, 'lantern', 9, 4], [2, 'tar', 15, 6], [3, 'saw', 9, 3], [3, 'drone', 14, 6]])) near(core, room, type, c, r);
-    core.lockBuild(); core.G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.lockBuild(); passCard(core, S);
     return core;
   }
   // item 2: 3 hearts; +1 at each boss door (cap 3); a retry refills; off with its switch
@@ -1496,7 +1508,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; c.FEATURES.imps = false; if (mut) mut(c); }), BASE.TEXT, seed), G = core.G;
     core.startBuild(); pinFix(core);
     for (let room = 0; room < G.nRooms; room++) for (const [type, c, r] of (pieces || [['tar', 12, 9], ['tar', 16, 2]])) near(core, room, type, c, r);
-    core.lockBuild(); if (counter) core.chambers[idx].counter = counter; G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.lockBuild(); if (counter) core.chambers[idx].counter = counter; passCard(core, S);
     if (idx > 0) { G.ci = idx - 1; core.player.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S); }
     for (const e of core.enemies) if (e.on && e.guard) { e.on = false; core.room.guards--; }
     return core;
@@ -1566,6 +1578,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 
 // ---------- 9s. 7c batch C: greed teaches the Hero, punishment pact (owner 2026-12-02 00:28, items 4 and 7) ----------
 (function metaC() {
+  // audit1 (owner 23:27): shipped settings except: reads the betrayal card's lines
+  const freshCfg = oneCardCfg;
   const S = 1 / 60, C = BASE.CONFIG, T = BASE.TEXT, fails = [], rows = [];
   // item 4: every GREED_STEP cruelty (owner: start 5; 15 since the cruelty-60 retune) you placed adds 1 marble to the counter matching the type you spent most on; capped; card says so
   function greed(mut, pieces, preset) {
@@ -1589,11 +1603,11 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   // item 7: GO ON at Red opens the pact; picks toggle by key and tap; SEAL reveals they were all for you; they land on you on top of Brutal, multiply the score, and a new run clears them
   function toRedWin(seed, mut) {
     const core = BASE.createGame(freshCfg(mut), T, seed), G = core.G, p = core.player, h = core.hero;
-    core.G.cycle = 5; core.startBuild(); pinFix(core); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.G.cycle = 5; core.startBuild(); pinFix(core); core.lockBuild(); passCard(core, S);
     let j = 0; while (core.chambers[j].kind !== 'boss2') j++;
     G.ci = j - 1; p.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S);
     for (let n = 0; n < 600 && G.state === 'room'; n++) { if (h.on) { h.hp = Math.min(h.hp, 0.001); p.x = h.x - 10; p.y = h.y; p.fx = 1; p.fy = 0; } p.inv = 99; if (p.slashCd <= 0) { core.input.slash = true; core.input.mx = 0.3; } core.update(S); }
-    G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     return core;
   }
   { const core = toRedWin(502), G = core.G, bad = [];
@@ -1604,7 +1618,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const g = core.ui.pactGo; core.input.tap = true; core.input.tx = g.x + 5; core.input.ty = g.y + 5; core.update(S);
     const reveal = G.cardLines.join(' | ');
     if (sel !== 7 || G.cardNext !== 'cycle' || reveal.indexOf(T.pactReveal2) < 0 || reveal.indexOf(T.pactMult + ': x1.75') < 0 || !T.pactOpts.slice(0, 3).every(o => reveal.indexOf(o) >= 0)) bad.push('picks ' + sel + ' reveal ' + reveal);
-    G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     const c = core.cfg, B = C.BRUTAL;
     const want = { SIDE_PLAIN: B.SIDE_PLAIN + C.PACT_SIDE, HEARTS: B.HEARTS - C.PACT_HEARTS, FIRE: C.FIRE_COL_TIME * B.x.FIRE_COL_TIME * C.PACT_FIRE, HP: C.HERO_HP_P2 * B.x.HERO_HP_P2 };
     rows.push('pact 1+2+3 -> sidekicks ' + c.SIDE_PLAIN + ', hearts ' + c.HEARTS + ', fire ' + c.FIRE_COL_TIME.toFixed(3) + ' s/col, Hero HP ' + c.HERO_HP_P2 + ', score x' + G.pactMult);
@@ -1614,17 +1628,17 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const raw = (G.pactMult = 1, core.scoreCycle(2)); G.pactMult = 1.75; const mult = core.scoreCycle(2);
     if (mult !== Math.round(raw * 1.75)) bad.push('score ' + raw + ' -> ' + mult);
     // a second cycle builds again without compounding
-    core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S); core.goNext('cycle');
+    core.lockBuild(); passCard(core, S); core.goNext('cycle');
     if (core.cfg.SIDE_PLAIN !== want.SIDE_PLAIN || core.cfg.HEARTS !== want.HEARTS) bad.push('compounded: ' + core.cfg.SIDE_PLAIN + ' ' + core.cfg.HEARTS);
     core.goNext('restart');
     if (G.pact !== 0 || G.pactMult !== 1 || core.cfg.HEARTS !== C.HEARTS || core.cfg.SIDE_PLAIN !== C.SIDE_PLAIN) bad.push('new run kept the pact');
     // 4 then Enter: the Hero-heal pick alone
     const k2 = toRedWin(503), G2 = k2.G; G2.cardT = 1; k2.input.sel = 3; k2.update(S); k2.input.confirm = true; k2.update(S);
     if (G2.cardLines[0] !== T.pactReveal1 || G2.cardLines.indexOf('- ' + T.pactOpts[3]) < 0) bad.push('key 4 + Enter: ' + G2.cardLines.join(' | '));
-    G2.cardT = 1; k2.input.confirm = true; k2.update(S);
+    passCard(k2, S);
     if (k2.cfg.HERO_HP_P2 <= C.HERO_HP_P2 * C.BRUTAL.x.HERO_HP_P2 || k2.cfg.HERO_HP_P2 !== C.HERO_HP_P2 * C.BRUTAL.x.HERO_HP_P2 * C.PACT_HERO_HP) bad.push('heal pick HP ' + k2.cfg.HERO_HP_P2);
     // empty pact: merciful line, plain Brutal; switch off: straight to Blue
-    const k3 = toRedWin(504), G3 = k3.G; G3.cardT = 1; k3.input.confirm = true; k3.update(S);
+    const k3 = toRedWin(504), G3 = k3.G; passCard(k3, S);
     if (G3.cardLines[0] !== T.pactRevealNone) bad.push('empty pact: ' + G3.cardLines[0]);
     const k4 = toRedWin(505, (c2) => { c2.FEATURES.pact = false; });
     if (!(k4.G.state === 'build' && k4.G.cycle === 6)) bad.push('switch off: ' + k4.G.state + ' ' + k4.G.cardNext);
@@ -1638,7 +1652,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const hp = [], gaps = [];
   for (let ri = 0; ri < 5; ri++) {
     const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; c.FEATURES.imps = false; c.FEATURES.bossPieces = false; c.SIG_BOSS = false; }), BASE.TEXT, 600 + ri), G = core.G, h = core.hero, p = core.player;
-    G.cycle = ri + 1; core.startBuild(); pinFix(core); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
+    G.cycle = ri + 1; core.startBuild(); pinFix(core); core.lockBuild(); passCard(core, S);
     let j = 0; while (core.chambers[j].kind !== 'boss2') j++;
     G.ci = j - 1; p.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S);
     hp.push(h.maxhp);
@@ -1654,6 +1668,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 
 // ---------- 9u. death card that explains (batch 8a, panel review 2026-12-02 03:25) ----------
 (function deathCard() {
+  // audit1 (owner 23:27): shipped settings except: reads the full death card (shipped: cycle 2 on; cycle 1 plain card: kid1 check)
+  const freshCfg = oneCardCfg;
   const S = 1 / 60, T = BASE.TEXT, fails = [], rows = [];
   // every damage name the code can deal has a tip (hurt calls with a literal name, plus every shot name)
   const dmgNames = new Set(); let m;
@@ -1670,7 +1686,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   function chamberDeath(B, mut) {
     const core = B.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; c.FEATURES.imps = false; if (mut) mut(c); }), B.TEXT, 701), G = core.G, p = core.player;
     core.startBuild(); pinFix(core); near(core, 0, 'spike', 12, 9); near(core, 0, 'tar', 16, 2); core.lockBuild();
-    G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S);
     for (const e of core.enemies) if (e.on && e.guard) { e.on = false; core.room.guards--; }
     // E4e3 retune (HEARTS 3 -> 5): the scenario starts at its 3 hearts (one bonfire hit, then one cursed spike hit kills)
     G.hearts = 3;
@@ -1686,13 +1702,13 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     rows.push('chamber card ' + L.length + ' lines, longest ' + Math.max(...L.map(l => l.length)) + ' chars');
     if (G.state !== 'over' || missing.length || long.length || L.length > 13) fails.push('chamber card: state ' + G.state + ' missing [' + missing.join(' / ') + '] long ' + long.length + ' lines ' + L.length);
     // a new run's climb starts its tally at zero
-    G.cardT = 1; core.input.confirm = true; core.update(S); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S); core.lockBuild(); passCard(core, S);
     if ((G.climbHits || []).join() !== '0,0,0') fails.push('tally not reset on a new climb: ' + (G.climbHits || []).join());
   }
   // mutation: without the reset in startClimb the tally leaks into the next climb
   { const srcM = coreSrc.replace('G.climbHits[0] = G.climbHits[1] = G.climbHits[2] = 0; ', '');
     const BM = new Function(srcM + '\nreturn { CONFIG, TEXT, createGame };')(), core = chamberDeath(BM), G = core.G;
-    G.cardT = 1; core.input.confirm = true; core.update(S); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
+    passCard(core, S); core.lockBuild(); passCard(core, S);
     if (srcM === coreSrc || (G.climbHits || []).join() === '0,0,0') fails.push('mutation: a tally that is never reset was not caught'); }
   // switch off: the old card, line for line
   { const core = chamberDeath(BASE, (c) => { c.FEATURES.deathCard = false; }), G = core.G;
@@ -1700,7 +1716,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (G.cardLines.join('|') !== old.join('|')) fails.push('switch off: ' + G.cardLines.join(' | ')); }
   // boss death: the retry card names the Holy Dash and how to read it, without the climb tally
   { const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; c.FEATURES.imps = false; c.FEATURES.bossPieces = false; c.SIG_BOSS = false; }), T, 702), G = core.G, p = core.player;
-    core.startBuild(); pinFix(core); core.lockBuild(); G.cardT = 1; core.input.confirm = true; core.update(S);
+    core.startBuild(); pinFix(core); core.lockBuild(); passCard(core, S);
     let j = 0; while (core.chambers[j].kind !== 'boss1') j++;
     G.ci = j - 1; p.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S);
     G.hearts = 1;
@@ -1715,7 +1731,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 (function pause() {
   const core = BASE.createGame(freshCfg(), BASE.TEXT, 5);
   core.startBuild(); pinFix(core); near(core, 0, 'turret', 6, 2); near(core, 0, 'turret', 14, 9); core.lockBuild();
-  core.G.cardT = 1; core.input.confirm = true; core.update(1 / 60);
+  passCard(core, 1 / 60);
   for (let i = 0; i < 120; i++) core.update(1 / 60);
   core.input.pause = true; core.update(1 / 60);
   const t0 = core.room.t, sx = core.shots.map(s => s.x).join();
@@ -1768,7 +1784,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
       const core = B.createGame(cfg, B.TEXT, seed); core.startBuild(); pinFix(core);
       if (cruel) for (let room = 0; room < core.G.nRooms; room++) for (const t of ['spike', 'turret', 'saw', 'lantern', 'skeleton']) for (let y = 1; y < 12; y++) { let done = false; for (let x = 3; x < 23 && !done; x++) { const L = core.layouts[room], np = L.np; if (core.fits(L, t, x, y) && core.placeAt(room, t, x, y) === '' && L.np > np) { if (L.pieces[L.np - 1].ok && core.G.cruelty <= core.G.budget) done = true; else core.placeAt(room, 'erase', x, y); } } if (done) break; }
       core.lockBuild(); for (let i = 0; i < 600 && core.G.lockPend; i++) core.update(S);
-      core.G.cardT = 1; core.input.confirm = true; core.update(S); core.G.tut = -1;
+      passCard(core, S); core.G.tut = -1;
       return core;
     }
     function toBoss(core) { let j = 0; while (core.chambers[j].kind !== 'boss1') j++; core.G.ci = j - 1; core.player.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S); }
@@ -1813,6 +1829,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 // ---------- 12. owner's balance targets (2026-12-01 22:50; 216 seeds, exact, owner 2026-12-02 03:03) ----------
 // E4b3 (panel 2026-12-02): M3 wall taps vs doorway taps on every shape; m1 Test on Hero state follows its room's red pieces like Lock & Arm
 (function e4b3Build() {
+  // audit1 (owner 23:27): shipped settings except: msgFixRed and red pieces exist only with the threat rule (LEGAL_ANY off)
+  const freshCfg = oldRuleCfg;
   const T = BASE.TEXT, fails = [];
   const core = BASE.createGame(freshCfg(), BASE.TEXT, 41), G = core.G;
   core.startBuild();
@@ -2138,7 +2156,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   try {
     const errs = [], on = (cf) => { for (const k of ['safeStart', 'sideTag', 'seenBanner', 'splitCards', 'plainDeath', 'keepBuild']) cf.FEATURES[k] = true; };
     const mk = (mut, seed) => { const c = BASE.createGame(freshCfg(mut), BASE.TEXT, seed); c.G.tutOn = false; c.startBuild(); pin(c, 0); near(c, 0, 'skeleton', 7, 5); near(c, 1, 'turret', 7, 5); return c; };
-    const a = mk(on, 61), b = mk(null, 61);
+    const a = mk(on, 61), b = mk((cf) => { for (const k of ['safeStart', 'sideTag', 'seenBanner', 'splitCards', 'plainDeath', 'keepBuild']) cf.FEATURES[k] = false; }, 61);
     a.lockBuild(); b.lockBuild();
     const all = [];
     for (let i = 0; i < 4 && a.G.state === 'card'; i++) { all.push(...a.G.cardLines); if (a.G.cardLines.filter((l) => l !== '').length > 5) errs.push('card ' + i + ' has ' + a.G.cardLines.length + ' lines'); if (a.G.cardNext !== 'cardq') break; a.goNext('cardq'); }
@@ -2195,6 +2213,89 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     else errs.push('no empty tile left in the full room');
     G.buildRoom = 0; G.tool = c.TOOLS.indexOf('erase'); const n0 = L.np; tap(tu[0], tu[1]);
     if (L.np !== n0 - 1) errs.push('erase on turret did not remove it');
+    check(NAME, errs.length === 0, errs.join('\n'));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
+
+// audit1 (owner 2026-12-03 23:27, audit questions 1-16 "fix them"; "follow theme and player not to know the twist"): core side.
+// Fails on game_before_audit1.html (lantern shows 2, lock window says slash and Hero fill, no msgAllFull / msgNoFit, ghost turns pieces, Esc does not end the test)
+(function audit1Core() {
+  const NAME = 'audit1 core: shown costs = charged cruelty; no pre-lock text gives away the twist; every-room-full and 3x3 lines; ghost is read-only (red only when blocking, none where a tap does not place); one tap turns once; turn hint; Esc / P end Test on Hero with its banner';
+  try {
+    const errs = [], T = BASE.TEXT, C = BASE.CONFIG, S = 1 / 60;
+    // F2: every tool button's cost (TEXT.tools "<name> <cost>") is what placing it charges
+    for (const k in C.CRUELTY) { const t = T.tools[k], shown = +t.slice(t.lastIndexOf(' ') + 1); if (shown !== C.CRUELTY[k]) errs.push('button "' + t + '" but CRUELTY.' + k + ' ' + C.CRUELTY[k]); }
+    // the twist: nothing a player reads before Lock & Arm (title, intro, her build lines, tools, patterns, build messages, both windows, Test on Hero)
+    const pre = ['title1', 'title2', 'title2b', 'title3', 'help', 'taunt', 'lock', 'testBtn'].concat(Object.keys(T).filter((k) => /^(tut[1-8]$|msg|lock|test)/.test(k)));
+    const strs = [];
+    for (const k of pre) { const v = T[k]; if (typeof v === 'string') strs.push([k, v]); }
+    for (const v of T.intro) strs.push(['intro', v]);
+    for (const k in T.tools) strs.push(['tools.' + k, T.tools[k]]);
+    for (const k in T.patterns) strs.push(['patterns.' + k, T.patterns[k]]);
+    T.cats.forEach((v) => strs.push(['cats', v]));
+    const TWIST = /\b(slash|climb|(?<!tar )pit|fight|hearts?|fills?|filled|throws?|betray\w*|yourself|your own|down the)\b/i;
+    for (const [k, v] of strs) if (TWIST.test(v)) errs.push('pre-lock text gives the twist away: ' + k + ' "' + v + '"');
+    const mk = () => { const c = BASE.createGame(freshCfg(), T, 81); c.G.tutOn = false; c.startBuild(); pin(c, 0);
+      // builds before audit1 have no read-only ghost hooks: stand-ins so the check reports what they do instead of throwing
+      if (!c.buildable) { c.buildable = (L, x, r) => c.inBuild(x, r) && !c.shapeMask[L.shape][r * 26 + x]; errs.push('no core.buildable / ghostEval / occupiedBy (pre-audit1 build)'); }
+      if (!c.occupiedBy) c.occupiedBy = (L, x, r) => { for (let i = 0; i < L.np; i++) if (L.pieces[i].c === x && L.pieces[i].r === r) return i; return -1; };
+      if (!c.ghostEval) c.ghostEval = () => -1;
+      return c; };
+    const g = (c) => c.ui.grid, tap = (c, cc, r) => { c.queueTap(g(c).ox + (cc + 0.5) * C.BUILD_TILE, g(c).oy + (r + 0.5) * C.BUILD_TILE); c.update(S); };
+    // Q7: every room full: a tap on a piece or pillar says msgAllFull (empty floor already did)
+    const a = mk(), A = a.G; A.budget = 999;
+    for (let k = 0; k < A.nRooms; k++) { const L = a.layouts[k]; for (let r = 2; r < 10 && L.npl < 1; r++) for (let x = 4; x < 22 && L.npl < 1; x++) a.placeAt(k, 'pillar', x, r); for (let r = 2; r < 10; r++) for (let x = 4; x < 22; x++) if (L.np < C.MAX_PIECES && a.fits(L, 'skeleton', x, r)) a.placeAt(k, 'skeleton', x, r); }
+    A.tool = a.TOOLS.indexOf('tar'); A.buildRoom = 0;
+    const sk = a.layouts[0].pieces.find((p) => p.type === 'skeleton'), pl = a.layouts[0].pillars[0];
+    tap(a, sk.c, sk.r); const m1 = A.buildMsg; A.buildMsg = ''; tap(a, pl.c, pl.r); const m2 = A.buildMsg;
+    if (m1 !== 'msgAllFull' || m2 !== 'msgAllFull') errs.push('every room full: tap on skeleton ' + m1 + ', on pillar ' + m2);
+    // Q8: a 3x3 patch touching a wall or doorway: msgNoFit; one overlapping a piece: msgOccupied
+    const b = mk(), L = b.layouts[0];
+    let wallSpot = null, pieceSpot = null;
+    for (let r = 1; r < 11 && !wallSpot; r++) for (let x = 3; x < 23 && !wallSpot; x++) if (b.buildable(L, x, r) && !b.fits(L, 'spike', x, r)) wallSpot = [x, r];
+    if (!wallSpot || b.placeAt(0, 'spike', wallSpot[0], wallSpot[1]) !== 'msgNoFit') errs.push('3x3 by a wall: ' + (wallSpot ? b.placeAt(0, 'spike', wallSpot[0], wallSpot[1]) : 'no spot'));
+    for (let r = 2; r < 10 && !pieceSpot; r++) for (let x = 4; x < 22 && !pieceSpot; x++) if (b.fits(L, 'spike', x, r)) pieceSpot = [x, r];
+    if (pieceSpot) { b.placeAt(0, 'skeleton', pieceSpot[0] + 1, pieceSpot[1]); const m = b.placeAt(0, 'spike', pieceSpot[0], pieceSpot[1]); if (m !== 'msgOccupied') errs.push('3x3 over a piece: ' + m); } else errs.push('no free 3x3 spot');
+    // F1 + Q6: the ghost is read-only; own aimed piece of another type: green, shows that piece's next facing; one tap turns it once
+    const c = mk(), CL = c.layouts[0];
+    let tu = null; for (let r = 3; r < 9 && !tu; r++) for (let x = 6; x < 20 && !tu; x++) if (c.placeAt(0, 'turret', x, r) === '') tu = [x, r];
+    const p = CL.pieces[0], d0 = p.dir, snap = () => JSON.stringify(CL.pieces.slice(0, CL.np).map((q) => [q.type, q.c, q.r, q.dir, q.ok])) + CL.pathOk + c.G.cruelty;
+    const before = snap();
+    for (const t of ['laser', 'saw', 'turret', 'skeleton', 'pillar']) {
+      c.G.tool = c.TOOLS.indexOf(t); c.G.hc = -1;
+      for (let k = 0; k < 3; k++) { c.hover(g(c).ox + (tu[0] + 0.5) * C.BUILD_TILE, g(c).oy + (tu[1] + 0.5) * C.BUILD_TILE); c.G.hc = -1; }
+      c.hover(g(c).ox + (tu[0] + 0.5) * C.BUILD_TILE, g(c).oy + (tu[1] + 0.5) * C.BUILD_TILE);
+      if (snap() !== before) errs.push(t + ' ghost over own turret changed the layout');
+      if (!(c.G.ghostOn && c.G.ghostOk && c.G.ghostT === 'turret' && c.G.ghostDir === (d0 + 1) % 4)) errs.push(t + ' ghost over own turret: on ' + c.G.ghostOn + ' ok ' + c.G.ghostOk + ' ' + c.G.ghostT + ' dir ' + c.G.ghostDir);
+    }
+    c.G.tool = c.TOOLS.indexOf('laser'); tap(c, tu[0], tu[1]); c.update(S);
+    if (p.dir !== (d0 + 1) % 4 || CL.np !== 1) errs.push('laser picked, one tap on turret: dir ' + d0 + ' -> ' + p.dir + ' np ' + CL.np);
+    // ghost states: placeable green; wall none; Erase on empty floor none; full room empty floor none (the tap moves on); blocking pillar red
+    const e = mk(), EL = e.layouts[0], E = e.G, gs = (t, x, r) => e.ghostEval(EL, t, x, r);
+    let fl = null, wl = null; for (let r = 2; r < 10 && !fl; r++) for (let x = 4; x < 22 && !fl; x++) if (e.fits(EL, 'tesla', x, r)) fl = [x, r];
+    for (let r = 1; r < 11 && !wl; r++) for (let x = 3; x < 23 && !wl; x++) if (!e.buildable(EL, x, r)) wl = [x, r];
+    if (gs('tesla', fl[0], fl[1]) !== 1 || gs('tesla', wl[0], wl[1]) !== 0 || gs('erase', fl[0], fl[1]) !== 0) errs.push('ghost: floor ' + gs('tesla', fl[0], fl[1]) + ' wall ' + gs('tesla', wl[0], wl[1]) + ' erase-empty ' + gs('erase', fl[0], fl[1]));
+    let blk = null; for (let r = 1; r < 11 && !blk; r++) for (let x = 3; x < 23 && !blk; x++) if (e.buildable(EL, x, r) && e.occupiedBy(EL, x, r) === -1) { const n = EL.npl, m = e.placeAt(0, 'pillar', x, r); if (m === 'msgBlocks') blk = [x, r]; else if (EL.npl > n) e.placeAt(0, 'erase', x, r); }
+    if (!blk || gs('pillar', blk[0], blk[1]) !== 2) errs.push('blocking pillar ghost: ' + (blk ? gs('pillar', blk[0], blk[1]) : 'no spot'));
+    E.budget = 999; for (let r = 2; r < 10; r++) for (let x = 4; x < 22; x++) if (EL.np < C.MAX_PIECES && e.fits(EL, 'skeleton', x, r)) e.placeAt(0, 'skeleton', x, r);
+    let ef = null; for (let r = 2; r < 10 && !ef; r++) for (let x = 4; x < 22 && !ef; x++) if (e.fits(EL, 'skeleton', x, r)) ef = [x, r];
+    if (!ef || gs('skeleton', ef[0], ef[1]) !== 0) errs.push('full room, empty floor ghost: ' + (ef ? gs('skeleton', ef[0], ef[1]) : 'no spot'));
+    // Q12: a new turret / laser / saw shows the turn hint (not red); a refusal is red
+    const h = mk(); let hs = null; for (let r = 3; r < 9 && !hs; r++) for (let x = 6; x < 20 && !hs; x++) if (h.fits(h.layouts[0], 'laser', x, r)) hs = [x, r];
+    h.G.tool = h.TOOLS.indexOf('laser'); tap(h, hs[0], hs[1]);
+    const hint = h.G.buildMsg + ' ' + h.G.buildMsgOk;
+    tap(h, wl[0], wl[1]);
+    if (hint !== 'msgTurnHint true' || h.G.buildMsgOk) errs.push('turn hint: ' + hint + ', then wall ' + h.G.buildMsg + ' ok ' + h.G.buildMsgOk);
+    // Q11: Esc / P (input.pause) end Test on Hero; its banner says how, all test long, and is gone after
+    for (const how of ['pause', 'tap', 'confirm']) {
+      const t = mk(); near(t, 0, 'spike', 7, 5); t.startTest(); t.update(S);
+      const ban = t.G.banner + ' ' + (t.G.bannerT > C.TEST_TIME * 0.9);
+      for (let k = 0; k < 120; k++) t.update(S);
+      const still = t.G.state + ' ' + t.G.banner;
+      if (how === 'tap') t.queueTap(200, 100); else t.input[how] = true;
+      t.update(S);
+      if (ban !== 'testStop true' || still !== 'test testStop' || t.G.state !== 'card' || t.G.banner !== '' || t.input.pause) errs.push(how + ': banner ' + ban + ', after 2 s ' + still + ', then ' + t.G.state + ' banner "' + t.G.banner + '"');
+    }
     check(NAME, errs.length === 0, errs.join('\n'));
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
