@@ -42,7 +42,10 @@ jobs:
         with:
           node-version: 20
       - name: playwright
-        run: npm i --no-save playwright@1.63.0
+        # several suite modules require /opt/npm-tools/node_modules/playwright (the session machine's path): link it to this checkout's copy
+        run: |
+          npm i --no-save playwright@1.63.0
+          sudo mkdir -p /opt/npm-tools && sudo ln -sfn "$PWD/node_modules" /opt/npm-tools/node_modules
       - name: run
         run: |
           cd builds/e4b && cp index.html thronefall.html && mkdir -p ../../out
