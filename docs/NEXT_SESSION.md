@@ -1,4 +1,6 @@
-# NEXT SESSION: The Game Is Out To Get You (2026-12-03 22:20 UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (2026-12-03 23:10 UTC+8)
+
+## FIRST JOB: the check audit in docs/AUDIT_BRIEF.md (owner 23:05). Report only; ask the owner, never assume intent.
 
 ## State
 - main = 361e0be (+ release commit): build builds/e4b/index.html sha 4440e2464edd (turn1 on top of kid1). run.js 70/70 + browser.js 94/95 on this build
