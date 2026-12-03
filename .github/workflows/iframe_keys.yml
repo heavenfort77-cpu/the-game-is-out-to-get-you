@@ -1,0 +1,63 @@
+name: iframe-keys
+# Do keys reach the game inside an itch-style cross-origin iframe? Chromium, Firefox, WebKit on Linux (correctness only). Results on ci-out (keys/<run number>/).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ci/iframe_keys.js', '.github/workflows/iframe_keys.yml', 'builds/e4b/index.html', 'builds/e4b/tests/**']
+permissions:
+  contents: write
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: playwright
+        run: npm i --no-save playwright@1.63.0 && npx playwright install --with-deps chromium firefox webkit
+      - name: run
+        run: |
+          echo "sha $(sha256sum builds/e4b/index.html | cut -c1-12)" | tee out_log.txt
+          node ci/iframe_keys.js builds/e4b out index.html game_before_keys1.html 2>&1 | tee -a out_log.txt
+      - name: push results to ci-out
+        if: always()
+        run: |
+          mkdir -p res && cp -r out/* res/ 2>/dev/null || true; cp out_log.txt res/ 2>/dev/null || true
+          cd res && git init -q && git checkout -q -b ci-out
+          git config user.name "github-actions[bot]" && git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch -q origin ci-out && git reset -q origin/ci-out || true
+          D="keys/${{ github.run_number }}"; mkdir -p "$D" && for f in *; do case "$f" in perf|route|keys) ;; *) mv "$f" "$D/";; esac; done
+          git add "$D" && git commit -q -m "keys ${{ github.run_number }}" && (git push -q origin ci-out || (git fetch -q origin ci-out && git rebase -q origin/ci-out && git push -q origin ci-out))
+  suite:
+    # full required suite on the same commit (run.js + browser.js), Linux, software GPU: correctness and counts only
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: playwright
+        run: npm i --no-save playwright@1.63.0
+      - name: run
+        run: |
+          cd builds/e4b && cp index.html thronefall.html && mkdir -p ../../out
+          echo "sha $(sha256sum index.html | cut -c1-12)" | tee ../../out_log.txt
+          (node tests/run.js index.html > ../../out/run_log.txt 2>&1; echo "run.js exit $?") | tee -a ../../out_log.txt
+          (node tests/browser.js index.html > ../../out/browser_log.txt 2>&1; echo "browser.js exit $?") | tee -a ../../out_log.txt
+          echo "mutation control: iframe_checks on game_before_keys1.html (must FAIL)" | tee -a ../../out_log.txt
+          node tests/iframe_checks.js game_before_keys1.html 2>&1 | tee -a ../../out_log.txt
+      - name: push results to ci-out
+        if: always()
+        run: |
+          mkdir -p res && cp -r out/* res/ 2>/dev/null || true; cp out_log.txt res/suite_log.txt 2>/dev/null || true
+          cd res && git init -q && git checkout -q -b ci-out
+          git config user.name "github-actions[bot]" && git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch -q origin ci-out && git reset -q origin/ci-out || true
+          D="keys/${{ github.run_number }}-suite"; mkdir -p "$D" && for f in *; do case "$f" in perf|route|keys) ;; *) mv "$f" "$D/";; esac; done
+          git add "$D" && git commit -q -m "keys suite ${{ github.run_number }}" && (git push -q origin ci-out || (git fetch -q origin ci-out && git rebase -q origin/ci-out && git push -q origin ci-out))

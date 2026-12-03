@@ -234,6 +234,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./rebuild_checks.js')({ errors, check, GAME });
   // E4f continue (tests/cont_checks.js, owner 2026-12-03 12:21-12:23): device save, title resume, NEW RUN, malformed save, death-card buttons
   await require('./cont_checks.js')({ errors, check, GAME });
+  // keys1 (tester 2026-12-03, keys dead on laptop): the game inside an itch-style cross-origin iframe (tests/iframe_checks.js)
+  await require('./iframe_checks.js')({ errors, check, GAME });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));
