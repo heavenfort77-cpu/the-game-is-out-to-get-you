@@ -246,12 +246,17 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     const arm = (safeOn) => ev(pg, (sOn) => { const c = window.__game.core, G = c.G, cfg = c.cfg, p = c.player; cfg.TUT.SAFE = sOn;
       G.tut = c.TUT_GUARD; G.tutT = 0; G.tutGo = false; G.hearts = 1; p.inv = 0; p.dashInv = 0; p.x = p.px = 1.5 * cfg.TILE;
       c.room.t = cfg.FIRE_DELAY + 2 * cfg.FIRE_COL_TIME; window.__t0 = c.room.t; return { kind: c.room.kind, fire: c.fireCol(c.room.t), state: G.state }; }, safeOn);
-    const settle = () => pg.waitForFunction(() => { const c = window.__game.core; return c.G.state !== 'room' || c.G.tut !== c.TUT_GUARD || c.room.t - window.__t0 > 1.5; }, null, { timeout: 10000 }).catch(() => {});
+    // the moment the line ends (or the room ends, or 1.5 s of play), game time is frozen in the same callback, so the reading is that moment's state
+    // (2026-12-03: reading one round trip later let the fire land after her line on a slow trip: same build passed once, failed once)
+    const settle = () => pg.waitForFunction(() => { const c = window.__game.core, done = c.G.state !== 'room' || c.G.tut !== c.TUT_GUARD || c.room.t - window.__t0 > 1.5; if (done) window.__game.setTimeScale(0); return done; }, null, { timeout: 10000, polling: 'raf' }).catch(() => {});
     const read = () => ev(pg, () => { const c = window.__game.core; return { state: c.G.state, line: c.G.tut, hearts: c.G.hearts, dt: +(c.room.t - window.__t0).toFixed(2) }; });
+    await ev(pg, () => window.__game.setTimeScale(1));
     const a0 = await arm(true); await key(pg, 'Enter'); await settle(); const a = await read();
     check('E4d tutorial safety: with TUT.SAFE on, standing in the fire through the guard line\'s play window costs no heart and the line goes after MIN_SHOW (' + JSON.stringify(a) + ')',
       a0.state === 'room' && a0.fire >= 1 && a.state === 'room' && a.hearts === 1 && a.line === -1, JSON.stringify({ a0, a }));
+    await ev(pg, () => window.__game.setTimeScale(1));
     const b0 = await arm(false); await key(pg, 'Enter'); await settle(); const b = await read();
+    await ev(pg, () => window.__game.setTimeScale(1));
     check('E4d tutorial safety: with TUT.SAFE off she dies in the fire and the guard line ends with the room (' + JSON.stringify(b) + ')',
       b0.state === 'room' && b.state !== 'room' && b.line === -1, JSON.stringify({ b0, b }));
     errors.push(...errs); await ctx.close();

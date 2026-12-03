@@ -2091,6 +2091,38 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
 
+// jam2 (owner 2026-12-03 16:5x, jam bots: a tapper spent all 60 cruelty and tapped the grid for 50 s): with nothing left to place (cruelty below the
+// cheapest piece, or every room full) LOCK & ARM pulses (G.lockNudge) and a refused tap says msgSpent; with points left a too-dear piece still says msgBudget.
+// Fails on game_before_jam2.html
+(function lockNudge() {
+  const NAME = 'jam2: nothing left to place (cruelty spent, or every room full) -> LOCK & ARM pulses and a tap says msgSpent; points left -> msgBudget, no pulse';
+  try {
+    const errs = [];
+    const c = BASE.createGame(freshCfg(), BASE.TEXT, 51), G = c.G;
+    c.G.tutOn = false; c.startBuild(); pin(c, 0);
+    const room0 = c.layouts[0];
+    for (let r = 1; r < 11; r++) for (let cc = 3; cc < 23; cc++) if (room0.np < 2) c.placeAt(0, 'skeleton', cc, r);
+    if (G.lockNudge) errs.push('pulse with points left: cruelty ' + G.cruelty + '/' + G.budget);
+    G.budget = G.cruelty + 2;
+    let m = '';
+    for (let r = 1; r < 11 && !m; r++) for (let cc = 3; cc < 23 && !m; cc++) if (c.fits(room0, 'turret', cc, r)) m = c.placeAt(0, 'turret', cc, r);
+    if (m !== 'msgBudget') errs.push('2 left, turret: ' + m);
+    // every point spent: the budget is set to what is spent, then a free pillar runs the recount as any placement does
+    G.budget = G.cruelty;
+    for (let r = 1; r < 11 && room0.npl < 1; r++) for (let cc = 3; cc < 23 && room0.npl < 1; cc++) c.placeAt(0, 'pillar', cc, r);
+    const before = G.cruelty;
+    let m2 = '';
+    for (let r = 1; r < 11 && !m2; r++) for (let cc = 3; cc < 23 && !m2; cc++) if (c.fits(room0, 'tar', cc, r)) m2 = c.placeAt(0, 'tar', cc, r);
+    if (!G.lockNudge || m2 !== 'msgSpent' || G.cruelty !== before) errs.push('all spent: pulse ' + G.lockNudge + ' msg ' + m2 + ' cruelty ' + before + ' -> ' + G.cruelty);
+    const off = BASE.createGame(freshCfg((cf) => { cf.FEATURES.roomNudge = false; }), BASE.TEXT, 52);
+    off.G.tutOn = false; off.startBuild(); pin(off, 0); off.G.budget = 0;
+    let m3 = '';
+    for (let r = 1; r < 11 && !m3; r++) for (let cc = 3; cc < 23 && !m3; cc++) if (off.fits(off.layouts[0], 'tar', cc, r)) m3 = off.placeAt(0, 'tar', cc, r);
+    if (off.G.lockNudge || m3 !== 'msgBudget') errs.push('switch off: pulse ' + off.G.lockNudge + ' msg ' + m3);
+    check(NAME, errs.length === 0, errs.join('\n'));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
+
 // ---------- report ----------
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
