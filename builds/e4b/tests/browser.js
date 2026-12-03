@@ -232,6 +232,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./render_audit_checks.js')({ errors, check, GAME });
   // lead 2026-12-02 22:40: pixel rebuild / upload rate per moving window (tests/rebuild_checks.js)
   await require('./rebuild_checks.js')({ errors, check, GAME });
+  // E4f continue (tests/cont_checks.js, owner 2026-12-03 12:21-12:23): device save, title resume, NEW RUN, malformed save, death-card buttons
+  await require('./cont_checks.js')({ errors, check, GAME });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));

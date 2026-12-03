@@ -427,6 +427,8 @@ const CONFIG = {
   SCORE_CYCLE: 1000,
   // Score per Cruelty point
   SCORE_CRUELTY: 250,
+  // E4f: each paid continue takes this share of your banked cruelty points (owner 2026-12-03 12:23: "minus a quarter of cruelty points")
+  CONT_PENALTY: 0.25,
   // Score per heart left
   SCORE_HEART: 300,
   // Score lost per second of climb
@@ -618,7 +620,8 @@ const CONFIG = {
   // rangers: 5 Sentai rangers by cycle, colour on the boss, roll call (owner 2026-12-01 21:13); learning: hits feed the next ranger's bags (batch 7d1)
   // scenes: E4d ambush scene after Lock & Arm and the ending monologue (E2 approved 2026-12-02 10:35-10:51), tutorial: E4d (owner 11:27),
   // both need the front end (menu) on; off = the old betrayal and end cards line for line, no tutorial
-  FEATURES: { skelThrow: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // cont: E4f continue (owner 2026-12-03 12:21): after a retaken throne a death offers CONTINUE from that cycle's build or NEW RUN; saved on the device
+  FEATURES: { skelThrow: true, cont: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -725,6 +728,8 @@ const CONFIG = {
     BACK: [148, 150, 120, 24],
     // storage keys (localStorage inside try/catch)
     KEY_VOL: 'tgiootgy.vol', KEY_INTRO: 'tgiootgy.intro',
+    // E4f: the continue point (JSON: cycle, banked, pact, cruelty points, continues, armed, learned marbles)
+    KEY_CONT: 'tgiootgy.cont',
     // music: [0] menus and building, [1] climb and bosses
     MUSIC: ['music/smile_for_the_spikes.mp3', 'music/a_hollow_coronation.mp3'],
     // per-track gain to about -24 LUFS: measured -11.3 / -10.7 LUFS integrated (lead, ffmpeg ebur128, 2026-12-02 13:42; owner "lower the volume")
@@ -897,6 +902,13 @@ const TEXT = {
   endLine1: '"Congratulations!" says nobody.',
   endLine2: 'Kaymuse keeps her throne. No one came to look.',
   endRangers: 'Rangers beaten',
+  contGo: 'CONTINUE',
+  contNew: 'NEW RUN',
+  contCost: "Crawl back to Cycle {c}'s throne? It costs {n} score: a quarter of your cruelty.",
+  contFree: 'Your throne kept your seat warm: Cycle {c}, score {s}.',
+  contFled: "You fled mid-climb. Cycle {c} again costs {n} score: a quarter of your cruelty.",
+  contTitle: 'The pit remembers you.',
+  contCount: 'Continues',
   endBack: 'Tap or press Enter for the title',
   overYours: 'KILLED BY YOUR OWN CREATION',
   overHero: "KILLED BY THE HERO'S REMIX",
@@ -1082,6 +1094,38 @@ function createGame(cfg, text, seed) {
   function multiverse() { return cfg.FEATURES.multiverse && G.cycle > 5; }
   function setRanger() { ranger.i = (G.cycle - 1) % 5; ranger.col = cfg.FEATURES.rangers ? cfg.COL.rangers[ranger.i] : cfg.COL.hero; }
   function resetLearning() { for (let i = 0; i < LEARN_KEYS.length; i++) { learnHits[LEARN_KEYS[i]] = 0; learnBag[LEARN_KEYS[i]] = 0; } }
+  // E4f continue point: taken when a retaken throne starts the next cycle; armed once that cycle's dungeon is locked (a death or a quit
+  // after that pays the penalty); the Hero keeps the marbles he had learned at the throne
+  const cont = { ok: false, cycle: 1, banked: 0, pact: 0, cruelPts: 0, conts: 0, armed: false, bag: {} };
+  function contReady() { return cfg.FEATURES.cont && cont.ok; }
+  function contPen() { return cont.armed ? Math.round(cont.cruelPts * cfg.CONT_PENALTY) : 0; }
+  function contSave() {
+    cont.ok = true; cont.cycle = G.cycle; cont.banked = G.banked; cont.pact = G.pact; cont.cruelPts = G.cruelPts; cont.conts = G.conts; cont.armed = false;
+    for (let i = 0; i < LEARN_KEYS.length; i++) cont.bag[LEARN_KEYS[i]] = learnBag[LEARN_KEYS[i]];
+    G.contVer++;
+  }
+  function contClear() { G.cruelPts = 0; G.conts = 0; if (cont.ok) { cont.ok = false; G.contVer++; } }
+  // back to the continue point's build screen: the penalty comes off the banked score and the banked cruelty points (never below 0)
+  function contUse() {
+    const pen = contPen();
+    if (cont.armed) cont.conts++;
+    cont.banked = Math.max(0, cont.banked - pen); cont.cruelPts = Math.max(0, cont.cruelPts - pen); cont.armed = false;
+    G.cycle = cont.cycle; G.banked = cont.banked; G.pact = cont.pact; G.cruelPts = cont.cruelPts; G.conts = cont.conts;
+    for (let i = 0; i < LEARN_KEYS.length; i++) { learnBag[LEARN_KEYS[i]] = cont.bag[LEARN_KEYS[i]] | 0; learnHits[LEARN_KEYS[i]] = 0; }
+    G.contVer++;
+    startBuild();
+  }
+  // for the shell's device save: a plain copy, and a checked load (anything malformed is ignored)
+  function contGet() { return cont.ok ? { cycle: cont.cycle, banked: cont.banked, pact: cont.pact, cruelPts: cont.cruelPts, conts: cont.conts, armed: cont.armed, bag: Object.assign({}, cont.bag) } : null; }
+  function contLoad(o) {
+    if (!o || typeof o !== 'object') return false;
+    const num = function (v, lo, hi) { return typeof v === 'number' && isFinite(v) && v >= lo && v <= hi && Math.floor(v) === v; };
+    if (!num(o.cycle, 2, 999) || !num(o.banked, 0, 1e9) || !num(o.pact, 0, 15) || !num(o.cruelPts, 0, 1e9) || !num(o.conts, 0, 9999) || typeof o.armed !== 'boolean' || !o.bag || typeof o.bag !== 'object') return false;
+    for (let i = 0; i < LEARN_KEYS.length; i++) if (!num(o.bag[LEARN_KEYS[i]] | 0, 0, cfg.LEARN_CAP)) return false;
+    cont.ok = true; cont.cycle = o.cycle; cont.banked = o.banked; cont.pact = o.pact; cont.cruelPts = o.cruelPts; cont.conts = o.conts; cont.armed = o.armed;
+    for (let i = 0; i < LEARN_KEYS.length; i++) cont.bag[LEARN_KEYS[i]] = o.bag[LEARN_KEYS[i]] | 0;
+    return true;
+  }
   // ranger defeated: this climb's credited hits become extra marbles for the next ranger (cumulative, capped)
   function learnFromClimb() {
     for (let i = 0; i < LEARN_KEYS.length; i++) {
@@ -1126,6 +1170,9 @@ function createGame(cfg, text, seed) {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
     buildMsg: '', buildMsgT: 0, hc: -1, hr: -1, ghostOk: false, lockOk: true, testOk: true,
     choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0,
+    // E4f continue: what the choice card picks between ('' ending, 'cont' continue), paid continues this run, banked cruelty points,
+    // a counter the shell watches to save the continue point when it changes
+    choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
     hearts: cfg.HEARTS, bossDeaths: 0, bossTry: 0, bossTryCi: -1, bossTryCycle: 0, climbTime: 0, banked: 0, lastScore: 0,
     cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0,
     lastSrc: '', lastName: '', lastVia: '', lastCursed: false, overYours: true, uiVersion: 0,
@@ -1472,6 +1519,7 @@ function createGame(cfg, text, seed) {
   function lockBuild() {
     if (!allLayoutsOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
     sfx(X_LOCK);
+    if (cont.ok && !cont.armed && G.cycle === cont.cycle) { cont.armed = true; G.contVer++; }
     if (G.tut >= 0) { G.tutDone |= 1; G.tut = -1; }
     const amb = sceneFor(G.cycle);
     lockFill.length = 0; lockI = 0;
@@ -1562,18 +1610,22 @@ function createGame(cfg, text, seed) {
     else if (id === 'climb') startClimb();
     else if (id === 'next') nextChamber();
     else if (id === 'retry') { G.hearts = cfg.HEARTS; setupRoom(G.ci); }
-    else if (id === 'cycle') { G.cycle++; startBuild(); }
+    else if (id === 'cycle') { G.cycle++; contSave(); startBuild(); }
+    else if (id === 'cont') contUse();
     else if (id === 'backToBuild') { G.state = 'build'; G.hc = -1; G.hr = -1; for (let i = 0; i < G.nRooms; i++) evalLayout(layouts[i]); G.uiVersion++; }
     else if (id === 'pact') { G.pactSel = 0; showCard([text.pactTitle, text.pactSub + cfg.PACT_MULT], 'pact'); }
     else if (id === 'pactSeal') showPactReveal();
-    else if (id === 'restart') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); startBuild(); }
+    else if (id === 'restart') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); startBuild(); }
     else if (id === 'end') {
-      showCard([text.endTitle, '', text.endLine1, text.endLine2, '', text.endRangers + ': ' + G.cycle, text.score + ': ' + G.banked], 'title');
+      const el = [text.endTitle, '', text.endLine1, text.endLine2, '', text.endRangers + ': ' + G.cycle, text.score + ': ' + G.banked];
+      if (G.conts > 0) el.push(text.contCount + ': ' + G.conts);
+      contClear();
+      showCard(el, 'title');
       // E4d: her monologue (the "ending" script) plays first, then this score card
       if (scn.ok && cfg.FEATURES.scenes && scn.ending >= 0) startScene(scn.ending);
       emit('ending', G.banked);
     }
-    else if (id === 'title') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); G.state = 'title'; G.uiVersion++; }
+    else if (id === 'title') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); G.state = 'title'; G.uiVersion++; }
   }
 
   // ---------- E4d cutscenes and tutorial (logic; the shell draws them) ----------
@@ -2361,7 +2413,10 @@ function createGame(cfg, text, seed) {
       ? [G.overYours ? text.overYours : text.overHero, ''].concat(outOfTries ? [text.bossOut, ''] : [], explainLines(true), ['', text.reached + ': ' + G.cycle, text.score + ': ' + score, '', text.rise])
       : [G.overYours ? text.overYours : text.overHero, '',
         text.fatal + ': ' + text.names[G.lastName], text.reached + ': ' + G.cycle, text.score + ': ' + score, '', text.rise];
-    G.cardNext = 'restart'; G.cardT = 0; G.state = 'over'; G.uiVersion++;
+    G.cardNext = 'restart'; G.choiceKind = '';
+    // E4f: past a retaken throne the last line offers the continue (CONTINUE / NEW RUN buttons) instead of "rise again"
+    if (contReady()) { G.cardLines[G.cardLines.length - 1] = text.contCost.replace('{c}', String(cont.cycle)).replace('{n}', String(contPen())); G.cardNext = 'choice'; G.choiceKind = 'cont'; G.choice = 0; }
+    G.cardT = 0; G.state = 'over'; G.uiVersion++;
     emit('over', score);
   }
   // batch 8a: the fatal blow explained: what it was, what put you there, the curse, how to read it next time; the chamber card adds this climb's hits by source
@@ -2393,8 +2448,9 @@ function createGame(cfg, text, seed) {
     learnFromClimb(); sfx(X_VICTORY);
     const s = scoreCycle(G.hearts);
     G.banked += s; G.lastScore = s; G.stats.cycles++;
+    G.cruelPts += Math.round(G.cruelty * cfg.SCORE_CRUELTY * G.pactMult);
     if (cfg.FEATURES.ending && ranger.i === cfg.ENDING_RANGER) {
-      G.choice = 0;
+      G.choice = 0; G.choiceKind = '';
       showCard([(multiverse() ? text.rangersMulti : text.rangers)[ranger.i] + ' ' + text.endOut, text.victory2, '', text.victory3 + ': ' + s, '', text.endAsk, text.endWarn], 'choice');
     } else showCard([text.victory1, text.victory2, '', text.victory3 + ': ' + s, '', text.victory4], 'cycle');
     emit('victory', s);
@@ -2409,7 +2465,7 @@ function createGame(cfg, text, seed) {
     }
     if (input.pause) { input.pause = false; if (G.state === 'room') G.paused = !G.paused; }
     if (G.paused) { if (input.tap || input.confirm) G.paused = false; clearEdges(); return; }
-    if (G.state === 'title') { if (input.tap || input.confirm) startBuild(); }
+    if (G.state === 'title') { if (input.tap || input.confirm) { if (contReady()) showResume(); else startBuild(); } }
     else if (G.state === 'build') {
       // E4d: Enter is hers while a tutorial line is up (it moves her on, never locks); a tap moves her on and still does its job
       const tapTut = G.tut >= 0 && (input.tap || input.confirm);
@@ -2466,14 +2522,19 @@ function createGame(cfg, text, seed) {
     emit('sceneEnd', i);
   }
   // ending card: 1 / left picks GO ON, 2 / right picks END HERE, Enter confirms; a tap or click on a button confirms it
+  // E4f: a saved continue point met on the title: CONTINUE (paid if it was armed) or NEW RUN
+  function showResume() {
+    const l2 = cont.armed ? text.contFled.replace('{c}', String(cont.cycle)).replace('{n}', String(contPen())) : text.contFree.replace('{c}', String(cont.cycle)).replace('{s}', String(cont.banked));
+    G.choice = 0; G.choiceKind = 'cont'; showCard([text.contTitle, '', l2], 'choice');
+  }
   function updateChoice() {
     if (input.sel === 0 || input.sel === 1) { if (G.choice !== input.sel) { G.choice = input.sel; G.uiVersion++; sfx(X_UI_MOVE); } }
     else if (input.mx < -0.5 && G.choice !== 0) { G.choice = 0; G.uiVersion++; sfx(X_UI_MOVE); }
     else if (input.mx > 0.5 && G.choice !== 1) { G.choice = 1; G.uiVersion++; sfx(X_UI_MOVE); }
     if (G.cardT < cfg.CARD_MIN) return;
-    const on = cfg.FEATURES.pact ? 'pact' : 'cycle';
-    if (input.tap) { if (inRect(ui.choice[0], input.tx, input.ty)) { sfx(X_UI_OK); goNext(on); } else if (inRect(ui.choice[1], input.tx, input.ty)) { sfx(X_UI_OK); goNext('end'); } }
-    else if (input.confirm) { sfx(X_UI_OK); goNext(G.choice === 0 ? on : 'end'); }
+    const on = G.choiceKind === 'cont' ? 'cont' : (cfg.FEATURES.pact ? 'pact' : 'cycle'), off = G.choiceKind === 'cont' ? 'restart' : 'end';
+    if (input.tap) { if (inRect(ui.choice[0], input.tx, input.ty)) { sfx(X_UI_OK); goNext(on); } else if (inRect(ui.choice[1], input.tx, input.ty)) { sfx(X_UI_OK); goNext(off); } }
+    else if (input.confirm) { sfx(X_UI_OK); goNext(G.choice === 0 ? on : off); }
   }
   // pact card: 1-4 or a tap toggles a punishment; Enter or SEAL confirms
   function updatePact() {
@@ -2985,7 +3046,7 @@ function createGame(cfg, text, seed) {
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
     TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY,
-    startBuild, layoutBuild, scoreCycle, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
+    startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
     scn, setScenes, sceneFor, redPiece, TUT_N, TUT_BUILD, TUT_GUARD, TUT_ALL, SFX_EVENTS
   };
@@ -4395,13 +4456,13 @@ var SFX = (function () {
     if (s !== 'card' && s !== 'over') return;
     cardLayout(G.cardLines, G.cardNext, s === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact');
     for (let i = 0; i < cardS.n; i++) if (cardTxt[i]) uiTextMid(g, cardTxt[i], W / 2, Math.round(cardS.y0 + i * cardS.sp), cardSrc[i] === 0 ? (s === 'over' ? C.you : C.hero) : C.text);
-    if (s === 'card' && G.cardNext === 'choice') {
+    if (G.cardNext === 'choice') {
       const b = core.ui.choice;
       for (let i = 0; i < 2; i++) {
         const sel = G.choice === i;
         uiR(g, b[i].x, b[i].y, b[i].w, b[i].h, sel ? C.btnOn : C.btn);
         if (sel) uiR(g, b[i].x, b[i].y + b[i].h - 2, b[i].w, 2, i === 0 ? C.you : C.ivory);
-        uiTextMid(g, i === 0 ? TEXT.endGo : TEXT.endStop, Math.round(b[i].x + b[i].w / 2), Math.round(b[i].y + b[i].h / 2), sel ? C.text : C.dim);
+        uiTextMid(g, choiceLbl(i), Math.round(b[i].x + b[i].w / 2), Math.round(b[i].y + b[i].h / 2), sel ? C.text : C.dim);
       }
     } else if (s === 'card' && G.cardNext === 'pact') {
       const b = core.ui.pact;
@@ -4499,7 +4560,7 @@ var SFX = (function () {
     // E4c0: pixel-font title, rotate, tap and pause lines on the screen; card button labels inside their buttons
     const one = [TEXT.title1, TEXT.title2, TEXT.title2b, TEXT.title3, TEXT.rotate, TEXT.tapOn, TEXT.endBack, TEXT.paused];
     for (let i = 0; i < one.length; i++) fit(one[i], W / 2 - half(one[i]), 2, W - 2);
-    const u = core.ui, btns = [[TEXT.endGo, u.choice[0]], [TEXT.endStop, u.choice[1]], [TEXT.pactGo, u.pactGo]];
+    const u = core.ui, btns = [[TEXT.endGo, u.choice[0]], [TEXT.endStop, u.choice[1]], [TEXT.contGo, u.choice[0]], [TEXT.contNew, u.choice[1]], [TEXT.pactGo, u.pactGo]];
     for (let i = 0; i < 4; i++) btns.push([TEXT.pactOpts[i], u.pact[i]]);
     for (let i = 0; i < btns.length; i++) { const b = btns[i][1], cx = Math.round(b.x + b.w / 2); fit(btns[i][0], cx - half(btns[i][0]), b.x + 1, b.x + b.w - 1); }
     return out;
@@ -4577,7 +4638,18 @@ var SFX = (function () {
       const tu = Number(window.localStorage.getItem(TU.KEY)), sn = Number(window.localStorage.getItem(SC.KEY_SEEN));
       if (tu >= 0 && tu <= 7) G.tutDone = (tu & 2) ? (tu | 4) : (tu | 0);
       if (sn > 0) sc.seen0 = sn | 0;
+      // E4f: the continue point (malformed or old data is ignored by contLoad)
+      const cs = window.localStorage.getItem(FE.KEY_CONT);
+      if (cs) core.contLoad(JSON.parse(cs));
     } catch (err) { /* storage blocked: defaults, the game carries on */ }
+    contVerSaved = G.contVer;
+  }
+  // E4f: writes the continue point when the core changed it (G.contVer), never per frame otherwise
+  var contVerSaved = -1;
+  function contPersist() {
+    if (G.contVer === contVerSaved) return;
+    contVerSaved = G.contVer;
+    try { const o = core.contGet(); if (o) window.localStorage.setItem(FE.KEY_CONT, JSON.stringify(o)); else window.localStorage.removeItem(FE.KEY_CONT); } catch (err) { /* storage blocked */ }
   }
   function fePrefsSave() {
     try { window.localStorage.setItem(FE.KEY_VOL, String(fe.vol)); window.localStorage.setItem(FE.KEY_SFX, String(fe.sfx)); window.localStorage.setItem(FE.KEY_INTRO, fe.introSeen ? '1' : '0'); } catch (err) { /* storage blocked */ }
@@ -5472,6 +5544,8 @@ var SFX = (function () {
   // E4c0 title, cards and the rotate screen in the Ark pixel font: one cached 1x canvas, redrawn only when its inputs change
   // E4e1 fix 6 (panel 3): the card's one tap prompt (THE END names the title; its lines no longer carry a second prompt)
   function cardTapText() { return G.cardNext === 'title' ? TEXT.endBack : TEXT.tapOn; }
+  // E4f: the two choice buttons read GO ON / END HERE at Red's ending, CONTINUE / NEW RUN after a death or on the title
+  function choiceLbl(i) { return G.choiceKind === 'cont' ? (i === 0 ? TEXT.contGo : TEXT.contNew) : (i === 0 ? TEXT.endGo : TEXT.endStop); }
   function cardTap() { return G.state === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact' && G.cardT >= cfg.CARD_MIN ? 1 : 0; }
   function cardStale() { return cardS.st !== G.state || cardS.ver !== G.uiVersion || cardS.tap !== cardTap() || cardS.rot !== (rotateNeeded ? 1 : 0); }
   function cardBlit() {
@@ -5492,13 +5566,13 @@ var SFX = (function () {
     // 7c: long cards (greed line + Hero fill) tighten their line spacing to stay on screen; E4c0: blank lines are skipped (no pixels either way)
     const lines = G.cardLines, n = lines.length, sp = n > 13 ? Math.floor(190 / n) : 14, y0 = G.cardNext === 'pact' ? 24 : H / 2 - (n - 1) * sp / 2;
     for (let i = 0; i < n; i++) if (lines[i]) txt(lines[i], W / 2, y0 + i * sp, i === 0 ? (G.state === 'over' ? C.you : C.hero) : C.text, 'center');
-    if (G.state === 'card' && G.cardNext === 'choice') {
+    if (G.cardNext === 'choice') {
       const b = core.ui.choice;
       for (let i = 0; i < 2; i++) {
         const sel = G.choice === i;
         R(b[i].x, b[i].y, b[i].w, b[i].h, sel ? C.btnOn : C.btn);
         if (sel) R(b[i].x, b[i].y + b[i].h - 2, b[i].w, 2, i === 0 ? C.you : C.ivory);
-        txt(i === 0 ? TEXT.endGo : TEXT.endStop, b[i].x + b[i].w / 2, b[i].y + b[i].h / 2, sel ? C.text : C.dim, 'center');
+        txt(choiceLbl(i), b[i].x + b[i].w / 2, b[i].y + b[i].h / 2, sel ? C.text : C.dim, 'center');
       }
     } else if (G.state === 'card' && G.cardNext === 'pact') {
       const b = core.ui.pact;
@@ -6774,6 +6848,7 @@ var SFX = (function () {
       sceneNew = G.state !== s0 || room.version !== v0;
       // back on the title after a run: the start menu (no splash, no intro skip change)
       if (fe.on && G.state === 'title' && s0 !== 'title') feEnter(FE_MENU);
+      if (steps > 0) contPersist();
       musTick();
       // E4e2: the SFX render starts once the music decode is not running; then the core's sound events of this frame
       if (sfxS.state === 'off' && mus.ctx && mus.state !== 'loading') sfxStart();

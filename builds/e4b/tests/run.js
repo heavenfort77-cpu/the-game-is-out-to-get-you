@@ -822,7 +822,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     hitOn(core, () => true, () => { p.x = 1.5 * 16; });
     for (let n = 0; n < 1200 && G.state === 'room'; n++) { p.inv = 0; p.x = 1.5 * 16; p.y = 6.5 * 16; core.update(S); }
     const over = G.state === 'over';
-    G.cardT = 1; core.input.confirm = true; core.update(S);
+    // E4f (game changed on purpose): past a retaken throne the death card offers CONTINUE / NEW RUN; this check wants the new run
+    G.cardT = 1; core.input.sel = 1; core.input.confirm = true; core.update(S);
     out.reset = over + ' ' + G.state + ' c' + G.cycle + ' ranger ' + core.ranger.i + ' ' + JSON.stringify(core.learnBag) + ' ' + JSON.stringify(core.learnHits);
     return out;
   }
@@ -961,7 +962,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     // E4e4: bounded by the configured fire timing (column 1 ignites at FIRE_DELAY + FIRE_COL_TIME) + 5 s, not a fixed 20 s
     const dieN = Math.ceil((core.cfg.FIRE_DELAY + 2 * core.cfg.FIRE_COL_TIME + 5) / S);
     for (let n = 0; n < dieN && G.state === 'room'; n++) { core.player.inv = 0; core.player.x = 1.5 * 16; core.player.y = 6.5 * 16; core.update(S); }
-    G.cardT = 1; core.input.confirm = true; core.update(S);
+    // E4f (game changed on purpose): past a retaken throne the death card offers CONTINUE / NEW RUN; this check wants the new run
+    G.cardT = 1; core.input.sel = 1; core.input.confirm = true; core.update(S);
     const back = core.cfg;
     if (!(G.state === 'build' && G.cycle === 1 && !G.brutal && back.HEARTS === normal.HEARTS && back.SKEL_HP === normal.SKEL_HP && back.HOLY_GAP === normal.HOLY_GAP && back.FIRE_COL_TIME === normal.FIRE_COL_TIME))
       bf.push('new run: ' + G.state + ' c' + G.cycle + ' brutal ' + G.brutal + ' hearts ' + back.HEARTS + ' skel ' + back.SKEL_HP);
@@ -1911,6 +1913,57 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   }
   check('E4e1 safe spawns (owner 2026-12-03 00:42): 56 hazard-packed dungeons (7 shapes x 8 seeds), ' + spawns + ' monster spawns (' + mid + ' during play, ' + bossN + ' boss fights): 0 on a tile a trap or hazard covers',
     bad.length === 0 && spawns > 500 && mid > 50 && bossN > 20, bad.length + ' covered: ' + bad.filter(Boolean).join(' | '));
+})();
+
+// ---------- 9x. E4f continue (owner 2026-12-03 12:21-12:23): unlocked by a retaken throne, costs a quarter of the banked cruelty points ----------
+(function contCheck() {
+  const NAME = 'continue (E4f, owner 12:21-12:23): throne point at the next build, none after a cycle 1 death, CONTINUE costs a quarter of the banked cruelty points and keeps the Hero\'s marbles, NEW RUN wipes, title resume (armed paid, unarmed free), malformed saves refused, switch off';
+  try {
+  const errs = [], step = 1 / 60;
+  const drive = (core, until, pick, limit) => { const bot = makeBot(core, { skill: 'weak', seed: 5 }); let t = 0;
+    for (; t < (limit || 900) && !until(core); t += step) { if (core.G.state === 'build' || core.G.state === 'room' || (core.G.state === 'card' && core.G.cardNext !== 'choice')) bot(step); core.update(step); }
+    return t; };
+  const choose = (core, i) => { for (let k = 0; k < 400 && (core.G.state === 'over' || core.G.state === 'card'); k++) { core.input.sel = i; core.input.confirm = k > 0; core.update(step); } };
+  const fin = sweep.good.filter(r => r.finished);
+  if (fin.length < 2) errs.push('need 2 finished sweep runs, got ' + fin.length);
+  // a) the throne point: taken at the cycle 2 build, not armed, banked score and cruelty points from cycle 1
+  for (const r of fin) { const c = r.core, k = c.cont; if (!k.ok || k.cycle !== 2 || k.armed || k.banked !== c.G.banked || !(k.cruelPts > 0) || k.cruelPts !== c.G.cruelPts || k.cruelPts > k.banked) errs.push('throne point ' + JSON.stringify(c.contGet()) + ' banked ' + c.G.banked); }
+  // b) a cycle 1 death offers no continue
+  const d1 = run({ skill: 'weak', seed: 1, stop: (c) => c.G.state === 'over', allowOver: true }).core;
+  if (d1.G.state !== 'over' || d1.G.cycle !== 1 || d1.G.cardNext !== 'restart' || d1.G.choiceKind !== '' || d1.cont.ok) errs.push('cycle 1 death: state ' + d1.G.state + ' cycle ' + d1.G.cycle + ' next ' + d1.G.cardNext + ' kind ' + d1.G.choiceKind + ' cont ' + d1.cont.ok);
+  if (fin.length >= 2) {
+    // c) a cycle 2 death after Lock & Arm: CONTINUE back to the cycle 2 build, penalty off banked score and cruelty points, the Hero's marbles kept
+    const c = fin[0].core, k0 = c.contGet(), pen = Math.round(k0.cruelPts * BASE.CONFIG.CONT_PENALTY);
+    drive(c, (x) => x.G.state === 'over');
+    const last = c.G.cardLines[c.G.cardLines.length - 1], want = BASE.TEXT.contCost.replace('{c}', '2').replace('{n}', String(pen));
+    if (c.G.state !== 'over' || !c.cont.armed || c.G.cardNext !== 'choice' || c.G.choiceKind !== 'cont' || last !== want) errs.push('cycle 2 death card: state ' + c.G.state + ' armed ' + c.cont.armed + ' next ' + c.G.cardNext + ' last "' + last + '"');
+    for (const key of c.LEARN_KEYS) c.learnBag[key] = 4;
+    choose(c, 0);
+    let bagOk = true; for (const key of c.LEARN_KEYS) if (c.learnBag[key] !== (k0.bag[key] | 0) || c.learnHits[key] !== 0) bagOk = false;
+    if (c.G.state !== 'build' || c.G.cycle !== 2 || c.G.banked !== k0.banked - pen || c.G.cruelPts !== k0.cruelPts - pen || c.G.conts !== 1 || !bagOk || c.cont.armed || !c.cont.ok)
+      errs.push('after CONTINUE: ' + c.G.state + ' cycle ' + c.G.cycle + ' banked ' + c.G.banked + ' (want ' + (k0.banked - pen) + ') cruelPts ' + c.G.cruelPts + ' conts ' + c.G.conts + ' bag ' + bagOk);
+    // d) NEW RUN wipes everything
+    const n = fin[1].core;
+    drive(n, (x) => x.G.state === 'over'); choose(n, 1);
+    let zero = true; for (const key of n.LEARN_KEYS) if (n.learnBag[key] !== 0) zero = false;
+    if (n.G.state !== 'build' || n.G.cycle !== 1 || n.G.banked !== 0 || n.G.cruelPts !== 0 || n.G.conts !== 0 || n.cont.ok || !zero) errs.push('after NEW RUN: ' + n.G.state + ' cycle ' + n.G.cycle + ' banked ' + n.G.banked + ' cont ' + n.cont.ok + ' bag zero ' + zero);
+  }
+  // e) a saved point met on the title: armed costs the penalty, unarmed is free; malformed saves are refused; switch off = no offer
+  const title = (save, mut) => { const c = BASE.createGame(freshCfg(mut), BASE.TEXT, 21); const ok = c.contLoad(save); c.input.confirm = true; c.update(step); return { c, ok }; };
+  const t1 = title({ cycle: 3, banked: 4000, pact: 0, cruelPts: 1000, conts: 0, armed: true, bag: {} });
+  if (!t1.ok || t1.c.G.cardNext !== 'choice' || t1.c.G.choiceKind !== 'cont' || t1.c.G.cardLines[2] !== BASE.TEXT.contFled.replace('{c}', '3').replace('{n}', '250')) errs.push('title armed card: ' + t1.ok + ' ' + t1.c.G.cardNext + ' "' + t1.c.G.cardLines[2] + '"');
+  choose(t1.c, 0);
+  if (t1.c.G.state !== 'build' || t1.c.G.cycle !== 3 || t1.c.G.banked !== 3750 || t1.c.G.conts !== 1) errs.push('title armed continue: ' + t1.c.G.state + ' cycle ' + t1.c.G.cycle + ' banked ' + t1.c.G.banked + ' conts ' + t1.c.G.conts);
+  const t2 = title({ cycle: 3, banked: 4000, pact: 0, cruelPts: 1000, conts: 0, armed: false, bag: {} });
+  choose(t2.c, 0);
+  if (t2.c.G.banked !== 4000 || t2.c.G.conts !== 0 || t2.c.G.cycle !== 3) errs.push('title unarmed continue: banked ' + t2.c.G.banked + ' conts ' + t2.c.G.conts);
+  const bad = [null, { cycle: 1, banked: 0, pact: 0, cruelPts: 0, conts: 0, armed: false, bag: {} }, { cycle: '2', banked: 0, pact: 0, cruelPts: 0, conts: 0, armed: false, bag: {} },
+    { cycle: 2.5, banked: 0, pact: 0, cruelPts: 0, conts: 0, armed: false, bag: {} }, { cycle: 2, banked: -1, pact: 0, cruelPts: 0, conts: 0, armed: false, bag: {} }, { cycle: 2, banked: 0, pact: 16, cruelPts: 0, conts: 0, armed: false, bag: {} }];
+  for (let i = 0; i < bad.length; i++) { const b = title(bad[i]); if (b.ok || b.c.G.state !== 'build') errs.push('malformed save ' + i + ' accepted: ' + b.ok + ' ' + b.c.G.state); }
+  const off = title({ cycle: 3, banked: 4000, pact: 0, cruelPts: 1000, conts: 0, armed: true, bag: {} }, (cf) => { cf.FEATURES.cont = false; });
+  if (off.c.G.state !== 'build' || off.c.G.cycle !== 1) errs.push('switch off still offers: ' + off.c.G.state);
+  check(NAME, errs.length === 0, errs.join('\n'));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
 
 // ---------- report ----------
