@@ -1,12 +1,16 @@
-# NEXT SESSION: The Game Is Out To Get You (2026-12-03 19:00 UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (2026-12-03 22:20 UTC+8)
 
 ## State
-- main = c8c6ff6 (+ release commit): build builds/e4b/index.html sha 3e03fa5a3789. run.js 69/69 + browser.js 94/94 = 163/163 on this build
+- main = 361e0be (+ release commit): build builds/e4b/index.html sha 4440e2464edd (turn1 on top of kid1). run.js 70/70 + browser.js 94/95 on this build
+  (the one: E4c2 entry gate 8.0 ms once on the splash; 3 reruns 3.3/2.9/3.7 ms pass). Earlier 3e03fa5a: 163/163.
   (this session machine, Chrome). browser.js runs its older flows on a copy with the kid1 switches off; kid_checks.js, iframe and touch checks use the real build.
-- Release zip "The Game Is Out To Get You (3e03fa5a).zip" (index.html, assets, music) sent to the owner; screenshots in release/screenshots from the served zip
+- Release zip "The Game Is Out To Get You (4440e246).zip" (replaces 3e03fa5a) (index.html, assets, music) sent to the owner; screenshots in release/screenshots from the served zip
   (0 page errors; blocked ui/figures atlas fall back; itch iframe keys 2/2). Owner uploads to itch.
 - GitHub Actions refused since 14:21 (billing on the private repo); public dawnpunk push refused (safety). Firefox/WebKit, real-GPU perf, real phone: not run.
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright; run.js, browser.js, ci/build_jam.js <game> <out> 2.
+
+## turn1 (owner video 21:52) in this build
+- A tap on a turret/laser/saw turns it with any tool but Erase (help line); phone keeps the finger tile on it; a full room moves on only for a tap on an empty tile.
 
 ## kid1 (owner 18:13) in this build
 - 3 s safe start (cycle 1 chamber 1); ranger badge on Grabbers/Herders; first-sight name banners (Shield Wall, Grabber, Herder, Imps, Holy Bonfire);
@@ -25,7 +29,7 @@
 1. Owner: approve the kid1 look (cards, banner, badge, death card screens sent 18:5x).
 2. Kid review: the dull 10 s Test on Hero is left as is (owner 18:13 did not pick a test change); chamber-1 tutorial still 6 lines (owner kept it).
 3. Firefox/WebKit iframe key check on the new build, real-GPU perf, real phone: need CI.
-4. itch upload of the 3e03fa5a zip (owner).
+4. itch upload of the 4440e246 zip (owner).
 
 ## Owner decisions 2026-12-03 (binding)
 - Budget 60, hearts 3, BOSS_TRIES 8, fire option A, sidekicks 2/3, ORB_CHANCE 0.2, lantern cost 3, BEAT 2.4.
