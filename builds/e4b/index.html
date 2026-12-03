@@ -76,7 +76,8 @@ const CONFIG = {
   // Turret glow before it fires, seconds
   TURRET_WARN: 0.5,
   // Fireball speed, px/s
-  FIREBALL_SPEED: 95,
+  // panel 2026-12-03 balance (owner 08:42 'spread the deaths'; the bots fixed 2026-12-03 E4e6 dash through blades and push through vines; these four give the toothless pieces bite; 108 seeds with Sidekicks 2/3 and orbs 0.2: good 5.1, mid 2.7, weak 0.7 clears per 12; BEAT 2.1 rejected: safe windows fell to 0.25 s): was 95
+  FIREBALL_SPEED: 120,
   // Prism Mirror Turret spread half-angle, radians
   PRISM_SPREAD: 0.35,
   // Prism Mirror Turret beat offset, seconds
@@ -92,7 +93,8 @@ const CONFIG = {
   // Skeleton Guard: hit points
   SKEL_HP: 3,
   // Skeleton Guard: walk speed, px/s
-  SKEL_SPEED: 38,
+  // panel 2026-12-03 balance (owner 08:42 'spread the deaths'; the bots fixed 2026-12-03 E4e6 dash through blades and push through vines; these four give the toothless pieces bite; 108 seeds with Sidekicks 2/3 and orbs 0.2: good 5.1, mid 2.7, weak 0.7 clears per 12; BEAT 2.1 rejected: safe windows fell to 0.25 s): was 38
+  SKEL_SPEED: 50,
   // Skeleton Guard: distance that starts the cleave wind-up, px
   SKEL_REACH: 26,
   // Skeleton Guard: cleave wind-up (the tell), seconds
@@ -114,8 +116,8 @@ const CONFIG = {
   // Zealot Crusader: blocked slashes before his shield breaks for good (owner decision 2026-12-01 21:29)
   CRUS_BREAK: 2,
   // Chance a guard drops a Soul Orb
-  // owner 2026-12-03 option A (hearts 3, budget 15; 72 seeds good bot 2.3 clears per 12, target 4-8 missed and accepted): was 0.2
-  ORB_CHANCE: 1.0,
+  // owner 2026-12-03 09:3x: back to the pre-option-A value after the bot fixes (216 seeds: every target met, Test on Hero 4.3); option A had set 1.0
+  ORB_CHANCE: 0.2,
   // Damage a hazard (fire, spikes, laser, lantern, tesla, saw, shots) deals to a monster standing in it (owner decision 2026-12-01 22:23: traps hurt monsters too)
   HAZARD_DMG: 1,
   // Invulnerable time for a monster after a hazard hit, seconds
@@ -156,7 +158,9 @@ const CONFIG = {
   // owner 2026-12-03 08:07: "increase cost of lantern" (lanterns were the top killer of the player): lantern 2 -> 3
   CRUELTY: { spike: 3, turret: 3, skeleton: 2, tar: 1, lantern: 3, glyph: 1, wraith: 2, summoner: 3, laser: 2, tesla: 2, saw: 3, drone: 3 },
   // Soul Lantern: ring reach, tiles (owner decision 2026-12-01: mystic + tech pieces)
-  LANTERN_R: 4,
+  // owner 2026-12-03 08:42 "spread the deaths beyond lanterns": 4 -> 3 (216 seeds, full build: lantern deaths 55/67/69 -> 22/26/39 good/mid/weak;
+  // clears good 2.6 -> 4.1, mid 1.9 -> 3.4, weak 0.8 -> 1.1; boss restarts 0.91/0.63/1.58 -> 1.29/1.19/2.57: every bot target met)
+  LANTERN_R: 3,
   // Soul Lantern: time for the ring to reach full size, seconds
   LANTERN_RING_TIME: 0.8,
   // Soul Lantern: ring thickness that hurts, px (2026-12-02 cruelty 60 retune, 216 seeds: lanterns were the top killer in denser rooms; was 5)
@@ -168,7 +172,8 @@ const CONFIG = {
   // Saw Rail: longest rail, tiles
   SAW_LEN: 5,
   // Saw Rail: blade speed, px/s
-  SAW_SPEED: 64,
+  // panel 2026-12-03 balance (owner 08:42 'spread the deaths'; the bots fixed 2026-12-03 E4e6 dash through blades and push through vines; these four give the toothless pieces bite; 108 seeds with Sidekicks 2/3 and orbs 0.2: good 5.1, mid 2.7, weak 0.7 clears per 12; BEAT 2.1 rejected: safe windows fell to 0.25 s): was 64
+  SAW_SPEED: 80,
   // Wraith: hit points
   WRAITH_HP: 2,
   // Wraith: drift speed, px/s (passes through pillars and walls)
@@ -194,7 +199,8 @@ const CONFIG = {
   // Sentry Drone: speed, px/s
   DRONE_SPEED: 40,
   // Sentry Drone: seconds between bursts
-  DRONE_GAP: 2.6,
+  // panel 2026-12-03 balance (owner 08:42 'spread the deaths'; the bots fixed 2026-12-03 E4e6 dash through blades and push through vines; these four give the toothless pieces bite; 108 seeds with Sidekicks 2/3 and orbs 0.2: good 5.1, mid 2.7, weak 0.7 clears per 12; BEAT 2.1 rejected: safe windows fell to 0.25 s): was 2.6
+  DRONE_GAP: 1.8,
   // Sentry Drone: glow before a burst, seconds
   DRONE_WARN: 0.5,
   // Rooms per cycle: min(cycle + 3, ROOM_CAP) (owner decision 2026-12-01: cap at 6)
@@ -225,11 +231,11 @@ const CONFIG = {
   // Sidekicks lock the exit like guards? (7d2: no; the Shield Wall still blocks its gate until broken. With true the fire caught even the good bot: journey 3/6)
   SIDE_LOCKS_EXIT: false,
   // Sidekicks per plain chamber (a Shield Wall counts as one, however many links)
-  // owner 2026-12-03 option A (hearts 3, budget 15; 72 seeds good bot 2.3 clears per 12, target 4-8 missed and accepted): was 2
-  SIDE_PLAIN: 0,
+  // owner 2026-12-03 09:3x: back to the pre-option-A value after the bot fixes (216 seeds: every target met, Test on Hero 4.3); option A had set 0
+  SIDE_PLAIN: 2,
   // Sidekicks per remix chamber
-  // owner 2026-12-03 option A (hearts 3, budget 15; 72 seeds good bot 2.3 clears per 12, target 4-8 missed and accepted): was 3
-  SIDE_REMIX: 0,
+  // owner 2026-12-03 09:3x: back to the pre-option-A value after the bot fixes (216 seeds: every target met, Test on Hero 4.3); option A had set 0
+  SIDE_REMIX: 3,
   // Sidekicks alive at once in each boss fight; they respawn
   SIDE_BOSS: 3,
   // Boss fights: seconds before a fallen Sidekick is replaced
@@ -555,6 +561,10 @@ const CONFIG = {
     CARD_PACT_Y: 24,
     // centre of the tap line under a card (old cards: H - 14), px from the bottom
     CARD_TAP_DY: 14,
+    // panel 2026-12-03 m2: largest whole-pixel scale of the rotate request
+    ROT_SCALE: 3,
+    // panel 2026-12-03 m2: system font for the rotate request before the pixel font loads
+    ROT_FONT: '20px monospace',
     // title line centres, px (old title: 64, 90, 104, 140)
     TITLE_Y: [64, 90, 104, 140],
     // E4c0 slices: a layer refresh (room layer, HUD, build screen, preview, card) starts only while the frame has used less than this,
@@ -617,6 +627,8 @@ const CONFIG = {
     // box top on the build screen (E4e1 fix 4: BOX_LOW when it is clear of the target, else beside it); box top in the chamber (below
     // the chamber banner, which stays up while her lines hold the time)
     BOX_LOW: 120, BOX_ROOM: 42,
+    // panel 2026-12-03 m1: Enter cap under her chamber box: right edge x, px; offset below the box top, px
+    ENTER_X: 405, ENTER_DY: 30,
     // E4e1 fix 4 (panel 3): her build box (name tag included) never starts above this y (the category tabs end at 51), px; px kept
     // between her box and the target's flashing frame
     BOX_TOP: 53, BOX_GAP: 1,
@@ -626,8 +638,9 @@ const CONFIG = {
     FIRE_W: 2,
     // desktop key cap size, px; route dots size, px
     CAP: 13, DOT: 3,
-    // key cap widths, px: W A S D, slash (Click), dash (Space) (owner 2026-12-02 23:12: PC layout, left click slash, Space dash)
-    CAP_W: [13, 13, 13, 13, 30, 32],
+    // key cap widths, px: W A S D, slash (E/Click), dash (Space), Enter (owner 2026-12-02 23:12: PC layout, left click slash, Space dash;
+    // panel 2026-12-03 m1: E is the slash key too, and the lines that wait for a tap or Enter show an Enter cap)
+    CAP_W: [13, 13, 13, 13, 40, 32, 32],
     // stick travel that counts as walking (0..1)
     MOVE_MIN: 0.5,
     // E4e1 fix 3 (panel 3): a chamber line stays up at least this long, s of game time, even when you act sooner (play resumes at once)
@@ -747,7 +760,7 @@ const TEXT = {
   // owner 2026-12-03 00:50 (E4e1 fix 2): her line, once, in the first chamber whose exit waits for the guards (the exit flashes)
   tut14: 'Locked. Of course. Kill the help, then the door.',
   // E4d desktop key caps the tutorial shows where the touch controls would be: move (W A S D), slash, dash
-  tutCaps: ['W', 'A', 'S', 'D', 'Click', 'Space'],
+  tutCaps: ['W', 'A', 'S', 'D', 'E/Click', 'Space', 'Enter'],
   title3: 'Tap or press Enter to begin',
   lock: 'LOCK & ARM',
   room: 'Room',
@@ -762,7 +775,7 @@ const TEXT = {
   cats: ['Kaymuse', 'Myst', 'Tech'],
   // E4b build screen: attack-pattern strip, one line per piece (E3 draft, owner kept 2026-12-02 12:40); pillar and erase lines are E4b drafts for the owner
   patterns: { spike: '3x3 patch. Stabs every beat.', turret: 'Shoots its line every beat.', skeleton: 'Hunts within 3 tiles. Club.',
-    tar: '3x3 bog. Half speed in it.', lantern: 'Soulfire ring, 4 tiles out.', glyph: '3x3 curse. Hits cost 2 hearts.',
+    tar: '3x3 bog. Half speed in it.', lantern: 'Soulfire ring, 3 tiles out.', glyph: '3x3 curse. Hits cost 2 hearts.',
     wraith: 'Fades, drifts, strikes solid.', summoner: 'Raises skeletons, up to 3.', laser: 'Warns, then burns its line.',
     tesla: 'Arcs 3 tiles round each beat.', saw: 'Rides a 5-tile rail.', drone: 'Hovers by the route. Shoots.',
     // pillar kept, erase set (owner-delegated panel decisions 2026-12-02 13:37); every line fits the strip slot (check E4b2 HUD and labels)
@@ -1458,6 +1471,9 @@ function createGame(cfg, text, seed) {
     const filled = lockFill;
     G.lockPend = false;
     recalcCruelty();
+    // panel 2026-12-03 M1 (owner 08:38 "fix"): the "I watched your last climb" line lists only what climbs taught, read before this
+    // lock's greed is added (greed has its own line); on cycle 1 the bag is empty, so no false "last climb" line
+    const ll = cfg.FEATURES.rangers && cfg.FEATURES.learning ? learnedLine() : '';
     let greedK = '', greedN = 0;
     if (cfg.FEATURES.greed && cfg.FEATURES.learning && G.cruelty >= cfg.GREED_STEP) {
       greedK = MATCH[greedBest()];
@@ -1483,7 +1499,6 @@ function createGame(cfg, text, seed) {
       lines.splice(1, 0, multiverse() ? text.rollCallMulti[ranger.i] : text.rollCall[ranger.i]);
       if (G.cycle > 5) lines.splice(2, 0, text.rollAgain);
     }
-    const ll = cfg.FEATURES.rangers && cfg.FEATURES.learning ? learnedLine() : '';
     if (ll) lines.push(text.learnLead, ll);
     if (!underScene || cfg.FEATURES.imps) lines.push(cfg.FEATURES.imps ? text.impReveal : '');
     if (greedN > 0) lines.push(text.greedLine + ' ' + text.names[greedK] + ' +' + greedN);
@@ -4296,7 +4311,11 @@ var SFX = (function () {
     if (cardS.st === s && cardS.ver === G.uiVersion && cardS.rot === rot && cardS.tap === 0 && cardTap() === 1) { cardS.tap = 1; uiTextMid(g, cardTapText(), W / 2, H - UI.CARD_TAP_DY, C.dim); return; }
     cardS.st = s; cardS.ver = G.uiVersion; cardS.tap = cardTap(); cardS.rot = rot;
     uiR(g, 0, 0, W, H, C.card);
-    if (rotateNeeded) { uiTextMid(g, TEXT.rotate, W / 2, H / 2, C.text); return; }
+    if (rotateNeeded) {
+      if (rotCan) { const rw = rotCan.width, sc3 = Math.max(1, Math.min(UI.ROT_SCALE, Math.floor((W - 16) / rw))); g.drawImage(rotCan, 0, 0, rw, 16, Math.floor(W / 2 - rw * sc3 / 2), Math.floor(H / 2 - 8 * sc3), rw * sc3, 16 * sc3); }
+      else uiTextMid(g, TEXT.rotate, W / 2, H / 2, C.text);
+      return;
+    }
     if (s === 'title') {
       const y = UI.TITLE_Y;
       uiTextMid(g, TEXT.title1, W / 2, y[0], C.you); uiTextMid(g, TEXT.title2, W / 2, y[1], C.text);
@@ -4768,7 +4787,7 @@ var SFX = (function () {
   // file:// page (tainted canvas), a missing file or a failed read keeps the old card text (scenes off, never blank).
   const SC = cfg.SCENE, TU = cfg.TUT;
   // x of each desktop key cap in capsCan (W A S D, slash, dash), set when the caps are painted
-  const keyCapX = new Int16Array(6);
+  const keyCapX = new Int16Array(7);
   const sc = { trapSeen: 0, state: 'off', failed: '', json: null, sit: null, sitImg: null, sitTry: 0, timer: 0, part: 0, ask: false, seen0: 0, seenSaved: -1,
     cur: -1, tapSeen: 0, fullSay: -1, sayOn: -1, sayNl: 1, sayTot: 0, capSeen: 0, frames: 0, last: -1, lastCap: 0, fit: 0, cps: 45, walk: 38, run: 80,
     wfps: 6, tutSaved: -1, tutLine: -1, tutBoxY: 0, names: null, ending: -1, cutT: -1, cutN: 0, cutTot: 0, prevT: 0, fps: 12, picKey: -1, puts: 0, curN: -1 };
@@ -5036,7 +5055,7 @@ var SFX = (function () {
 
   // ---------- E4d tutorial: her lines wrapped once, her box rendered when the line changes, the target rectangle ----------
   const tutA = [], tutB = [], tutR = new Float64Array(4);
-  let tutCan = null, capsCan = null;
+  let tutCan = null, capsCan = null, rotCan = null;
   // once the UI font is in (front end start): wrap each line to TU.TEXT_W, the box canvas, the desktop key caps
   function tutPrep() {
     for (let i = 0; i < core.TUT_ALL; i++) {
@@ -5046,10 +5065,12 @@ var SFX = (function () {
       tutA[i] = a; tutB[i] = words.slice(k).join(' ');
     }
     let cw = 0;
-    for (let i = 0; i < 6; i++) { keyCapX[i] = cw; cw += TU.CAP_W[i] + 1; }
+    for (let i = 0; i < TU.CAP_W.length; i++) { keyCapX[i] = cw; cw += TU.CAP_W[i] + 1; }
     tutCan = uiCanvas(W, 64); capsCan = uiCanvas(cw, TU.CAP);
+    // panel 2026-12-03 m2: the rotate request is drawn from this once-made canvas at up to 3x (it was about 7 CSS px tall on a 390 px phone)
+    rotCan = uiCanvas(uiTw(TEXT.rotate) + 2, 16); uiText(rotCan.getContext('2d'), TEXT.rotate, 0, -2, C.text, 'left');
     const g = capsCan.getContext('2d'), c = TU.CAP;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < TU.CAP_W.length; i++) {
       const x = keyCapX[i], w = TU.CAP_W[i];
       uiR(g, x, 0, w, c, UI.OUTLINE); uiR(g, x + 1, 1, w - 2, c - 2, C.btn); uiR(g, x + 1, 1, w - 2, 1, UI.IDLE_RIM[3]);
       uiText(g, TEXT.tutCaps[i], x + Math.floor(w / 2) - Math.floor(uiTw(TEXT.tutCaps[i]) / 2), -2, C.text, 'left');
@@ -5367,7 +5388,8 @@ var SFX = (function () {
     ctx.setTransform(k, 0, 0, k, 0, 0);
     if (warmPending) warmMain();
     if (fatal) { R(0, 0, W, H, C.card); txt(TEXT.error, W / 2, H / 2, C.text, 'center'); return; }
-    if (rotateNeeded) { if (uiS.on) cardBlit(); else { R(0, 0, W, H, C.card); txt(TEXT.rotate, W / 2, H / 2, C.text, 'center'); } return; }
+    // panel 2026-12-03 m2: before the pixel font loads the rotate request uses the system font at UI.ROT_FONT (was the 8 px default)
+    if (rotateNeeded) { if (uiS.on) cardBlit(); else { R(0, 0, W, H, C.card); ctx.font = UI.ROT_FONT; txt(TEXT.rotate, W / 2, H / 2, C.text, 'center'); ctx.font = '8px monospace'; } return; }
     const s = G.state;
     if (s === 'title') { if (fe.mode !== FE_OFF) feDraw(); else drawTitle(); }
     else if (s === 'build') drawBuild();
@@ -6604,6 +6626,8 @@ var SFX = (function () {
     if (room && !touchUsed && i <= 10) tutCaps(i);
     sc.tutBoxY = room ? TU.BOX_ROOM : tutBoxAt(i, has);
     ctx.drawImage(tutCan, 0, sc.tutBoxY - 8); drawCount++;
+    // panel 2026-12-03 m1: lines that wait for a tap or Enter show an Enter cap under her box's right end (desktop only), over her box layer
+    if (room && !touchUsed && i > 10) { const w = TU.CAP_W[6]; ctx.drawImage(capsCan, keyCapX[6], 0, w, TU.CAP, TU.ENTER_X - w, TU.BOX_ROOM + TU.ENTER_DY, w, TU.CAP); drawCount++; }
     if (!on || !has) return;
     const f = TU.FLASH_W, col = TU.FLASH_COL;
     if (i === 2) { tutDots(col); return; }

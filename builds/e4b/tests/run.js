@@ -1726,6 +1726,25 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   check('mutation: monitor catches a remix chamber with no safe window', r3.bad.some(b => b.startsWith('safe window')), 'monitor stayed silent: ' + r3.safe.map(s => s.toFixed(2)).join(','));
 })();
 
+// ---------- 9v. first betrayal card: greed is not reported as "learned from your last climb" (panel 2026-12-03 M1) ----------
+(function firstCard() {
+  // checks the given build source: on cycle 1 with the budget spent (greed hits), the card has the greed line once and no "last climb" line
+  function probe(src) {
+    const B = new Function(src.slice(src.indexOf('/*CORE-START*/'), src.indexOf('/*CORE-END*/')) + '\nreturn { CONFIG, TEXT, createGame };')();
+    const core = B.createGame(JSON.parse(JSON.stringify(B.CONFIG)), B.TEXT, 5); core.startBuild(); pinFix(core);
+    const kinds = ['spike', 'turret', 'lantern', 'skeleton', 'saw', 'tar'];
+    for (let room = 0; room < core.G.nRooms; room++) for (const t of kinds) for (let y = 1; y < 12; y++) { let done = false; for (let x = 3; x < 23 && !done; x++) { const L = core.layouts[room], np = L.np; if (core.placeAt(room, t, x, y) === '' && L.np > np) { if (L.pieces[L.np - 1].ok && core.G.cruelty <= core.G.budget) done = true; else core.placeAt(room, 'erase', x, y); } } if (done) break; }
+    core.lockBuild(); for (let i = 0; i < 600 && core.G.lockPend; i++) core.update(1 / 60);
+    const L = core.G.cardLines || [], T = B.TEXT;
+    return { cruelty: core.G.cruelty, greedN: core.G.greedN, lead: L.filter((l) => l === T.learnLead).length, greed: L.filter((l) => l.indexOf(T.greedLine) === 0).length };
+  }
+  const now = probe(html);
+  const befFile = path.join(path.dirname(file), 'game_before_E4e6.html');
+  let bef = null; try { bef = probe(fs.readFileSync(befFile, 'utf8')); } catch (e) { bef = null; }
+  const ok = now.greedN > 0 && now.lead === 0 && now.greed === 1 && !!bef && bef.lead === 1;
+  check('first betrayal card (cycle 1, budget spent): greed reported once, no "I watched your last climb" line; the pre-fix build shows the false line (now ' + JSON.stringify(now) + '; before ' + JSON.stringify(bef) + ')', ok, 'now ' + JSON.stringify(now) + ' before ' + JSON.stringify(bef));
+})();
+
 // ---------- 12. owner's balance targets (2026-12-01 22:50; 216 seeds, exact, owner 2026-12-02 03:03) ----------
 // E4b3 (panel 2026-12-02): M3 wall taps vs doorway taps on every shape; m1 Test on Hero state follows its room's red pieces like Lock & Arm
 (function e4b3Build() {

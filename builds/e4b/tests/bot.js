@@ -27,7 +27,9 @@
       // like a person, don't loiter on live throne rings between beats (7c: it parked on them and died to the same beat on every retry)
       if ((f & F.RING) && core.ringActive[ri]) d += 0.4;
       // 7d3: vines are slow ground; riptide strips throw you back toward the fire
-      if ((f & F_VINE)) d += 0.4;
+      // E4e6 (cause: trace turret+vine / laser+vine 2026-12-03: the flat vine tax x 40 beat 16 px of progress, so the bot stood at vine-covered
+      // routes until time ran out): once path progress has stalled 1.5 s, vines are only slow ground
+      if ((f & F_VINE) && boldT <= 1.5) d += 0.4;
       for (let tau = 0; tau <= look; tau += 0.05) {
         const tt = t + tau, w = 1 + (look - tau);
         if ((f & F.SPA) && core.spikeState(tt, 0) === 2) d += 3 * w;
@@ -35,7 +37,9 @@
         if ((f & F.RING) && (core.ringActive[ri] || (core.ringWarn[ri] > 0 && core.ringWarn[ri] < tau)) && core.spikeState(tt, off) === 2) d += 3 * w;
         if ((f & F.PAD) && core.padState(tt) === 2) d += 0.6;
         if ((f & F_RIP) && core.padState(tt) === 2) d += 1.2;
-        if ((f & F.GLYPH) && tau === 0) d += 0.3;
+        // E4e6 (cause: trace 2026-12-03, glyph+ispike seed 1: the glyph tax 0.6-0.9 x 40 beat 16 px of progress, so standing still won for
+        // 80 s at the only gap): a curse is one-time, so no tax while already cursed or once path progress has stalled 1.5 s
+        if ((f & F.GLYPH) && tau === 0 && !p.cursed && boldT <= 1.5) d += 0.3;
         if (Math.floor(x / T) <= core.fireCol(tt + 0.15)) d += 4 * w;
         // 7c item 3: the pincer columns burn on the counter beat
         if (core.fire2Col && Math.floor(x / T) >= core.fire2Col(tt) && Math.floor(x / T) < cfg.COLS - 1 && core.spikeState(tt, off) === 2) d += 3 * w;
@@ -50,7 +54,10 @@
           const o = core.saws[i];
           if (!o.on) continue;
           const L2 = 2 * o.len; let q = L2 > 0 ? (tt * cfg.SAW_SPEED) % L2 : 0; if (q > o.len) q = L2 - q;
-          if (Math.abs(o.x0 + o.dx * q - x) < 13 && Math.abs(o.y0 + o.dy * q - y) < 13) d += 4 * w;
+          // E4e6 (cause: trace f9 Switchback 2026-12-03: a 1-tile rail across a 2-wide corridor; a 13 px margin judged every lane unsafe at every
+          // moment, the game hits at 8 px): once path progress has stalled 1.5 s, judge the blade at the game's reach + 2 px
+          const sm = boldT > 1.5 ? 10 : 13;
+          if (Math.abs(o.x0 + o.dx * q - x) < sm && Math.abs(o.y0 + o.dy * q - y) < sm) d += 4 * w;
         }
       }
       for (let i = 0; i < core.shots.length; i++) {
@@ -162,7 +169,7 @@
       const [tx, ty, mode] = target();
       const tf = tileF(p.x, p.y);
       const speed = cfg.PLAYER_SPEED * ((tf & F_VINE) ? cfg.VINE_SLOW : ((tf & F.TAR) ? cfg.TAR_SLOW : 1));
-      let best = 1e9, bx = 0, by = 0;
+      let best = 1e9, bx = 0, by = 0, pd = 1e9, pdx = 0, pdy = 0;
       const here = hazardAt(p.x, p.y, sk.look);
       for (let i = 0; i < DIRS.length; i++) {
         const dx = DIRS[i][0], dy = DIRS[i][1];
@@ -176,10 +183,39 @@
         if (dx === 0 && dy === 0 && (tileF(p.x, p.y) & (F.SPA | F_BEAT_B))) hz += 2;
         const dist = mode === 'exit' ? exitDist(nx, ny) : (hero.on ? Math.hypot(tx - nx, ty - ny) : pathDist(nx, ny, tx, ty));
         const score = hz * 40 + dist + (dx === mx && dy === my ? -2 : 0) + (stuckT > 4 ? rnd() * 40 : 0);
+        if ((dx || dy) && dist < pd) { pd = dist; pdx = dx; pdy = dy; }
         if (opts.debug) opts.debug.push([i, +hz.toFixed(2), +dist.toFixed(0), +score.toFixed(0)]);
         if (score < best) { best = score; bx = dx; by = dy; }
       }
       mx = bx; my = by;
+      // E4e6 (cause: trace fuzz f6 Spiral / f20 Switchback 2026-12-03: a still saw (rail 0) or a 1-tile rail on the only gap; no lane is ever
+      // clear, so the bot stood until the fire came; a person dashes through, dash i-frames 0.24 s over 47 px): stalled 1.5 s with dash ready,
+      // dash along the best path direction when the way is open and the landing is safe
+      if (boldT > 1.5 && p.dashCd <= 0 && (pdx || pdy)) {
+        // aim 3 steps ahead along the bot's own path field (the route can bend right after a blade), dash only on a clear straight line
+        const fld = mode === 'exit' ? eField : fField, C = cfg.COLS;
+        let tc = Math.floor(p.x / T), tr = Math.floor(p.y / T);
+        for (let st = 0; st < 3; st++) {
+          let bv = fld[tr * C + tc], nc = tc, nr = tr;
+          for (let ddy = -1; ddy <= 1; ddy++) for (let ddx = -1; ddx <= 1; ddx++) {
+            if (!ddx && !ddy) continue;
+            const qc = tc + ddx, qr = tr + ddy;
+            if (qc < 0 || qr < 0 || qc >= C || qr >= cfg.ROWS || core.solid(qc, qr)) continue;
+            if (ddx && ddy && (core.solid(tc + ddx, tr) || core.solid(tc, tr + ddy))) continue;
+            const v = fld[qr * C + qc];
+            if (v >= 0 && (bv < 0 || v < bv)) { bv = v; nc = qc; nr = qr; }
+          }
+          if (nc === tc && nr === tr) break;
+          tc = nc; tr = nr;
+        }
+        const ax = (tc + 0.5) * T - p.x, ay = (tr + 0.5) * T - p.y, al = Math.hypot(ax, ay);
+        const reach = Math.min(cfg.DASH_SPEED * cfg.DASH_TIME, al);
+        let open = al > 4;
+        for (let d2 = 4; d2 <= reach && open; d2 += 4) if (core.solid(Math.floor((p.x + ax / al * d2) / T), Math.floor((p.y + ay / al * d2) / T))) open = false;
+        const lh = open ? hazardAt(p.x + ax / al * reach, p.y + ay / al * reach, 0.3, cfg.DASH_TIME) : -1;
+        if (opts.debug) opts.debug.push(['dash', open, +lh.toFixed(2), tc, tr, +(p.x / T).toFixed(1), +(p.y / T).toFixed(1)]);
+        if (open && lh < 1) { mx = ax / al; my = ay / al; inp.dash = true; boldT = 0; }
+      }
       const dNow = mode === 'exit' ? exitDist(p.x, p.y) : (hero.on ? 0 : pathDist(p.x, p.y, tx, ty));
       if (dNow < bestD - 8 || hero.on) { bestD = dNow; boldT = 0; }
       return here;

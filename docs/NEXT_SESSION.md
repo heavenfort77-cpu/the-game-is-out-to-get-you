@@ -1,52 +1,29 @@
-# NEXT SESSION: The Game Is Out To Get You (handover 2026-12-03 07:45 UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handover 2026-12-03 ~09:50 UTC+8)
 
 ## Where things are
-- Repo: github.com/heavenfort77-cpu/the-game-is-out-to-get-you (private). The WIP game is builds/e4b/index.html = thronefall.html, sha256 8ddbdcd9f4b9 (single-route shapes, pillar rule, hunt fixes, owner knobs). Full running log: docs/E4_LOG.md (read its last 40 lines first).
-- Last fully checked build: 23d31cc6 (run.js 58/61, browser.js 68/82). 8ddbdcd9 is not checked yet.
-- Live artifact a9d86773 is the old build. The test artifact 03774054 is on 22ef729e (SFX build). Neither has the new shapes.
-- Panel report: /home/claude/panel3/PANEL_FINAL.md (machine-local; the repo has the earlier panel docs).
+- Repo github.com/heavenfort77-cpu/the-game-is-out-to-get-you (private). Release build: builds/e4b/index.html sha 5b51692e975f.
+- Full round on 5b51692e: run.js 62/62, browser.js 82/82 (144 of 144). Balance (216 seeds): good 5.2 / mid 3.3 / weak 1.0 clears per 12, boss restarts 2.41 / 2.28 / 4.49, yours 80-87%, Test on Hero 4.3: every owner target met.
+- Release files: release/ (cover_630x500.png, screenshots from the unzipped zip, ITCH_PAGE.md spoiler-free; upload only 01-03 screenshots). The zip is rebuilt from builds/e4b: index.html + assets + music.
+- Not done: real-GPU perf CI (perf.yml, ci-out) on this build; live artifact a9d86773 not republished; GDD not updated (E key, shapes, pillar rule, SFX, front end, the balance below).
 
-## Owner decisions (2026-12-03, all binding)
-- The cruelty budget stays 60 total: BUDGET_PER_ROOM 15.
-- Hearts stay 3. HUD: Dash label x 38, meter x 64, width 40.
-- Test on Hero is 1.8 hits per room against the target of 4: leave it and ship with the miss noted. Neither the check nor TEST_TIME is changed.
-- Rooms have a single route. Island, Keyhole, Hourglass and Split are gone. Pillars may not wall in part of a room ("Pillars, not prison walls. Leave a gap.").
-- Keys: E = slash, Space = dash, keyboard and mouse only. Music plays at about -24 LUFS.
+## Owner decisions 2026-12-03 (binding)
+- Budget 60 (15 per room), hearts 3, Test on Hero target unchanged (now met: 4.3).
+- Fire: option A (FIRE_DELAY 30, FIRE_COL_TIME 8, FIRE2_DELAY 90).
+- Sidekicks back to 2/3 per chamber, ORB_CHANCE back to 0.2 (09:3x; option A's 0/0 and 1.0 were chosen on stalled-bot numbers).
+- Lantern cost 3 (08:07). "Spread the deaths" (08:42): LANTERN_R 4 -> 3, SAW_SPEED 80, SKEL_SPEED 50, FIREBALL_SPEED 120, DRONE_GAP 1.8. BEAT stays 2.4 (2.1 broke the 0.5 s safe window).
+- itch page must not give away the betrayal.
 
-## Blocking decision for the owner
-With budget 15 and 3 hearts, no setting of the free knobs meets the good-bot target of 4-8 clears per 12. Closest results (72 seeds, full build):
-- A: FIRE_DELAY 30, FIRE_COL_TIME 8, FIRE2_DELAY 90, orbs 1.0, sidekicks 0/0 gives good 2.3, with the player's pieces causing 72% of hits.
-- B: FIRE_DELAY 20, FIRE_COL_TIME 5, FIRE2_DELAY 60, orbs 0.5, sidekicks 1/1 gives good 1.8 (74%).
+## Fixed this session (panel 2026-12-03)
+- M1 first betrayal card: learned line read before this lock's greed (check 9v, fails on game_before_E4e6.html).
+- Bot (tests/bot.js): glyph and vine tax off when cursed or stalled 1.5 s; saw margin 10 px when stalled; dash 3 steps along its path field through blades when stalled. Causes traced in docs/E4_LOG.md.
+- Minors: slash cap "E/Click", Enter cap on tap-or-Enter chamber lines (keyCapX now 7 long), rotate request 3x pixel font or 20 px system font. Death card black frame was the transition (card fully drawn at 100 ms). Tutorial box position kept (clock held, no damage while a line is up).
+- Tests: cmp_copy.js copies today's tuned values; game_before_E4b.html (14bcdc25) and game_before_E4c0.html (80a6664b) restored from git into builds/e4b.
 
-The top killer is now the player's own lanterns, then the fire. Options for the owner:
-1. Pick A or B and accept a lower good-bot target.
-2. Loosen one fixed knob.
-3. Lower lantern damage or tells (this is a new knob, so the owner must approve it).
+## Panel concept suggestions (owner's call, none applied): docs/panel/PANEL_CONCEPT.md
+1. Mirror line on the final card: "Hits by your own creations: N of M (P%)".
+2. A recurrence line on a cycle-1 death card.
 
-The CONFIG currently holds FIRE_DELAY 10, FIRE_COL_TIME 3.4 and FIRE2_DELAY 40 from the old 5-heart retune. Their comments cite numbers that no longer apply; rewrite them when the values are set.
-
-## Open work, in order
-1. Owner picks the balance option above. Set the values in CONFIG, with comments that give the owner and the date.
-2. Finish sfx_checks: the reference-room fixture, plus a wait of FIRE_DELAY + FIRE_COL_TIME + 1 s for fireTick.
-3. One full round under flock on the final file: run.js, browser.js, balance.js and the e4* checks. The new test helpers have not run yet:
-   - tests/cmp_copy.js, which compares the switch-off views against the old build with the new shapes;
-   - the reference-room fixture in the mouse, betrayal, phone, E4d tutorial and E4e1 red-piece checks.
-4. Classify every FAIL as either game wrong or check out of date, and never loosen a check. Real game bugs seen on 23d31cc6:
-   - the pause bar label is 1 px over;
-   - a HUD label is 1 px over (may be gone with 3 hearts);
-   - the guard banner "Dash" is 54..76 against its slot of 54..75;
-   - the build lines box;
-   - the SFX events deflect, laser, tesla, fireTick, place and turn did not fire;
-   - 3 plays on 3 strike beats.
-
-   Core fails: combos (glyph+any 0/3, vine 1/3) and fuzz 32/40, with the good bot slow on Spiral and Switchback.
-5. Push, real-GPU CI (perf.yml, results on the ci-out branch), fairness tells of at least 0.4 s.
-6. Panel judges the final build.
-7. Release: cover, 3-5 screenshots from the exact build, credits, publish to the live artifact a9d86773, update the test artifact.
-8. Update the project GDD (E key, shapes, pillar rule, SFX, front end, the knobs above).
-
-## Rules that bit this project
-- Heavy jobs run under `flock /home/claude/heavy.lock` with a timeout. Run `node --check` after every script edit.
-- Every frame region allows no allocation, DOM work or audio nodes. putImageData, getImageData and typed .set need a `// KEYED:` comment.
-- Commits use heavenfort77-cpu and the noreply address. Scan for secrets before every push.
-- Back up as game_before_<batch>.html before each batch (/home/claude/work/e4b/).
+## Rules that bit this session
+- A fresh machine lacks every game_before_*.html: recover them from git by their recorded sha before trusting a comparison check ("control 0 px" = not run).
+- Bot stalls looked like balance: fix the bot first, then measure; option A was picked on stalled-bot numbers.
+- Never chain rm with globs in one command (safety check refuses it).

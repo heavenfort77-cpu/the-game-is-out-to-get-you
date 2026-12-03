@@ -4,9 +4,9 @@
 - Title: The Game Is Out To Get You
 - Kind of project: HTML
 - Upload: the-game-is-out-to-get-you_web.zip, tick "This file will be played in the browser"
-- Embed: 1040 x 520 (the game is 2:1), Fullscreen button on, Mobile friendly on (landscape)
+- Embed: 832 x 416 (exact 2x of 416 x 208), Fullscreen button on, Mobile friendly on (landscape)
 - Cover: cover_630x500.png. Screenshots (spoiler-free): 01_title_menu, 02_intro_throne, 03_build_screen
-- Genre: Action. Tags: roguelike, dungeon, pixel-art, demon-lord, dark-comedy, game-jam
+- Genre: Action. Tags: dungeon-builder, traps, top-down, pixel-art, dark-comedy, demon-lord, villain-protagonist, action, short, game-jam
 - AI disclosure: Yes. The music was generated with Google Gemini (Lyria). Code and art were made with AI assistance.
 
 ## Short description
