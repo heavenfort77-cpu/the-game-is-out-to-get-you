@@ -1462,7 +1462,9 @@ function createGame(cfg, text, seed) {
     }
     if (!buildable(L, c, r)) return wallAt(L, c, r) ? 'msgWall' : 'msgArea';
     const o = occupiedBy(L, c, r);
-    if (o >= 0 && DIRECTED[tool] && L.pieces[o].type === tool) { L.pieces[o].dir = (L.pieces[o].dir + 1) % 4; evalLayout(L); recalcCruelty(); return ''; }
+    // turn1 (owner video 2026-12-03 21:52: with Skeleton picked a tap on a turret did not turn it): a tap on a turret / laser / saw turns it with any
+    // tool but Erase, as the help line says
+    if (o >= 0 && tool !== 'erase' && DIRECTED[L.pieces[o].type]) { L.pieces[o].dir = (L.pieces[o].dir + 1) % 4; evalLayout(L); recalcCruelty(); return ''; }
     if (tool === 'pillar') {
       if (o !== -1) return 'msgOccupied';
       if (L.npl >= cfg.PILLARS) return 'msgPillars';
@@ -1547,7 +1549,9 @@ function createGame(cfg, text, seed) {
     if (inRect(ui.test, x, y)) { askTest(); return; }
     if (inRect(ui.grid, x, y)) {
       // jam1: a piece tap on a full room moves you to the next room with space (none left: say so)
-      if (cfg.FEATURES.roomNudge && TOOLS[G.tool] !== 'erase' && TOOLS[G.tool] !== 'pillar' && layouts[G.buildRoom].np >= cfg.MAX_PIECES) {
+      // turn1: only a tap that would add a new piece (empty buildable tile) moves on; a tap on a piece turns it or says what is there
+      const tc = Math.floor((x - ui.grid.ox) / cfg.BUILD_TILE), tr = Math.floor((y - ui.grid.oy) / cfg.BUILD_TILE), TL = layouts[G.buildRoom];
+      if (cfg.FEATURES.roomNudge && TOOLS[G.tool] !== 'erase' && TOOLS[G.tool] !== 'pillar' && TL.np >= cfg.MAX_PIECES && buildable(TL, tc, tr) && occupiedBy(TL, tc, tr) === -1) {
         for (let k = 1; k < G.nRooms; k++) { const j = (G.buildRoom + k) % G.nRooms; if (layouts[j].np < cfg.MAX_PIECES) { G.buildRoom = j; G.roomSeen |= 1 << j; G.testOk = buildOk(layouts[j]); G.hc = -1; G.hr = -1; buildMsg('msgNextRoom'); return; } }
         buildMsg('msgAllFull'); return;
       }
@@ -1567,8 +1571,8 @@ function createGame(cfg, text, seed) {
     G.hc = c; G.hr = r;
     const t = TOOLS[G.tool], L = layouts[G.buildRoom];
     if (t === 'erase') G.ghostOk = occupiedBy(L, c, r) !== -1;
-    else if (t === 'pillar') G.ghostOk = buildable(L, c, r) && occupiedBy(L, c, r) === -1 && L.npl < cfg.PILLARS;
-    else G.ghostOk = (DIRECTED[t] && occupiedBy(L, c, r) >= 0 && L.pieces[occupiedBy(L, c, r)].type === t) ||
+    else if (t === 'pillar') G.ghostOk = (occupiedBy(L, c, r) >= 0 && DIRECTED[L.pieces[occupiedBy(L, c, r)].type] === 1) || (buildable(L, c, r) && occupiedBy(L, c, r) === -1 && L.npl < cfg.PILLARS);
+    else G.ghostOk = (occupiedBy(L, c, r) >= 0 && DIRECTED[L.pieces[occupiedBy(L, c, r)].type] === 1) ||
       (fits(L, t, c, r) && L.np < cfg.MAX_PIECES && G.cruelty + cfg.CRUELTY[t] <= G.budget);
     // path1 (owner 14:42): a new solid piece or pillar that would wall off the route shows a red ghost before the tap
     if (cfg.LEGAL_ANY && G.ghostOk && (t === 'pillar' || (SOLIDP[t] && occupiedBy(L, c, r) === -1))) G.ghostOk = !wouldBlock(L, t, c, r);
@@ -5430,7 +5434,7 @@ var SFX = (function () {
     const c = Math.floor((x - g.ox) / BT), r = Math.floor((y - g.oy) / BT), L = core.layouts[G.buildRoom], t = core.TOOLS[G.tool], mask = core.shapeMask[L.shape];
     for (let i = 0; i < L.np; i++) {
       const p = L.pieces[i], k = p.type === 'spike' || p.type === 'tar' || p.type === 'glyph' ? 1 : 0;
-      if (Math.abs(c - p.c) <= k && Math.abs(r - p.r) <= k) return t === 'erase' || (core.DIRECTED[t] === 1 && p.type === t);
+      if (Math.abs(c - p.c) <= k && Math.abs(r - p.r) <= k) return t === 'erase' || core.DIRECTED[p.type] === 1;
     }
     if (t === 'erase') { for (let i = 0; i < L.npl; i++) if (L.pillars[i].c === c && L.pillars[i].r === r) return true; return false; }
     const r2 = Math.floor((y - cfg.TOUCH_LIFT - g.oy) / BT);
