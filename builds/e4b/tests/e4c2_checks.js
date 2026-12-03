@@ -6,12 +6,14 @@ const PW = '/opt/npm-tools/node_modules/playwright';
 const CAP60 = '(function () { var t = setInterval(function () { if (window.__game) { if (window.__game.setFrameCap) window.__game.setFrameCap(60); clearInterval(t); } }, 0); })();';
 const PHONE = { viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
 // per game-loop callback: ms and front-end mode (the entry gate: first callbacks of each front-end screen and of the build screen)
+// gate1 (owner 2026-12-04 01:54): an entry is timed until its first drawn frame (at least 3 frames, at most 12): slices that hold the screen
+// cannot move work past the gate's window
 const REC = `(function () { var R = window.__feR = { tr: [], last: -9, left: 0, w: 0 };
   var o = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = function (cb) { if (cb.name !== 'frame') return o(cb); return o(function (ts) { var t0 = performance.now(); cb(ts);
     var g = window.__game; if (!g || !g.fe) return; var f = g.fe(), key = f.mode * 2 + (f.game === 'build' ? 1 : 0), ms = performance.now() - t0;
-    if (key !== R.last) { if (R.left) R.tr.push([R.lab, R.w]); R.last = key; R.lab = f.mode + '/' + (f.game === 'build' ? 1 : 0); R.w = 0; R.left = 3; }
-    if (R.left) { if (ms > R.w) R.w = ms; R.left--; if (!R.left) R.tr.push([R.lab, R.w]); } }); };
+    if (key !== R.last) { if (R.left) R.tr.push([R.lab, R.w, R.n]); R.last = key; R.lab = f.mode + '/' + (f.game === 'build' ? 1 : 0); R.w = 0; R.left = 3; R.n = 0; R.d0 = g.stats.draws; }
+    if (R.left) { if (ms > R.w) R.w = ms; R.left--; R.n++; if (!R.left && g.stats.draws === R.d0 && R.n < 12) R.left = 1; if (!R.left) R.tr.push([R.lab, R.w, R.n]); } }); };
 })();`;
 const LIMIT = 4;
 const TYPES = { '.html': 'text/html', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.js': 'text/javascript' };
@@ -120,7 +122,7 @@ module.exports = async function e4c2Checks({ errors, check, GAME }) {
     const rec = recAll.filter((r) => r[0] !== '1/0');
     const worst = rec.reduce((m, r) => Math.max(m, r[1]), 0);
     check('E4c2 entry gate: first 3 frames of each front-end screen and the build entry under ' + LIMIT + ' ms (worst ' + worst.toFixed(2) + ' ms over ' + rec.length + ' entries)', rec.length >= 4 && rec.some((r) => r[0] === '6/0') && rec.some((r) => r[0] === '0/1') && worst < LIMIT,
-      rec.map((r) => r[0] + ':' + r[1].toFixed(2)).join(' '));
+      rec.map((r) => r[0] + ':' + r[1].toFixed(2) + '/' + r[2] + 'f').join(' '));
     errors.push(...errs);
     await ctx.close();
   }

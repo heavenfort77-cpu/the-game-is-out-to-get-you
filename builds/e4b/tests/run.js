@@ -2360,6 +2360,43 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   } catch (e) { check('audit2: minions walk round traps; slash knockback', false, 'threw: ' + e.message); }
 })();
 
+// gate1 (owner 2026-12-04 01:54: entry speed check over 4 ms). Correctness guards for two speed changes; both also pass on
+// game_before_gate1.html (no cache, per-pixel slab), so they guard behaviour, not speed. Mutation-tested (probe/gate mini_gate1.js: a cache
+// that ignores the mask fails gate1a; a slab skip from x = 1 fails gate1b).
+(function gate1a() {
+  const NAME = 'gate1: the shared gate cache gives the same gate tiles as a fresh markGates for every room and shape; a changed shape mask is recomputed, not served';
+  try {
+    const errs = [], nS = BASE.createGame(freshCfg(), BASE.TEXT, 21).SHAPES.length;
+    const same = (L, core) => { const f = new Uint8Array(L.gate.length); core.markGates(L, f); for (let k = 0; k < f.length; k++) if (f[k] !== L.gate[k]) return false; return true; };
+    for (let pass = 0; pass < 2; pass++) { const core = BASE.createGame(freshCfg(), BASE.TEXT, 21 + pass);
+      for (let i = 0; i < core.layouts.length; i++) for (let s = 0; s < nS; s++) { core.setShape(i, s); if (!same(core.layouts[i], core)) errs.push('pass ' + pass + ' room ' + i + ' shape ' + s); } }
+    const cut = BASE.createGame(freshCfg(), BASE.TEXT, 23), s = (cut.layouts[0].shape + 1) % nS, m = cut.shapeMask[s], before = m.slice();
+    for (let k = 0; k < m.length; k++) m[k] = 0;
+    cut.setShape(0, s); if (!same(cut.layouts[0], cut)) errs.push('changed mask served from the cache');
+    const ref = BASE.createGame(freshCfg(), BASE.TEXT, 24); ref.setShape(0, s);
+    if (!same(ref.layouts[0], ref)) errs.push('cache wrong after a changed mask');
+    let differs = false; for (let k = 0; k < m.length; k++) if (cut.layouts[0].gate[k] !== ref.layouts[0].gate[k]) differs = true;
+    if (!differs) errs.push('the changed mask did not change any gate tile (test is blind)');
+    for (let k = 0; k < m.length; k++) m[k] = before[k];
+    check(NAME, errs.length === 0, errs.slice(0, 6).join('; '));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
+(function gate1b() {
+  const NAME = 'gate1: the stone slab draw skips its middle columns yet makes the same fill calls as the per-pixel draw, for every size up to 260 x 48';
+  try {
+    const a = html.indexOf('  function slabCol('), c = html.indexOf('  function uiSlab(');
+    const src = html.slice(a, html.indexOf('\n  }\n', a) + 4) + html.slice(c, html.indexOf('\n  }\n', c) + 4);
+    const UI = { CORNER: +/CORNER: (\d+)/.exec(html)[1], OUTLINE: '#o' };
+    let L = [];
+    const uiR = (g, x, y, w, h, col) => L.push(x + ',' + y + ',' + w + ',' + h + ',' + col);
+    const env = new Function('UI', 'uiR', src + '\nreturn { slabCol: slabCol, uiSlab: uiSlab };')(UI, uiR);
+    const perPixel = (x0, y0, w, h, rim, face) => { for (let y = 0; y < h; y++) { let run = 0, col = env.slabCol(0, y, w, h, rim, face);
+      for (let x = 1; x <= w; x++) { const q = x < w ? env.slabCol(x, y, w, h, rim, face) : '#end'; if (q !== col) { if (col) uiR(null, x0 + run, y0 + y, x - run, 1, col); run = x; col = q; } } } };
+    const R = ['#r0', '#r1', '#r2'], F = ['#f0', '#f1', '#f2', '#f3'], bad = [];
+    for (let w = 1; w <= 260; w++) for (let h = 1; h <= 48; h++) { L = []; perPixel(3, 5, w, h, R, F); const want = L.join(';'); L = []; env.uiSlab(null, 3, 5, w, h, R, F); if (L.join(';') !== want && bad.length < 5) bad.push(w + 'x' + h); }
+    check(NAME, bad.length === 0, 'differs at ' + bad.join(' '));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
 // ---------- report ----------
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
