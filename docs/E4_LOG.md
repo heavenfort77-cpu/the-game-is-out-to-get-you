@@ -314,3 +314,15 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   build (GAME_KID0 kept, unused by default). Old-build proof: game_before_audit1.html fails audit1 core and 9 of 9 audit1 browser checks.
 - E4c2 entry gate: one 4.40 ms in a full run; standalone new 3.2 / 3.3 ms vs old 3.5 / 3.5 ms (same known flaky gate, not this batch).
 - GDD v7 in docs/GDD.md and the Project; release/ITCH_PAGE.md controls made twist-safe (no climb controls on the page).
+
+## audit2 (lead, 2026-12-04): owner 23:32 "smarten up the minion not to walk into the trap, let kaymuse attack have a knock back effect"
+- Minions: cause: computeChase was a plain BFS, so every steer() path went straight over spikes, tar, lasers, saws, fire / removed by: the
+  chase map is a shortest path with MON_AVOID (8) extra steps per tile covered() reports (Dial's buckets, made once) / proof: run.js
+  "audit2": trap tiles on all chase paths 10465 -> 3088 (3 seeds x 3 player spots), never more from any tile, reach unchanged, 202 of
+  1496 trap paths made clean. Switch FEATURES.monAvoid (off = the old BFS distances).
+- Knockback: a slash shoves a hit minion SLASH_KB 22 px over SLASH_KB_T 0.14 s (not the Hero, not a Shield Wall link, not a blocked
+  Crusader slash); moveBox stops it at walls; it does nothing else while shoved; traps still hurt where it lands. Switch FEATURES.slashKb.
+  Proof: run.js "audit2": shove 23.6 px on open floor, not pushed with the switch off, stopped at a wall.
+- Balance (216 seeds, run.js): good 4.5 -> 4.3 clears, mid 2.1 -> 2.8, weak 0.2 -> 0.3 (all inside the owner's bands); sweep 6/6 x 3.
+- Runs on d0ef05d014f4: run.js 72/72 (/tmp/run_a2b.log), browser.js 104/104 (/tmp/br8.log). Old-build proof: game_before_audit2.html fails "audit2".
+- Release zip "The Game Is Out To Get You (d0ef05d0).zip"; screenshots retaken from the served zip (0 errors).

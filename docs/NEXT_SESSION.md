@@ -1,13 +1,14 @@
 # NEXT SESSION: The Game Is Out To Get You (2026-12-03 23:10 UTC+8)
 
-## FIRST JOB: audit2 (owner 2026-12-03 23:32): minions (Kaymuse's and the Hero's monsters) steer around trap tiles; Kaymuse's slash knocks
-## enemies back. New CONFIG values with switches; checks: tells, safe windows, bot sweep, "hazards hurt monsters" (a knocked-back enemy still
-## burns), a new check that fails on game_before_audit2.html. Report as cause / change / proof.
+## FIRST JOB: owner to play build d0ef05d0 (audit1 fixes + audit2 minions/knockback) and upload the zip to itch (screenshots 01-03 only).
+## Open: E4c2 entry gate 0/0 entry over 4 ms in some full runs (profile its first frames first, rule 28); real phone, real GPU, Firefox/WebKit not run.
+- audit2 DONE (owner 23:32): trap-aware minions (MON_AVOID 8, FEATURES.monAvoid) and slash knockback (SLASH_KB 22 px / 0.14 s, FEATURES.slashKb).
+  Build d0ef05d014f4: run.js 72/72, browser.js 104/104. See docs/E4_LOG.md "audit2". Zip "The Game Is Out To Get You (d0ef05d0).zip" sent.
 - audit1 DONE (owner 23:27 "16 issue, fix them"; "follow theme and player not to know the twist"): build 07febd111513, see docs/E4_LOG.md
   "audit1". run.js 71/71 (/tmp/run_final2.log), browser.js 103/104 (/tmp/br7.log); the 1 FAIL = E4c2 entry gate, first frames of entry
   0/0 at 4.70 ms (limit 4) in the full run only; standalone 3.2/3.3 ms new vs 3.5/3.5 old; it already failed before audit1 (8.0 ms once).
   Open: find what the 0/0 entry does in its first frames under load (profile first, rule 28).
-- Release zip "The Game Is Out To Get You (07febd11).zip" (index.html, assets, music) sent to the owner; screenshots in release/screenshots
+- (superseded by d0ef05d0) Release zip "The Game Is Out To Get You (07febd11).zip" sent to the owner; screenshots in release/screenshots
   from the served zip (0 page errors); itch page: only 01-03 (spoiler-free); controls text made twist-safe. Owner uploads.
 - Checks now run the SHIPPED settings by default (run.js freshCfg; browser.js GAME = real build). Old-rule / one-card configs only where a
   check reads them (named oldRuleCfg / oneCardCfg in run.js). Build-screen input is checked through real pointer events (tests/audit1_checks.js).

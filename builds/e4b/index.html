@@ -435,6 +435,15 @@ const CONFIG = {
   TEST_TIME: 10,
   // Monsters re-plan their chase path this often, seconds
   CHASE_EVERY: 0.25,
+  // audit2 (owner 2026-12-03 23:32 "smarten up the minion not to walk into the trap"): extra steps a monster's chase path pays per tile a
+  // trap or hazard covers (spikes, tar, glyph, pads, jets, rods, lasers, saw rails, tesla and lantern reach, fire columns): they walk round
+  // traps when a way round costs fewer steps, through them only when it does not. Switch FEATURES.monAvoid
+  MON_AVOID: 8,
+  // audit2 (owner 23:32 "let kaymuse attack have a knock back effect"): a slash shoves the minions it hits this far, px, over SLASH_KB_T s
+  // (not the Hero, not a Shield Wall link, not a Crusader's blocked slash); walls stop it, traps still hurt where it lands. Switch FEATURES.slashKb
+  SLASH_KB: 22,
+  // audit2: seconds the slash shove lasts (the minion does nothing else meanwhile)
+  SLASH_KB_T: 0.14,
   // Test on Hero: dummy walk speed, px/s
   TEST_SPEED: 40,
   // Test on Hero: the arrogant dummy stops to pose this long on every trapped tile, seconds
@@ -646,7 +655,7 @@ const CONFIG = {
   // banners the first time each Sidekick kind, your Imps and the bonfire show up in a climb; splitCards betrayal card in 3 short cards;
   // plainDeath cycle-1 death cards say only what killed you, one tip and the score; keepBuild rising again restores your last build
   // audit1 (owner 2026-12-03 23:27): ghostRule = no ghost where a tap does not place / turn / erase, red only when it would wall off the route
-  FEATURES: { ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -1066,7 +1075,7 @@ function createGame(cfg, text, seed) {
   const ringWarn = new Float32Array(cfg.RING_MAX + 1);
 
   function pool(n, make) { const a = []; for (let i = 0; i < n; i++) a.push(make()); return a; }
-  const enemies = pool(32, () => ({ on: false, grp: -1, k: -1, guard: false, type: '', x: 0, y: 0, px: 0, py: 0, hp: 0, st: 0, tm: 0, ang: 0, face: 0, owner: '', hitId: -1, flash: 0, aw: 0, parent: -1, kids: 0, blocks: 0, broken: false, hinv: 0, tc: 0 }));
+  const enemies = pool(32, () => ({ on: false, grp: -1, k: -1, guard: false, type: '', x: 0, y: 0, px: 0, py: 0, hp: 0, st: 0, tm: 0, ang: 0, face: 0, owner: '', hitId: -1, flash: 0, aw: 0, parent: -1, kids: 0, blocks: 0, broken: false, hinv: 0, tc: 0, kbT: 0, kbVx: 0, kbVy: 0 }));
   const lanterns = pool(8, () => ({ on: false, x: 0, y: 0 }));
   const teslas = pool(8, () => ({ on: false, x: 0, y: 0, arc: 0 }));
   const saws = pool(8, () => ({ on: false, x0: 0, y0: 0, dx: 0, dy: 0, len: 0, x: 0, y: 0 }));
@@ -1219,6 +1228,9 @@ function createGame(cfg, text, seed) {
   const testRoute = new Int16Array(COLS * ROWS);
   let testPose = 0, testTile = -1, testLen = 0, testIdx = 0, testStep = 1, chaseT = 0, steerX = 0, steerY = 0;
   const chase = new Int16Array(COLS * ROWS);
+  // audit2: the weighted chase map's covered tiles and its buckets (made once; a bucket holds at most one entry per edge)
+  const chaseAvoid = new Uint8Array(COLS * ROWS), CHASE_NB = (cfg.MON_AVOID | 0) + 2, chaseN = new Int32Array(CHASE_NB), chaseQ = [];
+  for (let b = 0; b < CHASE_NB; b++) chaseQ.push(new Int16Array(COLS * ROWS * 4));
   let routeLen = 0;
   const room = { seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
@@ -1884,7 +1896,7 @@ function createGame(cfg, text, seed) {
       const e = enemies[i];
       if (e.on) continue;
       e.on = true; e.type = type; e.x = e.px = x; e.y = e.py = y; e.hp = hp; e.st = 0; e.tm = 0; e.ang = 0;
-      e.face = Math.PI; e.owner = owner; e.hitId = -1; e.flash = 0; e.aw = 0; e.parent = -1; e.kids = 0; e.blocks = 0; e.broken = false; e.hinv = 0; e.tc = cfg.SKEL_THROW_GAP * 0.5;
+      e.face = Math.PI; e.owner = owner; e.hitId = -1; e.flash = 0; e.aw = 0; e.parent = -1; e.kids = 0; e.blocks = 0; e.broken = false; e.hinv = 0; e.tc = cfg.SKEL_THROW_GAP * 0.5; e.kbT = 0; e.kbVx = 0; e.kbVy = 0;
       e.tm = type === 'wraith' ? cfg.WRAITH_SOLID : (type === 'summoner' ? cfg.SUMMON_GAP : (type === 'drone' ? cfg.DRONE_GAP : 0));
       e.guard = true; room.guards++;
       return e;
@@ -2186,21 +2198,31 @@ function createGame(cfg, text, seed) {
   }
   // distance (in tiles) from every floor tile to the exit; read-only helper for bots and tests
   // BFS from the player's tile; monsters walk down it so walls never trap them
+  // audit2: the chase map is a shortest path with 1 step per tile plus MON_AVOID per covered tile (Dial's buckets: a distance d waits in
+  // bucket d % CHASE_NB; every step costs less than CHASE_NB, so a bucket is never refilled while it is read). Switch off: 1 per tile = the old BFS
   function computeChase() {
     mapScratch();
     chase.fill(-1);
-    const pc = Math.floor(player.x / T), pr = Math.floor(player.y / T), k0 = pr * COLS + pc;
-    let head = 0, tail = 0;
-    chase[k0] = 0; bfsQ[tail++] = k0;
-    while (head < tail) {
-      const k = bfsQ[head++], c = k % COLS, r = (k / COLS) | 0;
-      for (let d = 0; d < 4; d++) {
-        const nc = c + DX[d], nr = r + DY[d];
-        if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS) continue;
-        const nk = nr * COLS + nc;
-        if (scratch[nk] || chase[nk] >= 0) continue;
-        chase[nk] = chase[k] + 1; bfsQ[tail++] = nk;
+    const pc = Math.floor(player.x / T), pr = Math.floor(player.y / T), k0 = pr * COLS + pc, W = cfg.FEATURES.monAvoid ? cfg.MON_AVOID : 0;
+    for (let k = 0; k < COLS * ROWS; k++) chaseAvoid[k] = W && !scratch[k] && covered(k) ? 1 : 0;
+    for (let b = 0; b < CHASE_NB; b++) chaseN[b] = 0;
+    chase[k0] = 0; chaseQ[0][chaseN[0]++] = k0;
+    let left = 1;
+    for (let dd = 0; left > 0; dd++) {
+      const b = dd % CHASE_NB, q = chaseQ[b];
+      for (let i = 0; i < chaseN[b]; i++) {
+        const k = q[i]; left--;
+        if (chase[k] !== dd) continue;
+        const c = k % COLS, r = (k / COLS) | 0;
+        for (let d = 0; d < 4; d++) {
+          const nc = c + DX[d], nr = r + DY[d];
+          if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS) continue;
+          const nk = nr * COLS + nc, nd = dd + 1 + (chaseAvoid[nk] ? W : 0);
+          if (scratch[nk] || (chase[nk] >= 0 && chase[nk] <= nd)) continue;
+          chase[nk] = nd; const nb = nd % CHASE_NB; chaseQ[nb][chaseN[nb]++] = nk; left++;
+        }
       }
+      chaseN[b] = 0;
     }
   }
   // sets steerX/steerY: unit step toward the player along the chase map (straight line when close)
@@ -2848,6 +2870,12 @@ function createGame(cfg, text, seed) {
       }
       e.hp -= dmg; e.flash = 0.12; p.cursed = false; sfx(X_HIT);
       if (e.hp <= 0) killEnemy(e);
+      // audit2 (owner 23:32): the slash shoves the minion away from her (a Shield Wall link stays put)
+      else if (cfg.FEATURES.slashKb && e.type !== 'wall') {
+        let ux = e.x - p.x, uy = e.y - p.y; const dl = Math.sqrt(ux * ux + uy * uy);
+        if (dl < 1) { ux = p.fx; uy = p.fy; } else { ux /= dl; uy /= dl; }
+        e.kbT = cfg.SLASH_KB_T; e.kbVx = ux * cfg.SLASH_KB / cfg.SLASH_KB_T; e.kbVy = uy * cfg.SLASH_KB / cfg.SLASH_KB_T;
+      }
     }
     const h = hero;
     if (h.on && h.hitId !== p.slashId && inArc(h.x, h.y, cfg.SLASH_RANGE + 6)) {
@@ -3018,6 +3046,8 @@ function createGame(cfg, text, seed) {
       e.px = e.x; e.py = e.y;
       if (e.flash > 0) e.flash -= dt;
       if (e.hinv > 0) e.hinv -= dt;
+      // audit2: a slashed minion is shoved, and does nothing else until the shove ends (walls stop it)
+      if (e.kbT > 0) { e.kbT -= dt; moveBox(e, 5, e.kbVx * dt, e.kbVy * dt); continue; }
       const dx = p.x - e.x, dy = p.y - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1, toP = Math.atan2(dy, dx);
       if (e.type === 'skeleton') {
         if (e.tc > 0) e.tc -= dt;
@@ -3244,7 +3274,7 @@ function createGame(cfg, text, seed) {
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
-    scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, TUT_N, TUT_BUILD, TUT_GUARD, TUT_ALL, SFX_EVENTS
+    scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TUT_ALL, SFX_EVENTS
   };
 }
 /*CORE-END*/
