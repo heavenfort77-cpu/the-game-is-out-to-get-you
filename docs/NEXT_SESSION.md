@@ -1,6 +1,10 @@
 # NEXT SESSION: The Game Is Out To Get You (2026-12-03 23:10 UTC+8)
 
-## FIRST JOB: the check audit in docs/AUDIT_BRIEF.md (owner 23:05). Report only; ask the owner, never assume intent.
+## FIRST JOB: wait for the owner's answers to docs/AUDIT_REPORT.md section E (16 questions), then fix in one batch with checks on the SHIPPED settings.
+- Audit done 2026-12-03 (report only, nothing in the game or checks changed). Confirmed defects on 4440e246 (probes in docs/audit/):
+  F1 an aimed piece of another type turns on desktop hover / 2 steps per phone tap (cause: uiGhostDir l.4436 calls core.placeAt, which
+  turns since turn1); F2 Lantern button says 2, charges 3. Do not fix before the owner answers E1/E2.
+- (was) the check audit in docs/AUDIT_BRIEF.md (owner 23:05). Report only; ask the owner, never assume intent.
 
 ## State
 - main = 361e0be (+ release commit): build builds/e4b/index.html sha 4440e2464edd (turn1 on top of kid1). run.js 70/70 + browser.js 94/95 on this build
