@@ -631,8 +631,9 @@ const CONFIG = {
     // (E4c0b: counting the expected draw time, so a refresh plus its draw stays under it)
     SLICE_MS: 3,
     // E4c0b: most frames in a row that may hold the screen for layer refresh slices (then the rest runs at once; was 2: the build
-    // screen is now 3 slices plus its preview), frames
-    HOLD_MAX: 3,
+    // screen is now 3 slices plus its preview), frames. gate1 (2026-12-04): 5, a room entry is now the logic frame, 2 layer parts, the
+    // HUD and her box before its draw (at 3 the HUD and the draw were forced into one frame); the old picture stays up 2 vsyncs longer
+    HOLD_MAX: 5,
     // E4c0b: the JIT warm-up runs a step in browser idle time only while at least this much of the idle period is left, ms
     WARM_IDLE_MS: 8,
     // E4c0b: expected draw time after a layer refresh before any was measured, ms
@@ -1026,6 +1027,11 @@ const TEXT = {
   short: { spike: 'SPIKE', turret: 'TURRET', skeleton: 'SKELETON', tar: 'TAR' }
 };
 
+// gate1 (owner 2026-12-04 01:54): the gates of a room without pillars depend only on its shape mask. Shared by every game instance, so the
+// throwaway warm-up game (it evaluates every shape on the title in idle time) fills it for the real game, whose startBuild then copies 6
+// results instead of running 6 chokepoint analyses in one logic step (2.8-3.9 ms, the E4c2 build entry's slow frame). An entry holds the
+// mask it was made from and is used only for a byte-equal mask (a changed mask is analysed again), so the result is always the analysis's
+const GATE_CACHE = [];
 function createGame(cfg, text, seed) {
   const T = cfg.TILE, COLS = cfg.COLS, ROWS = cfg.ROWS;
   const F_WALL = 1, F_EXIT = 2, F_SPA = 4, F_SPB = 8, F_TAR = 16, F_PAD = 32, F_RING = 64, F_GLYPH = 128, F_SIDE = 256;
@@ -1386,8 +1392,15 @@ function createGame(cfg, text, seed) {
     let s1 = 0, s2 = 0;
     for (let i = 0; i < L.npl; i++) { const k = L.pillars[i].r * COLS + L.pillars[i].c + 1; s1 += k; s2 += k * k; }
     const key = L.shape + 8 * (L.npl + 5 * (s1 + 2000 * s2));
-    if (key !== L.gateKey) { L.gateKey = key; markGates(L, L.gate); }
+    if (key === L.gateKey) return;
+    L.gateKey = key;
+    if (L.npl > 0) { markGates(L, L.gate); return; }
+    const m = shapeMask[L.shape];
+    let e = GATE_CACHE[L.shape];
+    if (!e || !sameMask(e.mask, m)) { markGates(L, L.gate); GATE_CACHE[L.shape] = e = { mask: m.slice(), gate: L.gate.slice() }; return; }
+    L.gate.set(e.gate);
   }
+  function sameMask(a, b) { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
   function evalLayout(L) {
     refreshGates(L);
     layoutScratch(L);
@@ -4267,12 +4280,16 @@ var SFX = (function () {
     if (dx === 1 || dy === 1 || dx + dy === cn + 1) return y < h / 2 ? rim[2] : rim[1];
     return y === 2 ? face[3] : (y < 5 ? face[2] : (y >= h - 3 ? face[0] : face[1]));
   }
+  // gate1 (owner 2026-12-04 01:54): slabCol depends on x only through dx = min(x, w-1-x) and is the same for every dx >= CORNER + 2,
+  // so the middle columns are skipped (same runs, same pixels; the per-pixel lookups took 0.5-1.9 ms of a title frame for the strip slab, probe slab.js)
   function uiSlab(g, x0, y0, w, h, rim, face) {
+    const k = UI.CORNER + 2;
     for (let y = 0; y < h; y++) {
       let run = 0, col = slabCol(0, y, w, h, rim, face);
       for (let x = 1; x <= w; x++) {
         const c = x < w ? slabCol(x, y, w, h, rim, face) : '#end';
         if (c !== col) { if (col) uiR(g, x0 + run, y0 + y, x - run, 1, col); run = x; col = c; }
+        if (x === k && w - 2 - k > k) x = w - 2 - k;
       }
     }
   }
@@ -4378,6 +4395,7 @@ var SFX = (function () {
       return;
     }
     if (part === 2) { uiPanel(g); uiS.ver = uiS.bVer; rasterNow(uiB); return; }
+    // gate1: part 1 ends with its own flush (part 2's flush used to run part 1's draws too: part 2 took 1.4-3.0 ms; probe bparts.js)
     uiR(g, 0, 0, W, H, UI.BG);
     for (let i = 0; i < G.nRooms; i++) {
       const b = ui.tabs[i], on = i === G.buildRoom, gem = core.buildOk(core.layouts[i]) ? UI.GEM_OK : UI.GEM_BAD;
@@ -4391,9 +4409,8 @@ var SFX = (function () {
     const bw = UI.CRUEL_W, bx = W - 4 - bw, fill = Math.floor((bw - 2) * Math.min(1, G.budget > 0 ? G.cruelty / G.budget : 0));
     uiR(g, bx, 18, bw, 4, UI.OUTLINE); uiR(g, bx + 1, 19, bw - 2, 2, UI.CRUEL_TRACK); uiR(g, bx + 1, 19, fill, 2, UI.CRUEL_FILL); uiR(g, bx + 1, 19, fill, 1, UI.CRUEL_HI);
     g.drawImage(uiGrid, 0, 0);
+    rasterNow(uiB);
   }
-  // all three parts at once (title-time warm job)
-  function refreshBuildAll() { for (let p = 0; p < 3; p++) refreshBuildUi(p); uiS.bPart = 3; }
   // what the grid layer shows: the room, its shape, pieces (type, tile, facing, legal) and pillars (gates and route follow from these)
   function uiGridKey(L) {
     let k = G.buildRoom + '|' + L.shape + '|';
@@ -4429,7 +4446,9 @@ var SFX = (function () {
   // (first run of a whole layer) ends that frame's work
   function uiPrep() {
     for (let n = 0; n < 3 && art.on && floorRows < cfg.ROWS; n++) floorRow(floorRows++);
+    // gate1: a second or third job starts only while the frame is under UI.SLICE_START_MS (three slab jobs ran back to back in one splash frame)
     for (let n = 0; n < 3 && uiS.on && prepI >= 0; n++) {
+      if (n > 0 && performance.now() - frameT0 > UI.SLICE_START_MS) break;
       const r = uiPrepJob(prepI);
       prepI = r ? prepI + 1 : -1;
       if (r === 2) break;
@@ -4452,9 +4471,11 @@ var SFX = (function () {
     if (i < core.TOOLS.length * 2) { const t = core.TOOLS[i >> 1]; atMini(t, uiCatOf(t), i & 1); return 1; }
     i -= core.TOOLS.length * 2;
     if (i === 0) { uiCatRects(); const L = core.layouts[G.buildRoom]; gridKey = uiGridKey(L); uiGridDraw(L); return 2; }
-    if (i === 1) { refreshBuildAll(); return 2; }
-    if (i === 2) { refreshPreviewUi(); return 2; }
-    if (i === 3) { if (roomVer !== room.version) buildRoomLayer(); refreshHud(); uiBan.getContext('2d').clearRect(0, 0, 1, 1); return 2; }
+    // gate1 (owner 2026-12-04 01:54): one part per job (the whole build screen in one job took 2.6-4.5 ms of a splash frame; probe entries.js)
+    if (i >= 1 && i <= 3) { refreshBuildUi(i - 1); if (i === 3) uiS.bPart = 3; return 2; }
+    if (i === 4) { refreshPreviewUi(); return 2; }
+    if (i === 5 || i === 6) { if (roomVer !== room.version) buildRoomPart(i - 5); return 2; }
+    if (i === 7) { refreshHud(); uiBan.getContext('2d').clearRect(0, 0, 1, 1); return 2; }
     return 0;
   }
   // a free w x h cell of the cache atlas (shelf packing, 1 px apart); null when it is full (the caller then draws directly)
@@ -5130,8 +5151,13 @@ var SFX = (function () {
       sfxS.gain = mus.ctx.createGain(); sfxS.gain.gain.value = FE.SFX_VOL * fe.sfx / FE.VOL_STEPS; sfxS.gain.connect(mus.ctx.destination);
       for (let k = 0; k < SFX_N; k++) sfxS.ids[k] = SFX.id(core.SFX_EVENTS[k]);
       sfxS.state = 'rendering';
-      SFX.init(mus.ctx, sfxS.gain).then(function (r) { sfxS.state = 'ready'; sfxS.ms = r.ms; }, function () { sfxS.state = 'failed'; });
+      // gate1 (owner 2026-12-04 01:54): SFX.init builds its first sound at once (2.4-4.4 ms in a menu or intro frame callback, the E4c2 entry
+      // gate's 6-10 ms frames; aligned profile slow.js): it now starts in its own task, outside the frame, as its other slices already run
+      setTimeout(sfxInitTask, 0);
     } catch (err) { sfxS.state = 'failed'; }
+  }
+  function sfxInitTask() {
+    try { SFX.init(mus.ctx, sfxS.gain).then(function (r) { sfxS.state = 'ready'; sfxS.ms = r.ms; }, function () { sfxS.state = 'failed'; }); } catch (err) { sfxS.state = 'failed'; }
   }
   function sfxVolume() { if (sfxS.gain) sfxS.gain.gain.setTargetAtTime(FE.SFX_VOL * fe.sfx / FE.VOL_STEPS, mus.ctx.currentTime, 0.02); }
   // one play of event k now: none while paused or hidden (the context is suspended then too), at most SFX_CAP per SFX_CAP_WIN s
@@ -5625,10 +5651,18 @@ var SFX = (function () {
   canvas.addEventListener('contextrestored', ctxRestored);
 
   // ---------- static room layer (built once per room change) ----------
-  function buildRoomLayer() {
-    if (art.on) buildRoomLayerArt(); else buildRoomLayerBoxes();
-    roomVer = room.version;
+  // gate1 (owner 2026-12-04 01:54 "find, probe for cause, then solve"): the room layer took 2.4-5.2 ms in one frame (drawing 1.0-2.3 ms +
+  // its flush, rasterNow, 1.2-2.9 ms; probe parts.js, 5 runs), the E4c2 entry gate's 4.4-4.7 ms frames. It is now built in two parts on two
+  // frames (rows 0-5, then 6-11, each flushed): the same draws in the same order, so the same pixels. A direct call still builds it all at once
+  let roomPart = 2, roomPartVer = -1;
+  function buildRoomLayer() { buildRoomPart(0); buildRoomPart(1); }
+  function buildRoomPart(i) {
+    if (i === 0) roomPartVer = room.version;
+    if (art.on) buildRoomLayerArt(i === 0 ? 0 : cfg.ROWS >> 1, i === 0 ? cfg.ROWS >> 1 : cfg.ROWS);
+    else if (i === 0) buildRoomLayerBoxes();
     rasterNow(off);
+    roomPart = i + 1;
+    if (i === 1) roomVer = roomPartVer;
   }
   // E4c0b: Chrome records a canvas's drawing and rasters it when the canvas is first drawn elsewhere; drawing a just-rebuilt layer 1x1
   // into a 1x1 scratch canvas rasters it now, inside its refresh slice, instead of inside the next frame's draw (no pixel changes)
@@ -5653,13 +5687,16 @@ var SFX = (function () {
   // E4a art layer: floor variants, autotiled walls with front faces, exit, decals (tar, sockets, vents, studs, pads, drains, vines, glyphs), shade overlays
   // E4c0: starts from the floor base (every tile's floor variant on the background, made once, rows spread over title frames); walls and
   // the exit door (its whole 2-tile sprite, at its top tile) get their background back first, so every pixel is what the full redraw gave
-  function buildRoomLayerArt() {
+  // rows r0 to r1 - 1 (gate1: in two parts); the first part also marks the pieces and lays the floor base under every row
+  function buildRoomLayerArt(r0, r1) {
     const map = core.map, COLS = cfg.COLS;
-    markPieceTiles();
-    while (floorRows < cfg.ROWS) floorRow(floorRows++);
-    octx.drawImage(floorBase, 0, 0);
+    if (r0 === 0) {
+      markPieceTiles();
+      while (floorRows < cfg.ROWS) floorRow(floorRows++);
+      octx.drawImage(floorBase, 0, 0);
+    }
     octx.fillStyle = C.bg;
-    for (let r = 0; r < cfg.ROWS; r++) for (let c = 0; c < COLS; c++) {
+    for (let r = r0; r < r1; r++) for (let c = 0; c < COLS; c++) {
       const f = map[r * COLS + c], x = c * T, y = r * T;
       if (isWallArt(c, r)) { octx.fillRect(x, y, T, T); layerSpr(A_WALL[(isWallArt(c, r - 1) ? 1 : 0) | (isWallArt(c + 1, r) ? 2 : 0) | (isWallArt(c, r + 1) ? 4 : 0) | (isWallArt(c - 1, r) ? 8 : 0)], x, y); }
       else if (f & F.EXIT) { if (!(core.flagsAt(c, r - 1) & F.EXIT)) { const id = A_MISC[room.exitOpen ? M_EXIT_OPEN : M_EXIT_SHUT]; octx.fillRect(x, y, T, sprH[id]); layerSpr(id, x, y); } }
@@ -6372,10 +6409,16 @@ var SFX = (function () {
   function uiRefresh(s) {
     refreshed = false;
     if (s === 'room' || s === 'test') {
-      if (roomVer !== room.version) { if (sliceOut()) return true; buildRoomLayer(); refreshed = true; }
+      // gate1: the room layer in its two parts, one per slice (a newer room version or a finished set starts again at part 0)
+      if (roomVer !== room.version) {
+        if (roomPart >= 2 || roomPartVer !== room.version) roomPart = 0;
+        while (roomPart < 2) { if (sliceOut()) return true; buildRoomPart(roomPart); refreshed = true; }
+      }
       if (hud.key !== hudKey()) { if (sliceOut()) return true; refreshHud(); refreshed = true; }
     }
     if (!uiS.on) return false;
+    // gate1: her line's box is rendered in its own slice before the draw (it was rendered inside the first draw: 0.29-0.48 ms of it)
+    if ((s === 'room' || s === 'build') && G.tut >= 0 && sc.tutLine !== G.tut && tutCan) { if (sliceOut()) return true; tutRender(G.tut); refreshed = true; }
     if (s === 'build') {
       if (core.ui.cats[0].w !== UI.CAT_W[0]) uiCatRects();
       // E4c0b: the build screen in its three parts, each its own slice (a done set or a newer uiVersion starts again at part 0)

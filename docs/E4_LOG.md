@@ -326,3 +326,27 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
 - Balance (216 seeds, run.js): good 4.5 -> 4.3 clears, mid 2.1 -> 2.8, weak 0.2 -> 0.3 (all inside the owner's bands); sweep 6/6 x 3.
 - Runs on d0ef05d014f4: run.js 72/72 (/tmp/run_a2b.log), browser.js 104/104 (/tmp/br8.log). Old-build proof: game_before_audit2.html fails "audit2".
 - Release zip "The Game Is Out To Get You (d0ef05d0).zip"; screenshots retaken from the served zip (0 errors).
+
+## gate1 (lead, 2026-12-04): owner 01:54 "menu entry speed check over 4 ms (4.4-4.7) in 3 of 5 full runs ... find, probe for cause, then solve, no guesswork"
+- Harness: probe/gate/gate2.js = the check's own flow and timing, 1x, no DevTools, run alone. Old build (d0ef05d0): 8 of 10 runs over 4 ms
+  (menu to 7.5, intro to 7.9, splash 5.3, room 4.0-4.8); earlier batches 7-9 of 10. The full suite does not crowd the gate:
+  probe run of browser.js, main browser (7 pages) closed in 271 ms before the gate; no other Chrome CPU during it (/tmp/gate_probe.log).
+- (a) cause: sfxStart -> SFX.init's synchronous first step, 2.4-4.4 ms inside menu/intro frames (aligned CPU profile, slow.js) /
+  removed by: SFX.init starts in its own setTimeout task (sfxInitTask) / proof: menu+intro entries over 4 ms in 7 of 10 runs -> 1 of 70 (menu 4.30).
+- (b) cause: build entry frame 1 logic 2.8-3.9 ms = startBuild -> evalLayout -> markGates for 6 layouts / removed by: GATE_CACHE (per
+  shape, checked against the shape mask), filled in idle time by the warm core / proof: run.js "gate1" cache check (mutant that ignores
+  the mask fails it).
+- (c) cause: build screen part 2 paid 1.4-3.0 ms to flush part 1's queued draws / removed by: rasterNow(uiB) at the end of part 1.
+- (d) cause: one title warm job drew the whole build screen, 2.6-4.5 ms of a splash frame / removed by: one part per job (jobs 1-7).
+- (e) cause: climb room layer built in one job 2.4-5.2 ms (tiles 1.0-2.3 + flush 1.2-2.9) / removed by: two half-room parts
+  (buildRoomPart), tutorial box in its own slice, HOLD_MAX 3 -> 5.
+- (f) cause: splash strip slab 204x35 looked up every pixel's colour, 3.5-5.6 ms in one job (instrumented), lookups 0.5-1.9 of it
+  (slab.js); and uiPrep ran 3 jobs back to back / removed by: uiSlab skips the middle columns (colour fixed for dx >= CORNER+2; same
+  fill calls for 12480 sizes, run.js "gate1" slab check, mutant fails) and a 2nd/3rd job starts only under UI.SLICE_START_MS.
+- Check change (stricter, not looser): tests/e4c2_checks.js times each entry until its first drawn frame (at least 3, at most 12 frames).
+- After: 6 of 70 runs over 4 ms alone (1/10, 1/20, 2/20, 2/20; was 8 of 10). Residual named, not removed: main-thread stalls. Control page
+  (no game, 1.5 ms busy frame): 2 of 3517 frames over 4 ms (7.5, 8.3). Traces: V8 FlushInstructionCache 2.1-3.4 ms (tiered code install),
+  first-call compiles 1.8-4.1 ms at build/room entry. Tried and NOT shipped: //# allFunctionsCalledOnLoad (first-call compiles in entry
+  windows 72/21/3/28 -> 0, first frame +10 ms) left the gate at 2 of 20 vs 2 of 20.
+- Final code 44b1ee03aa86: run.js 74/74 (/tmp/run_gate1.out), browser.js 104/104, entry gate worst 2.90 ms (/tmp/browser_gate1.out).
+- Release zip "The Game Is Out To Get You (44b1ee03).zip"; screenshots retaken from the served zip (0 errors).

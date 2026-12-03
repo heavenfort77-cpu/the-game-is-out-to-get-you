@@ -1,7 +1,10 @@
-# NEXT SESSION: The Game Is Out To Get You (2026-12-03 23:10 UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (2026-12-04 UTC+8)
 
-## FIRST JOB: owner to play build d0ef05d0 (audit1 fixes + audit2 minions/knockback) and upload the zip to itch (screenshots 01-03 only).
-## Open: E4c2 entry gate 0/0 entry over 4 ms in some full runs (profile its first frames first, rule 28); real phone, real GPU, Firefox/WebKit not run.
+## FIRST JOB: owner to play build 44b1ee03 (gate1 speed fixes on top of audit1 + audit2) and upload the zip to itch (screenshots 01-03 only).
+## Open: E4c2 entry gate still over 4 ms in about 6 of 70 standalone runs (was 8 of 10): main-thread stalls (V8 code install, first-call
+##   compiles, scheduler); control page shows 7.5-8.3 ms stalls with no game. See docs/E4_LOG.md "gate1". Real phone, real GPU, Firefox/WebKit not run.
+- gate1 DONE (owner 01:54): causes (a)-(f) in docs/E4_LOG.md "gate1"; run.js 74/74, browser.js 104/104 (gate worst 2.90 ms).
+  Probes (outside the repo): /home/claude/probe/gate (gate2.js, slow.js, entries2.js + mkinst.py, trace3/4.js + mklite.py, v8log.js + v8parse.py, ctl.js).
 - audit2 DONE (owner 23:32): trap-aware minions (MON_AVOID 8, FEATURES.monAvoid) and slash knockback (SLASH_KB 22 px / 0.14 s, FEATURES.slashKb).
   Build d0ef05d014f4: run.js 72/72, browser.js 104/104. See docs/E4_LOG.md "audit2". Zip "The Game Is Out To Get You (d0ef05d0).zip" sent.
 - audit1 DONE (owner 23:27 "16 issue, fix them"; "follow theme and player not to know the twist"): build 07febd111513, see docs/E4_LOG.md
