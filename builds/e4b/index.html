@@ -5162,6 +5162,8 @@ var SFX = (function () {
   function tutSave() { sc.tutSaved = G.tutDone; try { window.localStorage.setItem(TU.KEY, String(G.tutDone)); } catch (err) { /* storage blocked */ } }
 
   // ---------- input ----------
+  // keys1: focus options made once (per-event code must not create objects)
+  const FOCUS_OPT = { preventScroll: true };
   const KEYMAP = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
   /*FRAME*/
   function onKeyDown(e) {
@@ -5201,6 +5203,9 @@ var SFX = (function () {
   function ly(e) { return (e.clientY - oy) / cssScale; }
   function onDown(e) {
     e.preventDefault();
+    // keys1 (tester 2026-12-03: keys dead on laptop): preventDefault here stops an itch.io iframe from taking keyboard focus, so focus it ourselves
+    if (document.activeElement !== canvas) canvas.focus(FOCUS_OPT);
+    window.focus();
     const x = lx(e), y = ly(e);
     if (e.pointerType === 'touch') touchUsed = true;
     if (e.pointerType === 'mouse' && (!mus.unlocked || mus.ctx)) musUnlock();
@@ -5237,6 +5242,10 @@ var SFX = (function () {
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   canvas.addEventListener('pointerdown', onDown);
+  // keys1: the canvas can hold focus (no outline); the page asks for focus on load so keys work in an iframe before the first click where the browser allows it
+  canvas.tabIndex = 0;
+  canvas.style.outline = 'none';
+  window.focus();
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
   // E4e1 fix 10: the touch gestures that activate a page unlock the music (iOS unlocks on touchend)
