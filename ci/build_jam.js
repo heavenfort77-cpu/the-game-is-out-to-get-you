@@ -4,7 +4,7 @@
 //   skipper : never waits for text; random tool, then quick taps on random tiles, LOCK & ARM after ~8 actions
 //   masher  : desktop; spams Enter and Space with random clicks on the grid and buttons
 //   rusher  : LOCK & ARM at once, again and again
-// On a two-button window every bot taps the button that looks picked (G.choice): the button drawn lit.
+// On a two-button window (both lit since ask2) a bot taps either button at random; the masher often presses Enter (the default).
 // A jam = 6+ actions in a row with no progress (no piece / cruelty change, no tutorial step, no screen change); each is logged with a shot.
 // usage: node ci/build_jam.js <game.html> <out dir> [seeds]
 const path = require('path'), fs = require('fs');
@@ -52,7 +52,8 @@ async function play(browser, prof, seed) {
       res.windows[s.kind] = (res.windows[s.kind] || 0) + 1;
       await pg.waitForTimeout(desk ? 150 : 450);
       if (desk && R() < 0.6) { await key('Enter'); continue; }
-      const c = s.ui.choice[s.choice]; await tap(c.x + c.w / 2, c.y + c.h / 2); continue;
+      // ask2: both buttons are drawn lit, so a skip-reader taps either one (50/50)
+      const c = s.ui.choice[R() < 0.5 ? 0 : 1]; await tap(c.x + c.w / 2, c.y + c.h / 2); continue;
     }
     if (s.st === 'card' || s.st === 'over') { if (desk) await key(R() < 0.5 ? 'Enter' : 'Space'); else await tap(208, 104); continue; }
     if (s.st === 'test') { if (prof !== 'tapper' || R() < 0.3) { if (desk) await key('Enter'); else await tap(208, 104); } else await pg.waitForTimeout(400); continue; }

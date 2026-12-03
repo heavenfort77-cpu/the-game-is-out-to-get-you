@@ -2055,6 +2055,42 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
 
+// jam1 (owner 2026-12-03 16:05, after the jam bots: every skip-reader filled Room 1 and never found Rooms 2-4; mashers looped on the lock window):
+// a piece tap on a full room moves you to the next room with space (all full: says so); rooms not opened yet are tracked for the tab pulse;
+// the lock window defaults to KEEP BUILDING under half the budget spent and to SEND HIM IN from half. Fails on game_before_jam1.html
+(function roomNudge() {
+  const NAME = 'jam1: a full room moves the next tap to the next room with space (all full: msgAllFull); unopened rooms tracked; lock default follows the cruelty spent (half = SEND HIM IN)';
+  try {
+    const errs = [];
+    const c = BASE.createGame(freshCfg(), BASE.TEXT, 41), G = c.G;
+    c.G.tutOn = false; c.startBuild(); pin(c, 0);
+    if (G.roomSeen !== 1) errs.push('roomSeen at build ' + G.roomSeen);
+    const fill = (room) => { const L = c.layouts[room]; for (let r = 1; r < 11 && L.np < c.cfg.MAX_PIECES; r++) for (let cc = 3; cc < 23 && L.np < c.cfg.MAX_PIECES; cc++) { G.cruelty = 0; G.budget = 999; c.placeAt(room, 'skeleton', cc, r); } };
+    fill(0);
+    if (c.layouts[0].np !== c.cfg.MAX_PIECES) errs.push('could not fill room 1: ' + c.layouts[0].np);
+    G.tool = c.TOOLS.indexOf('spike');
+    const g = c.ui.grid, tapGrid = () => { c.queueTap(g.x + g.w / 2, g.y + g.h / 2); c.update(1 / 60); };
+    tapGrid();
+    if (G.buildRoom !== 1 || G.buildMsg !== 'msgNextRoom' || !(G.roomSeen & 2) || c.layouts[1].np !== 0) errs.push('full room 1: room ' + (G.buildRoom + 1) + ' msg ' + G.buildMsg + ' seen ' + G.roomSeen + ' room 2 pieces ' + c.layouts[1].np);
+    for (let i = 1; i < G.nRooms; i++) fill(i);
+    G.buildRoom = 3; tapGrid();
+    if (G.buildMsg !== 'msgAllFull' || G.buildRoom !== 3) errs.push('all full: ' + G.buildMsg + ' room ' + (G.buildRoom + 1));
+    const d = BASE.createGame(freshCfg(), BASE.TEXT, 42), D = d.G;
+    d.G.tutOn = false; d.startBuild(); pin(d, 0);
+    D.cruelty = Math.ceil(D.budget * d.cfg.LOCK_SEND_AT) - 1; d.queueTap(d.ui.lock.x + 4, d.ui.lock.y + 4); d.update(1 / 60);
+    const lowPick = D.choiceKind + ' ' + D.choice;
+    D.state = 'build'; D.choiceKind = ''; D.cruelty = Math.ceil(D.budget * d.cfg.LOCK_SEND_AT); d.queueTap(d.ui.lock.x + 4, d.ui.lock.y + 4); d.update(1 / 60);
+    const highPick = D.choiceKind + ' ' + D.choice;
+    if (lowPick !== 'lock 1' || highPick !== 'lock 0') errs.push('lock default: under half ' + lowPick + ', at half ' + highPick);
+    const off = BASE.createGame(freshCfg((cf) => { cf.FEATURES.roomNudge = false; }), BASE.TEXT, 43);
+    off.G.tutOn = false; off.startBuild(); pin(off, 0);
+    { const L = off.layouts[0]; for (let r = 1; r < 11 && L.np < off.cfg.MAX_PIECES; r++) for (let cc = 3; cc < 23 && L.np < off.cfg.MAX_PIECES; cc++) { off.G.cruelty = 0; off.G.budget = 999; off.placeAt(0, 'skeleton', cc, r); } }
+    off.G.tool = off.TOOLS.indexOf('spike'); off.queueTap(off.ui.grid.x + off.ui.grid.w / 2, off.ui.grid.y + off.ui.grid.h / 2); off.update(1 / 60);
+    if (off.G.buildRoom !== 0) errs.push('switch off still moves rooms');
+    check(NAME, errs.length === 0, errs.join('\n'));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
+
 // ---------- report ----------
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
