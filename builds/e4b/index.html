@@ -391,6 +391,8 @@ const CONFIG = {
   BUILD_ROUTE_ONLY_RED: true,
   // Build screen: mark the gates, the tiles every path through the room must cross (where you really are restricted)
   BUILD_GATES: true,
+  // Build screen: draw the gate marks only while the room has a red piece, with the route marks (owner 2026-12-03 14:37: gate marks clutter the map)
+  BUILD_GATES_ONLY_RED: true,
   // Legality: a piece is legal if it threatens the route OR any gate tile (owner 2026-12-02 00:20)
   LEGAL_GATES: true,
   // Build screen: tile size, px
@@ -4128,6 +4130,8 @@ var SFX = (function () {
   function uiIconKey(t, dir) { return t === 'turret' || t === 'laser' ? 'i_' + t + '_' + dir : 'i_' + t; }
   function uiCatOf(t) { const i = core.TOOLS.indexOf(t); return i >= 0 && i < 12 ? (i / 4) | 0 : -1; }
   function uiInWin(c, r) { return c >= cfg.BUILD_C0 && c < cfg.BUILD_C0 + cfg.BUILD_COLS && r >= cfg.BUILD_R0 && r < cfg.BUILD_R0 + cfg.BUILD_ROWS; }
+  // gate marks on this grid draw (set once per grid draw from BUILD_GATES / BUILD_GATES_ONLY_RED)
+  let uiGateOn = true;
   function uiTile(g, L, c, r, x, y, showRoute) {
     const COLS = cfg.COLS, BTL = cfg.BUILD_TILE;
     if (uiSolid(L, c, r)) {
@@ -4139,7 +4143,7 @@ var SFX = (function () {
     const v = h < A2.FLOOR_TALLY ? 'tally' : (h < A2.FLOOR_TALLY + A2.FLOOR_CRACK ? 'crack' : (h < A2.FLOOR_TALLY + A2.FLOOR_CRACK + A2.FLOOR_WORN ? 'worn' : 'plain'));
     uiBlit(g, ((c + r) % 2 ? 'f14_b_' : 'f14_a_') + v, x, y);
     if (!core.inBuild(c, r)) uiBlit(g, 'hatch', x, y);
-    if (L.gate[r * COLS + c]) {
+    if (uiGateOn && L.gate[r * COLS + c]) {
       const G0 = UI.GATE, e = BTL - 2;
       uiR(g, x + 1, y + 1, 2, 1, G0); uiR(g, x + 1, y + 2, 1, 1, G0); uiR(g, x + e - 1, y + 1, 2, 1, G0); uiR(g, x + e, y + 2, 1, 1, G0);
       uiR(g, x + 1, y + e, 2, 1, G0); uiR(g, x + 1, y + e - 1, 1, 1, G0); uiR(g, x + e - 1, y + e, 2, 1, G0); uiR(g, x + e, y + e - 1, 1, 1, G0);
@@ -4215,6 +4219,7 @@ var SFX = (function () {
     g.clearRect(0, 0, W, H);
     uiR(g, ui.grid.x - 1, ui.grid.y - 1, ui.grid.w + 2, ui.grid.h + 2, UI.OUTLINE);
     const showRoute = !cfg.BUILD_ROUTE_ONLY_RED || !core.layoutOk(L);
+    uiGateOn = cfg.BUILD_GATES && (!cfg.BUILD_GATES_ONLY_RED || !core.layoutOk(L));
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) uiTile(g, L, c, r, gx + c * BTL, gy + r * BTL, showRoute);
     uiBlit(g, 'exit', gx + c1 * BTL, gy + 5 * BTL); uiBlit(g, 'entry', gx + c0 * BTL, gy + 5 * BTL);
     uiPieces(g, L);
@@ -5534,7 +5539,7 @@ var SFX = (function () {
       if (c === c1 && (r === 5 || r === 6)) col = C.exit;
       if (c === c0 && (r === 5 || r === 6)) col = C.dim;
       BR(x, y, BTL, BTL, col);
-      if (cfg.BUILD_GATES && L.gate[r * COLS + c]) { BR(x + 2, y + 2, BTL - 4, 1, C.route); BR(x + 2, y + BTL - 3, BTL - 4, 1, C.route); BR(x + 2, y + 2, 1, BTL - 4, C.route); BR(x + BTL - 3, y + 2, 1, BTL - 4, C.route); }
+      if (cfg.BUILD_GATES && (!cfg.BUILD_GATES_ONLY_RED || !core.layoutOk(L)) && L.gate[r * COLS + c]) { BR(x + 2, y + 2, BTL - 4, 1, C.route); BR(x + 2, y + BTL - 3, BTL - 4, 1, C.route); BR(x + 2, y + 2, 1, BTL - 4, C.route); BR(x + BTL - 3, y + 2, 1, BTL - 4, C.route); }
       if (L.route[r * COLS + c] && showRoute) BR(x + BTL / 2 - 1, y + BTL / 2 - 1, 2, 2, C.route);
     }
     for (let i = 0; i < L.npl; i++) BR(gx + L.pillars[i].c * BTL, gy + L.pillars[i].r * BTL, BTL, BTL, C.pillar);
