@@ -393,6 +393,11 @@ const CONFIG = {
   // Build screen: mark the gates, the tiles every path through the room must cross (where you really are restricted)
   // (owner 2026-12-03 14:42: gate marks are clutter: off)
   BUILD_GATES: false,
+  // Climb: seconds of chamber time the arrow over Kaymuse shows (also while her tutorial lines hold the game)
+  YOU_MARK_T: 3,
+  // Climb: arrow bob height px, and bob speed in frames per step
+  YOU_MARK_BOB: 2,
+  YOU_MARK_RATE: 12,
   // Build screen: draw the gate marks only while the room has a red piece, with the route marks (owner 2026-12-03 14:37: gate marks clutter the map)
   BUILD_GATES_ONLY_RED: true,
   // Build legality (owner 2026-12-03 14:42: "cannot block hero path. only flash red on trap if it block route"): any piece that leaves the route open is
@@ -630,7 +635,8 @@ const CONFIG = {
   // both need the front end (menu) on; off = the old betrayal and end cards line for line, no tutorial
   // cont: E4f continue (owner 2026-12-03 12:21): after a retaken throne a death offers CONTINUE from that cycle's build or NEW RUN; saved on the device
   // ask (owner 2026-12-03 14:28, tester flow): LOCK & ARM (button or Enter) and TEST ON HERO open a confirm window first; lock starts on KEEP BUILDING
-  FEATURES: { skelThrow: true, cont: true, ask: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // youMark (owner 2026-12-03 15:34, kid review: he never found Kaymuse before dying): a bobbing arrow over her for YOU_MARK_T s of each chamber
+  FEATURES: { skelThrow: true, cont: true, ask: true, youMark: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -780,7 +786,7 @@ const TEXT = {
   // E4e2: the second options row; the hint names up / down for the row
   optSfx: 'Effects volume', optHint2: 'Up / down: row. Left / right or drag a bar',
   creditsTitle: 'CREDITS',
-  credits: ['Font: Ark Pixel Font by TakWolf (SIL OFL 1.1)', 'Effects: pixelfx by Patch (MIT), adapting', 'Sprite Fusion by Hugo Duprez (MIT)',
+  credits: ['Font: Ark Pixel Font, TakWolf (OFL), digits edited', 'Effects: pixelfx by Patch (MIT), adapting', 'Sprite Fusion by Hugo Duprez (MIT)',
     "Music: 'Smile for the Spikes', 'A Hollow Coronation'", 'made by the developer with Google Gemini (Lyria)', 'Made by heavenfort77'],
   introName: 'Kaymuse',
   intro: ['Another Hero. Another "chosen one". How original.', "Fine. I'll build him a dungeon so cruel he begs to be un-chosen."],
@@ -834,7 +840,8 @@ const TEXT = {
   msgWall: 'That\'s a wall. Even you can\'t build in stone.',
   msgOccupied: 'Something is already there.',
   msgPillars: 'No pillars left in this room.',
-  msgFull: 'This room is full (4 pieces).',
+  // jam bots 2026-12-03: said 4 (MAX_PIECES is 8) and gave no way on; an impatient tapper hit it 33 times in Room 1
+  msgFull: 'Full! 8 pieces max. Tap another Room up top.',
   msgBudget: 'Over your cruelty budget.',
   msgBlocks: 'That would wall off the exit.',
   // E4e3 (owner 2026-12-03 01:12, "cannot build wall to wall"): a pillar that walls in a pocket or runs wall to wall across a corridor
@@ -4517,10 +4524,11 @@ var SFX = (function () {
     if (G.cardNext === 'choice') {
       const b = core.ui.choice;
       for (let i = 0; i < 2; i++) {
-        const sel = G.choice === i;
-        uiR(g, b[i].x, b[i].y, b[i].w, b[i].h, sel ? C.btnOn : C.btn);
+        // ask2 (kid review 2026-12-03: SEND HIM IN looked switched off): on the Lock / Test windows both buttons are lit; the underline marks Enter's pick
+        const sel = G.choice === i, lit = sel || G.choiceKind === 'lock' || G.choiceKind === 'test';
+        uiR(g, b[i].x, b[i].y, b[i].w, b[i].h, lit ? C.btnOn : C.btn);
         if (sel) uiR(g, b[i].x, b[i].y + b[i].h - 2, b[i].w, 2, i === 0 ? C.you : C.ivory);
-        uiTextMid(g, choiceLbl(i), Math.round(b[i].x + b[i].w / 2), Math.round(b[i].y + b[i].h / 2), sel ? C.text : C.dim);
+        uiTextMid(g, choiceLbl(i), Math.round(b[i].x + b[i].w / 2), Math.round(b[i].y + b[i].h / 2), lit ? C.text : C.dim);
       }
     } else if (s === 'card' && G.cardNext === 'pact') {
       const b = core.ui.pact;
@@ -5656,10 +5664,11 @@ var SFX = (function () {
     if (G.cardNext === 'choice') {
       const b = core.ui.choice;
       for (let i = 0; i < 2; i++) {
-        const sel = G.choice === i;
-        R(b[i].x, b[i].y, b[i].w, b[i].h, sel ? C.btnOn : C.btn);
+        // ask2: both buttons lit on the Lock / Test windows; the underline marks Enter's pick
+        const sel = G.choice === i, lit = sel || G.choiceKind === 'lock' || G.choiceKind === 'test';
+        R(b[i].x, b[i].y, b[i].w, b[i].h, lit ? C.btnOn : C.btn);
         if (sel) R(b[i].x, b[i].y + b[i].h - 2, b[i].w, 2, i === 0 ? C.you : C.ivory);
-        txt(choiceLbl(i), b[i].x + b[i].w / 2, b[i].y + b[i].h / 2, sel ? C.text : C.dim, 'center');
+        txt(choiceLbl(i), b[i].x + b[i].w / 2, b[i].y + b[i].h / 2, lit ? C.text : C.dim, 'center');
       }
     } else if (G.state === 'card' && G.cardNext === 'pact') {
       const b = core.ui.pact;
@@ -6098,6 +6107,12 @@ var SFX = (function () {
         if (hop > 0) R(px - HF.SHADOW_W / 2, feet - HF.SHADOW_H / 2, HF.SHADOW_W, HF.SHADOW_H, HF.SHADOW);
         charSpr(IMG_SPR, red ? 1 : 0, d8, fi, px, feet - hop, groundK);
         if (player.cursed) R(px - 3, py - cfg.ART.MARK_Y - hop, 6, 3, C.mystic);
+        // youMark: a down arrow over her head at the start of each chamber (bobbing on drawn frames, so it moves while her lines hold the game)
+        if (cfg.FEATURES.youMark && G.state === 'room' && (room.t < cfg.YOU_MARK_T || G.tut >= 0)) {
+          const ay = Math.round(py - cfg.ART.MARK_Y - 14 - hop - (((st.frames / cfg.YOU_MARK_RATE) | 0) % 2) * cfg.YOU_MARK_BOB), ax = Math.round(px);
+          R(ax - 2, ay, 5, 4, C.you); R(ax - 5, ay + 4, 11, 2, C.you); R(ax - 4, ay + 6, 9, 1, C.you); R(ax - 3, ay + 7, 7, 1, C.you); R(ax - 2, ay + 8, 5, 1, C.you); R(ax - 1, ay + 9, 3, 1, C.you); R(ax, ay + 10, 1, 1, C.you);
+          R(ax - 1, ay + 1, 3, 2, C.ivory); R(ax - 3, ay + 5, 7, 1, C.ivory); R(ax - 1, ay + 6, 3, 2, C.ivory);
+        }
         if (player.charmT > 0) { R(px - 5, py - cfg.ART.MARK_Y - 4 - hop, 3, 3, core.ranger.col); R(px + 2, py - cfg.ART.MARK_Y - 4 - hop, 3, 3, core.ranger.col); }
       }
     }

@@ -34,7 +34,7 @@ The game is out to get you.
 Made for the jam theme "The game is out to get you". Inspired by Dazai's No Longer Human, Nietzsche and the last episode of Evangelion.
 
 **Credits**
-- Font: Ark Pixel Font by TakWolf (SIL OFL 1.1)
+- Font: Ark Pixel Font by TakWolf (SIL OFL 1.1); digits 0, 6 and 9 edited for legibility
 - Effects: pixelfx by Patch (MIT), adapting Sprite Fusion by Hugo Duprez (MIT)
 - Music: "Smile for the Spikes" and "A Hollow Coronation", made by the developer with Google Gemini (Lyria)
 - Made by heavenfort77
