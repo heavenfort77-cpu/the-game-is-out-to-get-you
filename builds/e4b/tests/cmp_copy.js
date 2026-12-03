@@ -21,6 +21,7 @@ function oldWithNew(oldSrc, newSrc) {
 // the route always shown, no gate marks, the open-route legality (no red pieces), the arrow over Kaymuse, the room tab counts and pulse
 function spawnOff(src) {
   return src.replace('SPAWN_SAFE: true,', 'SPAWN_SAFE: false,').replace('BUILD_ROUTE_ONLY_RED: false,', 'BUILD_ROUTE_ONLY_RED: true,').replace('BUILD_GATES: false,', 'BUILD_GATES: true,').replace('BUILD_GATES_ONLY_RED: true,', 'BUILD_GATES_ONLY_RED: false,')
-    .replace('LEGAL_ANY: true,', 'LEGAL_ANY: false,').replace('youMark: true,', 'youMark: false,').replace('roomNudge: true,', 'roomNudge: false,');
+    .replace('LEGAL_ANY: true,', 'LEGAL_ANY: false,').replace('youMark: true,', 'youMark: false,').replace('roomNudge: true,', 'roomNudge: false,')
+    .replace('safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true,', 'safeStart: false, sideTag: false, seenBanner: false, splitCards: false, plainDeath: false, keepBuild: false,');
 }
 module.exports = { oldWithNew, spawnOff };

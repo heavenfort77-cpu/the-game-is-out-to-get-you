@@ -35,7 +35,12 @@ function onPiece(core, type) { const L = core.climbL; for (let i = 0; i < L.np; 
 // path1 (owner 2026-12-03 14:42): the game now holds the player only to an open route (LEGAL_ANY); the mechanics and legality checks below were
 // written for the threat rule and keep testing it with the switch off (the climb is the same either way: the Hero's moves keep the threat rule).
 // The new rule has its own check (path1) with the switch on
-function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.STEP = 1 / 60; c.LEGAL_ANY = false; if (mut) mut(c); return c; }
+// a config compiled from any build's source with this file's old-behaviour switches (LEGAL_ANY and kid1 off where the build has them), as freshCfg
+function legacyCfg(C0) { const c = JSON.parse(JSON.stringify(C0)); if ('LEGAL_ANY' in c) c.LEGAL_ANY = false; for (const k of ['safeStart', 'sideTag', 'seenBanner', 'splitCards', 'plainDeath', 'keepBuild']) if (k in c.FEATURES) c.FEATURES[k] = false; return c; }
+function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.STEP = 1 / 60; c.LEGAL_ANY = false;
+  // kid1 (owner 18:13): these checks keep the cards, death lines, entry grace and empty rebuild they were written for; kid1 has its own check
+  for (const k of ['safeStart', 'sideTag', 'seenBanner', 'splitCards', 'plainDeath', 'keepBuild']) c.FEATURES[k] = false;
+  if (mut) mut(c); return c; }
 // every learning key (7d3: 12), zero unless given
 const KEYS = ['ispike', 'prism', 'crusader', 'gust', 'wall', 'grabber', 'herder', 'riptide', 'rod', 'vine', 'charm', 'flamejet'];
 const J = (o) => { const z = {}; for (const k of KEYS) z[k] = (o && o[k]) || 0; return JSON.stringify(z); };
@@ -1739,7 +1744,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   // checks the given build source: on cycle 1 with the budget spent (greed hits), the card has the greed line once and no "last climb" line
   function probe(src) {
     const B = new Function(src.slice(src.indexOf('/*CORE-START*/'), src.indexOf('/*CORE-END*/')) + '\nreturn { CONFIG, TEXT, createGame };')();
-    const core = B.createGame(JSON.parse(JSON.stringify(B.CONFIG)), B.TEXT, 5); core.startBuild(); pinFix(core);
+    const core = B.createGame(legacyCfg(B.CONFIG), B.TEXT, 5); core.startBuild(); pinFix(core);
     const kinds = ['spike', 'turret', 'lantern', 'skeleton', 'saw', 'tar'];
     for (let room = 0; room < core.G.nRooms; room++) for (const t of kinds) for (let y = 1; y < 12; y++) { let done = false; for (let x = 3; x < 23 && !done; x++) { const L = core.layouts[room], np = L.np; if (core.placeAt(room, t, x, y) === '' && L.np > np) { if (L.pieces[L.np - 1].ok && core.G.cruelty <= core.G.budget) done = true; else core.placeAt(room, 'erase', x, y); } } if (done) break; }
     core.lockBuild(); for (let i = 0; i < 600 && core.G.lockPend; i++) core.update(1 / 60);
@@ -1759,7 +1764,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const B = new Function(src.slice(src.indexOf('/*CORE-START*/'), src.indexOf('/*CORE-END*/')) + '\nreturn { CONFIG, TEXT, createGame };')();
     const S = 1 / 60, out = { cards: [], over: '', after: '', weakLow: false, weakHigh: true, bone: false, boneTell: -1, offBone: false };
     function climbCore(seed, mut, cruel) {
-      const cfg = JSON.parse(JSON.stringify(B.CONFIG)); if (mut) mut(cfg);
+      const cfg = legacyCfg(B.CONFIG); if (mut) mut(cfg);
       const core = B.createGame(cfg, B.TEXT, seed); core.startBuild(); pinFix(core);
       if (cruel) for (let room = 0; room < core.G.nRooms; room++) for (const t of ['spike', 'turret', 'saw', 'lantern', 'skeleton']) for (let y = 1; y < 12; y++) { let done = false; for (let x = 3; x < 23 && !done; x++) { const L = core.layouts[room], np = L.np; if (core.placeAt(room, t, x, y) === '' && L.np > np) { if (L.pieces[L.np - 1].ok && core.G.cruelty <= core.G.budget) done = true; else core.placeAt(room, 'erase', x, y); } } if (done) break; }
       core.lockBuild(); for (let i = 0; i < 600 && core.G.lockPend; i++) core.update(S);
@@ -2120,6 +2125,47 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     let m3 = '';
     for (let r = 1; r < 11 && !m3; r++) for (let cc = 3; cc < 23 && !m3; cc++) if (off.fits(off.layouts[0], 'tar', cc, r)) m3 = off.placeAt(0, 'tar', cc, r);
     if (off.G.lockNudge || m3 !== 'msgBudget') errs.push('switch off: pulse ' + off.G.lockNudge + ' msg ' + m3);
+    check(NAME, errs.length === 0, errs.join('\n'));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
+
+// kid1 (owner 2026-12-03 18:13, kid review): 3 s safe start at cycle 1 chamber 1 only; the betrayal card in short cards with the same lines;
+// a first-sight name banner for the Sidekick kinds / Imps in the room after its own banner; cycle-1 death card = killed by + tip + score;
+// rising again restores the locked build. Fails on game_before_kid1.html
+(function kidCards() {
+  const NAME = 'kid1: 3 s safe start (cycle 1 chamber 1 only); betrayal lines split into short cards, none lost; first-sight name banner; plain cycle-1 death card; rising again keeps the build';
+  try {
+    const errs = [], on = (cf) => { for (const k of ['safeStart', 'sideTag', 'seenBanner', 'splitCards', 'plainDeath', 'keepBuild']) cf.FEATURES[k] = true; };
+    const mk = (mut, seed) => { const c = BASE.createGame(freshCfg(mut), BASE.TEXT, seed); c.G.tutOn = false; c.startBuild(); pin(c, 0); near(c, 0, 'skeleton', 7, 5); near(c, 1, 'turret', 7, 5); return c; };
+    const a = mk(on, 61), b = mk(null, 61);
+    a.lockBuild(); b.lockBuild();
+    const all = [];
+    for (let i = 0; i < 4 && a.G.state === 'card'; i++) { all.push(...a.G.cardLines); if (a.G.cardLines.filter((l) => l !== '').length > 5) errs.push('card ' + i + ' has ' + a.G.cardLines.length + ' lines'); if (a.G.cardNext !== 'cardq') break; a.goNext('cardq'); }
+    const want = b.G.cardLines.filter((l) => l !== '').join('|'), got = all.filter((l) => l !== '').join('|');
+    if (got !== want) errs.push('split lines differ: ' + got + ' vs ' + want);
+    if (a.G.cardNext !== 'climb') errs.push('last card next ' + a.G.cardNext);
+    a.goNext('climb');
+    const S = 1 / 60;
+    a.player.inv = 0; a.player.dashInv = 0; a.room.t = 1;
+    if (a.hurt('hero', 'fire', 1)) errs.push('hurt at 1 s of cycle 1 chamber 1');
+    a.room.t = a.cfg.SAFE_START + 0.1; a.G.hearts = 3;
+    if (!a.hurt('hero', 'fire', 1)) errs.push('no hurt after the safe start');
+    for (let i = 0; i < 8 * 60 && a.G.banner !== 'seen'; i++) { a.player.inv = 9; a.update(S); }
+    if (a.room.seenHas && !(a.G.banner === 'seen' && a.text.seen[a.G.seenKey])) errs.push('no first-sight banner (room kinds ' + a.room.seenHas + ', banner ' + a.G.banner + ')');
+    a.player.inv = 0; a.player.dashInv = 0; a.room.t = 5; a.G.hearts = 1; a.G.lastVia = '';
+    a.hurt('yours', 'skeleton', 0.5);
+    const dl = a.G.cardLines.join(' | ');
+    if (a.G.state !== 'over' || dl.indexOf('Killed by: ') < 0 || dl.indexOf(a.text.via) >= 0 || dl.indexOf(a.text.tally) >= 0 || dl.indexOf(a.text.reached) >= 0) errs.push('cycle-1 death card: ' + dl);
+    const before = a.layouts[0].pieces.slice(0, a.layouts[0].np).filter((p) => !p.hero).map((p) => p.type + p.c + ',' + p.r).join(' ');
+    a.G.cardT = 1; a.goNext('restart');
+    const after = a.layouts[0].pieces.slice(0, a.layouts[0].np).map((p) => p.type + p.c + ',' + p.r).join(' ');
+    if (a.G.state !== 'build' || after !== before || a.G.cruelty === 0) errs.push('rebuild: ' + after + ' vs ' + before + ' cruelty ' + a.G.cruelty);
+    const c2 = BASE.createGame(freshCfg(on), BASE.TEXT, 62); c2.G.tutOn = false; c2.G.cycle = 2; c2.startBuild(); pin(c2, 0); near(c2, 0, 'skeleton', 7, 5); c2.lockBuild();
+    for (let i = 0; i < 4 && c2.G.state === 'card'; i++) { if (c2.G.cardNext === 'climb') break; c2.goNext('cardq'); }
+    c2.goNext('climb'); c2.player.inv = 0; c2.player.dashInv = 0; c2.room.t = 1;
+    if (!c2.hurt('hero', 'fire', 1)) errs.push('safe start also on cycle 2');
+    c2.player.inv = 0; c2.G.hearts = 1; c2.room.t = 5; c2.hurt('yours', 'skeleton', 0.5);
+    if (c2.G.cardLines.join(' | ').indexOf(c2.text.fatal + ': ') < 0) errs.push('cycle 2 death card lost the full lines');
     check(NAME, errs.length === 0, errs.join('\n'));
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
