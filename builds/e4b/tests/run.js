@@ -1746,7 +1746,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const B = new Function(src.slice(src.indexOf('/*CORE-START*/'), src.indexOf('/*CORE-END*/')) + '\nreturn { CONFIG, TEXT, createGame };')();
     const core = B.createGame(legacyCfg(B.CONFIG), B.TEXT, 5); core.startBuild(); pinFix(core);
     const kinds = ['spike', 'turret', 'lantern', 'skeleton', 'saw', 'tar'];
-    for (let room = 0; room < core.G.nRooms; room++) for (const t of kinds) for (let y = 1; y < 12; y++) { let done = false; for (let x = 3; x < 23 && !done; x++) { const L = core.layouts[room], np = L.np; if (core.placeAt(room, t, x, y) === '' && L.np > np) { if (L.pieces[L.np - 1].ok && core.G.cruelty <= core.G.budget) done = true; else core.placeAt(room, 'erase', x, y); } } if (done) break; }
+    for (let room = 0; room < core.G.nRooms; room++) for (const t of kinds) for (let y = 1; y < 12; y++) { let done = false; for (let x = 3; x < 23 && !done; x++) { const L = core.layouts[room], np = L.np; if (core.fits(L, t, x, y) && core.placeAt(room, t, x, y) === '' && L.np > np) { if (L.pieces[L.np - 1].ok && core.G.cruelty <= core.G.budget) done = true; else core.placeAt(room, 'erase', x, y); } } if (done) break; }
     core.lockBuild(); for (let i = 0; i < 600 && core.G.lockPend; i++) core.update(1 / 60);
     const L = core.G.cardLines || [], T = B.TEXT;
     return { cruelty: core.G.cruelty, greedN: core.G.greedN, lead: L.filter((l) => l === T.learnLead).length, greed: L.filter((l) => l.indexOf(T.greedLine) === 0).length };
@@ -1766,7 +1766,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     function climbCore(seed, mut, cruel) {
       const cfg = legacyCfg(B.CONFIG); if (mut) mut(cfg);
       const core = B.createGame(cfg, B.TEXT, seed); core.startBuild(); pinFix(core);
-      if (cruel) for (let room = 0; room < core.G.nRooms; room++) for (const t of ['spike', 'turret', 'saw', 'lantern', 'skeleton']) for (let y = 1; y < 12; y++) { let done = false; for (let x = 3; x < 23 && !done; x++) { const L = core.layouts[room], np = L.np; if (core.placeAt(room, t, x, y) === '' && L.np > np) { if (L.pieces[L.np - 1].ok && core.G.cruelty <= core.G.budget) done = true; else core.placeAt(room, 'erase', x, y); } } if (done) break; }
+      if (cruel) for (let room = 0; room < core.G.nRooms; room++) for (const t of ['spike', 'turret', 'saw', 'lantern', 'skeleton']) for (let y = 1; y < 12; y++) { let done = false; for (let x = 3; x < 23 && !done; x++) { const L = core.layouts[room], np = L.np; if (core.fits(L, t, x, y) && core.placeAt(room, t, x, y) === '' && L.np > np) { if (L.pieces[L.np - 1].ok && core.G.cruelty <= core.G.budget) done = true; else core.placeAt(room, 'erase', x, y); } } if (done) break; }
       core.lockBuild(); for (let i = 0; i < 600 && core.G.lockPend; i++) core.update(S);
       core.G.cardT = 1; core.input.confirm = true; core.update(S); core.G.tut = -1;
       return core;
@@ -2075,7 +2075,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     fill(0);
     if (c.layouts[0].np !== c.cfg.MAX_PIECES) errs.push('could not fill room 1: ' + c.layouts[0].np);
     G.tool = c.TOOLS.indexOf('spike');
-    const g = c.ui.grid, tapGrid = () => { c.queueTap(g.x + g.w / 2, g.y + g.h / 2); c.update(1 / 60); };
+    // turn1: the tap goes on an empty floor tile (a tap on a piece turns it or says what is there, it does not move rooms)
+    const g = c.ui.grid, BT = c.cfg.BUILD_TILE, tapGrid = () => { const L = c.layouts[G.buildRoom]; let t = null; for (let r = 2; r < 10 && !t; r++) for (let cc = 4; cc < 22 && !t; cc++) if (c.fits(L, 'skeleton', cc, r)) t = [cc, r]; c.queueTap(g.ox + (t[0] + 0.5) * BT, g.oy + (t[1] + 0.5) * BT); c.update(1 / 60); };
     tapGrid();
     if (G.buildRoom !== 1 || G.buildMsg !== 'msgNextRoom' || !(G.roomSeen & 2) || c.layouts[1].np !== 0) errs.push('full room 1: room ' + (G.buildRoom + 1) + ' msg ' + G.buildMsg + ' seen ' + G.roomSeen + ' room 2 pieces ' + c.layouts[1].np);
     for (let i = 1; i < G.nRooms; i++) fill(i);
@@ -2091,7 +2092,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const off = BASE.createGame(freshCfg((cf) => { cf.FEATURES.roomNudge = false; }), BASE.TEXT, 43);
     off.G.tutOn = false; off.startBuild(); pin(off, 0);
     { const L = off.layouts[0]; for (let r = 1; r < 11 && L.np < off.cfg.MAX_PIECES; r++) for (let cc = 3; cc < 23 && L.np < off.cfg.MAX_PIECES; cc++) { off.G.cruelty = 0; off.G.budget = 999; off.placeAt(0, 'skeleton', cc, r); } }
-    off.G.tool = off.TOOLS.indexOf('spike'); off.queueTap(off.ui.grid.x + off.ui.grid.w / 2, off.ui.grid.y + off.ui.grid.h / 2); off.update(1 / 60);
+    off.G.tool = off.TOOLS.indexOf('spike'); { const L = off.layouts[0], og = off.ui.grid, OB = off.cfg.BUILD_TILE; let t = [12, 5]; for (let r = 2; r < 10; r++) for (let cc = 4; cc < 22; cc++) if (off.fits(L, 'skeleton', cc, r)) t = [cc, r]; off.queueTap(og.ox + (t[0] + 0.5) * OB, og.oy + (t[1] + 0.5) * OB); } off.update(1 / 60);
     if (off.G.buildRoom !== 0) errs.push('switch off still moves rooms');
     check(NAME, errs.length === 0, errs.join('\n'));
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
@@ -2166,6 +2167,34 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (!c2.hurt('hero', 'fire', 1)) errs.push('safe start also on cycle 2');
     c2.player.inv = 0; c2.G.hearts = 1; c2.room.t = 5; c2.hurt('yours', 'skeleton', 0.5);
     if (c2.G.cardLines.join(' | ').indexOf(c2.text.fatal + ': ') < 0) errs.push('cycle 2 death card lost the full lines');
+    check(NAME, errs.length === 0, errs.join('\n'));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
+
+// turn1 (owner video 2026-12-03 21:52: "the angle is wrong yet every press just threw me to next room"): a tap on a turret / laser / saw turns it with
+// any tool but Erase (help line: "Tap turret/laser/saw: turn."), also in a full room, where only a tap on an empty floor tile moves you on. Fails on game_before_turn1.html
+(function turnAny() {
+  const NAME = 'turn1: a tap on a turret turns it whatever tool is picked (not Erase), also in a full room (no room jump); an empty tile in a full room still moves on';
+  try {
+    const errs = [];
+    const c = BASE.createGame(freshCfg((cf) => { cf.FEATURES.roomNudge = true; }), BASE.TEXT, 71), G = c.G, BT = c.cfg.BUILD_TILE, g = c.ui.grid;
+    c.G.tutOn = false; c.startBuild(); pin(c, 0);
+    const L = c.layouts[0], tap = (cc, r) => { c.queueTap(g.ox + (cc + 0.5) * BT, g.oy + (r + 0.5) * BT); c.update(1 / 60); };
+    let tu = null;
+    for (let r = 2; r < 10 && !tu; r++) for (let cc = 4; cc < 22 && !tu; cc++) if (c.placeAt(0, 'turret', cc, r) === '') tu = [cc, r];
+    const p = L.pieces[L.np - 1], d0 = p.dir;
+    G.tool = c.TOOLS.indexOf('skeleton'); tap(tu[0], tu[1]);
+    if (p.dir !== (d0 + 1) % 4 || L.np !== 1) errs.push('skeleton picked, tap on turret: dir ' + d0 + ' -> ' + p.dir + ', pieces ' + L.np);
+    for (let r = 1; r < 11; r++) for (let cc = 3; cc < 23; cc++) if (L.np < c.cfg.MAX_PIECES) { G.cruelty = 0; G.budget = 999; c.placeAt(0, 'skeleton', cc, r); }
+    if (L.np !== c.cfg.MAX_PIECES) errs.push('room not full: ' + L.np);
+    const d1 = p.dir; G.tool = c.TOOLS.indexOf('spike'); G.buildMsg = ''; tap(tu[0], tu[1]);
+    if (G.buildRoom !== 0 || p.dir !== (d1 + 1) % 4) errs.push('full room, tap on turret: room ' + (G.buildRoom + 1) + ' dir ' + d1 + ' -> ' + p.dir + ' msg ' + G.buildMsg);
+    let e = null;
+    for (let r = 2; r < 10 && !e; r++) for (let cc = 4; cc < 22 && !e; cc++) if (c.fits(L, 'skeleton', cc, r)) e = [cc, r];
+    if (e) { tap(e[0], e[1]); if (G.buildRoom !== 1 || G.buildMsg !== 'msgNextRoom') errs.push('full room, empty tile: room ' + (G.buildRoom + 1) + ' msg ' + G.buildMsg); }
+    else errs.push('no empty tile left in the full room');
+    G.buildRoom = 0; G.tool = c.TOOLS.indexOf('erase'); const n0 = L.np; tap(tu[0], tu[1]);
+    if (L.np !== n0 - 1) errs.push('erase on turret did not remove it');
     check(NAME, errs.length === 0, errs.join('\n'));
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();

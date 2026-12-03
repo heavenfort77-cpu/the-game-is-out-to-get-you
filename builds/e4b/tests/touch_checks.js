@@ -39,6 +39,12 @@ module.exports = async function touchChecks({ errors, check, GAME }) {
     const afterTurn = await list(), d1 = await pg.evaluate(() => window.__game.core.layouts[0].pieces[0].dir);
     r.turn = before + ' -> ' + afterTurn;
     const turnOk = afterTurn.split(' ').length === 1 && afterTurn.startsWith('laser@' + LX + ',' + LY + ':') && d1 === (d0 + 1) % 4;
+    // turn1 (owner video 21:52): with Skeleton picked, a tap on the laser turns it too (and stays on the finger tile)
+    const d2 = await pg.evaluate(() => window.__game.core.layouts[0].pieces[0].dir);
+    await tool('skeleton'); await tapTile(LX, LY);
+    const afterSk = await list(), d3 = await pg.evaluate(() => window.__game.core.layouts[0].pieces[0].dir);
+    const skOk = afterSk.split(' ').length === 1 && d3 === (d2 + 1) % 4;
+    check('phone: a tap on a laser with Skeleton picked turns that laser too (any tool but Erase)', skOk, afterSk + ' dir ' + d2 + ' -> ' + d3);
     await tool('erase'); await tapTile(LX, LY);
     r.erase = await list();
     const eraseOk = r.erase === '';
