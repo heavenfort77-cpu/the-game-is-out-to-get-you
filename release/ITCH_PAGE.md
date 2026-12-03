@@ -22,7 +22,7 @@ Probably.
 The game is out to get you.
 
 **How it plays**
-- **Build:** place traps and minions in four rooms. Every piece has to threaten the route, and pillars can't wall it off. No cheap shots, Your Darkness.
+- **Build:** place traps and minions in four rooms. Anything goes, as long as the Hero's path stays open. No walling him out, Your Darkness.
 - **Watch:** the Hero and his five Sentai rangers come to answer your little masterpiece.
 - **The rest:** you'll find out.
 
