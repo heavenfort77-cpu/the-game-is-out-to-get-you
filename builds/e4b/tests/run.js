@@ -313,7 +313,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   if (G.cruelty !== 40 || G.budget !== 40) fails.push('expected 40/40, got ' + G.cruelty + '/' + G.budget);
   let refused = '';
   for (let r = 1; r < 11 && !refused; r++) for (let c = 3; c < 23 && !refused; c++) if (core.fits(core.layouts[3], 'tar', c, r)) refused = core.placeAt(3, 'tar', c, r);
-  if (refused !== 'msgBudget') fails.push('over budget not refused (' + refused + ')');
+  // jam2 (owner 2026-12-03, game changed on purpose): with every point spent the refusal is msgSpent (points left, a too-dear piece: msgBudget, jam2 check)
+  if (refused !== (core.cfg.FEATURES.roomNudge ? 'msgSpent' : 'msgBudget')) fails.push('over budget not refused (' + refused + ')');
   const sp0 = core.layouts[0].pieces[0];
   if (core.placeAt(0, 'erase', sp0.c, sp0.r) !== '' || G.cruelty !== 37) fails.push('erase did not refund (' + G.cruelty + ')');
   core.startBuild(); pinFix(core);

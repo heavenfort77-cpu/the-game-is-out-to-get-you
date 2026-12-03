@@ -1,6 +1,6 @@
 // Build-scene jam bots (owner 2026-12-03 15:34): players who never read. First launch (front end, tutorial on), phone touch
 // 844x390 (desktop mouse + keys for the masher). Where do they get stuck before the climb?
-//   tapper  : taps what flashes; otherwise a random tile, now and then a random tool or category button
+//   tapper  : taps what flashes or pulses (her highlight, LOCK & ARM, unopened Room tabs); otherwise a random tile, now and then a tool or category
 //   skipper : never waits for text; random tool, then quick taps on random tiles, LOCK & ARM after ~8 actions
 //   masher  : desktop; spams Enter and Space with random clicks on the grid and buttons
 //   rusher  : LOCK & ARM at once, again and again
@@ -26,7 +26,7 @@ async function play(browser, prof, seed) {
   const read = () => pg.evaluate(() => {
     const g = window.__game, c = g.core, G = c.G, tu = g.tut ? g.tut() : null;
     return { fe: g.fe().mode, st: G.state, scene: G.scene, tut: G.tut, rect: tu && tu.rect, kind: G.choiceKind, choice: G.choice, next: G.cardNext,
-      np: c.layouts.slice(0, G.nRooms).map(L => L.np).join(','), npl: c.layouts.slice(0, G.nRooms).map(L => L.npl).join(','), cruel: G.cruelty, msg: G.buildMsg, tool: c.TOOLS[G.tool], room: G.buildRoom, ui: c.ui, err: g.getError() };
+      np: c.layouts.slice(0, G.nRooms).map(L => L.np).join(','), npl: c.layouts.slice(0, G.nRooms).map(L => L.npl).join(','), cruel: G.cruelty, msg: G.buildMsg, tool: c.TOOLS[G.tool], room: G.buildRoom, ui: c.ui, err: g.getError(), nudge: !!G.lockNudge, seen: G.roomSeen === undefined ? -1 : G.roomSeen, nRooms: G.nRooms };
   });
   const res = { prof, seed, t: 0, climb: false, actions: 0, jams: [], msgs: {}, windows: {}, lockedWith: '' };
   let still = 0, lastP = '', jamOn = false, acts = 0, t0 = Date.now(), lastMsgT = '';
@@ -62,6 +62,9 @@ async function play(browser, prof, seed) {
       cat = () => { const q = s.ui.cats[(R() * 3) | 0]; return tap(q.x + q.w / 2, q.y + q.h / 2); }, lock = () => tap(s.ui.lock.x + s.ui.lock.w / 2, s.ui.lock.y + s.ui.lock.h / 2);
     if (prof === 'rusher') { if (R() < 0.8) await lock(); else await tile(); continue; }
     if (prof === 'masher') { const r = R(); if (r < 0.35) await key(R() < 0.6 ? 'Enter' : 'Space'); else if (r < 0.8) await tile(); else if (r < 0.9) await tool(); else await lock(); continue; }
+    // jam2: the tapper also taps what pulses: LOCK & ARM when it pulses, a Room tab not opened yet (85%, like her flashing highlight)
+    if (prof === 'tapper' && !s.rect && s.nudge && R() < 0.85) { await lock(); continue; }
+    if (prof === 'tapper' && !s.rect && s.seen >= 0 && R() < 0.3) { let j = -1; for (let i = 0; i < s.nRooms; i++) if (!(s.seen & (1 << i))) { j = i; break; } if (j >= 0) { const q = s.ui.tabs[j]; await tap(q.x + q.w / 2, q.y + q.h / 2); continue; } }
     if (prof === 'tapper') { if (s.rect && R() < 0.85) await tap(s.rect[0] + s.rect[2] / 2, s.rect[1] + s.rect[3] / 2); else { const r = R(); if (r < 0.7) await tile(); else if (r < 0.85) await tool(); else await cat(); } continue; }
     // skipper: never waits on her lines (a tap anywhere moves her on), picks a tool, pokes tiles, locks after ~8 actions
     if (acts % 9 === 8) await lock(); else if (R() < 0.2) await (R() < 0.5 ? tool() : cat()); else await tile();
