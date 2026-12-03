@@ -27,9 +27,8 @@ The game is out to get you.
 - **The rest:** you'll find out.
 
 **Controls**
-- Keyboard and mouse: WASD or arrow keys to move, E or left click to slash, Space to dash, Esc or P to pause
-- Phone: on-screen stick, plus SLASH and DASH buttons
-- Build screen: click or tap to place, number keys to pick a piece
+- Click or tap to place a piece; click or tap a turret, laser or saw to turn it. Number keys pick a piece. Enter for LOCK & ARM.
+- Phone: play in landscape. Anything else you need, Kaymuse will tell you. Eventually.
 
 Made for the jam theme "The game is out to get you". Inspired by Dazai's No Longer Human, Nietzsche and the last episode of Evangelion.
 

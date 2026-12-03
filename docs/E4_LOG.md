@@ -293,3 +293,24 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
 - Proof: run.js 64/64 (/tmp/e4f/run3.log), browser.js 85/85 (/tmp/e4f/br1.log) on 48bc7758474b = 149 of 149. Mutation: game_before_E4f.html run.js 63/64 (only 9x FAIL), cont_checks 0/3. Software-GPU worst 33.3 ms, heap +53 KB (counts only).
 - Not run: balance.js (no climb rule changed), real-GPU perf CI, real phone. Release zip NOT rebuilt (release is still cdbcff9b). Nothing committed.
 - Shots: builds/e4b/shots/f1_resume_card.png, f2_death_card_continue.png (death lines from a real weak-bot death at cycle 3).
+
+## audit1 (lead, 2026-12-03 23:27 - 2026-12-04): the 16 audit questions, owner "fix them"; "follow theme and player not to know the twist"
+- Owner decisions (23:27, binding): all 16 audit questions answered "fix them"; the twist stays hidden until the betrayal card.
+- Lead readings stated to the owner: Q4 tap on own non-aimed piece = the piece's tile when the tile above cannot take the tool, else the
+  ghost above (so every tile stays reachable); Q6 red only for a piece that would wall off the route, no ghost where a tap does not place,
+  turn or erase; Q14 one rule: ghost exactly one tile above the finger, the finger's tile where the tile above is not buildable floor
+  (top row included); Q16 checks run the shipped settings by default.
+- Fixes (cause / removed by): F1 shell uiGhostDir read the facing through core.placeAt, which turns since turn1 / core.ghostEval reads it
+  without changing the layout (probe hov.js: 3 hovers 1,1,1; hov2.js: 1 step per tap). F2 TEXT.tools.lantern 'Lantern 2' / 'Lantern 3'.
+  Her box: tap hit the grid under it / buildRegion 1 = her box -> input.confirm only. Cancel: pointercancel -> onUp / onCancel, no tap.
+  Lift: 18 px from a tile's top 4 px reached two rows / liftY snaps one tile. Q4 keepFinger only kept aimed pieces / liftUp rule above.
+  Press/release: tap on release wherever / same region required. Right click: any button / main button only, contextmenu suppressed.
+  Test: Esc/P cleared before updateTest / they end it; banner testStop all test long. Q7 msgAllFull in placeAt; Q8 msgNoFit (patchOff).
+  Q12 msgTurnHint (strip, body colour) on placing a turret/laser/saw. Q13 lockFill / lockLeft twist-safe; glyph pattern twist-safe.
+  Switch FEATURES.ghostRule (off = the old ghost, for pixel comparisons via tests/cmp_copy.js spawnOff).
+- Checks: run.js freshCfg = shipped; oldRuleCfg (LEGAL_ANY off, kid1 off) for buildRules and E4b3, oneCardCfg for card-reading checks
+  (rangers, imps, metaC, deathCard); passCard() goes through the short betrayal cards; fire check bound +5 s for the cards. New run.js
+  "audit1 core"; new tests/audit1_checks.js (9, real pointer events, on the shipped build). browser.js runs everything on the shipped
+  build (GAME_KID0 kept, unused by default). Old-build proof: game_before_audit1.html fails audit1 core and 9 of 9 audit1 browser checks.
+- E4c2 entry gate: one 4.40 ms in a full run; standalone new 3.2 / 3.3 ms vs old 3.5 / 3.5 ms (same known flaky gate, not this batch).
+- GDD v7 in docs/GDD.md and the Project; release/ITCH_PAGE.md controls made twist-safe (no climb controls on the page).

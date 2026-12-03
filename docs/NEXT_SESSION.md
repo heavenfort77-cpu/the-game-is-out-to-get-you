@@ -1,13 +1,19 @@
 # NEXT SESSION: The Game Is Out To Get You (2026-12-03 23:10 UTC+8)
 
-## FIRST JOB: wait for the owner's answers to docs/AUDIT_REPORT.md section E (16 questions), then fix in one batch with checks on the SHIPPED settings.
-- Audit done 2026-12-03 (report only, nothing in the game or checks changed). Confirmed defects on 4440e246 (probes in docs/audit/):
-  F1 an aimed piece of another type turns on desktop hover / 2 steps per phone tap (cause: uiGhostDir l.4436 calls core.placeAt, which
-  turns since turn1); F2 Lantern button says 2, charges 3. Do not fix before the owner answers E1/E2.
-- (was) the check audit in docs/AUDIT_BRIEF.md (owner 23:05). Report only; ask the owner, never assume intent.
+## FIRST JOB: audit2 (owner 2026-12-03 23:32): minions (Kaymuse's and the Hero's monsters) steer around trap tiles; Kaymuse's slash knocks
+## enemies back. New CONFIG values with switches; checks: tells, safe windows, bot sweep, "hazards hurt monsters" (a knocked-back enemy still
+## burns), a new check that fails on game_before_audit2.html. Report as cause / change / proof.
+- audit1 DONE (owner 23:27 "16 issue, fix them"; "follow theme and player not to know the twist"): build 07febd111513, see docs/E4_LOG.md
+  "audit1". run.js 71/71 (/tmp/run_final2.log), browser.js 103/104 (/tmp/br7.log); the 1 FAIL = E4c2 entry gate, first frames of entry
+  0/0 at 4.70 ms (limit 4) in the full run only; standalone 3.2/3.3 ms new vs 3.5/3.5 old; it already failed before audit1 (8.0 ms once).
+  Open: find what the 0/0 entry does in its first frames under load (profile first, rule 28).
+- Release zip "The Game Is Out To Get You (07febd11).zip" (index.html, assets, music) sent to the owner; screenshots in release/screenshots
+  from the served zip (0 page errors); itch page: only 01-03 (spoiler-free); controls text made twist-safe. Owner uploads.
+- Checks now run the SHIPPED settings by default (run.js freshCfg; browser.js GAME = real build). Old-rule / one-card configs only where a
+  check reads them (named oldRuleCfg / oneCardCfg in run.js). Build-screen input is checked through real pointer events (tests/audit1_checks.js).
 
 ## State
-- main = 361e0be (+ release commit): build builds/e4b/index.html sha 4440e2464edd (turn1 on top of kid1). run.js 70/70 + browser.js 94/95 on this build
+- (before audit1) main = 361e0be (+ release commit): build builds/e4b/index.html sha 4440e2464edd (turn1 on top of kid1). run.js 70/70 + browser.js 94/95 on this build
   (the one: E4c2 entry gate 8.0 ms once on the splash; 3 reruns 3.3/2.9/3.7 ms pass). Earlier 3e03fa5a: 163/163.
   (this session machine, Chrome). browser.js runs its older flows on a copy with the kid1 switches off; kid_checks.js, iframe and touch checks use the real build.
 - Release zip "The Game Is Out To Get You (4440e246).zip" (replaces 3e03fa5a) (index.html, assets, music) sent to the owner; screenshots in release/screenshots from the served zip

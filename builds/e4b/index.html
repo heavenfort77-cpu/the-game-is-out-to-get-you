@@ -421,6 +421,7 @@ const CONFIG = {
   BUILD_COLS: 22,
   BUILD_ROWS: 10,
   // Build screen: on touch, the ghost sits this far above the finger, px
+  // audit1 (owner 2026-12-03 23:27): no longer read; the lift is exactly one tile (shell liftY)
   TOUCH_LIFT: 18,
   // Build screen: grid top edge, px
   BUILD_Y: 27,
@@ -644,7 +645,8 @@ const CONFIG = {
   // kid1 (owner 2026-12-03 18:13, kid review): safeStart 3 s at the first chamber of cycle 1; sideTag ranger badge on Sidekicks; seenBanner name
   // banners the first time each Sidekick kind, your Imps and the bonfire show up in a climb; splitCards betrayal card in 3 short cards;
   // plainDeath cycle-1 death cards say only what killed you, one tip and the score; keepBuild rising again restores your last build
-  FEATURES: { skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // audit1 (owner 2026-12-03 23:27): ghostRule = no ghost where a tap does not place / turn / erase, red only when it would wall off the route
+  FEATURES: { ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -825,13 +827,13 @@ const TEXT = {
   help: 'Tap: place. Tap turret/laser/saw: turn.',
   taunt: 'Make it hurt. He has it coming.',
   tools: { spike: 'Spikes 3', turret: 'Turret 3', skeleton: 'Skeleton 2', tar: 'Tar Pit 1',
-    lantern: 'Lantern 2', glyph: 'Curse Glyph 1', wraith: 'Wraith 2', summoner: 'Summoner 3',
+    lantern: 'Lantern 3', glyph: 'Curse Glyph 1', wraith: 'Wraith 2', summoner: 'Summoner 3',
     laser: 'Laser 2', tesla: 'Tesla Coil 2', saw: 'Saw Rail 3', drone: 'Drone 3', pillar: 'Pillar', erase: 'Erase' },
   // category tabs (owner 2026-12-02 10:20: 'Base' -> 'Kaymuse')
   cats: ['Kaymuse', 'Myst', 'Tech'],
   // E4b build screen: attack-pattern strip, one line per piece (E3 draft, owner kept 2026-12-02 12:40); pillar and erase lines are E4b drafts for the owner
   patterns: { spike: '3x3 patch. Stabs every beat.', turret: 'Shoots its line every beat.', skeleton: 'Hunts 3 tiles. Bones fly too.',
-    tar: '3x3 bog. Half speed in it.', lantern: 'Soulfire ring, 3 tiles out.', glyph: '3x3 curse. Hits cost 2 hearts.',
+    tar: '3x3 bog. Half speed in it.', lantern: 'Soulfire ring, 3 tiles out.', glyph: '3x3 curse. Next hit hurts x2.',
     wraith: 'Fades, drifts, strikes solid.', summoner: 'Raises skeletons, up to 3.', laser: 'Warns, then burns its line.',
     tesla: 'Arcs 3 tiles round each beat.', saw: 'Rides a 5-tile rail.', drone: 'Hovers by the route. Shoots.',
     // pillar kept, erase set (owner-delegated panel decisions 2026-12-02 13:37); every line fits the strip slot (check E4b2 HUD and labels)
@@ -847,6 +849,10 @@ const TEXT = {
   // E4b3 (panel 2026-12-02, M3): a tap on a wall tile gets its own line; msgArea is only for the doorway columns
   msgWall: 'That\'s a wall. Even you can\'t build in stone.',
   msgOccupied: 'Something is already there.',
+  // audit1 (owner 23:27): a 3x3 piece whose patch would touch a wall or doorway
+  msgNoFit: "Doesn't fit. Even cruelty needs elbow room.",
+  // audit1 (owner 23:27): the turning rule on the shipped build screen, shown (not red) when a turret / laser / saw is placed
+  msgTurnHint: 'Tap it to turn it. Any tool but Erase.',
   msgPillars: 'No pillars left in this room.',
   // jam bots 2026-12-03: said 4 (MAX_PIECES is 8) and gave no way on; an impatient tapper hit it 33 times in Room 1
   msgFull: 'Full! 8 pieces max. Tap another Room up top.',
@@ -882,9 +888,10 @@ const TEXT = {
   // ask1 (owner 2026-12-03 14:28): the confirm windows on LOCK & ARM and TEST ON HERO; {u} {b} {r} {list} {n} {s} are filled in when one opens
   lockAsk: 'LOCK & ARM? After this you cannot build.',
   lockSpent: 'Cruelty spent: {u} of {b}.',
-  lockLeft: 'Unspent: {r}. More cruelty = harder slash, bigger score.',
+  // audit1 (owner 2026-12-03 23:27: the player must not learn the twist before it lands): no slash, no Hero fill on the window
+  lockLeft: 'Unspent: {r}. Spend it. Mercy scores nothing.',
   lockAll: 'Every point spent. Delightfully petty.',
-  lockFill: 'Under 2 pieces: Room {list}. The Hero fills those his way.',
+  lockFill: 'Room {list}: under 2 pieces. He will stroll right through.',
   lockGo: 'SEND HIM IN',
   lockBack: 'KEEP BUILDING',
   testAsk: 'TEST ON HERO? A dummy walks Room {n} for {s} s.',
@@ -892,6 +899,8 @@ const TEXT = {
   testGo: 'START TEST',
   testBack: 'BACK',
   testHud: 'Hero hits',
+  // audit1 (owner 23:27): the banner while Test on Hero runs (how to stop it)
+  testStop: 'Tap or Esc ends the test. He hates that.',
   testTook: 'The Hero took',
   testHits: 'hits in your room.',
   testZero: 'Not a scratch. He is laughing at you.',
@@ -1214,7 +1223,7 @@ function createGame(cfg, text, seed) {
   const room = { seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
-    buildMsg: '', buildMsgT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, lockOk: true, testOk: true,
+    buildMsg: '', buildMsgOk: false, buildMsgT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, ghostOn: false, ghostT: '', ghostDir: 0, ghostTool: -1, ghostVer: -1, ghostRoom: -1, lockOk: true, testOk: true,
     choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0,
     // E4f continue: what the choice card picks between ('' ending, 'cont' continue), paid continues this run, banked cruelty points,
     // a counter the shell watches to save the continue point when it changes
@@ -1474,13 +1483,22 @@ function createGame(cfg, text, seed) {
       if (pillarWallsIn(L)) { L.npl--; evalLayout(L); return 'msgWallIn'; }
       recalcCruelty(); return '';
     }
-    if (L.np >= cfg.MAX_PIECES) return 'msgFull';
+    // audit1 (owner 23:27): with every room full the line says so wherever you tap
+    if (L.np >= cfg.MAX_PIECES) return cfg.FEATURES.roomNudge && allFull() ? 'msgAllFull' : 'msgFull';
     if (G.cruelty + cfg.CRUELTY[tool] > G.budget) return cfg.FEATURES.roomNudge && G.budget - G.cruelty < CHEAPEST ? 'msgSpent' : 'msgBudget';
-    if (!fits(L, tool, c, r)) return 'msgOccupied';
+    // audit1 (owner 23:27): a 3x3 patch touching a wall or doorway does not fit (msgNoFit); a piece in the way is msgOccupied
+    if (!fits(L, tool, c, r)) return patchOff(L, tool, c, r) ? 'msgNoFit' : 'msgOccupied';
     const p = addPiece(L, tool, c, r, 1, false);
     if (DIRECTED[tool]) aimTurret(L, p); else evalLayout(L);
     if (!L.pathOk) { L.np--; evalLayout(L); return 'msgBlocks'; }
     recalcCruelty(); return '';
+  }
+  function allFull() { for (let i = 0; i < G.nRooms; i++) if (layouts[i].np < cfg.MAX_PIECES) return false; return true; }
+  // a tile of the piece's patch is not buildable floor (wall, doorway, outside the grid)
+  function patchOff(L, type, c, r) {
+    const k = radius(type);
+    for (let dr = -k; dr <= k; dr++) for (let dc = -k; dc <= k; dc++) if (!buildable(L, c + dc, r + dr)) return true;
+    return false;
   }
   // the Hero drops a piece on a random spot that keeps the path and threatens the route
   function heroPlace(L, type) {
@@ -1540,7 +1558,9 @@ function createGame(cfg, text, seed) {
     emit('build', G.cycle);
   }
   function inRect(b, x, y) { return x >= b.x && y >= b.y && x < b.x + b.w && y < b.y + b.h; }
-  function buildMsg(key) { G.buildMsg = key; G.buildMsgT = cfg.BUILD_MSG_TIME; G.uiVersion++; }
+  function buildMsg(key) { G.buildMsg = key; G.buildMsgOk = false; G.buildMsgT = cfg.BUILD_MSG_TIME; G.uiVersion++; }
+  // audit1: a hint in the message slot, drawn in the body colour (not red)
+  function buildHint(key) { G.buildMsg = key; G.buildMsgOk = true; G.buildMsgT = cfg.BUILD_MSG_TIME; G.uiVersion++; }
   function buildTap(x, y) {
     for (let i = 0; i < G.nRooms; i++) if (inRect(ui.tabs[i], x, y)) { G.buildRoom = i; G.roomSeen |= 1 << i; G.testOk = buildOk(layouts[i]); G.uiVersion++; return; }
     for (let i = 0; i < 3; i++) if (inRect(ui.cats[i], x, y)) { G.cat = i; G.tool = i * 4; G.uiVersion++; return; }
@@ -1557,25 +1577,56 @@ function createGame(cfg, text, seed) {
       }
       const c = Math.floor((x - ui.grid.ox) / cfg.BUILD_TILE), r = Math.floor((y - ui.grid.oy) / cfg.BUILD_TILE);
       const L = layouts[G.buildRoom], np0 = L.np, npl0 = L.npl, tool = TOOLS[G.tool], m = placeAt(G.buildRoom, tool, c, r);
-      if (m) buildMsg(m); else G.uiVersion++;
+      if (m) buildMsg(m); else if (L.np > np0 && DIRECTED[tool]) buildHint('msgTurnHint'); else G.uiVersion++;
       // E4e2: a refused or red piece buzzes; a new piece or pillar thunks; an aimed piece clicked again turns; erase is the back click
       sfx(m || (L.np > np0 && !L.pieces[L.np - 1].ok && !cfg.LEGAL_ANY) ? X_INVALID : tool === 'erase' ? X_UI_BACK : L.np > np0 || L.npl > npl0 ? X_PLACE : X_TURN);
       hover(x, y);
+    }
+  }
+  // audit1 (owner 2026-12-03 23:27 "fix them"): what a tap on tile (c, r) with tool t does: 1 = places / turns / erases (green ghost),
+  // 2 = refused because it would wall off the route (red; owner 14:42 "only flash red on trap if it block route"), 0 = anything else
+  // (a message, the move to the next room, nothing): no ghost. G.ghostT / G.ghostDir: the piece the ghost shows and its facing.
+  // Read only: a piece added to read the facing is taken off again and the layout re-evaluated (the old shell read went through
+  // placeAt, which since turn1 turned a piece under the ghost: owner audit F1)
+  const gOut = { t: '', dir: 0 };
+  function ghostEval(L, t, c, r) {
+    gOut.t = t; gOut.dir = 0;
+    const o = occupiedBy(L, c, r);
+    if (t === 'erase') return o !== -1 ? 1 : 0;
+    if (o >= 0 && DIRECTED[L.pieces[o].type]) { gOut.t = L.pieces[o].type; gOut.dir = (L.pieces[o].dir + 1) % 4; return 1; }
+    if (o !== -1 || !buildable(L, c, r)) return 0;
+    if (t === 'pillar') {
+      if (L.npl >= cfg.PILLARS) return 0;
+      if (wouldBlock(L, t, c, r)) return 2;
+      L.pillars[L.npl].c = c; L.pillars[L.npl].r = r; L.npl++;
+      const w = pillarWallsIn(L);
+      L.npl--;
+      return w ? 0 : 1;
+    }
+    if (L.np >= cfg.MAX_PIECES || G.cruelty + cfg.CRUELTY[t] > G.budget || !fits(L, t, c, r)) return 0;
+    if (SOLIDP[t] && wouldBlock(L, t, c, r)) return 2;
+    if (DIRECTED[t]) { const p = addPiece(L, t, c, r, 1, false); aimTurret(L, p); gOut.dir = p.dir; L.np--; evalLayout(L); }
+    return 1;
+  }
+  function ghostSet() {
+    G.ghostTool = G.tool; G.ghostVer = G.uiVersion; G.ghostRoom = G.buildRoom;
+    const s = ghostEval(layouts[G.buildRoom], TOOLS[G.tool], G.hc, G.hr);
+    G.ghostOn = s !== 0; G.ghostOk = s === 1; G.ghostT = gOut.t; G.ghostDir = gOut.dir;
+    // switch off: the ghost before audit1 (always shown, red wherever the tap does not place or turn; the picked tool's piece; facing 1 or 3
+    // off the floor). The layout stays untouched either way
+    if (!cfg.FEATURES.ghostRule) {
+      const t = TOOLS[G.tool];
+      G.ghostOn = true; G.ghostOk = s === 1 || (s === 2 && !cfg.LEGAL_ANY);
+      if (G.ghostT !== t || s !== 1) { G.ghostT = t; if (DIRECTED[t]) G.ghostDir = G.hr < ROWS / 2 ? 1 : 3; }
     }
   }
   // ghost preview: called only when the pointer moves to a new tile
   function hover(x, y) {
     const c = Math.floor((x - ui.grid.ox) / cfg.BUILD_TILE), r = Math.floor((y - ui.grid.oy) / cfg.BUILD_TILE);
     if (!inRect(ui.grid, x, y)) { G.hc = -1; G.hr = -1; return; }
-    if (c === G.hc && r === G.hr) return;
+    if (c === G.hc && r === G.hr && G.ghostTool === G.tool && G.ghostVer === G.uiVersion && G.ghostRoom === G.buildRoom) return;
     G.hc = c; G.hr = r;
-    const t = TOOLS[G.tool], L = layouts[G.buildRoom];
-    if (t === 'erase') G.ghostOk = occupiedBy(L, c, r) !== -1;
-    else if (t === 'pillar') G.ghostOk = (occupiedBy(L, c, r) >= 0 && DIRECTED[L.pieces[occupiedBy(L, c, r)].type] === 1) || (buildable(L, c, r) && occupiedBy(L, c, r) === -1 && L.npl < cfg.PILLARS);
-    else G.ghostOk = (occupiedBy(L, c, r) >= 0 && DIRECTED[L.pieces[occupiedBy(L, c, r)].type] === 1) ||
-      (fits(L, t, c, r) && L.np < cfg.MAX_PIECES && G.cruelty + cfg.CRUELTY[t] <= G.budget);
-    // path1 (owner 14:42): a new solid piece or pillar that would wall off the route shows a red ghost before the tap
-    if (cfg.LEGAL_ANY && G.ghostOk && (t === 'pillar' || (SOLIDP[t] && occupiedBy(L, c, r) === -1))) G.ghostOk = !wouldBlock(L, t, c, r);
+    ghostSet();
   }
   function wouldBlock(L, t, c, r) {
     layoutScratch(L); scratch[r * COLS + c] = 1;
@@ -2483,12 +2534,14 @@ function createGame(cfg, text, seed) {
     computeDistField();
     const p = player;
     p.x = p.px = 1.5 * T; p.y = p.py = 6 * T; p.inv = 0; p.dashT = 0; p.dashInv = 0; p.kbT = 0; p.slashT = 0; p.cursed = false; p.creditT = 0; p.held = 0; p.charmT = 0; room.charmK = -1;
-    G.testHits = 0; G.testT = 0; G.state = 'test'; G.banner = ''; G.bannerT = 0;
+    // audit1 (owner 23:27): the banner says how to stop the test; it stays the whole test (the test clock does not run banners down)
+    G.testHits = 0; G.testT = 0; G.state = 'test'; G.banner = 'testStop'; G.bannerT = cfg.TEST_TIME + 1; G.bannerN++;
     room.version++; G.uiVersion++;
     emit('test', G.buildRoom);
   }
   function endTest() {
     const n = G.testHits;
+    G.banner = ''; G.bannerT = 0; G.bannerN++;
     clearPools();
     showCard([text.testTook + ' ' + n + ' ' + text.testHits, '', n ? text.testMore : text.testZero], 'backToBuild');
     emit('testEnd', n);
@@ -2596,7 +2649,7 @@ function createGame(cfg, text, seed) {
       for (let i = 0; i < tapN * 2; i++) tapQ[i] = tapQ[i + 2];
     }
     // ask1: Esc / P on a confirm window means KEEP BUILDING / BACK (left for updateChoice)
-    if (input.pause && !(G.state === 'card' && (G.choiceKind === 'lock' || G.choiceKind === 'test'))) { input.pause = false; if (G.state === 'room') G.paused = !G.paused; }
+    if (input.pause && G.state !== 'test' && !(G.state === 'card' && (G.choiceKind === 'lock' || G.choiceKind === 'test'))) { input.pause = false; if (G.state === 'room') G.paused = !G.paused; }
     if (G.paused) { if (input.tap || input.confirm) G.paused = false; clearEdges(); return; }
     if (G.state === 'title') { if (input.tap || input.confirm) { if (contReady()) showResume(); else startBuild(); } }
     else if (G.state === 'build') {
@@ -2609,6 +2662,8 @@ function createGame(cfg, text, seed) {
       else if (input.sel >= 6 && input.sel <= 8) { G.cat = input.sel - 6; G.tool = G.cat * 4; G.uiVersion++; }
       if (input.tap) buildTap(input.tx, input.ty);
       else if (input.confirm) askLock();
+      // audit1: the ghost follows a tool, room or layout change without a pointer move
+      if (G.state === 'build' && G.hc >= 0 && (G.ghostTool !== G.tool || G.ghostVer !== G.uiVersion || G.ghostRoom !== G.buildRoom)) ghostSet();
       if (G.tut >= 0) tutBuild(dt, tapTut);
     } else if (G.scene >= 0) updateScene(dt);
     else if (G.state === 'card' || G.state === 'over') {
@@ -2683,7 +2738,8 @@ function createGame(cfg, text, seed) {
   function clearEdges() { input.slash = false; input.dash = false; input.confirm = false; input.tap = false; input.sel = -1; }
 
   function updateTest(dt) {
-    if (input.tap || input.confirm) { endTest(); return; }
+    // audit1 (owner 23:27): Esc / P end the test too, as the banner says
+    if (input.tap || input.confirm || input.pause) { input.pause = false; endTest(); return; }
     room.t += dt; G.testT += dt;
     const p = player;
     chaseT -= dt; if (chaseT <= 0) { chaseT = cfg.CHASE_EVERY; computeChase(); }
@@ -3188,7 +3244,7 @@ function createGame(cfg, text, seed) {
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
-    scn, setScenes, sceneFor, redPiece, TUT_N, TUT_BUILD, TUT_GUARD, TUT_ALL, SFX_EVENTS
+    scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, TUT_N, TUT_BUILD, TUT_GUARD, TUT_ALL, SFX_EVENTS
   };
 }
 /*CORE-END*/
@@ -3971,7 +4027,7 @@ var SFX = (function () {
   const pfxDrawn = new Uint32Array(3);
   // preview: the tiles the piece under the ghost can hurt (port of core markThreat), its facing, the ghost tile
   const uiThreat = new Uint8Array(cfg.COLS * cfg.ROWS);
-  const uiPv = { type: '', c: -1, r: -1, dir: 0, ok: false };
+  const uiPv = { type: '', c: -1, r: -1, dir: 0, ok: false, on: false, gt: '' };
   let uiWrapW = 0;
   let fontTint = null, fontTx = null, uiB = null, uiBx = null, uiH = null, uiHx = null, uiBan = null, uiPau = null;
   const uiBtn = [null, null];
@@ -4412,33 +4468,28 @@ var SFX = (function () {
   function uiStripText(g) {
     const S = UI.STRIP, t = core.TOOLS[G.tool], cat = uiCatOf(t), x = S[0] + UI.STRIP_TEXT_X, wmax = S[0] + S[2] - 4 - x;
     uiSlabC(g, S[0], S[1], S[2], S[3], UI.IDLE_RIM, UI.STONE);
-    if (G.buildMsg) { uiWrap(g, TEXT[G.buildMsg], x, S[1] + 2, wmax); return; }
+    if (G.buildMsg) { uiWrap(g, TEXT[G.buildMsg], x, S[1] + 2, wmax, G.buildMsgOk ? UI.TXT_BODY : UI.BAD); return; }
     const s = TEXT.tools[t], sp = s.lastIndexOf(' ');
     uiText(g, cat >= 0 ? s.slice(0, sp) : s, x, S[1] + 2, cat >= 0 ? UI.CAT_NAME[cat] : UI.TXT_IDLE, 'left');
     uiText(g, TEXT.patterns[t], x, S[1] + 16, UI.TXT_BODY, 'left');
   }
   // word wrap of a strip build message in red, 14 px lines (E4b3: shared with the fit check, which passes g = null to count only);
   // returns the number of lines, the widest line's width goes to uiWrapW
-  function uiWrap(g, s, x, y, wmax) {
+  function uiWrap(g, s, x, y, wmax, col) {
+    const cl = col || UI.BAD;
     const words = s.split(' ');
     let line = '', n = 0;
     uiWrapW = 0;
     for (let i = 0; i < words.length; i++) {
       const tryL = line ? line + ' ' + words[i] : words[i];
-      if (line && uiTw(tryL) > wmax) { if (g) uiText(g, line, x, y + n * 14, UI.BAD, 'left'); uiWrapW = Math.max(uiWrapW, uiTw(line)); n++; line = words[i]; } else line = tryL;
+      if (line && uiTw(tryL) > wmax) { if (g) uiText(g, line, x, y + n * 14, cl, 'left'); uiWrapW = Math.max(uiWrapW, uiTw(line)); n++; line = words[i]; } else line = tryL;
     }
-    if (g) uiText(g, line, x, y + n * 14, UI.BAD, 'left');
+    if (g) uiText(g, line, x, y + n * 14, cl, 'left');
     uiWrapW = Math.max(uiWrapW, uiTw(line));
     return n + 1;
   }
-  // the facing the piece under the ghost would get: the next facing on its own directed piece (a tap turns it), else the one
-  // core placeAt picks (aimTurret), read by placing it and erasing it again (both through core; the layout is left as it was)
-  function uiGhostDir(L, t, c, r) {
-    for (let i = 0; i < L.np; i++) if (L.pieces[i].c === c && L.pieces[i].r === r && L.pieces[i].type === t) return (L.pieces[i].dir + 1) % 4;
-    const np0 = L.np;
-    if (core.placeAt(G.buildRoom, t, c, r) === '' && L.np === np0 + 1) { const d = L.pieces[L.np - 1].dir; core.placeAt(G.buildRoom, 'erase', c, r); return d; }
-    return r < cfg.ROWS / 2 ? 1 : 3;
-  }
+  // audit1 (owner audit F1): the ghost's piece and facing come from core.ghostEval (read only); the old shell read went through
+  // core.placeAt, which turned an aimed piece of another type under the ghost on every hover
   // the two beat states of the preview (0 on the beat, 1 between): pattern tiles, ghost, ghost corners, strip mini grid, composed over
   // the static layer into uiF[ph]. E4c0: after a static-layer, tool or room change the whole screen; after a hover change only the
   // old and new preview rect (copied back from the static layer, then the new preview, then the mini grid where the rect reaches it)
@@ -4446,10 +4497,11 @@ var SFX = (function () {
     const L = core.layouts[G.buildRoom], t = core.TOOLS[G.tool], cat = uiCatOf(t), BTL = cfg.BUILD_TILE, gx = core.ui.grid.ox, gy = core.ui.grid.oy;
     const full = uiS.pVer !== G.uiVersion || uiS.pTool !== G.tool || uiS.pRoom !== G.buildRoom;
     uiS.pVer = G.uiVersion; uiS.pTool = G.tool; uiS.pRoom = G.buildRoom;
-    uiPv.type = ''; uiPv.c = G.hc; uiPv.r = G.hr; uiPv.ok = G.ghostOk;
-    if (G.hc >= 0 && cat >= 0) {
-      uiPv.type = t; uiPv.dir = core.DIRECTED[t] ? uiGhostDir(L, t, G.hc, G.hr) : 0;
-      uiMarkThreat(L, t, G.hc, G.hr, uiPv.dir);
+    uiPv.type = ''; uiPv.c = G.hc; uiPv.r = G.hr; uiPv.ok = G.ghostOk; uiPv.on = G.ghostOn; uiPv.gt = G.ghostT;
+    const gt = G.ghostT || t, gcat = uiCatOf(gt);
+    if (G.hc >= 0 && G.ghostOn && gcat >= 0) {
+      uiPv.type = gt; uiPv.dir = core.DIRECTED[gt] ? G.ghostDir : 0;
+      uiMarkThreat(L, gt, G.hc, G.hr, uiPv.dir);
     } else uiThreat.fill(0);
     // the new preview's rect, then the rect to restore (old one too)
     let x0 = W, y0 = H, x1 = -1, y1 = -1;
@@ -4460,7 +4512,7 @@ var SFX = (function () {
       x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + BTL); y1 = Math.max(y1, y + BTL);
     }
     if (G.hc >= 0) {
-      const rad = t === 'spike' || t === 'tar' || t === 'glyph' ? 1 : 0, x = gx + (G.hc - rad) * BTL, y = gy + (G.hr - rad) * BTL, w = (2 * rad + 1) * BTL;
+      const rad = gt === 'spike' || gt === 'tar' || gt === 'glyph' ? 1 : 0, x = gx + (G.hc - rad) * BTL, y = gy + (G.hr - rad) * BTL, w = (2 * rad + 1) * BTL;
       x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + w);
     }
     let rx0 = full ? 0 : Math.min(x0, pvR[0]), ry0 = full ? 0 : Math.min(y0, pvR[1]), rx1 = full ? W : Math.max(x1, pvR[2]), ry1 = full ? H : Math.max(y1, pvR[3]);
@@ -4494,9 +4546,10 @@ var SFX = (function () {
     if (uiPv.type) for (let k = 0; k < uiThreat.length; k++) {
       const tc = k % cfg.COLS, tr = (k / cfg.COLS) | 0;
       if (!uiThreat[k] || !uiInWin(tc, tr) || uiSolid(L, tc, tr) || uiPillarAt(L, tc, tr)) continue;
-      uiBlit(g, 'pat' + cat + (ph ? '_off' : '_on'), gx + tc * BTL, gy + tr * BTL);
+      uiBlit(g, 'pat' + uiCatOf(uiPv.type) + (ph ? '_off' : '_on'), gx + tc * BTL, gy + tr * BTL);
     }
-    if (G.hc >= 0) uiGhost(g, t);
+    // audit1: no ghost where a tap does not place, turn or erase (red only for a piece that would wall off the route)
+    if (G.hc >= 0 && G.ghostOn) uiGhost(g, G.ghostT || t);
     if (pvMini[ph]) { pvMini[ph] = 0; uiMiniGridC(g, t, cat, ph, mx, my); }
   }
   function uiPillarAt(L, c, r) { for (let i = 0; i < L.npl; i++) if (L.pillars[i].c === c && L.pillars[i].r === r) return true; return false; }
@@ -4709,6 +4762,7 @@ var SFX = (function () {
     const nk = Object.keys(TEXT.names), half = (str) => Math.floor(uiTw(str) / 2);
     fit(TEXT.moved, W / 2 - half(TEXT.moved), 2, W - 2);
     fit(TEXT.guardBanner, W / 2 - half(TEXT.guardBanner), 2, W - 2);
+    fit(TEXT.testStop, W / 2 - half(TEXT.testStop), 2, W - 2);
     for (let i = 0; i < nk.length; i++) { const b = TEXT.remix + ': ' + TEXT.names[nk[i]]; fit(b, W / 2 - half(b), 2, W - 2); }
     // E4c0: pixel-font title, rotate, tap and pause lines on the screen; card button labels inside their buttons
     const one = [TEXT.title1, TEXT.title2, TEXT.title2b, TEXT.title3, TEXT.rotate, TEXT.tapOn, TEXT.endBack, TEXT.paused];
@@ -5389,6 +5443,9 @@ var SFX = (function () {
   // ---------- input ----------
   // keys1: focus options made once (per-event code must not create objects)
   const FOCUS_OPT = { preventScroll: true };
+  // audit1: the touch target kept per finger tile (liftUp), and what a build press started on (buildRegion)
+  const tgt = { c: -1, r: -1, t: -1, room: -1, ver: -1, up: 0 };
+  let pressRg = 0;
   const KEYMAP = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
   /*FRAME*/
   function onKeyDown(e) {
@@ -5416,30 +5473,44 @@ var SFX = (function () {
   }
   function onKeyUp(e) { const dir = KEYMAP[e.code]; if (dir) held[dir] = 0; }
   function lx(e) { return (e.clientX - ox) / cssScale; }
-  // on touch, pieces go where the ghost is: above the finger, so the finger never hides it
-  // E4c0 (side finding): lifted only when the lifted point is on the grid and the finger is not on TEST ON HERO or LOCK & ARM
-  // (the old rule lifted every touch below the grid top, so TEST answered only in its bottom 12 px)
+  // on touch, pieces go where the ghost is: one tile above the finger, so the finger never hides it
+  // E4c0 (side finding): never lifted on TEST ON HERO or LOCK & ARM, and only onto the grid
+  // audit1 (owner 2026-12-03 23:27 "fix them"): the lift is exactly one tile (18 px used to reach two rows up from a tile's top 4 px).
+  // The finger's own tile is used instead when (a) the finger is on your piece or pillar and the tool acts on it (any tool but Erase turns a
+  // turret / laser / saw; Erase removes), (b) the finger is on your piece or pillar and the tile above cannot take the tool (the line then
+  // names what you touched, never a wall above it), (c) the tile above is not floor you can build on (a wall, the top row's outer wall, a
+  // doorway), as ask1 already did for floor under a wall. The answer is kept per tile, tool, room and layout (pointer moves stay cheap)
   function liftY(e, x, y) {
-    const u = core.ui, g = u.grid, t = u.test, l = u.lock, y2 = y - cfg.TOUCH_LIFT;
     if (e.pointerType !== 'touch') return y;
+    const u = core.ui, g = u.grid, t = u.test, l = u.lock, BT = cfg.BUILD_TILE;
     if ((x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h) || (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h)) return y;
-    // ask1 (owner video 2026-12-03 14:31: turning a laser always veered off): a tap on a piece the tool acts on (same aimed type turns it, Erase removes it)
-    // stays on the finger's tile; so does a tap on floor whose lifted tile is wall
-    if (keepFinger(x, y)) return y;
-    return x >= g.x && x < g.x + g.w && y2 >= g.y && y2 < g.y + g.h ? y2 : y;
+    if (x < g.x || x >= g.x + g.w) return y;
+    const c = Math.floor((x - g.ox) / BT), r = Math.floor((y - g.oy) / BT);
+    return liftUp(c, r) ? g.oy + (r - 0.5) * BT : y;
   }
-  function keepFinger(x, y) {
-    const g = core.ui.grid, BT = cfg.BUILD_TILE, COLS = cfg.COLS;
-    if (x < g.x || x >= g.x + g.w || y < g.y || y >= g.y + g.h) return false;
-    const c = Math.floor((x - g.ox) / BT), r = Math.floor((y - g.oy) / BT), L = core.layouts[G.buildRoom], t = core.TOOLS[G.tool], mask = core.shapeMask[L.shape];
-    for (let i = 0; i < L.np; i++) {
-      const p = L.pieces[i], k = p.type === 'spike' || p.type === 'tar' || p.type === 'glyph' ? 1 : 0;
-      if (Math.abs(c - p.c) <= k && Math.abs(r - p.r) <= k) return t === 'erase' || core.DIRECTED[p.type] === 1;
-    }
-    if (t === 'erase') { for (let i = 0; i < L.npl; i++) if (L.pillars[i].c === c && L.pillars[i].r === r) return true; return false; }
-    const r2 = Math.floor((y - cfg.TOUCH_LIFT - g.oy) / BT);
-    return core.inBuild(c, r) && !mask[r * COLS + c] && (!core.inBuild(c, r2) || mask[r2 * COLS + c] === 1);
+  function liftUp(c, r) {
+    if (tgt.c === c && tgt.r === r && tgt.t === G.tool && tgt.room === G.buildRoom && tgt.ver === G.uiVersion) return tgt.up;
+    tgt.c = c; tgt.r = r; tgt.t = G.tool; tgt.room = G.buildRoom; tgt.ver = G.uiVersion;
+    const r0 = cfg.BUILD_R0, r1 = r0 + cfg.BUILD_ROWS - 1, L = core.layouts[G.buildRoom], tool = core.TOOLS[G.tool];
+    if (r - 1 < r0 || r - 1 > r1) tgt.up = 0;
+    else if (core.inBuild(c, r) && core.occupiedBy(L, c, r) !== -1) tgt.up = core.ghostEval(L, tool, c, r) !== 1 && core.ghostEval(L, tool, c, r - 1) === 1 ? 1 : 0;
+    else tgt.up = core.buildable(L, c, r - 1) ? 1 : 0;
+    return tgt.up;
   }
+  // audit1: what a press or a release is on (build screen): her text box 1, room tabs 10+, categories 20+, tools 30+, LOCK & ARM 40,
+  // TEST ON HERO 41, the grid 50, nothing 0. Her box is hit with the finger point, the rest with the lifted point
+  function buildRegion(x, y, y2) {
+    if (G.tut >= 0 && G.tut < core.TUT_BUILD && x >= FE.BOX_X && x < FE.BOX_X + FE.BOX_W && y >= sc.tutBoxY - 8 && y < sc.tutBoxY + 14 + 15 * (tutB[G.tut] ? 2 : 1)) return 1;
+    const u = core.ui;
+    for (let i = 0; i < G.nRooms; i++) if (inBox(u.tabs[i], x, y2)) return 10 + i;
+    for (let i = 0; i < 3; i++) if (inBox(u.cats[i], x, y2)) return 20 + i;
+    for (let i = 0; i < 6; i++) if (inBox(u.tools[i], x, y2)) return 30 + i;
+    if (inBox(u.lock, x, y2)) return 40;
+    if (inBox(u.test, x, y2)) return 41;
+    if (inBox(u.grid, x, y2)) return 50;
+    return 0;
+  }
+  function inBox(b, x, y) { return x >= b.x && y >= b.y && x < b.x + b.w && y < b.y + b.h; }
   function ly(e) { return (e.clientY - oy) / cssScale; }
   function onDown(e) {
     e.preventDefault();
@@ -5462,21 +5533,40 @@ var SFX = (function () {
       if (x < W * 0.55 && stick.id < 0) { stick.id = e.pointerId; stick.sx = stick.cx = x; stick.sy = stick.cy = y; }
       return;
     }
-    if (G.state === 'build') { pressId = e.pointerId; core.hover(x, liftY(e, x, y)); return; }
+    if (G.state === 'build') {
+      // audit1 (owner 23:27): only the main mouse button builds; a right click does nothing (its browser menu is suppressed)
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const y2 = liftY(e, x, y);
+      pressId = e.pointerId; pressRg = buildRegion(x, y, y2);
+      if (pressRg === 1) core.hover(-1, -1); else core.hover(x, y2);
+      return;
+    }
     core.queueTap(x, y);
   }
   function onMove(e) {
     if (fe.mode !== FE_OFF && G.state === 'title') { feMove(lx(e), ly(e), e.pointerId, e.pointerType === 'mouse'); return; }
     if (e.pointerId === stick.id) { stick.cx = lx(e); stick.cy = ly(e); }
-    if (G.state === 'build') { const x = lx(e); core.hover(x, liftY(e, x, ly(e))); }
+    if (G.state === 'build') { const x = lx(e), y = ly(e), y2 = liftY(e, x, y); if (buildRegion(x, y, y2) === 1) core.hover(-1, -1); else core.hover(x, y2); }
   }
   function onUp(e) {
     // E4e1 fix 10: a touch / pen pointerup activates the page (a touch pointerdown does not)
     if (e.pointerType !== 'mouse') musGesture();
     if (e.pointerId === fe.drag) fe.drag = -1;
     if (e.pointerId === stick.id) stick.id = -1;
-    if (e.pointerId === pressId) { pressId = -1; if (G.state === 'build') { const x = lx(e); core.queueTap(x, liftY(e, x, ly(e))); } }
+    // audit1 (owner 23:27): a build action needs the press and the release on the same thing (on the grid the tile may change: the
+    // ghost follows the finger); a tap on her text box only moves her on (Enter does the same), it never acts on what is under the box
+    if (e.pointerId === pressId) {
+      pressId = -1;
+      if (G.state === 'build') { const x = lx(e), y = ly(e), y2 = liftY(e, x, y), rg = buildRegion(x, y, y2); if (rg === pressRg) { if (rg === 1) input.confirm = true; else core.queueTap(x, y2); } }
+    }
   }
+  // audit1 (owner 23:27): a touch the phone takes back (edge swipe, notification pull) does nothing: no tap, the ghost goes
+  function onCancel(e) {
+    if (e.pointerId === fe.drag) fe.drag = -1;
+    if (e.pointerId === stick.id) stick.id = -1;
+    if (e.pointerId === pressId) { pressId = -1; if (G.state === 'build') core.hover(-1, -1); }
+  }
+  function onMenu(e) { e.preventDefault(); }
   function releaseAll() { held.up = held.down = held.left = held.right = 0; stick.id = -1; pressId = -1; fe.drag = -1; }
   /*END-FRAME*/
   window.addEventListener('keydown', onKeyDown);
@@ -5491,7 +5581,8 @@ var SFX = (function () {
   // E4e1 fix 10: the touch gestures that activate a page unlock the music (iOS unlocks on touchend)
   window.addEventListener('touchend', musGesture, { passive: true });
   window.addEventListener('click', musGesture);
-  window.addEventListener('pointercancel', onUp);
+  window.addEventListener('pointercancel', onCancel);
+  canvas.addEventListener('contextmenu', onMenu);
   window.addEventListener('blur', releaseAll);
   document.addEventListener('visibilitychange', function () {
     releaseAll();
@@ -5612,7 +5703,7 @@ var SFX = (function () {
     hud.mid = kind === 'boss1' ? TEXT.midBoss : (kind === 'boss2' ? TEXT.throne : TEXT.chamber + ' ' + core.chamberNumber(G.ci) + '/' + (G.nRooms * 2));
     hud.left = TEXT.cycle + ' ' + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '');
     hud.right = TEXT.cruelty + ' ' + G.cruelty;
-    hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner === 'guards' ? TEXT.guardBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? TEXT.remix + ': ' + TEXT.names[G.banner] : '')));
+    hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? TEXT.remix + ': ' + TEXT.names[G.banner] : '')));
     if (G.state === 'test') { hud.mid = TEXT.testHud + ': ' + G.testHits; hud.left = TEXT.shapes[core.layouts[G.buildRoom].shape]; }
     if (uiS.on) { refreshHudUi(); rasterNow(uiH); }
   }
@@ -5693,7 +5784,7 @@ var SFX = (function () {
     const tb = ui.test;
     BR(tb.x, tb.y, tb.w, tb.h, C.btnOn); BR(tb.x, tb.y + tb.h - 2, tb.w, 2, C.hero);
     BX(TEXT.testBtn, tb.x + tb.w / 2, tb.y + tb.h / 2, C.hero, 'center');
-    BX(G.buildMsg ? TEXT[G.buildMsg] : TEXT.taunt, tb.x + tb.w + 6, 180, G.buildMsg ? C.bad : C.text, 'left');
+    BX(G.buildMsg ? TEXT[G.buildMsg] : TEXT.taunt, tb.x + tb.w + 6, 180, G.buildMsg && !G.buildMsgOk ? C.bad : C.text, 'left');
     BX(TEXT.help, tb.x + tb.w + 6, 197, C.dim, 'left');
   }
 
@@ -5773,8 +5864,8 @@ var SFX = (function () {
     if (uiS.on) { drawBuildUi(); if (G.tut >= 0) drawTut(); return; }
     if (bui.ver !== G.uiVersion || buiK !== k) refreshBuildStrings();
     ctx.drawImage(boff, 0, 0, W, H); drawCount++;
-    if (G.hc >= 0) {
-      const t = core.TOOLS[G.tool], rad = t === 'spike' || t === 'tar' || t === 'glyph' ? 1 : 0, BTL = cfg.BUILD_TILE;
+    if (G.hc >= 0 && G.ghostOn) {
+      const t = G.ghostT || core.TOOLS[G.tool], rad = t === 'spike' || t === 'tar' || t === 'glyph' ? 1 : 0, BTL = cfg.BUILD_TILE;
       const x = core.ui.grid.ox + (G.hc - rad) * BTL, y = core.ui.grid.oy + (G.hr - rad) * BTL, w = (2 * rad + 1) * BTL, col = G.ghostOk ? C.ok : C.bad;
       R(x, y, w, 1, col); R(x, y + w - 1, w, 1, col); R(x, y, 1, w, col); R(x + w - 1, y, 1, w, col);
     }
@@ -6275,7 +6366,7 @@ var SFX = (function () {
     const i = G.state === 'room' || G.state === 'test' ? 0 : 1, d = drawEst[i] * UI.DRAW_EST_DECAY;
     drawEst[i] = ms > d ? ms : d;
   }
-  function uiPreviewStale() { return uiS.pVer !== G.uiVersion || uiPv.c !== G.hc || uiPv.r !== G.hr || uiPv.ok !== G.ghostOk || uiS.pTool !== G.tool || uiS.pRoom !== G.buildRoom; }
+  function uiPreviewStale() { return uiS.pVer !== G.uiVersion || uiPv.c !== G.hc || uiPv.r !== G.hr || uiPv.ok !== G.ghostOk || uiPv.on !== G.ghostOn || uiPv.gt !== G.ghostT || uiS.pTool !== G.tool || uiS.pRoom !== G.buildRoom; }
   // E3 category tab widths (the three still span 314..411 like the old 32 px tabs; core placement and hit tests are unchanged)
   function uiCatRects() {
     let x = core.ui.cats[0].x;
@@ -6399,7 +6490,7 @@ var SFX = (function () {
   function wantDraw() {
     const s = G.state, ph = s === 'build' && uiS.on && uiS.beat >= UI.BEAT * UI.BEAT_ON ? 1 : 0;
     rkn[0] = STATE_IX[s] || 0; rkn[1] = G.paused ? 1 : 0; rkn[2] = G.uiVersion; rkn[3] = G.cardT >= cfg.CARD_MIN ? 1 : 0;
-    rkn[4] = G.hc; rkn[5] = G.hr; rkn[6] = G.ghostOk ? 1 : 0; rkn[7] = G.tool; rkn[8] = G.buildRoom; rkn[9] = ph;
+    rkn[4] = G.hc; rkn[5] = G.hr; rkn[6] = G.ghostOn ? (G.ghostOk ? 1 : 2) : 0; rkn[7] = G.tool; rkn[8] = G.buildRoom; rkn[9] = ph;
     rkn[10] = stick.id; rkn[11] = stick.cx; rkn[12] = stick.cy; rkn[13] = touchUsed ? 1 : 0;
     rkn[14] = k; rkn[15] = rotateNeeded ? 1 : 0; rkn[16] = uiS.on ? 1 : 0; rkn[17] = art.on ? 1 : 0; rkn[18] = fe.key;
     // E4d: the tutorial line and its flash phase (build screen redraws at 6 Hz while a line is up); a cutscene is a live scene
