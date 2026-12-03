@@ -58,7 +58,10 @@ jobs:
           node tests/touch_checks.js game_before_ask1.html 2>&1 | tee -a ../../out_log.txt
           echo "mutation control: run.js on game_before_ask1.html (ask1 must FAIL)" | tee -a ../../out_log.txt
           node tests/run.js game_before_ask1.html 2>&1 | grep -E 'ask1|checks pass' | cut -c1-200 | tee -a ../../out_log.txt
+          echo "mutation control: run.js on game_before_path1.html (path1 must FAIL)" | tee -a ../../out_log.txt
+          node tests/run.js game_before_path1.html 2>&1 | grep -E 'path1|checks pass' | cut -c1-200 | tee -a ../../out_log.txt
           node ../../ci/shots_ask1.js index.html ../../out/shots 2>&1 | tee -a ../../out_log.txt
+          node ../../ci/kid_play.js index.html ../../out/kid 2>&1 | tail -3 | tee -a ../../out_log.txt
       - name: push results to ci-out
         if: always()
         run: |

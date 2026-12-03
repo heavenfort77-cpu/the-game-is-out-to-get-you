@@ -147,7 +147,8 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
       for (let k = 0; k < L.route.length; k++) if (L.route[k]) { const x = g.ox + (k % 26) * BT, y = g.oy + Math.floor(k / 26) * BT; if (x >= g.x && y >= g.y && x + BT <= g.x + g.w && y + BT <= g.y + g.h) o.push([x, y, BT]); } return o; });
     await rectOk(2, (r) => route.length > 0 && route.every((q) => inside(r, q[0], q[1], q[2], q[2])));
     await pg.screenshot({ path: path.join(dir, 'shots', 'e4d_tut_build_line3.png') });
-    const red = await ev(pg, () => { const c = window.__game.core, G = c.G, L = c.layouts[G.buildRoom];
+    // path1: the red-frame line needs a red piece, which exists only with the threat rule (LEGAL_ANY off); this tutorial run checks that path
+    const red = await ev(pg, () => { const c = window.__game.core, G = c.G, L = c.layouts[G.buildRoom]; c.cfg.LEGAL_ANY = false;
       for (let r = 1; r < 11; r++) for (let cc = 3; cc < 23; cc++) { if (c.placeAt(G.buildRoom, 'drone', cc, r) !== '') continue; if (!L.pieces[L.np - 1].ok) return [cc, r]; c.placeAt(G.buildRoom, 'erase', cc, r); }
       return null; });
     await pg.waitForTimeout(150);

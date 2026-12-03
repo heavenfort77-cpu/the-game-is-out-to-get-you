@@ -373,6 +373,8 @@ async function e4b3Checks(o) {
   const UIc = await d.evaluate(() => window.__game.core.cfg.UI);
   const red = await d.evaluate(() => {
     const c = window.__game.core, G = c.G, L = c.layouts[0];
+    // path1: red pieces exist only with the threat rule (LEGAL_ANY off); this checks that path
+    c.cfg.LEGAL_ANY = false;
     G.state = 'build'; c.startBuild(); for (let i = 0; i < 6; i++) c.setShape(i, 0);
     for (let r = 1; r < 11; r++) for (let cc = 3; cc < 23; cc++) {
       if (L.np || c.placeAt(0, 'turret', cc, r) !== '') continue;

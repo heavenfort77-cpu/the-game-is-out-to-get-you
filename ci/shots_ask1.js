@@ -1,5 +1,5 @@
-// ask1 approval shots from the exact build (desktop 1248 x 624, art UI on): build screen with only legal pieces (no gate or route marks),
-// the same room with a red piece (gate + route marks back), and the LOCK & ARM confirm window. usage: node ci/shots_ask1.js <game.html> <out dir>
+// ask1 + path1 approval shots from the exact build (desktop 1248 x 624, art UI on): build screen (route shown, no gate marks), a red pillar ghost
+// on a tile that would wall off the route, and the LOCK & ARM confirm window. usage: node ci/shots_ask1.js <game.html> <out dir>
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const GAME = path.resolve(process.argv[2]), OUT = path.resolve(process.argv[3] || 'out');
@@ -26,13 +26,19 @@ fs.mkdirSync(OUT, { recursive: true });
   });
   console.log('legal room: ' + legal);
   await shot('a1_build_clean.png');
-  const red = await pg.evaluate(() => {
+  // path1: a pillar ghost on a tile that would wall off the route (red), mouse resting on it
+  const blk = await pg.evaluate(() => {
     const c = window.__game.core, L = c.layouts[0];
-    for (let r = 1; r < 11; r++) for (let cc = 3; cc < 23; cc++) { if (c.placeAt(0, 'drone', cc, r) !== '') continue; if (!L.pieces[L.np - 1].ok) { c.G.uiVersion++; return 'drone@' + cc + ',' + r; } c.placeAt(0, 'erase', cc, r); }
-    return 'none';
+    for (let r = 1; r < 11; r++) for (let cc = 3; cc < 23; cc++) { const n = L.npl, m = c.placeAt(0, 'pillar', cc, r); if (m === 'msgBlocks') { c.G.tool = c.TOOLS.indexOf('pillar'); c.G.uiVersion++; return [cc, r]; } if (L.npl > n) c.placeAt(0, 'erase', cc, r); }
+    return null;
   });
-  console.log('red piece: ' + red);
-  await shot('a2_build_red_piece.png');
+  console.log('blocking tile: ' + JSON.stringify(blk));
+  if (blk) {
+    const g = await pg.evaluate(() => [window.__game.core.ui.grid.ox, window.__game.core.ui.grid.oy, window.__game.core.cfg.BUILD_TILE]), bb = await pg.locator('canvas').boundingBox();
+    await pg.mouse.move(bb.x + (g[0] + (blk[0] + 0.5) * g[2]) * bb.width / 416, bb.y + (g[1] + (blk[1] + 0.5) * g[2]) * bb.height / 208);
+    console.log('ghost ok (false = red): ' + await pg.evaluate(() => window.__game.core.G.ghostOk));
+  }
+  await shot('a2_blocking_ghost_red.png');
   await pg.evaluate(() => { const c = window.__game.core, L = c.layouts[0]; for (let i = L.np - 1; i >= 0; i--) if (!L.pieces[i].ok) c.placeAt(0, 'erase', L.pieces[i].c, L.pieces[i].r); c.G.uiVersion++; });
   const b = await pg.locator('canvas').boundingBox(), lk = await pg.evaluate(() => window.__game.core.ui.lock);
   await pg.mouse.click(b.x + (lk.x + lk.w / 2) * b.width / 416, b.y + (lk.y + lk.h / 2) * b.height / 208);

@@ -32,7 +32,10 @@ function near(core, room, type, c0, r0) {
 }
 const { chokeReport } = require('./shapes.js');
 function onPiece(core, type) { const L = core.climbL; for (let i = 0; i < L.np; i++) if (L.pieces[i].type === type) return [(L.pieces[i].c + 0.5) * 16, (L.pieces[i].r + 0.5) * 16]; return [24, 96]; }
-function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.STEP = 1 / 60; if (mut) mut(c); return c; }
+// path1 (owner 2026-12-03 14:42): the game now holds the player only to an open route (LEGAL_ANY); the mechanics and legality checks below were
+// written for the threat rule and keep testing it with the switch off (the climb is the same either way: the Hero's moves keep the threat rule).
+// The new rule has its own check (path1) with the switch on
+function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.STEP = 1 / 60; c.LEGAL_ANY = false; if (mut) mut(c); return c; }
 // every learning key (7d3: 12), zero unless given
 const KEYS = ['ispike', 'prism', 'crusader', 'gust', 'wall', 'grabber', 'herder', 'riptide', 'rod', 'vine', 'charm', 'flamejet'];
 const J = (o) => { const z = {}; for (const k of KEYS) z[k] = (o && o[k]) || 0; return JSON.stringify(z); };
@@ -2001,6 +2004,52 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     near(off, 0, 'turret', 7, 5);
     tapRect(off, off.ui.lock);
     if (off.G.choiceKind === 'lock' || off.G.state === 'build') errs.push('switch off still asks: ' + off.G.state + ' ' + off.G.choiceKind);
+    check(NAME, errs.length === 0, errs.join('\n'));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
+
+// path1 (owner 2026-12-03 14:42: "show only the hero path. cannot block hero path. only flash red on trap if it block route"): with LEGAL_ANY on, a turret that
+// threatens nothing is fine (no red, Lock & Arm and Test on Hero open), a pillar or turret that would wall off the route is refused and its ghost is
+// red before the tap, the tutorial skips the red-frame line, and in the climb the Hero still moves every piece onto a spot that threatens his path.
+// Fails on game_before_path1.html
+(function pathOnly() {
+  const NAME = 'path1: only blocking the route is refused (red ghost first); a turret that threatens nothing is fine; Lock / Test open; climb pieces still threaten';
+  try {
+    const errs = [];
+    const c = BASE.createGame(freshCfg((cf) => { cf.LEGAL_ANY = true; }), BASE.TEXT, 31), G = c.G;
+    c.G.tutOn = false; c.startBuild(); pin(c, 0);
+    const L = c.layouts[0], BT = c.cfg.BUILD_TILE, px = (cc, rr) => [c.ui.grid.ox + (cc + 0.5) * BT, c.ui.grid.oy + (rr + 0.5) * BT];
+    let idle = null;
+    for (let r = 1; r < 11 && !idle; r++) for (let cc = 3; cc < 23 && !idle; cc++) {
+      if (!c.fits(L, 'turret', cc, r) || c.placeAt(0, 'turret', cc, r) !== '') continue;
+      if (!L.pieces[L.np - 1].ok) idle = [cc, r]; else c.placeAt(0, 'erase', cc, r);
+    }
+    if (!idle) errs.push('no idle turret spot');
+    else if (!(c.buildOk && c.buildOk(L)) || !G.lockOk || !G.testOk) errs.push('idle turret held against the player: buildOk ' + (c.buildOk && c.buildOk(L)) + ' lockOk ' + G.lockOk + ' testOk ' + G.testOk);
+    let block = null;
+    for (let r = 1; r < 11 && !block; r++) for (let cc = 3; cc < 23 && !block; cc++) {
+      const np = L.np, npl = L.npl, m = c.placeAt(0, 'pillar', cc, r);
+      if (m === 'msgBlocks') block = [cc, r]; else if (L.npl > npl) c.placeAt(0, 'erase', cc, r); else if (L.np > np) c.placeAt(0, 'erase', cc, r);
+    }
+    if (!block) errs.push('no blocking pillar spot');
+    else {
+      G.tool = c.TOOLS.indexOf('pillar'); G.hc = -1; c.hover(px(block[0], block[1])[0], px(block[0], block[1])[1]);
+      if (G.ghostOk) errs.push('pillar ghost on a blocking tile is not red');
+      G.tool = c.TOOLS.indexOf('turret'); G.hc = -1; c.hover(px(block[0], block[1])[0], px(block[0], block[1])[1]);
+      const m = c.placeAt(0, 'turret', block[0], block[1]);
+      if (G.ghostOk || m !== 'msgBlocks') errs.push('turret on a blocking tile: ghost ' + G.ghostOk + ' place ' + m);
+    }
+    G.tut = 2; c.G.tutOn = true;
+    if (c.redPiece && c.redPiece() !== -1) errs.push('tutorial still finds a red piece');
+    G.tut = -1;
+    G.lockOk && c.lockBuild();
+    if (G.state === 'build') errs.push('lock refused: ' + G.buildMsg);
+    else {
+      c.goNext('climb');
+      const bad = [];
+      for (let i = 0; i < c.climbL.np; i++) if (!c.climbL.pieces[i].ok) bad.push(c.climbL.pieces[i].type);
+      if (c.room.kind !== 'plain' || bad.length) errs.push('climb chamber ' + c.room.kind + ' pieces not threatening: ' + bad.join(','));
+    }
     check(NAME, errs.length === 0, errs.join('\n'));
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
