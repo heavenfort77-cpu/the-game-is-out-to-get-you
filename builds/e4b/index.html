@@ -105,6 +105,8 @@ const CONFIG = {
   WEAK_BLADE_CRUELTY: 30,
   // exploit sweep 2026-12-03: seconds after entering a room in which nothing can hurt you (the 0.4 s tell rule; a saw near the entry hit a dash at 0.27 s)
   ENTRY_GRACE: 0.4,
+  // kid1: nothing hurts for this long at the start of the first chamber in cycle 1 (owner 18:13: the kid died within seconds)
+  SAFE_START: 3,
   // owner 2026-12-03 10:48 "no unlimited retries": deaths allowed in one boss fight; the last one ends the run with its score
   // (108 seeds, full build: 5 -> good 3.9 / mid 2.1 / weak 0 clears per 12, good below target; 8 -> 4.7 / 3.0 / 0.1, every target met)
   BOSS_TRIES: 8,
@@ -639,7 +641,10 @@ const CONFIG = {
   // ask (owner 2026-12-03 14:28, tester flow): LOCK & ARM (button or Enter) and TEST ON HERO open a confirm window first; lock starts on KEEP BUILDING
   // youMark (owner 2026-12-03 15:34, kid review: he never found Kaymuse before dying): a bobbing arrow over her for YOU_MARK_T s of each chamber
   // jam1 (owner 2026-12-03 16:05, jam bots): a full room's next tap moves you to the next room with space; Room tabs not yet opened pulse; tabs show pieces
-  FEATURES: { skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // kid1 (owner 2026-12-03 18:13, kid review): safeStart 3 s at the first chamber of cycle 1; sideTag ranger badge on Sidekicks; seenBanner name
+  // banners the first time each Sidekick kind, your Imps and the bonfire show up in a climb; splitCards betrayal card in 3 short cards;
+  // plainDeath cycle-1 death cards say only what killed you, one tip and the score; keepBuild rising again restores your last build
+  FEATURES: { skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -868,6 +873,11 @@ const TEXT = {
   moved: 'The Hero rearranged your room.',
   // owner 2026-12-03 00:50 (E4e1 fix 2): the banner of a chamber whose exit waits for the guards
   guardBanner: 'Guards first. Then the door.',
+  // kid1: first-sight banners (once per climb), named as on the death card
+  seen: { wall: 'Shield Wall: his Sidekicks. Slash one to break it.', grabber: 'Grabber: his Sidekick. Grabs you, slows you. Slash it.',
+    herder: 'Herder: his Sidekick. Shoves you into your own traps.', imp: 'Your own Imps: they hop at you now. Step back, slash.',
+    fire: 'Holy Bonfire: burns in from the entry. Keep moving.' },
+  killedBy: 'Killed by',
   testBtn: 'TEST ON HERO',
   // ask1 (owner 2026-12-03 14:28): the confirm windows on LOCK & ARM and TEST ON HERO; {u} {b} {r} {list} {n} {s} are filled in when one opens
   lockAsk: 'LOCK & ARM? After this you cannot build.',
@@ -1201,7 +1211,7 @@ function createGame(cfg, text, seed) {
   let testPose = 0, testTile = -1, testLen = 0, testIdx = 0, testStep = 1, chaseT = 0, steerX = 0, steerY = 0;
   const chase = new Int16Array(COLS * ROWS);
   let routeLen = 0;
-  const room = { tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
+  const room = { seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
     buildMsg: '', buildMsgT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, lockOk: true, testOk: true,
@@ -1219,7 +1229,7 @@ function createGame(cfg, text, seed) {
     // E4d: the cutscene playing on the card (script index, -1 none), its game time, taps that finished a typed line (first view),
     // tutorial line up (-1 none), its time, the value its action changes, switched on by the shell, parts done (1 build, 2 chamber)
     sfx: null,
-    scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutRef: 0, tutOn: false, tutDone: 0, tutGo: false, bannerN: 0,
+    seenMask: 0, seenKey: '', cardQ: [], scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutRef: 0, tutOn: false, tutDone: 0, tutGo: false, bannerN: 0,
     stats: { moved: 0, damage: 0, rooms: 0, cycles: 0, bossDeaths: 0, kills: 0, deaths: 0, hazHits: 0, hazKills: 0, grabs: 0, herds: 0, wallPushes: 0, wallBreaks: 0, rips: 0, charms: 0 }
   };
 
@@ -1593,8 +1603,26 @@ function createGame(cfg, text, seed) {
     G.choice = 0; G.choiceKind = 'test'; G.hc = -1; G.hr = -1;
     showCard([text.testAsk.replace('{n}', String(G.buildRoom + 1)).replace('{s}', String(cfg.TEST_TIME)), '', text.testSafe], 'choice');
   }
+  // kid1: the build as locked (your pieces, pillars and room shapes), restored when you rise again after a death
+  const snap = { n: 0, rooms: pool(MAX_ROOMS, () => ({ shape: 0, pc: [], pl: [] })) };
+  function snapBuild() {
+    snap.n = G.nRooms;
+    for (let i = 0; i < G.nRooms; i++) { const L = layouts[i], q = snap.rooms[i]; q.shape = L.shape; q.pc.length = 0; q.pl.length = 0;
+      for (let j = 0; j < L.np; j++) if (!L.pieces[j].hero) q.pc.push([L.pieces[j].type, L.pieces[j].c, L.pieces[j].r, L.pieces[j].dir]);
+      for (let j = 0; j < L.npl; j++) q.pl.push([L.pillars[j].c, L.pillars[j].r]); }
+  }
+  function restoreBuild() {
+    for (let i = 0; i < G.nRooms && i < snap.n; i++) {
+      const L = layouts[i], q = snap.rooms[i];
+      L.shape = q.shape; evalLayout(L);
+      for (const a of q.pl) placeAt(i, 'pillar', a[0], a[1]);
+      for (const a of q.pc) { if (placeAt(i, a[0], a[1], a[2]) !== '') continue; const p = L.pieces[L.np - 1]; if (DIRECTED[a[0]] && p.c === a[1] && p.r === a[2]) { p.dir = a[3]; evalLayout(L); } }
+    }
+    recalcCruelty(); G.uiVersion++;
+  }
   function lockBuild() {
     if (!allBuildOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
+    snapBuild();
     sfx(X_LOCK);
     if (cont.ok && !cont.armed && G.cycle === cont.cycle) { cont.armed = true; G.contVer++; }
     if (G.tut >= 0) { G.tutDone |= 1; G.tut = -1; }
@@ -1663,6 +1691,17 @@ function createGame(cfg, text, seed) {
     if (greedN > 0) lines.push(text.greedLine + ' ' + text.names[greedK] + ' +' + greedN);
     if (filled.length) { lines.push(text.fillLead); for (let i = 0; i < filled.length; i += 3) lines.push(filled.slice(i, i + 3).join(', ')); } else lines.push(text.noFill);
     emit('lock', filled.length);
+    // kid1: the same lines in up to 3 short cards: story (+ roll call), then the pit (+ imps), then what he learned / filled
+    if (cfg.FEATURES.splitCards) {
+      const st = underScene ? 0 : (cfg.FEATURES.rangers ? (G.cycle > 5 ? 4 : 3) : 2), a = lines.slice(0, st), pit = underScene ? [] : [lines[st]];
+      let rest = lines.slice(underScene ? 0 : st + 1);
+      const ii = rest.indexOf(text.impReveal); if (ii >= 0) { pit.push(rest[ii]); rest.splice(ii, 1); }
+      const groups = [a, pit, rest].filter(function (g) { return g.length && g.some(function (l) { return l !== ''; }); });
+      G.cardQ = groups.slice(1);
+      const first = groups[0] || lines, nx = G.cardQ.length ? 'cardq' : 'climb';
+      if (underScene) { G.cardLines = first; G.cardNext = nx; G.uiVersion++; } else showCard(first, nx);
+      return;
+    }
     if (underScene) { G.cardLines = lines; G.uiVersion++; } else showCard(lines, 'climb');
   }
 
@@ -1685,6 +1724,8 @@ function createGame(cfg, text, seed) {
     G.scene = -1; G.sceneT = 0;
     if (id === 'build') startBuild();
     else if (id === 'climb') startClimb();
+    // kid1: the next short betrayal card
+    else if (id === 'cardq') { const g = G.cardQ.shift(); showCard(g, G.cardQ.length ? 'cardq' : 'climb'); }
     else if (id === 'next') nextChamber();
     else if (id === 'retry') { G.hearts = cfg.HEARTS; setupRoom(G.ci); }
     else if (id === 'cycle') { G.cycle++; contSave(); startBuild(); }
@@ -1695,7 +1736,7 @@ function createGame(cfg, text, seed) {
     else if (id === 'backToBuild') { G.choiceKind = ''; G.state = 'build'; G.hc = -1; G.hr = -1; for (let i = 0; i < G.nRooms; i++) evalLayout(layouts[i]); G.uiVersion++; }
     else if (id === 'pact') { G.pactSel = 0; showCard([text.pactTitle, text.pactSub + cfg.PACT_MULT], 'pact'); }
     else if (id === 'pactSeal') showPactReveal();
-    else if (id === 'restart') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); startBuild(); }
+    else if (id === 'restart') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); startBuild(); if (cfg.FEATURES.keepBuild && snap.n) restoreBuild(); }
     else if (id === 'end') {
       const el = [text.endTitle, '', text.endLine1, text.endLine2, '', text.endRangers + ': ' + G.cycle, text.score + ': ' + G.banked];
       if (G.conts > 0) el.push(text.contCount + ': ' + G.conts);
@@ -1757,7 +1798,11 @@ function createGame(cfg, text, seed) {
   }
 
   // ---------- climb ----------
-  function startClimb() { for (let i = 0; i < LEARN_KEYS.length; i++) learnHits[LEARN_KEYS[i]] = 0; G.climbHits[0] = G.climbHits[1] = G.climbHits[2] = 0; G.hearts = cfg.HEARTS; G.climbTime = 0; G.bossDeaths = 0; G.bossTry = 0; G.bossTryCi = -1; G.ci = 0; setupRoom(0); }
+  // kid1: kinds named on first sight (bit k = SEEN_KINDS[k]); the bonfire has its own bit
+  const SEEN_KINDS = ['wall', 'grabber', 'herder', 'imp'], SEEN_FIRE = 16;
+  // which of SEEN_KINDS this room holds (set when the room is set up)
+  function seenScan() { let m = 0; for (let i = 0; i < enemies.length; i++) { const e = enemies[i]; if (!e.on) continue; const k = SEEN_KINDS.indexOf(e.type); if (k >= 0) m |= 1 << k; } room.seenHas = m; }
+  function startClimb() { G.seenMask = 0; for (let i = 0; i < LEARN_KEYS.length; i++) learnHits[LEARN_KEYS[i]] = 0; G.climbHits[0] = G.climbHits[1] = G.climbHits[2] = 0; G.hearts = cfg.HEARTS; G.climbTime = 0; G.bossDeaths = 0; G.bossTry = 0; G.bossTryCi = -1; G.ci = 0; setupRoom(0); }
   function nextChamber() {
     G.stats.rooms++;
     G.ci++;
@@ -2336,6 +2381,7 @@ function createGame(cfg, text, seed) {
     for (let k = 0; k < map.length; k++) if (map[k] & (F_SPA | F_SPB | F_PAD | F_RING | F_JET | F_RIP | F_ROD)) hazList[n++] = k;
     room.hazCount = n;
     room.exitOpen = room.guards === 0 && !hero.on;
+    seenScan();
     // E4e1 fix 2 (owner 2026-12-03 00:50): a chamber whose exit waits for the guards says so in the banner after its entry banner
     room.guardBan = !room.exitOpen && (ch.kind === 'plain' || ch.kind === 'remix');
     room.fire2 = cfg.FEATURES.pincer && cfg.FEATURES.fire && ch.kind === 'remix';
@@ -2450,7 +2496,7 @@ function createGame(cfg, text, seed) {
     if (p.inv > 0 || p.dashInv > 0 || (G.state !== 'room' && G.state !== 'test')) return false;
     if (G.tut >= 0 && G.state === 'room' && cfg.TUT.SAFE) return false;
     // exploit sweep 2026-12-03 (dash spammer hit by a saw 0.27 s after entry): nothing hurts in a room's first ENTRY_GRACE s (fairness: >= 0.4 s to see it)
-    if (G.state === 'room' && room.t < cfg.ENTRY_GRACE) return false;
+    if (G.state === 'room' && room.t < (cfg.FEATURES.safeStart && G.cycle === 1 && G.ci === 0 ? cfg.SAFE_START : cfg.ENTRY_GRACE)) return false;
     if (G.state === 'test') { G.testHits++; p.inv = 0.6; burst(p.x, p.y, true, 6); G.uiVersion++; sfx(X_HIT); return true; }
     G.lastCursed = p.cursed; sfx(p.cursed ? X_CURSED : X_HURT);
     G.hearts -= p.cursed ? 2 : 1; p.cursed = false; if (G.hearts < 0) G.hearts = 0; p.inv = cfg.HIT_IFRAMES; G.lastSrc = owner; G.lastName = name; G.stats.damage++;
@@ -2490,7 +2536,7 @@ function createGame(cfg, text, seed) {
     const score = G.banked + scoreCycle(0);
     G.lastScore = score;
     G.cardLines = cfg.FEATURES.deathCard
-      ? [G.overYours ? text.overYours : text.overHero, ''].concat(outOfTries ? [text.bossOut, ''] : [], explainLines(true), ['', text.reached + ': ' + G.cycle, text.score + ': ' + score, '', text.rise])
+      ? [G.overYours ? text.overYours : text.overHero, ''].concat(outOfTries ? [text.bossOut, ''] : [], explainLines(true), cfg.FEATURES.plainDeath && G.cycle === 1 ? ['', text.score + ': ' + score, '', text.rise] : ['', text.reached + ': ' + G.cycle, text.score + ': ' + score, '', text.rise])
       : [G.overYours ? text.overYours : text.overHero, '',
         text.fatal + ': ' + text.names[G.lastName], text.reached + ': ' + G.cycle, text.score + ': ' + score, '', text.rise];
     G.cardNext = 'restart'; G.choiceKind = '';
@@ -2501,6 +2547,8 @@ function createGame(cfg, text, seed) {
   }
   // batch 8a: the fatal blow explained: what it was, what put you there, the curse, how to read it next time; the chamber card adds this climb's hits by source
   function explainLines(tally) {
+    // kid1: on cycle 1 only what killed you and one tip (no 'put there by', curse or hit tally: names he may not have seen yet)
+    if (cfg.FEATURES.plainDeath && G.cycle === 1) { const o = [text.killedBy + ': ' + text.names[G.lastName]]; if (text.tips[G.lastName]) o.push(text.tipLead + ', ' + text.tips[G.lastName]); return o; }
     const out = [text.fatal + ': ' + text.names[G.lastName]];
     if (G.lastVia) out.push(text.via + ': ' + text.names[G.lastVia]);
     if (G.lastCursed) out.push(text.cursedHit);
@@ -2659,6 +2707,11 @@ function createGame(cfg, text, seed) {
     chaseT -= dt; if (chaseT <= 0) { chaseT = cfg.CHASE_EVERY; computeChase(); }
     if (G.bannerT > 0) G.bannerT -= dt;
     else if (room.guardBan) { room.guardBan = false; if (!room.exitOpen) { G.banner = 'guards'; G.bannerT = cfg.BANNER_TIME; G.bannerN++; } }
+    // kid1: the next first-sight name banner (kinds present in this room and not yet named this climb; the bonfire as it first warns)
+    else if (cfg.FEATURES.seenBanner) {
+      if (room.fire && room.t >= cfg.FIRE_DELAY - cfg.FIRE_WARN && !(G.seenMask & SEEN_FIRE)) { G.seenMask |= SEEN_FIRE; G.banner = 'seen'; G.seenKey = 'fire'; G.bannerT = cfg.BANNER_TIME; G.bannerN++; }
+      else for (let k = 0; k < SEEN_KINDS.length; k++) if (room.seenHas & (1 << k) && !(G.seenMask & (1 << k))) { G.seenMask |= 1 << k; G.banner = 'seen'; G.seenKey = SEEN_KINDS[k]; G.bannerT = cfg.BANNER_TIME; G.bannerN++; break; }
+    }
     updatePlayer(dt);
     if (G.state !== 'room') return;
     updateTurrets(dt);
@@ -3127,7 +3180,7 @@ function createGame(cfg, text, seed) {
     hazList, chambers, layouts, ui, fillBag, counterLog, distField, padDir, TOOLS,
     F: { WALL: F_WALL, EXIT: F_EXIT, SPA: F_SPA, SPB: F_SPB, TAR: F_TAR, PAD: F_PAD, RING: F_RING, GLYPH: F_GLYPH, SIDE: F_SIDE, JET: F_JET, RIP: F_RIP, ROD: F_ROD, VINE: F_VINE },
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
-    buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
+    hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
@@ -5555,7 +5608,7 @@ var SFX = (function () {
     hud.mid = kind === 'boss1' ? TEXT.midBoss : (kind === 'boss2' ? TEXT.throne : TEXT.chamber + ' ' + core.chamberNumber(G.ci) + '/' + (G.nRooms * 2));
     hud.left = TEXT.cycle + ' ' + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '');
     hud.right = TEXT.cruelty + ' ' + G.cruelty;
-    hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner === 'guards' ? TEXT.guardBanner : (G.banner ? TEXT.remix + ': ' + TEXT.names[G.banner] : ''));
+    hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner === 'guards' ? TEXT.guardBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? TEXT.remix + ': ' + TEXT.names[G.banner] : '')));
     if (G.state === 'test') { hud.mid = TEXT.testHud + ': ' + G.testHits; hud.left = TEXT.shapes[core.layouts[G.buildRoom].shape]; }
     if (uiS.on) { refreshHudUi(); rasterNow(uiH); }
   }
@@ -6096,6 +6149,9 @@ var SFX = (function () {
     if (m === 1 || m === 11) { if (e.aw > 0) R(x - 8, y + 6, 16, 3, C.mystic); ctx.globalAlpha = 1; }
     if (m === 0 && e.st === 1) R(x + Math.cos(e.ang) * 14 - 2, y + Math.sin(e.ang) * 14 - 2, 4, 4, C.youWarn);
     if (m === 8 && e.st === 1) for (let j = 1; j <= 3; j++) R(player.x + Math.cos(e.ang) * j * 8 - 1, OY + player.y + Math.sin(e.ang) * j * 8 - 1, 3, 3, C.heroWarn);
+    // kid1: a ranger-colour badge over each loose Sidekick (Grabber, Herder): his minions, not him (Shield Wall links are named by their banner;
+    // a badge on every link stacked down the wall)
+    if (cfg.FEATURES.sideTag && (m === 7 || m === 8)) { const by = Math.round(feet - figGround[m]) - 2, bx = Math.round(x); R(bx - 3, by - 4, 7, 5, C.ivory); R(bx - 2, by - 3, 5, 3, core.ranger.col); }
   }
   // Grabber hold: the cage in this cycle's ranger colour, over Kaymuse (the Grabber sits on her while it holds)
   function artCages(alpha) {
