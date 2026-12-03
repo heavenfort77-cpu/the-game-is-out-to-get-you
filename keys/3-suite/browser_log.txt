@@ -1,0 +1,4 @@
+RUNNER ERROR Cannot find module '/opt/npm-tools/node_modules/playwright'
+Require stack:
+- /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/e4c2_checks.js
+- /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/browser.js

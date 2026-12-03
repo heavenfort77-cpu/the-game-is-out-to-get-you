@@ -1,0 +1,5 @@
+sha b04f46527f80
+run.js exit 0
+mutation control: iframe_checks on game_before_keys1.html (must FAIL)
+FAIL itch iframe: after one click on the game, keys reach it (5 of 5) :: keys reached 0 of 5 
+FAIL itch iframe: Enter alone takes the game from the title into play :: state title after 60 Enter 
