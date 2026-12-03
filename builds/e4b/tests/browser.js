@@ -4,9 +4,15 @@
 const path = require('path');
 const { chromium } = require(process.env.PW || 'playwright');
 // E4a: optional game file argument (to prove new checks fail cleanly on game_before_E4a.html)
-const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html'));
-const FILE = 'file://' + GAME;
 const fs = require('fs');
+// kid1 (owner 2026-12-03 18:13): the checks below were written for one betrayal card, the 0.4 s entry grace, the full death card and an empty
+// rebuild; they run on a copy of the game with the six kid1 switches off (as run.js does). GAME_REAL (the build as shipped) runs the iframe,
+// touch and kid1 checks. A build without the kid1 switches is copied unchanged
+const GAME_REAL = path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html'));
+const GAME = path.join(path.dirname(GAME_REAL), '__legacy_' + path.basename(GAME_REAL));
+fs.writeFileSync(GAME, fs.readFileSync(GAME_REAL, 'utf8').replace('safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true,', 'safeStart: false, sideTag: false, seenBanner: false, splitCards: false, plainDeath: false, keepBuild: false,'));
+process.on('exit', () => { try { fs.unlinkSync(GAME); } catch (e) { /* already gone */ } });
+const FILE = 'file://' + GAME;
 const os = require('os');
 const BOT = path.join(__dirname, 'bot.js');
 // E4a: the figure scene shared with tools/shots.js
@@ -245,9 +251,11 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   // E4f continue (tests/cont_checks.js, owner 2026-12-03 12:21-12:23): device save, title resume, NEW RUN, malformed save, death-card buttons
   await require('./cont_checks.js')({ errors, check, GAME });
   // keys1 (tester 2026-12-03, keys dead on laptop): the game inside an itch-style cross-origin iframe (tests/iframe_checks.js)
-  await require('./iframe_checks.js')({ errors, check, GAME });
+  await require('./iframe_checks.js')({ errors, check, GAME: GAME_REAL });
   // ask1 (owner video 2026-12-03 14:31): phone taps turn / erase the piece under the finger (tests/touch_checks.js)
-  await require('./touch_checks.js')({ errors, check, GAME });
+  await require('./touch_checks.js')({ errors, check, GAME: GAME_REAL });
+  // kid1: the shipped settings end to end on a phone (tests/kid_checks.js)
+  await require('./kid_checks.js')({ errors, check, GAME: GAME_REAL });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));
