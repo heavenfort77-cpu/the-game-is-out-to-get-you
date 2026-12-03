@@ -2300,6 +2300,66 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
 
+// audit2 (owner 2026-12-03 23:32: "smarten up the minion not to walk into the trap, let kaymuse attack have a knock back effect").
+// (a) chase map: from every floor tile of real chambers (your spikes, tar, glyph, lasers, saws placed), the path a minion follows down the map
+// crosses fewer covered tiles with FEATURES.monAvoid on than off, in total and never more from any tile, reaches the same tiles, and some
+// paths that crossed traps cross none. (b) a slashed skeleton is shoved SLASH_KB px away from her (off: not moved by the slash); it does not
+// pass through a wall. Fails on game_before_audit2.html (no monAvoid / slashKb, no hooks)
+(function audit2() {
+  const NAME = 'audit2: minions walk round traps (never more trap tiles on any chase path, fewer in total, some paths made clean, same reach); a slash shoves a minion SLASH_KB px away, not with the switch off, walls stop it';
+  try {
+    const errs = [], S = 1 / 60, C = BASE.CONFIG;
+    const enter = (mut, seed, room) => { const c = BASE.createGame(freshCfg(mut), BASE.TEXT, seed); c.G.tutOn = false; c.startBuild(); pinFix(c);
+      for (const [t, x, r] of [['spike', 7, 5], ['spike', 13, 4], ['tar', 15, 7], ['laser', 11, 2], ['saw', 18, 5], ['glyph', 6, 8]]) near(c, room || 0, t, x, r);
+      c.lockBuild(); passCard(c); return c; };
+    if (!('monAvoid' in C.FEATURES) || !('slashKb' in C.FEATURES)) errs.push('no FEATURES.monAvoid / slashKb (pre-audit2 build)');
+    const pathCost = (c) => { // per floor tile: covered tiles on the descending chase path to the player (-1 unreachable)
+      const out = new Int16Array(312).fill(-1), COLS = 26;
+      for (let k = 0; k < 312; k++) {
+        if (c.chase[k] < 0) continue;
+        let cur = k, n = 0, guard = 0;
+        while (c.chase[cur] > 0 && guard++ < 400) {
+          if (c.covered(cur)) n++;
+          const cc = cur % COLS, rr = (cur / COLS) | 0; let best = c.chase[cur], nx = cur;
+          for (let d = 0; d < 4; d++) { const q = (rr + c.DY[d]) * COLS + cc + c.DX[d], v = c.chase[q]; if (v >= 0 && v < best) { best = v; nx = q; } }
+          if (nx === cur) break; cur = nx;
+        }
+        out[k] = n;
+      }
+      return out;
+    };
+    let totOn = 0, totOff = 0, worse = 0, reach = 0, rooms = 0, cleanOn = 0, cleanOff = 0;
+    for (const seed of [91, 92, 93]) {
+      const on = enter(null, seed), off = enter((cf) => { cf.FEATURES.monAvoid = false; }, seed);
+      if (!on.chase || !on.computeChase) { errs.push('no chase hooks (pre-audit2 build)'); break; }
+      for (const [px, py] of [[1.5, 6], [12.5, 6], [23.5, 5]]) {
+        for (const c of [on, off]) { c.player.x = px * 16; c.player.y = py * 16; c.computeChase(); }
+        const a = pathCost(on), b = pathCost(off); rooms++;
+        for (let k = 0; k < 312; k++) {
+          if ((a[k] < 0) !== (b[k] < 0)) reach++;
+          if (a[k] < 0) continue;
+          totOn += a[k]; totOff += b[k]; if (a[k] > b[k]) worse++;
+          if (b[k] > 0) { if (a[k] === 0) cleanOn++; cleanOff++; }
+        }
+      }
+    }
+    if (!(totOn < totOff) || worse || reach || !(cleanOn > 0)) errs.push('chase paths: trap tiles crossed on ' + totOn + ' vs off ' + totOff + ', tiles worse ' + worse + ', reach differs ' + reach + ', paths made clean ' + cleanOn + ' of ' + cleanOff);
+    // (b) knockback: a skeleton right in front of her, slashed: shoved SLASH_KB px (open floor); switch off: not pushed away (it walks at her); against a wall: stopped
+    const kb = (mut, wallSide) => { const c = enter(mut, 95); for (const e of c.enemies) e.on = false;
+      const p = c.player; p.x = 12.5 * 16; p.y = 6.5 * 16; p.fx = 1; p.fy = 0; p.inv = 99;
+      let ex = p.x + 14, ey = p.y;
+      if (wallSide) { for (let x = 3; x < 24; x++) if (c.solid(x + 1, 6) && !c.solid(x, 6) && !c.solid(x - 1, 6)) { p.x = (x - 1 + 0.5) * 16; ex = (x + 0.5) * 16; break; } }
+      const e = c.spawnEnemy('skeleton', ex, ey, 'yours', 99); e.st = 0;
+      const x0 = e.x; p.slashId++; if (c.applySlash) c.applySlash(); else { c.input.slash = true; }
+      for (let i = 0; i < Math.round(C.SLASH_KB_T / S) + 1; i++) { e.st = 0; c.update(S); }
+      return { moved: e.x - x0, inWall: c.solid(Math.floor((e.x + 5) / 16), Math.floor(e.y / 16)), hp: e.hp };
+    };
+    const k1 = kb(null, false), k2 = kb((cf) => { cf.FEATURES.slashKb = false; }, false), k3 = kb(null, true);
+    if (!(k1.moved >= C.SLASH_KB * 0.85 && k1.hp < 99) || k2.moved > 1 || k3.inWall || k3.moved > C.SLASH_KB * 0.85) errs.push('knockback: open floor ' + JSON.stringify(k1) + ', switch off ' + JSON.stringify(k2) + ', at a wall ' + JSON.stringify(k3));
+    check(NAME + ' (trap tiles on chase paths ' + totOn + ' vs ' + totOff + ' without; ' + cleanOn + ' of ' + cleanOff + ' trap paths made clean; shove ' + (k1 ? k1.moved.toFixed(1) : '-') + ' px)', errs.length === 0, errs.join('\n'));
+  } catch (e) { check('audit2: minions walk round traps; slash knockback', false, 'threw: ' + e.message); }
+})();
+
 // ---------- report ----------
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
