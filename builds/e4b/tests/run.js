@@ -1924,7 +1924,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   try {
   const errs = [], step = 1 / 60;
   const drive = (core, until, pick, limit) => { const bot = makeBot(core, { skill: 'weak', seed: 5 }); let t = 0;
-    for (; t < (limit || 900) && !until(core); t += step) { if (core.G.state === 'build' || core.G.state === 'room' || (core.G.state === 'card' && core.G.cardNext !== 'choice')) bot(step); core.update(step); }
+    for (; t < (limit || 900) && !until(core); t += step) { if (core.G.state === 'build' || core.G.state === 'room' || (core.G.state === 'card' && (core.G.cardNext !== 'choice' || core.G.choiceKind === 'lock' || core.G.choiceKind === 'test'))) bot(step); core.update(step); }
     return t; };
   const choose = (core, i) => { for (let k = 0; k < 400 && (core.G.state === 'over' || core.G.state === 'card'); k++) { core.input.sel = i; core.input.confirm = k > 0; core.update(step); } };
   const fin = sweep.good.filter(r => r.finished);
@@ -1985,7 +1985,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     tapRect(c, c.ui.lock);
     const lines = (G.cardLines || []).join(' | ');
     if (!(G.state === 'card' && G.cardNext === 'choice' && G.choiceKind === 'lock' && G.choice === 1)) errs.push('lock tap: ' + G.state + ' ' + G.cardNext + ' ' + G.choiceKind + ' ' + G.choice);
-    if (lines.indexOf('Unspent: ' + (G.budget - spent)) < 0 || lines.indexOf('Room 2, 3, 4') < 0) errs.push('lock lines: ' + lines);
+    if (lines.indexOf('Unspent: ' + (G.budget - spent)) < 0 || lines.indexOf('Room 1, 2, 3, 4') < 0) errs.push('lock lines: ' + lines);
     step(c, 30); c.input.confirm = true; step(c, 1);
     if (G.state !== 'build' || c.layouts[0].np !== np0 || G.chamberCount && G.cardNext === 'climb') errs.push('Enter on KEEP BUILDING: ' + G.state + ' np ' + c.layouts[0].np);
     tapRect(c, c.ui.lock); step(c, 30); c.input.pause = true; step(c, 1);
@@ -2013,19 +2013,20 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 // red before the tap, the tutorial skips the red-frame line, and in the climb the Hero still moves every piece onto a spot that threatens his path.
 // Fails on game_before_path1.html
 (function pathOnly() {
-  const NAME = 'path1: only blocking the route is refused (red ghost first); a turret that threatens nothing is fine; Lock / Test open; climb pieces still threaten';
+  const NAME = 'path1: only blocking the route is refused (red ghost first); a spike grid that threatens nothing is fine; Lock / Test open; climb pieces still threaten';
   try {
     const errs = [];
     const c = BASE.createGame(freshCfg((cf) => { cf.LEGAL_ANY = true; }), BASE.TEXT, 31), G = c.G;
     c.G.tutOn = false; c.startBuild(); pin(c, 0);
     const L = c.layouts[0], BT = c.cfg.BUILD_TILE, px = (cc, rr) => [c.ui.grid.ox + (cc + 0.5) * BT, c.ui.grid.oy + (rr + 0.5) * BT];
+    // a spike grid off the route and every gate threatens nothing (the old rule's red piece)
     let idle = null;
     for (let r = 1; r < 11 && !idle; r++) for (let cc = 3; cc < 23 && !idle; cc++) {
-      if (!c.fits(L, 'turret', cc, r) || c.placeAt(0, 'turret', cc, r) !== '') continue;
+      if (!c.fits(L, 'spike', cc, r) || c.placeAt(0, 'spike', cc, r) !== '') continue;
       if (!L.pieces[L.np - 1].ok) idle = [cc, r]; else c.placeAt(0, 'erase', cc, r);
     }
-    if (!idle) errs.push('no idle turret spot');
-    else if (!(c.buildOk && c.buildOk(L)) || !G.lockOk || !G.testOk) errs.push('idle turret held against the player: buildOk ' + (c.buildOk && c.buildOk(L)) + ' lockOk ' + G.lockOk + ' testOk ' + G.testOk);
+    if (!idle) errs.push('no idle spike spot');
+    else if (!(c.buildOk && c.buildOk(L)) || !G.lockOk || !G.testOk) errs.push('idle spike held against the player: buildOk ' + (c.buildOk && c.buildOk(L)) + ' lockOk ' + G.lockOk + ' testOk ' + G.testOk);
     let block = null;
     for (let r = 1; r < 11 && !block; r++) for (let cc = 3; cc < 23 && !block; cc++) {
       const np = L.np, npl = L.npl, m = c.placeAt(0, 'pillar', cc, r);
