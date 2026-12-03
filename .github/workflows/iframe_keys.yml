@@ -3,7 +3,7 @@ name: iframe-keys
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, wip-ask1]
     paths: ['ci/iframe_keys.js', '.github/workflows/iframe_keys.yml', 'builds/e4b/index.html', 'builds/e4b/tests/**']
 permissions:
   contents: write
@@ -54,6 +54,11 @@ jobs:
           (node tests/browser.js index.html > ../../out/browser_log.txt 2>&1; echo "browser.js exit $?") | tee -a ../../out_log.txt
           echo "mutation control: iframe_checks on game_before_keys1.html (must FAIL)" | tee -a ../../out_log.txt
           node tests/iframe_checks.js game_before_keys1.html 2>&1 | tee -a ../../out_log.txt
+          echo "mutation control: touch_checks on game_before_ask1.html (turn and erase must FAIL)" | tee -a ../../out_log.txt
+          node tests/touch_checks.js game_before_ask1.html 2>&1 | tee -a ../../out_log.txt
+          echo "mutation control: run.js on game_before_ask1.html (ask1 must FAIL)" | tee -a ../../out_log.txt
+          node tests/run.js game_before_ask1.html 2>&1 | grep -E 'ask1|checks pass' | cut -c1-200 | tee -a ../../out_log.txt
+          node ../../ci/shots_ask1.js index.html ../../out/shots 2>&1 | tee -a ../../out_log.txt
       - name: push results to ci-out
         if: always()
         run: |
