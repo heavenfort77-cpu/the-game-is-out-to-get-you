@@ -328,6 +328,8 @@
       // 7d3 Charm Bubble: controls are reversed while charmed; the bot reads the hearts over its head and steers the other way
       const flip = p.charmT > 0 ? -1 : 1;
       inp.mx = mx * flip; inp.my = my * flip;
+      // exploit probe (tests/exploit.js only): dash whenever it is ready and the bot is moving
+      if (opts.dashSpam && p.dashCd <= 0 && (mx || my)) inp.dash = true;
       tryAttack();
     }
   }

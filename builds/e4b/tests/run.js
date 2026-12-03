@@ -1717,7 +1717,9 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const r = run({ skill: 'good', seed: 4, idle: true, maxT: 10, allowOver: true, build: ['spike'], mut: (c) => { c.SPIKE_WARN = 0.2; },
     stop(core) {
       if (core.G.state === 'room' && core.room.kind === 'plain') { const q = onPiece(core, 'spike'); core.player.x = q[0]; core.player.y = q[1]; }
-      return core.G.stats.damage > 0;
+      // E4e8 entry grace (game changed on purpose): the first hit can land just after the 0.4 s grace on a spike already up; the next
+      // beat's strike carries the mutated 0.2 s tell, so the run waits for the second hit
+      return core.G.stats.damage > 1;
     } });
   const caught = r.finished && r.bad.some(b => b.startsWith('tell'));
   check('mutation: monitor catches a 0.2 s spike tell', caught, 'monitor stayed silent');
@@ -1743,6 +1745,58 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   let bef = null; try { bef = probe(fs.readFileSync(befFile, 'utf8')); } catch (e) { bef = null; }
   const ok = now.greedN > 0 && now.lead === 0 && now.greed === 1 && !!bef && bef.lead === 1;
   check('first betrayal card (cycle 1, budget spent): greed reported once, no "I watched your last climb" line; the pre-fix build shows the false line (now ' + JSON.stringify(now) + '; before ' + JSON.stringify(bef) + ')', ok, 'now ' + JSON.stringify(now) + ' before ' + JSON.stringify(bef));
+})();
+
+// ---------- 9w. boss tries and the thrown bone (owner 2026-12-03 10:30-10:48) ----------
+(function bossTriesAndBone() {
+  function probe(src) {
+    const B = new Function(src.slice(src.indexOf('/*CORE-START*/'), src.indexOf('/*CORE-END*/')) + '\nreturn { CONFIG, TEXT, createGame };')();
+    const S = 1 / 60, out = { cards: [], over: '', after: '', weakLow: false, weakHigh: true, bone: false, boneTell: -1, offBone: false };
+    function climbCore(seed, mut, cruel) {
+      const cfg = JSON.parse(JSON.stringify(B.CONFIG)); if (mut) mut(cfg);
+      const core = B.createGame(cfg, B.TEXT, seed); core.startBuild(); pinFix(core);
+      if (cruel) for (let room = 0; room < core.G.nRooms; room++) for (const t of ['spike', 'turret', 'saw', 'lantern', 'skeleton']) for (let y = 1; y < 12; y++) { let done = false; for (let x = 3; x < 23 && !done; x++) { const L = core.layouts[room], np = L.np; if (core.placeAt(room, t, x, y) === '' && L.np > np) { if (L.pieces[L.np - 1].ok && core.G.cruelty <= core.G.budget) done = true; else core.placeAt(room, 'erase', x, y); } } if (done) break; }
+      core.lockBuild(); for (let i = 0; i < 600 && core.G.lockPend; i++) core.update(S);
+      core.G.cardT = 1; core.input.confirm = true; core.update(S); core.G.tut = -1;
+      return core;
+    }
+    function toBoss(core) { let j = 0; while (core.chambers[j].kind !== 'boss1') j++; core.G.ci = j - 1; core.player.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S); }
+    function dieOnce(core) {
+      for (let n = 0; n < 900 && core.G.state === 'room'; n++) {
+        if (n === 0 || (n % 60 === 0)) { core.G.hearts = 1; core.player.inv = 0; core.player.dashInv = 0; const p = core.player; if (!core.enemies.some((e) => e.on && e.type === 'skeleton')) core.spawnEnemy('skeleton', p.x + 10, p.y, 'yours', 99); }
+        core.input.mx = 0; core.input.my = 0; core.update(S);
+      }
+      return (core.G.cardLines || []).slice();
+    }
+    // 1. low cruelty: tries left on 4 retry cards, the 5th death ends the run with the out-of-tries line; weak blade line shown
+    { const core = climbCore(11, null, false); toBoss(core);
+      for (let k = 0; k < (B.CONFIG.BOSS_TRIES || 5) + 1 && core.G.state !== 'over'; k++) {
+        const L = dieOnce(core); out.cards.push(core.G.state + ':' + (L.find((l) => l.indexOf('Tries left') === 0) || '-'));
+        if (L.some((l) => l.indexOf(B.TEXT.weakBlade ? B.TEXT.weakBlade.slice(0, 15) : '@@') === 0)) out.weakLow = true;
+        if (core.G.state === 'card') { core.G.cardT = 9; core.input.confirm = true; core.update(S); core.G.tut = -1; }
+      }
+      out.over = core.G.state + ':' + (((core.G.cardLines || []).indexOf(B.TEXT.bossOut) >= 0) ? 'bossOut' : '-');
+    }
+    // 2. cruel dungeon: no weak blade line
+    { const core = climbCore(12, null, true); toBoss(core); const L = dieOnce(core); out.weakHigh = !L.some((l) => B.TEXT.weakBlade && l.indexOf(B.TEXT.weakBlade.slice(0, 15)) === 0); out.cruelty = core.G.cruelty; }
+    // 3. the thrown bone: a skeleton 4.5 tiles away on a clear row throws after its tell; with the switch off it does not
+    for (const on of [true, false]) {
+      const core = climbCore(13, (c) => { if (c.FEATURES) c.FEATURES.skelThrow = on; }, false);
+      for (const e of core.enemies) if (e.on) { e.on = false; } core.room.guards = 0;
+      const p = core.player; p.x = 1.5 * 16; p.y = 6.5 * 16;
+      const sk = core.spawnEnemy('skeleton', p.x + 4.5 * 16, p.y, 'yours', 99); if (sk) sk.tc = 0;
+      core.G.onDamage = (owner, name, tell) => { if (name === 'bone' && on) { if (out.boneTell < 0) out.boneTell = tell; } };
+      for (let n = 0; n < 180; n++) { core.G.hearts = 3; p.x = 1.5 * 16; p.y = 6.5 * 16; core.input.mx = 0; core.input.my = 0; core.update(S); if (core.shots.some((s) => s.on && s.name === 'bone')) { if (on) out.bone = true; else out.offBone = true; } }
+    }
+    return out;
+  }
+  const now = probe(html);
+  let bef = null; try { bef = probe(fs.readFileSync(path.join(path.dirname(file), 'game_before_E4e7.html'), 'utf8')); } catch (e) { bef = { error: String(e).slice(0, 80) }; }
+  const T = BASE.TEXT, C = BASE.CONFIG;
+  const want = []; for (let k = C.BOSS_TRIES - 1; k >= 1; k--) want.push('card:' + T.triesLeft.replace('{n}', String(k)));
+  const ok = now.cards.slice(0, C.BOSS_TRIES - 1).join('|') === want.join('|') && now.over === 'over:bossOut' && now.weakLow && now.weakHigh && now.bone && now.boneTell >= 0.4 && !now.offBone
+    && !!bef && !(bef.over === 'over:bossOut' && bef.bone);
+  check('boss tries and thrown bone (owner 10:30-10:48): ' + C.BOSS_TRIES + ' deaths in one boss fight end the run (tries left on each retry card, out-of-tries line), weak-blade line only below cruelty ' + C.WEAK_BLADE_CRUELTY + '; a skeleton in range throws a bone after a >= 0.4 s tell, none with the switch off; the pre-change build fails (now ' + JSON.stringify(now) + ')', ok, 'now ' + JSON.stringify(now) + ' before ' + JSON.stringify(bef));
 })();
 
 // ---------- 12. owner's balance targets (2026-12-01 22:50; 216 seeds, exact, owner 2026-12-02 03:03) ----------
