@@ -853,6 +853,8 @@ const TEXT = {
   // jam1: a full room moved you on; every room full
   msgNextRoom: 'That room is full. Here is the next one.',
   msgAllFull: 'Every room is full. Time to LOCK & ARM.',
+  // jam2: a tap with every point of cruelty spent
+  msgSpent: 'All cruelty spent. LOCK & ARM to send him in.',
   // E4b3 (panel 2026-12-02, M2): says how to turn a piece (a second tap with the same tool turns turrets, lasers and saws);
   // the strip holds 2 lines of 154 px (fit check), so 'miss the path and every gate' became 'hit nothing'
   msgFixRed: 'Red pieces hit nothing. Move them, or tap again to turn.',
@@ -1202,7 +1204,7 @@ function createGame(cfg, text, seed) {
   const room = { tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
-    buildMsg: '', buildMsgT: 0, roomSeen: 1, hc: -1, hr: -1, ghostOk: false, lockOk: true, testOk: true,
+    buildMsg: '', buildMsgT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, lockOk: true, testOk: true,
     choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0,
     // E4f continue: what the choice card picks between ('' ending, 'cont' continue), paid continues this run, banked cruelty points,
     // a counter the shell watches to save the continue point when it changes
@@ -1426,6 +1428,9 @@ function createGame(cfg, text, seed) {
     for (let k = 0; k < 4; k++) { p.dir = (start + k) % 4; evalLayout(L); if (p.ok) return; }
     p.dir = start; evalLayout(L);
   }
+  // the cheapest piece's cruelty (jam2: below this nothing can be placed)
+  let CHEAPEST = 99;
+  for (const k in cfg.CRUELTY) if (cfg.CRUELTY[k] < CHEAPEST) CHEAPEST = cfg.CRUELTY[k];
   function recalcCruelty() {
     let c = 0;
     for (let i = 0; i < G.nRooms; i++) { const L = layouts[i]; for (let j = 0; j < L.np; j++) if (!L.pieces[j].hero) c += cfg.CRUELTY[L.pieces[j].type]; }
@@ -1433,6 +1438,10 @@ function createGame(cfg, text, seed) {
     G.lockOk = allBuildOk();
     // E4b3 (panel 2026-12-02, m1): Test on Hero is live exactly when its room (the one shown) has no red piece; greyed like Lock & Arm
     G.testOk = buildOk(layouts[G.buildRoom]);
+    // jam2 (owner 2026-12-03 16:5x): nothing left to place (cruelty spent below the cheapest piece, or every room full): LOCK & ARM pulses
+    let full = true;
+    for (let i = 0; i < G.nRooms; i++) if (layouts[i].np < cfg.MAX_PIECES) full = false;
+    G.lockNudge = cfg.FEATURES.roomNudge && G.lockOk && (G.budget - G.cruelty < CHEAPEST || full);
   }
   function placeAt(ri, tool, c, r) {
     const L = layouts[ri];
@@ -1454,7 +1463,7 @@ function createGame(cfg, text, seed) {
       recalcCruelty(); return '';
     }
     if (L.np >= cfg.MAX_PIECES) return 'msgFull';
-    if (G.cruelty + cfg.CRUELTY[tool] > G.budget) return 'msgBudget';
+    if (G.cruelty + cfg.CRUELTY[tool] > G.budget) return cfg.FEATURES.roomNudge && G.budget - G.cruelty < CHEAPEST ? 'msgSpent' : 'msgBudget';
     if (!fits(L, tool, c, r)) return 'msgOccupied';
     const p = addPiece(L, tool, c, r, 1, false);
     if (DIRECTED[tool]) aimTurret(L, p); else evalLayout(L);
@@ -1552,7 +1561,7 @@ function createGame(cfg, text, seed) {
     else G.ghostOk = (DIRECTED[t] && occupiedBy(L, c, r) >= 0 && L.pieces[occupiedBy(L, c, r)].type === t) ||
       (fits(L, t, c, r) && L.np < cfg.MAX_PIECES && G.cruelty + cfg.CRUELTY[t] <= G.budget);
     // path1 (owner 14:42): a new solid piece or pillar that would wall off the route shows a red ghost before the tap
-    if (G.ghostOk && (t === 'pillar' || (SOLIDP[t] && occupiedBy(L, c, r) === -1))) G.ghostOk = !wouldBlock(L, t, c, r);
+    if (cfg.LEGAL_ANY && G.ghostOk && (t === 'pillar' || (SOLIDP[t] && occupiedBy(L, c, r) === -1))) G.ghostOk = !wouldBlock(L, t, c, r);
   }
   function wouldBlock(L, t, c, r) {
     layoutScratch(L); scratch[r * COLS + c] = 1;
@@ -4419,6 +4428,8 @@ var SFX = (function () {
     const S = UI.STRIP, mx = S[0] + 6, my = S[1] + 5, g = uiFx[ph];
     g.drawImage(uiB, rx0, ry0, rx1 - rx0, ry1 - ry0, rx0, ry0, rx1 - rx0, ry1 - ry0);
     // jam1: Room tabs not opened yet this build pulse: a gold rim baked into the 'on' beat picture only (the build frame stays 1 blit)
+    // jam2: LOCK & ARM pulses the same way once nothing is left to place
+    if (ph === 0 && G.lockNudge) { const l = core.ui.lock; if (ry1 > l.y && rx1 > l.x) { uiR(g, l.x, l.y, l.w, 2, UI.GOLD[1]); uiR(g, l.x, l.y + l.h - 2, l.w, 2, UI.GOLD[1]); uiR(g, l.x, l.y, 2, l.h, UI.GOLD[1]); uiR(g, l.x + l.w - 2, l.y, 2, l.h, UI.GOLD[1]); } }
     if (ph === 0 && ry0 < 26 && cfg.FEATURES.roomNudge && G.roomSeen !== (1 << G.nRooms) - 1) {
       const tb = core.ui.tabs;
       for (let i = 0; i < G.nRooms; i++) if (!(G.roomSeen & (1 << i))) { const b = tb[i]; uiR(g, b.x, b.y, b.w, 2, UI.GOLD[1]); uiR(g, b.x, b.y + b.h - 2, b.w, 2, UI.GOLD[1]); uiR(g, b.x, b.y, 2, b.h, UI.GOLD[1]); uiR(g, b.x + b.w - 2, b.y, 2, b.h, UI.GOLD[1]); }
