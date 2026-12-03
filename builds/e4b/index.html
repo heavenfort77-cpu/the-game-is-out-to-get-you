@@ -388,11 +388,17 @@ const CONFIG = {
   // Gust pad: route tiles before your piece where the Hero puts it
   PAD_LEAD: 3,
   // Build screen: show the route dots only while the room has a red piece (owner 2026-12-02 00:12: "the dotted line useless as i am not restricted by it")
-  BUILD_ROUTE_ONLY_RED: true,
+  // (owner 2026-12-03 14:42: "show only the hero path": the route is always shown, so false)
+  BUILD_ROUTE_ONLY_RED: false,
   // Build screen: mark the gates, the tiles every path through the room must cross (where you really are restricted)
-  BUILD_GATES: true,
+  // (owner 2026-12-03 14:42: gate marks are clutter: off)
+  BUILD_GATES: false,
   // Build screen: draw the gate marks only while the room has a red piece, with the route marks (owner 2026-12-03 14:37: gate marks clutter the map)
   BUILD_GATES_ONLY_RED: true,
+  // Build legality (owner 2026-12-03 14:42: "cannot block hero path. only flash red on trap if it block route"): any piece that leaves the route open is
+  // fine; one that would block it is refused and its ghost shows red. false = the old rule (a piece must threaten the route or a gate, else red).
+  // In the climb the Hero still moves every piece onto spots that threaten his path (relocate and his fill keep the threat rule)
+  LEGAL_ANY: true,
   // Legality: a piece is legal if it threatens the route OR any gate tile (owner 2026-12-02 00:20)
   LEGAL_GATES: true,
   // Build screen: tile size, px
@@ -1344,6 +1350,9 @@ function createGame(cfg, text, seed) {
   }
   function layoutOk(L) { if (!L.pathOk) return false; for (let i = 0; i < L.np; i++) if (!L.pieces[i].ok) return false; return true; }
   function allLayoutsOk() { for (let i = 0; i < G.nRooms; i++) if (!layoutOk(layouts[i])) return false; return true; }
+  // path1: what the player is held to (LEGAL_ANY: only an open route; else the threat rule); p.ok stays the threat rule for the Hero's moves
+  function buildOk(L) { return cfg.LEGAL_ANY ? L.pathOk : layoutOk(L); }
+  function allBuildOk() { for (let i = 0; i < G.nRooms; i++) if (!buildOk(layouts[i])) return false; return true; }
   // owner 2026-12-03 01:12 (E4e3, "cannot build wall to wall"): the pillars of L wall something in when (a) an open floor tile (not a room
   // wall or a pillar) cannot be reached from the entry, or (b) a pillar group (8-connected) touches the room walls on two opposite sides
   // (north and south, or west and east): a wall-to-wall line across a corridor
@@ -1408,9 +1417,9 @@ function createGame(cfg, text, seed) {
     let c = 0;
     for (let i = 0; i < G.nRooms; i++) { const L = layouts[i]; for (let j = 0; j < L.np; j++) if (!L.pieces[j].hero) c += cfg.CRUELTY[L.pieces[j].type]; }
     G.cruelty = c;
-    G.lockOk = allLayoutsOk();
+    G.lockOk = allBuildOk();
     // E4b3 (panel 2026-12-02, m1): Test on Hero is live exactly when its room (the one shown) has no red piece; greyed like Lock & Arm
-    G.testOk = layoutOk(layouts[G.buildRoom]);
+    G.testOk = buildOk(layouts[G.buildRoom]);
   }
   function placeAt(ri, tool, c, r) {
     const L = layouts[ri];
@@ -1499,7 +1508,7 @@ function createGame(cfg, text, seed) {
   function inRect(b, x, y) { return x >= b.x && y >= b.y && x < b.x + b.w && y < b.y + b.h; }
   function buildMsg(key) { G.buildMsg = key; G.buildMsgT = cfg.BUILD_MSG_TIME; G.uiVersion++; }
   function buildTap(x, y) {
-    for (let i = 0; i < G.nRooms; i++) if (inRect(ui.tabs[i], x, y)) { G.buildRoom = i; G.testOk = layoutOk(layouts[i]); G.uiVersion++; return; }
+    for (let i = 0; i < G.nRooms; i++) if (inRect(ui.tabs[i], x, y)) { G.buildRoom = i; G.testOk = buildOk(layouts[i]); G.uiVersion++; return; }
     for (let i = 0; i < 3; i++) if (inRect(ui.cats[i], x, y)) { G.cat = i; G.tool = i * 4; G.uiVersion++; return; }
     for (let i = 0; i < 6; i++) if (inRect(ui.tools[i], x, y)) { G.tool = i < 4 ? G.cat * 4 + i : 8 + i; G.uiVersion++; return; }
     if (inRect(ui.lock, x, y)) { askLock(); return; }
@@ -1509,7 +1518,7 @@ function createGame(cfg, text, seed) {
       const L = layouts[G.buildRoom], np0 = L.np, npl0 = L.npl, tool = TOOLS[G.tool], m = placeAt(G.buildRoom, tool, c, r);
       if (m) buildMsg(m); else G.uiVersion++;
       // E4e2: a refused or red piece buzzes; a new piece or pillar thunks; an aimed piece clicked again turns; erase is the back click
-      sfx(m || (L.np > np0 && !L.pieces[L.np - 1].ok) ? X_INVALID : tool === 'erase' ? X_UI_BACK : L.np > np0 || L.npl > npl0 ? X_PLACE : X_TURN);
+      sfx(m || (L.np > np0 && !L.pieces[L.np - 1].ok && !cfg.LEGAL_ANY) ? X_INVALID : tool === 'erase' ? X_UI_BACK : L.np > np0 || L.npl > npl0 ? X_PLACE : X_TURN);
       hover(x, y);
     }
   }
@@ -1524,6 +1533,13 @@ function createGame(cfg, text, seed) {
     else if (t === 'pillar') G.ghostOk = buildable(L, c, r) && occupiedBy(L, c, r) === -1 && L.npl < cfg.PILLARS;
     else G.ghostOk = (DIRECTED[t] && occupiedBy(L, c, r) >= 0 && L.pieces[occupiedBy(L, c, r)].type === t) ||
       (fits(L, t, c, r) && L.np < cfg.MAX_PIECES && G.cruelty + cfg.CRUELTY[t] <= G.budget);
+    // path1 (owner 14:42): a new solid piece or pillar that would wall off the route shows a red ghost before the tap
+    if (G.ghostOk && (t === 'pillar' || (SOLIDP[t] && occupiedBy(L, c, r) === -1))) G.ghostOk = !wouldBlock(L, t, c, r);
+  }
+  function wouldBlock(L, t, c, r) {
+    layoutScratch(L); scratch[r * COLS + c] = 1;
+    const ok = findRoute(climbRoute);
+    return !ok;
   }
   // E4d: Lock & Arm in three parts: start (checks, tutorial part done; with the ambush on, the scene starts at once), the Hero's fill one
   // room at a time (lockRoom), then greed, chambers and the card lines (lockFinish). With the ambush on, the fill runs one room per logic
@@ -1535,7 +1551,7 @@ function createGame(cfg, text, seed) {
   // Lock shows what is spent and which rooms the Hero will fill, and starts on KEEP BUILDING (a masher stays in the build); test starts on START.
   function askLock() {
     if (!cfg.FEATURES.ask) { lockBuild(); return; }
-    if (!allLayoutsOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
+    if (!allBuildOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
     const left = G.budget - G.cruelty, few = [];
     for (let i = 0; i < G.nRooms; i++) if (layouts[i].np < cfg.MIN_PIECES) few.push(String(i + 1));
     const lines = [text.lockAsk, '', text.lockSpent.replace('{u}', String(G.cruelty)).replace('{b}', String(G.budget)), left > 0 ? text.lockLeft.replace('{r}', String(left)) : text.lockAll];
@@ -1545,12 +1561,12 @@ function createGame(cfg, text, seed) {
   }
   function askTest() {
     if (!cfg.FEATURES.ask) { startTest(); return; }
-    if (!layoutOk(layouts[G.buildRoom])) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
+    if (!buildOk(layouts[G.buildRoom])) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
     G.choice = 0; G.choiceKind = 'test'; G.hc = -1; G.hr = -1;
     showCard([text.testAsk.replace('{n}', String(G.buildRoom + 1)).replace('{s}', String(cfg.TEST_TIME)), '', text.testSafe], 'choice');
   }
   function lockBuild() {
-    if (!allLayoutsOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
+    if (!allBuildOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
     sfx(X_LOCK);
     if (cont.ok && !cont.armed && G.cycle === cont.cycle) { cont.armed = true; G.contVer++; }
     if (G.tut >= 0) { G.tutDone |= 1; G.tut = -1; }
@@ -1700,7 +1716,7 @@ function createGame(cfg, text, seed) {
     for (let r = 0; r < G.nRooms; r++) n += layouts[r].np;
     return n;
   }
-  function redPiece() { const L = layouts[G.buildRoom]; for (let i = 0; i < L.np; i++) if (!L.pieces[i].ok) return i; return -1; }
+  function redPiece() { if (cfg.LEGAL_ANY) return -1; const L = layouts[G.buildRoom]; for (let i = 0; i < L.np; i++) if (!L.pieces[i].ok) return i; return -1; }
   // next line; line 4 (the red frame) is skipped when the room shows no red piece; the last line of a part ends that part
   function tutNext() {
     let i = G.tut + 1;
@@ -2370,7 +2386,7 @@ function createGame(cfg, text, seed) {
   // ---------- Test on Hero: a dummy walks the room exactly as built ----------
   function startTest() {
     const L = layouts[G.buildRoom];
-    if (!layoutOk(L)) { buildMsg('msgFixRed'); return; }
+    if (!buildOk(L)) { buildMsg('msgFixRed'); return; }
     clearPools();
     map.fill(0); ringIdx.fill(0);
     for (let c = 0; c < COLS; c++) { map[c] = F_WALL; map[(ROWS - 1) * COLS + c] = F_WALL; }
@@ -3083,7 +3099,7 @@ function createGame(cfg, text, seed) {
     hazList, chambers, layouts, ui, fillBag, counterLog, distField, padDir, TOOLS,
     F: { WALL: F_WALL, EXIT: F_EXIT, SPA: F_SPA, SPB: F_SPB, TAR: F_TAR, PAD: F_PAD, RING: F_RING, GLYPH: F_GLYPH, SIDE: F_SIDE, JET: F_JET, RIP: F_RIP, ROD: F_ROD, VINE: F_VINE },
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
-    TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
+    buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
@@ -4172,7 +4188,7 @@ var SFX = (function () {
         if (core.DIRECTED[p.type]) uiRayDots(g, L, p);
         uiBlit(g, uiIconKey(p.type, p.dir), x, y);
       }
-      if (!p.ok) for (let k = 0; k < w + 2; k++) if (k % 3 !== 2) {
+      if (!p.ok && !cfg.LEGAL_ANY) for (let k = 0; k < w + 2; k++) if (k % 3 !== 2) {
         uiR(g, x - 1 + k, y - 1, 1, 1, UI.BAD); uiR(g, x - 1 + k, y + w, 1, 1, UI.BAD); uiR(g, x - 1, y - 1 + k, 1, 1, UI.BAD); uiR(g, x + w, y - 1 + k, 1, 1, UI.BAD);
       }
     }
@@ -4193,7 +4209,7 @@ var SFX = (function () {
     if (part === 2) { uiPanel(g); uiS.ver = uiS.bVer; rasterNow(uiB); return; }
     uiR(g, 0, 0, W, H, UI.BG);
     for (let i = 0; i < G.nRooms; i++) {
-      const b = ui.tabs[i], on = i === G.buildRoom, gem = core.layoutOk(core.layouts[i]) ? UI.GEM_OK : UI.GEM_BAD;
+      const b = ui.tabs[i], on = i === G.buildRoom, gem = core.buildOk(core.layouts[i]) ? UI.GEM_OK : UI.GEM_BAD;
       uiSlabC(g, b.x, b.y, b.w, b.h, on ? UI.GOLD : UI.IDLE_RIM, UI.STONE);
       uiTextMid(g, TEXT.room + ' ' + (i + 1), b.x + 20, 13, on ? UI.TXT_ON : UI.TXT_IDLE);
       uiR(g, b.x + 35, 5, 2, 1, gem[0]); uiR(g, b.x + 35, 6, 2, 1, gem[1]);
@@ -5524,7 +5540,7 @@ var SFX = (function () {
     const showRoute = !cfg.BUILD_ROUTE_ONLY_RED || !core.layoutOk(L);
     BR(0, 0, W, H, C.card);
     for (let i = 0; i < G.nRooms; i++) {
-      const b = ui.tabs[i], sel = i === G.buildRoom, ok = core.layoutOk(core.layouts[i]);
+      const b = ui.tabs[i], sel = i === G.buildRoom, ok = core.buildOk(core.layouts[i]);
       BR(b.x, b.y, b.w, b.h, sel ? C.btnOn : C.btn);
       BR(b.x, b.y + b.h - 2, b.w, 2, ok ? (sel ? C.you : C.btn) : C.bad);
       BX(TEXT.room + ' ' + (i + 1), b.x + b.w / 2, b.y + b.h / 2, sel ? C.text : C.dim, 'center');
@@ -5561,7 +5577,7 @@ var SFX = (function () {
       else if (p.type === 'summoner') { BR(x + 3, y, w - 6, w, C.mystic); BR(x + 5, y + 2, w - 10, 3, C.bone); }
       else if (p.type === 'drone') { BR(x + 2, y + 3, w - 4, w - 6, C.tech); BR(x + 5, y + 5, 4, 2, C.bg); }
       else { BR(x + 2, y + 1, w - 4, w - 2, C.bone); BR(x + 3, y + 3, 2, 2, C.bg); BR(x + 6, y + 3, 2, 2, C.bg); }
-      if (!p.ok) { BR(x - 1, y - 1, w + 2, 1, C.bad); BR(x - 1, y + w, w + 2, 1, C.bad); BR(x - 1, y - 1, 1, w + 2, C.bad); BR(x + w, y - 1, 1, w + 2, C.bad); }
+      if (!p.ok && !cfg.LEGAL_ANY) { BR(x - 1, y - 1, w + 2, 1, C.bad); BR(x - 1, y + w, w + 2, 1, C.bad); BR(x - 1, y - 1, 1, w + 2, C.bad); BR(x + w, y - 1, 1, w + 2, C.bad); }
     }
     const catCol = [C.you, C.mystic, C.tech];
     for (let i = 0; i < 3; i++) {
