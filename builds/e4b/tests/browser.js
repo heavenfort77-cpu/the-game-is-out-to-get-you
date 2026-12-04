@@ -8,7 +8,9 @@ const fs = require('fs');
 // kid1 (owner 2026-12-03 18:13): the checks below were written for one betrayal card, the 0.4 s entry grace, the full death card and an empty
 // rebuild; they run on a copy of the game with the six kid1 switches off (as run.js does). GAME_REAL (the build as shipped) runs the iframe,
 // touch and kid1 checks. A build without the kid1 switches is copied unchanged
-const GAME_REAL = path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html'));
+// it1 (2026-12-04): default = the shipped build index.html (thronefall.html is a stale working copy; the gate1 suite ran on it by mistake)
+const GAME_REAL = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
+console.log('testing ' + GAME_REAL + ' sha256 ' + require('crypto').createHash('sha256').update(require('fs').readFileSync(GAME_REAL)).digest('hex').slice(0, 12));
 // audit1 (owner 2026-12-03 23:27, audit Q16 "fix them"): every flow runs the build AS SHIPPED; GAME_KID0 (kid1 switches off) is kept only for
 // a check that asks for it by name
 const GAME_KID0 = path.join(path.dirname(GAME_REAL), '__legacy_' + path.basename(GAME_REAL));
@@ -267,6 +269,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./kid_checks.js')({ errors, check, GAME: GAME_REAL });
   // audit1 (owner 23:27): the build screen through real pointer events
   await require('./audit1_checks.js')({ errors, check, GAME: GAME_REAL });
+  // it1 (owner 2026-12-04 08:51): the turn preview of an aimed piece in its own line colour (real hover, canvas pixels)
+  await require('./it1_checks.js')({ errors, check, GAME: GAME_REAL });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));

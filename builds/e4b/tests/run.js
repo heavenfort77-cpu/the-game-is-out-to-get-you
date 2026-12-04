@@ -1,10 +1,12 @@
-// Headless checks for Thronefall Reversal. Usage: node tests/run.js [path/to/thronefall.html]
+// Headless checks for Thronefall Reversal. Usage: node tests/run.js [path/to/game.html] (default ../index.html)
 // Prints PASS/FAIL per check, failing lines only, and N of N coverage.
 const fs = require('fs');
 const path = require('path');
 const { makeBot } = require('./bot.js');
 
-const file = process.argv[2] || path.join(__dirname, '..', 'thronefall.html');
+// it1 (2026-12-04): default = the shipped build index.html (thronefall.html is a stale working copy)
+const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
+console.log('testing ' + path.resolve(file) + ' sha256 ' + require('crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12));
 const html = fs.readFileSync(file, 'utf8');
 const coreSrc = html.slice(html.indexOf('/*CORE-START*/'), html.indexOf('/*CORE-END*/'));
 function loadCore() { return new Function(coreSrc + '\nreturn { CONFIG, TEXT, createGame };')(); }
@@ -2395,6 +2397,16 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const R = ['#r0', '#r1', '#r2'], F = ['#f0', '#f1', '#f2', '#f3'], bad = [];
     for (let w = 1; w <= 260; w++) for (let h = 1; h <= 48; h++) { L = []; perPixel(3, 5, w, h, R, F); const want = L.join(';'); L = []; env.uiSlab(null, 3, 5, w, h, R, F); if (L.join(';') !== want && bad.length < 5) bad.push(w + 'x' + h); }
     check(NAME, bad.length === 0, 'differs at ' + bad.join(' '));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
+// it1 (owner 2026-12-04 08:51 "replace all it with other words"): no player text says "it" (players see the screen but do not
+// know what is happening yet, so every line names the thing). Fails on game_before_it1.html (28 strings).
+(function it1Text() {
+  const NAME = 'it1: no player text (every TEXT string, nested lists and tables included) uses "it", "its", "it\'s" or "itself"';
+  try {
+    const bad = [], walk = (v, k) => { if (typeof v === 'string') { if (/\b(it|its|it's|itself)\b/i.test(v)) bad.push(k + ' "' + v + '"'); } else if (v && typeof v === 'object') for (const q in v) walk(v[q], k + '.' + q); };
+    walk(BASE.TEXT, 'TEXT');
+    check(NAME, bad.length === 0, bad.length + ': ' + bad.slice(0, 6).join('; '));
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
 // ---------- report ----------

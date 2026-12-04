@@ -8,21 +8,21 @@ const PHONE = { viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isM
 const DESK = { viewport: { width: 1248, height: 624 } };
 const TYPES = { '.html': 'text/html', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.js': 'text/javascript' };
 const LIMIT = 4;
-// the 13 approved lines (owner 12:09), verbatim
+// the 13 approved lines (owner 12:09), verbatim; it1 (owner 2026-12-04 08:51 "replace all it with other words"): tut3/4/6/7/11/13 reworded without "it"
 const TUT = ['Four rooms. Four chances for the Hero to trip on something I paid for.',
   'Spikes, minions, machines. Pick one. Choice is an illusion, but go on.',
-  'He walks this line. Put pain on it. Anywhere else is interior decorating.',
-  'Red frame: it threatens nothing. Like my last three Heroes.',
+  'He walks this line. Put the pain there. Anywhere else is interior decorating.',
+  'Red frame: that piece threatens nothing. Like my last three Heroes.',
   "Cruelty has a budget. I'm evil, not made of money.",
-  'The tiles flash where it hurts. Memorise them. Someone will need to.',
-  "Test it on a dummy Hero. He won't complain. The real one never shuts up.",
+  'The tiles flash where the pain lands. Memorise them. Someone will need to.',
+  "Test the room on a dummy Hero. He won't complain. The real one never shuts up.",
   'Lock and Arm. Then he arrives, and everything goes perfectly. Ha.',
   "My own dungeon. Fine. I'll walk.",
   // owner 2026-12-03 00:50 (E4e1): 'projectiles'
   'Slash. Works on minions, projectiles and my last shred of dignity.',
-  'Dash through the worst of it. Gracefully. Mostly.',
+  'Dash through the worst of the traps. Gracefully. Mostly.',
   "The fire doesn't care who built the place. Neither do I. Keep moving.",
-  'The door opens on the beat. Miss it, wait for the next one. Story of my life.'];
+  'The door opens on the beat. Miss the beat, wait for the next one. Story of my life.'];
 // per frame callback: ms, scene index, state (entry gate and scene windows); preallocated, no garbage per frame
 const REC = `(function () {
   var N = 30000, R = window.__sR = { n: 0, ms: new Float64Array(N), sc: new Int8Array(N), st: new Int8Array(N), hurtOnLine: 0, lineOff: 0, ex: '', hp: -1, tu: -1, gs: '' };

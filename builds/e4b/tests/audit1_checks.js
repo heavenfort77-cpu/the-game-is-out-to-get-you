@@ -181,6 +181,6 @@ module.exports = async function audit1Checks({ errors, check, GAME }) {
   check('audit1 phone + desktop: a tap on her text box moves her on and does nothing under it (' + (res.box || res.err) + ')', !!res.boxOk, JSON.stringify(res));
 };
 if (require.main === module) {
-  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html')), errors = [];
+  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html')), errors = [];
   module.exports({ errors, GAME, check: (n, ok, d) => console.log((ok ? 'ok   ' : 'FAIL ') + n + (ok ? '' : ' :: ' + d)) }).then(() => { if (errors.length) console.log('errors: ' + errors.join(' | ')); });
 }

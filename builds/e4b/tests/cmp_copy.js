@@ -7,6 +7,36 @@
 const KEYS = ['HEARTS', 'FIRE_DELAY', 'FIRE_COL_TIME', 'FIRE2_DELAY', 'BUDGET_PER_ROOM', 'ORB_CHANCE', 'SIDE_PLAIN', 'SIDE_REMIX', 'LANTERN_R',
   'SAW_SPEED', 'SKEL_SPEED', 'FIREBALL_SPEED', 'DRONE_GAP', 'CRUELTY'];
 const UI_KEYS = ['DASH_LABEL_X', 'DASH_X', 'DASH_W'];
+// it1 (owner 2026-12-04 08:51 "replace all it", game changed on purpose): the reworded TEXT literals, [old source text, new]
+const IT1_TEXT = [
+  ["'He walks this line. Put pain on it. Anywhere else is interior decorating.'", "'He walks this line. Put the pain there. Anywhere else is interior decorating.'"],
+  ["'Red frame: it threatens nothing. Like my last three Heroes.'", "'Red frame: that piece threatens nothing. Like my last three Heroes.'"],
+  ["'The tiles flash where it hurts. Memorise them. Someone will need to.'", "'The tiles flash where the pain lands. Memorise them. Someone will need to.'"],
+  ["\"Test it on a dummy Hero. He won't complain. The real one never shuts up.\"", "\"Test the room on a dummy Hero. He won't complain. The real one never shuts up.\""],
+  ["'Dash through the worst of it. Gracefully. Mostly.'", "'Dash through the worst of the traps. Gracefully. Mostly.'"],
+  ["'The door opens on the beat. Miss it, wait for the next one. Story of my life.'", "'The door opens on the beat. Miss the beat, wait for the next one. Story of my life.'"],
+  ["'Make it hurt. He has it coming.'", "'Make the Hero hurt. He earned every spike.'"],
+  ["'Shoots its line every beat.'", "'Fires along the line each beat.'"],
+  ["'3x3 bog. Half speed in it.'", "'3x3 bog. Half speed inside.'"],
+  ["'Warns, then burns its line.'", "'Warns, then burns the line.'"],
+  ["'Tap it to turn it. Any tool but Erase.'", "'Tap the piece again to turn the aim. Any tool but Erase.'"],
+  ["'Shield Wall: his Sidekicks. Slash one to break it.'", "'Shield Wall: his Sidekicks. Slash one to break the wall.'"],
+  ["'Grabber: his Sidekick. Grabs you, slows you. Slash it.'", "'Grabber: his Sidekick. Grabs you, slows you. Slash the Grabber.'"],
+  ["'Unspent: {r}. Spend it. Mercy scores nothing.'", "'Unspent: {r}. Spend every point. Mercy scores nothing.'"],
+  ["'He limps on. Build it crueller.'", "'He limps on. Build crueller.'"],
+  ["'\"Cute dungeon. I made it better.\"'", "'\"Cute dungeon. I improved the place.\"'"],
+  ["'Let him heal (it lasts longer)'", "'Let him heal (the fight lasts longer)'"],
+  ["'The throne is cold. It always is.'", "'The throne is cold. Always has been.'"],
+  ["'\"Never again\"? The multiverse heard you. Live it all again?'", "'\"Never again\"? The multiverse heard you. Live every cycle again?'"],
+  ["\"Crawl back to Cycle {c}'s throne? It costs {n} score: a quarter of your cruelty.\"", "\"Crawl back to Cycle {c}'s throne? The price: {n} score, a quarter of your cruelty.\""],
+  ["'your grid glows before it bites. Cross while it is dark.'", "'your grid glows before the stab. Cross while the grid is dark.'"],
+  ["'the 3x3 zone glows before the strike. Leave while it glows.'", "'the 3x3 zone glows before the strike. Leave while the zone glows.'"],
+  ["'it glows while charging, then arcs 3 tiles. Leave the glow.'", "'the coil glows while charging, then arcs 3 tiles. Leave the glow.'"],
+  ["'the blade runs back and forth. Cross behind it.'", "'the blade runs back and forth. Cross behind the blade.'"],
+  ["'it winds up before the cleave. Step back, then slash.'", "'a skeleton winds up before the cleave. Step back, then slash.'"],
+  ["'it flashes before the throw. Sidestep, or slash the bone.'", "'a skeleton flashes before the throw. Sidestep, or slash the bone.'"],
+  ["'dodge the grab wind-up; slash only while it is solid.'", "'dodge the grab wind-up; slash only while the wraith is solid.'"],
+  ["'the Prism fires your own shots back. Leave its line or slash the shard.'", "'the Prism fires your own shots back. Leave the shard\\'s line or slash the shard.'"]];
 function oldWithNew(oldSrc, newSrc) {
   let s = oldSrc;
   const sh = /  const SHAPES = \[[\s\S]*?\]\];\n/;
@@ -14,13 +44,15 @@ function oldWithNew(oldSrc, newSrc) {
   const nm = /  shapes: \[[^\]]*\],/;
   s = s.replace(nm, newSrc.match(nm)[0]);
   for (const k of KEYS) { const re = new RegExp('^  ' + k + ': [^\\n]+,$', 'm'); const v = newSrc.match(re); if (v) s = s.replace(re, v[0]); }
+  for (const [o, n] of IT1_TEXT) s = s.split(o).join(n);
   for (const k of UI_KEYS) { const re = new RegExp('\\b' + k + ': [0-9]+,'); const v = newSrc.match(re); if (v && re.test(s)) s = s.replace(re, v[0]); }
   return s;
 }
+// it1 (owner 08:51): rayPreview off (the aimed piece's preview in the category's tiles again).
 // the new build with its on-purpose look changes switched off, for pixel comparisons with older builds: SPAWN_SAFE, and from 2026-12-03 (owner 14:42-16:05)
 // the route always shown, no gate marks, (owner 23:27, audit1) the ghost only where a tap acts, (23:32, audit2) trap-aware minions and the slash shove, the open-route legality (no red pieces), the arrow over Kaymuse, the room tab counts and pulse
 function spawnOff(src) {
-  return src.replace('SPAWN_SAFE: true,', 'SPAWN_SAFE: false,').replace('BUILD_ROUTE_ONLY_RED: false,', 'BUILD_ROUTE_ONLY_RED: true,').replace('BUILD_GATES: false,', 'BUILD_GATES: true,').replace('BUILD_GATES_ONLY_RED: true,', 'BUILD_GATES_ONLY_RED: false,')
+  return src.replace('rayPreview: true,', 'rayPreview: false,').replace('SPAWN_SAFE: true,', 'SPAWN_SAFE: false,').replace('BUILD_ROUTE_ONLY_RED: false,', 'BUILD_ROUTE_ONLY_RED: true,').replace('BUILD_GATES: false,', 'BUILD_GATES: true,').replace('BUILD_GATES_ONLY_RED: true,', 'BUILD_GATES_ONLY_RED: false,')
     .replace('monAvoid: true, slashKb: true,', 'monAvoid: false, slashKb: false,').replace('ghostRule: true,', 'ghostRule: false,').replace('LEGAL_ANY: true,', 'LEGAL_ANY: false,').replace('youMark: true,', 'youMark: false,').replace('roomNudge: true,', 'roomNudge: false,')
     .replace('safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true,', 'safeStart: false, sideTag: false, seenBanner: false, splitCards: false, plainDeath: false, keepBuild: false,');
 }
