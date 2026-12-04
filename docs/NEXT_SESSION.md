@@ -9,17 +9,10 @@
 - Backups are untracked: recover before comparison checks: game_before_gate1.html = `git show 78eb566~1:builds/e4b/index.html`,
   game_before_it1.html = `git show 7d4db3f~1:builds/e4b/index.html`.
 
-## Waiting on the owner
-1. Play 7aa3004e; upload "The Game Is Out To Get You (7aa3004e).zip" to itch (itch embed: 832x416, Mobile friendly, Orientation
-   LANDSCAPE, Fullscreen button on, auto-start off, scrollbars off, SharedArrayBuffer off; screenshots 01-03 only).
-2. OpenGame drop prepared, NOT deployed: release/opengame/ (opengame.json = $schema + title/description/tagline/genre/controls/players
-   "auto", no build section; play_check.js passed 3/3 from the unzipped zip under a nested path). Export = index.html + opengame.json +
-   assets/ + music/ (40 files, 6.02 MB, zip 5.53 MB). The raw schema could not be downloaded (shell allowlist): checked against the
-   rules fetched from opengame.io only.
-3. Trailer (release/trailer, 48.7 s 1080p) and YouTube Short (release/short, 30.7 s 1080x1920), both twist-safe, music
-   "Smile for the Spikes" (drop at 44.15 s in the track); scripts beside them. Suggested Short title/description given in chat (21:5x).
-4. Owner asked how to "use more" of the budget (21:53): options given (more music/stems, Kaymuse voice, art variety; lighting,
-   particles, busier rooms, desktop-only screen effects). No direction chosen yet: do not start one unasked.
+## Done by the owner (owner 2026-12-05 00:24: "these were done")
+1. Played 7aa3004e and uploaded it to itch (Orientation Landscape). 2. OpenGame drop (release/opengame/). 3. Trailer
+   (release/trailer) and YouTube Short (release/short). 4. Direction for the spare size and frame time: owner says done; the chosen
+   direction was not told to this session, so ask before starting any of it.
 
 ## Measured headroom (21:54, docs/E4_LOG.md "play-time measurement", release/opengame/measure.js)
 - Game JS per frame: median 0.03-0.09 ms, worst 2.2-4.1 ms; 60 fps held in build, Test on Hero, chamber 1. Chamber trace: renderer
