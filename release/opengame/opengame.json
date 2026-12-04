@@ -1,0 +1,9 @@
+{
+  "$schema": "https://opengame.io/schema/opengame.json",
+  "title": "auto",
+  "description": "auto",
+  "tagline": "auto",
+  "genre": "auto",
+  "controls": "auto",
+  "players": "auto"
+}
