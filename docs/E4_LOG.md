@@ -367,3 +367,10 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   spawnOff and the 28 reworded literals swapped into the old builds (changed on purpose), then both pass.
 - Final code 7aa3004e6601: run.js 75/75 (/tmp/run_it1.out), browser.js 105/105 on index.html (/tmp/browser_it1c.out), E4c2 entry gate
   worst 2.20 ms. browser.js / run.js / audit1_checks.js now default to ../index.html and print the tested file's sha.
+
+## play-time measurement (lead, 2026-12-04 21:54, owner asked how much headroom there is), build 7aa3004e, release/opengame/measure.js
+- 2-core cloud machine, headless Chrome, software rendering (no real GPU: GitHub Actions still refused), cross-origin isolated (us timers),
+  3 s settle + 10 s real play each: build 603 frames JS median 0.03 / p95 0.29 / worst 4.11 ms; Test on Hero 362 frames 0.09 / 0.27 /
+  2.15; chamber 1 (move, slash, dash) 619 frames 0.09 / 0.20 / 2.39. Frame-to-frame p95 16.8-16.9 ms everywhere: no dropped frames.
+- Trace, 5.07 s of chamber 1: renderer main thread busy 19.6% (996 ms; BeginMainFrame 471, rAF 271, Commit 166, under tracing), GPU-process
+  compositor 12.7% (643 ms, software raster), renderer compositor 3.6%. Not measured: later chambers, the boss, a real GPU, a real phone.
