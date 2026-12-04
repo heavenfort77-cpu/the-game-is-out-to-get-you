@@ -348,5 +348,22 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   (no game, 1.5 ms busy frame): 2 of 3517 frames over 4 ms (7.5, 8.3). Traces: V8 FlushInstructionCache 2.1-3.4 ms (tiered code install),
   first-call compiles 1.8-4.1 ms at build/room entry. Tried and NOT shipped: //# allFunctionsCalledOnLoad (first-call compiles in entry
   windows 72/21/3/28 -> 0, first frame +10 ms) left the gate at 2 of 20 vs 2 of 20.
-- Final code 44b1ee03aa86: run.js 74/74 (/tmp/run_gate1.out), browser.js 104/104, entry gate worst 2.90 ms (/tmp/browser_gate1.out).
+- Final code 44b1ee03aa86: run.js 74/74 (/tmp/run_gate1.out). CORRECTION (it1, 2026-12-04): the "browser.js 104/104, gate worst
+  2.90 ms" run had no file argument and tested the stale default thronefall.html (01:36, pre-gate1), not 44b1ee03. The first browser
+  suite on gate1 code is the it1 run below (gate worst 2.20 ms). Defaults now point at index.html and print the file's sha.
 - Release zip "The Game Is Out To Get You (44b1ee03).zip"; screenshots retaken from the served zip (0 errors).
+
+## it1 (lead, 2026-12-04): owner 08:51 (Discord advice: players see the screen but do not know what is happening, so no "it")
+- Turn preview: cause: the preview tiles of an aimed piece were the Kaymuse category's pattern sprite, dark red (122,30,52) off the
+  beat, which reads as "refused" / removed by: uiDashBox, dotted hollow boxes in the piece's own line colour (UI.RAY: turret orange,
+  laser pink, saw cyan), denser on the beat; switch FEATURES.rayPreview / proof: tests/it1_checks.js (real hover, canvas pixels over
+  1.25 beats: orange 44-92 px in every sample, red 0; switch off brings the red back; game_before_it1 fails).
+- Text: 28 player strings said "it"/"its" (tutorial 3/4/6/7/11/13, taunt, patterns turret/tar/laser, msgTurnHint, seen banners,
+  lockLeft, testMore, betrayal2, a pact option, victory2, endAsk, contCost, 8 death-card tips): each now names the thing ("Tap the
+  piece again to turn the aim", "Fires along the line each beat", "Cross behind the blade"...). Twist check still passes (first try used
+  "down the", banned there, reworded). run.js "it1" (0 strings vs 28 on game_before_it1); e4d pinned tutorial lines updated (owner
+  change, still verbatim + fit); GDD quotes updated (the Project GDD copy still has the 3 old quotes).
+- Pixel comparisons: game_before_it1 (gate1) passes E4b/E4c0 same-pixel checks as is; it1 needed tests/cmp_copy.js: rayPreview off in
+  spawnOff and the 28 reworded literals swapped into the old builds (changed on purpose), then both pass.
+- Final code 7aa3004e6601: run.js 75/75 (/tmp/run_it1.out), browser.js 105/105 on index.html (/tmp/browser_it1c.out), E4c2 entry gate
+  worst 2.20 ms. browser.js / run.js / audit1_checks.js now default to ../index.html and print the tested file's sha.

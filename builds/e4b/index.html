@@ -656,7 +656,8 @@ const CONFIG = {
   // banners the first time each Sidekick kind, your Imps and the bonfire show up in a climb; splitCards betrayal card in 3 short cards;
   // plainDeath cycle-1 death cards say only what killed you, one tip and the score; keepBuild rising again restores your last build
   // audit1 (owner 2026-12-03 23:27): ghostRule = no ghost where a tap does not place / turn / erase, red only when it would wall off the route
-  FEATURES: { monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // it1 (owner 2026-12-04 08:51): rayPreview = an aimed piece's preview line in its own colour (off = the category's pattern tiles)
+  FEATURES: { rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -813,18 +814,18 @@ const TEXT = {
   // E4d tutorial (owner 2026-12-02 11:27; lines approved 12:09): she talks to herself, build screen tut1-8, first chamber tut9-13
   tut1: 'Four rooms. Four chances for the Hero to trip on something I paid for.',
   tut2: 'Spikes, minions, machines. Pick one. Choice is an illusion, but go on.',
-  tut3: 'He walks this line. Put pain on it. Anywhere else is interior decorating.',
-  tut4: 'Red frame: it threatens nothing. Like my last three Heroes.',
+  tut3: 'He walks this line. Put the pain there. Anywhere else is interior decorating.',
+  tut4: 'Red frame: that piece threatens nothing. Like my last three Heroes.',
   tut5: "Cruelty has a budget. I'm evil, not made of money.",
-  tut6: 'The tiles flash where it hurts. Memorise them. Someone will need to.',
-  tut7: "Test it on a dummy Hero. He won't complain. The real one never shuts up.",
+  tut6: 'The tiles flash where the pain lands. Memorise them. Someone will need to.',
+  tut7: "Test the room on a dummy Hero. He won't complain. The real one never shuts up.",
   tut8: 'Lock and Arm. Then he arrives, and everything goes perfectly. Ha.',
   tut9: "My own dungeon. Fine. I'll walk.",
   // owner 2026-12-03 00:50: 'projectiles'
   tut10: 'Slash. Works on minions, projectiles and my last shred of dignity.',
-  tut11: 'Dash through the worst of it. Gracefully. Mostly.',
+  tut11: 'Dash through the worst of the traps. Gracefully. Mostly.',
   tut12: "The fire doesn't care who built the place. Neither do I. Keep moving.",
-  tut13: 'The door opens on the beat. Miss it, wait for the next one. Story of my life.',
+  tut13: 'The door opens on the beat. Miss the beat, wait for the next one. Story of my life.',
   // owner 2026-12-03 00:50 (E4e1 fix 2): her line, once, in the first chamber whose exit waits for the guards (the exit flashes)
   tut14: 'Locked. Of course. Kill the help, then the door.',
   // E4d desktop key caps the tutorial shows where the touch controls would be: move (W A S D), slash, dash
@@ -835,16 +836,16 @@ const TEXT = {
   budget: 'Cruelty',
   // help and taunt: E4a build screen only; the E4b build screen keeps them off (owner-delegated panel decision 2026-12-02 13:37: the intro and tutorial carry her voice)
   help: 'Tap: place. Tap turret/laser/saw: turn.',
-  taunt: 'Make it hurt. He has it coming.',
+  taunt: 'Make the Hero hurt. He earned every spike.',
   tools: { spike: 'Spikes 3', turret: 'Turret 3', skeleton: 'Skeleton 2', tar: 'Tar Pit 1',
     lantern: 'Lantern 3', glyph: 'Curse Glyph 1', wraith: 'Wraith 2', summoner: 'Summoner 3',
     laser: 'Laser 2', tesla: 'Tesla Coil 2', saw: 'Saw Rail 3', drone: 'Drone 3', pillar: 'Pillar', erase: 'Erase' },
   // category tabs (owner 2026-12-02 10:20: 'Base' -> 'Kaymuse')
   cats: ['Kaymuse', 'Myst', 'Tech'],
   // E4b build screen: attack-pattern strip, one line per piece (E3 draft, owner kept 2026-12-02 12:40); pillar and erase lines are E4b drafts for the owner
-  patterns: { spike: '3x3 patch. Stabs every beat.', turret: 'Shoots its line every beat.', skeleton: 'Hunts 3 tiles. Bones fly too.',
-    tar: '3x3 bog. Half speed in it.', lantern: 'Soulfire ring, 3 tiles out.', glyph: '3x3 curse. Next hit hurts x2.',
-    wraith: 'Fades, drifts, strikes solid.', summoner: 'Raises skeletons, up to 3.', laser: 'Warns, then burns its line.',
+  patterns: { spike: '3x3 patch. Stabs every beat.', turret: 'Fires along the line each beat.', skeleton: 'Hunts 3 tiles. Bones fly too.',
+    tar: '3x3 bog. Half speed inside.', lantern: 'Soulfire ring, 3 tiles out.', glyph: '3x3 curse. Next hit hurts x2.',
+    wraith: 'Fades, drifts, strikes solid.', summoner: 'Raises skeletons, up to 3.', laser: 'Warns, then burns the line.',
     tesla: 'Arcs 3 tiles round each beat.', saw: 'Rides a 5-tile rail.', drone: 'Hovers by the route. Shoots.',
     // pillar kept, erase set (owner-delegated panel decisions 2026-12-02 13:37); every line fits the strip slot (check E4b2 HUD and labels)
     pillar: 'Blocks a tile. Bends his path.', erase: 'Take a piece back. Full refund.' },
@@ -862,7 +863,7 @@ const TEXT = {
   // audit1 (owner 23:27): a 3x3 piece whose patch would touch a wall or doorway
   msgNoFit: "Doesn't fit. Even cruelty needs elbow room.",
   // audit1 (owner 23:27): the turning rule on the shipped build screen, shown (not red) when a turret / laser / saw is placed
-  msgTurnHint: 'Tap it to turn it. Any tool but Erase.',
+  msgTurnHint: 'Tap the piece again to turn the aim. Any tool but Erase.',
   msgPillars: 'No pillars left in this room.',
   // jam bots 2026-12-03: said 4 (MAX_PIECES is 8) and gave no way on; an impatient tapper hit it 33 times in Room 1
   msgFull: 'Full! 8 pieces max. Tap another Room up top.',
@@ -890,7 +891,7 @@ const TEXT = {
   // owner 2026-12-03 00:50 (E4e1 fix 2): the banner of a chamber whose exit waits for the guards
   guardBanner: 'Guards first. Then the door.',
   // kid1: first-sight banners (once per climb), named as on the death card
-  seen: { wall: 'Shield Wall: his Sidekicks. Slash one to break it.', grabber: 'Grabber: his Sidekick. Grabs you, slows you. Slash it.',
+  seen: { wall: 'Shield Wall: his Sidekicks. Slash one to break the wall.', grabber: 'Grabber: his Sidekick. Grabs you, slows you. Slash the Grabber.',
     herder: 'Herder: his Sidekick. Shoves you into your own traps.', imp: 'Your own Imps: they hop at you now. Step back, slash.',
     fire: 'Holy Bonfire: burns in from the entry. Keep moving.' },
   killedBy: 'Killed by',
@@ -899,7 +900,7 @@ const TEXT = {
   lockAsk: 'LOCK & ARM? After this you cannot build.',
   lockSpent: 'Cruelty spent: {u} of {b}.',
   // audit1 (owner 2026-12-03 23:27: the player must not learn the twist before it lands): no slash, no Hero fill on the window
-  lockLeft: 'Unspent: {r}. Spend it. Mercy scores nothing.',
+  lockLeft: 'Unspent: {r}. Spend every point. Mercy scores nothing.',
   lockAll: 'Every point spent. Delightfully petty.',
   lockFill: 'Room {list}: under 2 pieces. He will stroll right through.',
   lockGo: 'SEND HIM IN',
@@ -914,12 +915,12 @@ const TEXT = {
   testTook: 'The Hero took',
   testHits: 'hits in your room.',
   testZero: 'Not a scratch. He is laughing at you.',
-  testMore: 'He limps on. Build it crueller.',
+  testMore: 'He limps on. Build crueller.',
   // owner 2026-12-03 01:22: the 7 single-route shapes, in SHAPES order
   shapes: ['Zigzag', 'Serpentine', 'Spiral', 'Comb', 'Switchback', 'Gauntlet', 'Staircase'],
   betrayal1: 'Kaymuse waits on her throne. The Hero strolls in. Unharmed. Yawning.',
   betrayalAgain: '"Never again," she swore. The Hero strolls in again. Yawning.',
-  betrayal2: '"Cute dungeon. I made it better."',
+  betrayal2: '"Cute dungeon. I improved the place."',
   betrayal3: 'He throws Kaymuse down her own pit and doubles everything. Climb back.',
   rangers: ['Blue Ranger', 'Yellow Ranger', 'Green Ranger', 'Pink Ranger', 'Red Ranger'],
   rollCall: ['"BLUE RANGER! Cool head. Colder heart. Warmer throne."', '"YELLOW RANGER! Quick hands. Quicker with your loot."',
@@ -928,7 +929,7 @@ const TEXT = {
   greedLine: '"Greedy, aren\'t we? Your cruelty taught me:"',
   pactTitle: 'A demon offers a pact. How should the Hero suffer next time?',
   pactSub: 'Pick any (1-4 or tap). Each adds to your score multiplier: +',
-  pactOpts: ['More Sidekicks for him', 'A hotter bonfire for him', 'Fewer hearts for him', 'Let him heal (it lasts longer)'],
+  pactOpts: ['More Sidekicks for him', 'A hotter bonfire for him', 'Fewer hearts for him', 'Let him heal (the fight lasts longer)'],
   pactGo: 'SEAL THE PACT',
   pactRevealNone: '"No punishments? Merciful. He won\'t be."',
   pactReveal1: 'The ink dries. The demon grins. The Hero waves from the window.',
@@ -956,11 +957,11 @@ const TEXT = {
   triesLeft: 'Tries left at his feet: {n}',
   bossOut: '"Out of tries, Your Darkness. The throne suits me."',
   victory1: 'Kaymuse slashes him through the window. The throne is hers again.',
-  victory2: 'The throne is cold. It always is.',
+  victory2: 'The throne is cold. Always has been.',
   victory3: 'Cycle score',
   victory4: '"Never again," Kaymuse vows. The pit disagrees.',
   endOut: 'sails out the window, still posing.',
-  endAsk: '"Never again"? The multiverse heard you. Live it all again?',
+  endAsk: '"Never again"? The multiverse heard you. Live every cycle again?',
   endGo: 'GO ON',
   endStop: 'END HERE',
   endTitle: 'THE END',
@@ -969,7 +970,7 @@ const TEXT = {
   endRangers: 'Rangers beaten',
   contGo: 'CONTINUE',
   contNew: 'NEW RUN',
-  contCost: "Crawl back to Cycle {c}'s throne? It costs {n} score: a quarter of your cruelty.",
+  contCost: "Crawl back to Cycle {c}'s throne? The price: {n} score, a quarter of your cruelty.",
   contFree: 'Your throne kept your seat warm: Cycle {c}, score {s}.',
   contFled: "You fled mid-climb. Cycle {c} again costs {n} score: a quarter of your cruelty.",
   contTitle: 'The pit remembers you.',
@@ -989,24 +990,24 @@ const TEXT = {
   tallyHero: 'the Hero',
   tallyFire: 'the bonfire',
   tips: {
-    spike: 'your grid glows before it bites. Cross while it is dark.',
+    spike: 'your grid glows before the stab. Cross while the grid is dark.',
     ispike: 'his spikes ring yours and rise on the off-beat. Watch the second glow.',
     ring: 'his rings rise on the off-beat. Stand between them.',
     flamejet: 'cross the fire columns while they are dark.',
-    rod: 'the 3x3 zone glows before the strike. Leave while it glows.',
+    rod: 'the 3x3 zone glows before the strike. Leave while the zone glows.',
     pincer: 'the exit-side fire burns on the off-beat. Cross in the safe window.',
     fire: 'the bonfire follows you from the entry. Keep moving.',
     laser: 'the beam fires on your beat. Cross between beams.',
     lantern: 'stand where the ghost-fire ring has already passed.',
-    tesla: 'it glows while charging, then arcs 3 tiles. Leave the glow.',
-    saw: 'the blade runs back and forth. Cross behind it.',
-    skeleton: 'it winds up before the cleave. Step back, then slash.',
-    bone: 'it flashes before the throw. Sidestep, or slash the bone.',
-    wraith: 'dodge the grab wind-up; slash only while it is solid.',
+    tesla: 'the coil glows while charging, then arcs 3 tiles. Leave the glow.',
+    saw: 'the blade runs back and forth. Cross behind the blade.',
+    skeleton: 'a skeleton winds up before the cleave. Step back, then slash.',
+    bone: 'a skeleton flashes before the throw. Sidestep, or slash the bone.',
+    wraith: 'dodge the grab wind-up; slash only while the wraith is solid.',
     imp: 'your Imps crouch before they hop. Step away from the crouch.',
     holy: 'he winds up before every Holy Dash. Step sideways, then punish.',
     fireball: 'your turrets fire straight. Leave the line or slash the fireball.',
-    prismball: 'the Prism fires your own shots back. Leave its line or slash the shard.',
+    prismball: 'the Prism fires your own shots back. Leave the shard\'s line or slash the shard.',
     drone: 'drones fire 3-shot bursts. Dash through, then slash.'
   },
   // E4e1 fix 5 (panel 3): Esc also pauses and resumes
@@ -4597,11 +4598,18 @@ var SFX = (function () {
     if (uiPv.type) for (let k = 0; k < uiThreat.length; k++) {
       const tc = k % cfg.COLS, tr = (k / cfg.COLS) | 0;
       if (!uiThreat[k] || !uiInWin(tc, tr) || uiSolid(L, tc, tr) || uiPillarAt(L, tc, tr)) continue;
-      uiBlit(g, 'pat' + uiCatOf(uiPv.type) + (ph ? '_off' : '_on'), gx + tc * BTL, gy + tr * BTL);
+      if (cfg.FEATURES.rayPreview && core.DIRECTED[uiPv.type]) uiDashBox(g, gx + tc * BTL, gy + tr * BTL, BTL, UI.RAY[uiPv.type], ph);
+      else uiBlit(g, 'pat' + uiCatOf(uiPv.type) + (ph ? '_off' : '_on'), gx + tc * BTL, gy + tr * BTL);
     }
     // audit1: no ghost where a tap does not place, turn or erase (red only for a piece that would wall off the route)
     if (G.hc >= 0 && G.ghostOn) uiGhost(g, G.ghostT || t);
     if (pvMini[ph]) { pvMini[ph] = 0; uiMiniGridC(g, t, cat, ph, mx, my); }
+  }
+  // it1 (owner 2026-12-04 08:51): the preview line of a turret, laser or saw is dotted hollow boxes in the piece's own line colour
+  // (UI.RAY), not the category's red pattern tiles, which read as "refused"; denser dots on the beat
+  function uiDashBox(g, x, y, s, col, ph) {
+    const step = ph ? 4 : 2;
+    for (let k = 1; k < s - 1; k += step) { uiR(g, x + k, y + 1, 1, 1, col); uiR(g, x + k, y + s - 2, 1, 1, col); uiR(g, x + 1, y + k, 1, 1, col); uiR(g, x + s - 2, y + k, 1, 1, col); }
   }
   function uiPillarAt(L, c, r) { for (let i = 0; i < L.npl; i++) if (L.pillars[i].c === c && L.pillars[i].r === r) return true; return false; }
   function uiGhost(g, t) {
