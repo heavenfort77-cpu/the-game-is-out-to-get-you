@@ -1,7 +1,7 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-05 00:22 UTC+8)
 
 ## Start here
-- Repo main = fc5f589 (pushed). Shipped build builds/e4b/index.html sha 7aa3004e6601 (it1 + gate1 + audit1 + audit2).
+- Repo main = 4ed6110 or later (pushed). Shipped build builds/e4b/index.html sha 7aa3004e6601 (it1 + gate1 + audit1 + audit2).
   run.js 75/75, browser.js 105/105 on index.html (run both with NO argument now: they default to index.html and print its sha;
   builds/e4b/thronefall.html is a stale untracked copy, never test it).
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright. browser.js takes ~20 min: run it in the
@@ -34,6 +34,7 @@
 - Project GDD copy (claude/GDD.md) still quotes 3 pre-it1 strings; repo docs/GDD.md is current.
 - Real phone, real GPU, Firefox/WebKit: not run.
 
+## HISTORY below (older batches). Where it disagrees with the sections above, the sections above are current.
 - it1 DONE (owner 08:51): aimed-piece preview in its own line colour (FEATURES.rayPreview); no "it" in any player text (28 strings).
   run.js 75/75, browser.js 105/105 on index.html 7aa3004e. Tests default to index.html now (thronefall.html is stale: never test it).
   Project GDD copy still quotes 3 old strings (repo docs/GDD.md is current).
