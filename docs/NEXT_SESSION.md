@@ -1,6 +1,39 @@
-# NEXT SESSION: The Game Is Out To Get You (2026-12-04 UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-05 00:22 UTC+8)
 
-## FIRST JOB: owner to play build 7aa3004e (it1 + gate1 + audit1 + audit2) and upload the zip to itch (screenshots 01-03 only).
+## Start here
+- Repo main = fc5f589 (pushed). Shipped build builds/e4b/index.html sha 7aa3004e6601 (it1 + gate1 + audit1 + audit2).
+  run.js 75/75, browser.js 105/105 on index.html (run both with NO argument now: they default to index.html and print its sha;
+  builds/e4b/thronefall.html is a stale untracked copy, never test it).
+- Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright. browser.js takes ~20 min: run it in the
+  background and wait for its "exit" line (a 10 min foreground call times out). One heavy job at a time (2 cores).
+- Backups are untracked: recover before comparison checks: game_before_gate1.html = `git show 78eb566~1:builds/e4b/index.html`,
+  game_before_it1.html = `git show 7d4db3f~1:builds/e4b/index.html`.
+
+## Waiting on the owner
+1. Play 7aa3004e; upload "The Game Is Out To Get You (7aa3004e).zip" to itch (itch embed: 832x416, Mobile friendly, Orientation
+   LANDSCAPE, Fullscreen button on, auto-start off, scrollbars off, SharedArrayBuffer off; screenshots 01-03 only).
+2. OpenGame drop prepared, NOT deployed: release/opengame/ (opengame.json = $schema + title/description/tagline/genre/controls/players
+   "auto", no build section; play_check.js passed 3/3 from the unzipped zip under a nested path). Export = index.html + opengame.json +
+   assets/ + music/ (40 files, 6.02 MB, zip 5.53 MB). The raw schema could not be downloaded (shell allowlist): checked against the
+   rules fetched from opengame.io only.
+3. Trailer (release/trailer, 48.7 s 1080p) and YouTube Short (release/short, 30.7 s 1080x1920), both twist-safe, music
+   "Smile for the Spikes" (drop at 44.15 s in the track); scripts beside them. Suggested Short title/description given in chat (21:5x).
+4. Owner asked how to "use more" of the budget (21:53): options given (more music/stems, Kaymuse voice, art variety; lighting,
+   particles, busier rooms, desktop-only screen effects). No direction chosen yet: do not start one unasked.
+
+## Measured headroom (21:54, docs/E4_LOG.md "play-time measurement", release/opengame/measure.js)
+- Game JS per frame: median 0.03-0.09 ms, worst 2.2-4.1 ms; 60 fps held in build, Test on Hero, chamber 1. Chamber trace: renderer
+  main thread 19.6% busy, GPU-process compositor 12.7% (software raster). NOT measured: later chambers, the boss (heaviest),
+  real GPU (GitHub Actions refused on billing), real phone. Measure the boss before spending headroom on effects.
+
+## Open
+- E4c2 entry gate: over 4 ms in about 6 of 70 standalone runs (was 8 of 10); last full suite worst 2.20 ms. Residual = main-thread
+  stalls (V8 code install, first-call compiles, scheduler); control page shows 7.5-8.3 ms stalls with no game. Probes now in
+  tools/probe_gate/ (gate2.js = the check's flow; mkinst.py/mklite.py make instrumented copies; v8log.js + v8parse.py; ctl.js control).
+- The small pattern grid in the build info strip still draws an aimed piece's line in the category red (not changed in it1).
+- Project GDD copy (claude/GDD.md) still quotes 3 pre-it1 strings; repo docs/GDD.md is current.
+- Real phone, real GPU, Firefox/WebKit: not run.
+
 - it1 DONE (owner 08:51): aimed-piece preview in its own line colour (FEATURES.rayPreview); no "it" in any player text (28 strings).
   run.js 75/75, browser.js 105/105 on index.html 7aa3004e. Tests default to index.html now (thronefall.html is stale: never test it).
   Project GDD copy still quotes 3 old strings (repo docs/GDD.md is current).
@@ -61,6 +94,8 @@
 - Earlier detail: E4f build 48bc7758 had 149/149 (run.js 64 + browser.js 85); docs/E4_LOG.md, docs/panel/PANEL_SCORE_cdbcff9b.md, GDD in the Project.
 
 ## Rules that bit
+- Name the file under test: a suite run without an argument once tested a stale copy (gate1). Defaults now point at index.html.
+- Cards and windows ignore input until CARD_MIN: tests wait on G.cardT >= cfg.CARD_MIN, not on a timer.
 - Commit and push at the end of every batch; nothing lives only in a session clone or /tmp.
 - Recover game_before_*.html from git before comparison checks. A new check must FAIL, not throw, on the old build.
 - Background jobs die when a reply ends: run long checks under AskUserQuestion or wait in the foreground.
