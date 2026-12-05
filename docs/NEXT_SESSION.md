@@ -1,4 +1,8 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 02:xx UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 02:5x UTC+8)
+
+## ret1 (2026-12-06 00:56-02:xx, owner: Kaymuse back on her throne after each ranger, before the next build)
+- Build 04fdcdedea81: 'return' scene (her throne, two lines, 6.3 s) over the victory card. run.js 83/83, browser.js 124/124.
+- Playtest zip "(04fdcded).zip" sent (has fx1 too). Release still da877907 until the owner approves fx1 + ret1; then retake shots.
 
 ## fit1 + bot2 (2026-12-06 00:xx-02:xx, owner: "Patch may touch walls", "Teach bots, then measure")
 - Build 3d330ec2bb67 (main pushed). FEATURES.patchWalls built but OFF: with it on, spikes place on 673/897 empty tiles (was 170) but balance
@@ -53,8 +57,8 @@
 - Audit report and probe: claude.ai Project claude/PERF_AUDIT_2026-12-05.md, claude/tools/perf_probe.js.
 
 ## Start here
-- Repo main = see git log (pushed). Build builds/e4b/index.html sha 3d330ec2bb67 (c1-c3 + patchWalls switches off; da877907 is the upload build,
-  2b1d5fa1 the fx1 playtest). run.js 82/82 on index.html (fit1; run both with NO argument now: they default to index.html and print its sha;
+- Repo main = see git log (pushed). Build builds/e4b/index.html sha 04fdcdedea81 (ret1 on; c1-c3 + patchWalls switches off; da877907 is the upload build,
+  2b1d5fa1 the fx1 playtest). run.js 83/83, browser.js 124/124 on index.html (ret1; run both with NO argument now: they default to index.html and print its sha;
   builds/e4b/thronefall.html is a stale untracked copy, never test it).
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright. browser.js takes ~20 min: run it in the
   background and wait for its "exit" line (a 10 min foreground call times out). One heavy job at a time (2 cores).

@@ -548,3 +548,12 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   gates on this VM: E4c2 room entry 4.10 ms (gate3 class, 3/20 standalone before), E4c0b warm-up worst callback 5.40 ms + gap 33.5 ms.
   Standalone e4c0b_checks.js alternating, 3 runs each: 3d330ec2 warm worst 1.10 / 0.70 / 1.30 ms, gap 16.7-16.8; b7750169 0.50 / 1.50 /
   0.70, gap 16.7-16.8: no difference shown; not proven either way for the one full-run frame.
+
+## ret1 (lead, 2026-12-06 01:0x-02:xx, owner 00:56 "after defeat each ranger, kaymuse should be back at her throne first before continuing next build"): build 04fdcdedea81
+- assets/scene/ambush_scripts.json: new script 'return' (no ranger; Kaymuse seated on her throne as the scenes start her; slow push 1.0 ->
+  1.35; her lines "My throne. Still warm. Still mine." / "Never again, I said. I always say that."; 6.3 s; taps type / skip as other scenes).
+  The shell hands its index to the core (setScenes ret); heroDefeated starts it over the victory card (every throne win, Red's ending
+  choice card too; not the midway flee). FEATURES.throneReturn (on: owner asked). Scenes off or files missing: the card as before.
+- Checks: run.js "ret1" (scene 13 for 6.32 s, then the victory card, then build cycle 2; Red; switch off; boss1 flee none) FAILs on
+  3d330ec2; tests/ret1_checks.js (real page through the front end, scene index 13 running at 4.2 s, then card, then cycle-2 build) FAILs on
+  3d330ec2. run.js 83/83 (/tmp/run_ret1.log); browser.js TRACE 124/124 (/tmp/br_ret1.log). Shot: Kaymuse on her throne with line 2.
