@@ -37,6 +37,15 @@ const CONFIG = {
   HEARTS: 3,
   // Invulnerable time after a hit, seconds
   HIT_IFRAMES: 1.0,
+  // c1 Mana Corruption (owner 2026-12-05 22:0x: picks your most-spent type; docs/design/content1.md): first cycle it happens
+  CORRUPT_FROM: 3,
+  // c1: what corruption does per piece type: beat = also strikes on his counter beat (his tell); speed = shots / rail CORRUPT_SPEED x;
+  // hp = CORRUPT_HP x monster HP; area = patch radius +1 (3x3 -> 5x5), lantern ring and tesla reach +1 tile
+  CORRUPT_KIND: { spike: 'beat', laser: 'beat', turret: 'speed', saw: 'speed', skeleton: 'hp', wraith: 'hp', summoner: 'hp', drone: 'hp', tar: 'area', glyph: 'area', lantern: 'area', tesla: 'area' },
+  // c1: shot and saw speed factor of a corrupted Turret / Saw Rail (escalation cap 1.4)
+  CORRUPT_SPEED: 1.25,
+  // c1: HP factor of a corrupted Skeleton / Wraith / Summoner / Drone (cap 1.4)
+  CORRUPT_HP: 1.4,
   // fx1 (owner 2026-12-05 20:5x "hit-stop"): the whole room holds still this long when her slash lands, seconds
   HITSTOP_HIT: 0.05,
   // fx1: the hold when she is hit, seconds (longer: her own hurt should land)
@@ -936,6 +945,9 @@ const TEXT = {
     '"GREEN RANGER! Late to every fight. Never to the looting."', '"PINK RANGER! Cute pose. Uglier remix."',
     '"RED RANGER! Leader! Protagonist! Saved the best for last!"'],
   greedLine: '"Greedy, aren\'t we? Your cruelty taught me:"',
+  // c1 Mana Corruption (betrayal card, cycle 3+): {p} = the corrupted piece; then what it does now, by kind
+  corruptLine: '"Your favourite toy, the {p}? Corrupted. Now that toy answers to me."',
+  corruptWhat: { beat: 'Strikes on my beat as well now.', speed: 'Faster shots, faster blades.', hp: 'Harder to kill, too.', area: 'One tile more reach.' },
   pactTitle: 'A demon offers a pact. How should the Hero suffer next time?',
   pactSub: 'Pick any (1-4 or tap). Each adds to your score multiplier: +',
   pactOpts: ['More Sidekicks for him', 'A hotter bonfire for him', 'Fewer hearts for him', 'Let him heal (the fight lasts longer)'],
@@ -1092,14 +1104,15 @@ function createGame(cfg, text, seed) {
 
   function pool(n, make) { const a = []; for (let i = 0; i < n; i++) a.push(make()); return a; }
   const enemies = pool(32, () => ({ on: false, grp: -1, k: -1, guard: false, type: '', x: 0, y: 0, px: 0, py: 0, hp: 0, st: 0, tm: 0, ang: 0, face: 0, owner: '', hitId: -1, flash: 0, aw: 0, parent: -1, kids: 0, blocks: 0, broken: false, hinv: 0, tc: 0, kbT: 0, kbVx: 0, kbVy: 0 }));
-  const lanterns = pool(8, () => ({ on: false, x: 0, y: 0 }));
-  const teslas = pool(8, () => ({ on: false, x: 0, y: 0, arc: 0 }));
-  const saws = pool(8, () => ({ on: false, x0: 0, y0: 0, dx: 0, dy: 0, len: 0, x: 0, y: 0 }));
-  const lasers = pool(8, () => ({ on: false, x: 0, y: 0, dir: 0, len: 0 }));
+  // c1: k / r = lantern ring and tesla reach in tiles, spd = saw speed factor, both = laser also on the counter beat (set per room)
+  const lanterns = pool(8, () => ({ on: false, x: 0, y: 0, k: cfg.LANTERN_R }));
+  const teslas = pool(8, () => ({ on: false, x: 0, y: 0, arc: 0, r: cfg.TESLA_R }));
+  const saws = pool(8, () => ({ on: false, x0: 0, y0: 0, dx: 0, dy: 0, len: 0, x: 0, y: 0, spd: 1 }));
+  const lasers = pool(8, () => ({ on: false, x: 0, y: 0, dir: 0, len: 0, both: false }));
   const laserMask = new Uint8Array(COLS * ROWS);
-  const gun = { x: 0, y: 0, dir: -1, spread: false, owner: 'yours', shot: 'drone', src: -1 };
+  const gun = { x: 0, y: 0, dir: -1, spread: false, owner: 'yours', shot: 'drone', src: -1, spd: 1 };
   const shots = pool(64, () => ({ on: false, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, owner: '', name: '', tell0: 0, src: -1 }));
-  const turrets = pool(8, () => ({ on: false, x: 0, y: 0, phase: 0, dir: -1, spread: false, owner: '', mini: false, shot: 'fireball', src: -1 }));
+  const turrets = pool(8, () => ({ on: false, x: 0, y: 0, phase: 0, dir: -1, spread: false, owner: '', mini: false, shot: 'fireball', src: -1, spd: 1 }));
   const sparks = pool(48, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, hero: false }));
   const orbs = pool(4, () => ({ on: false, x: 0, y: 0 }));
   const hero = { on: false, x: 0, y: 0, px: 0, py: 0, hp: 0, maxhp: 1, st: 0, tm: 0, dx: 1, dy: 0, gap: 0, phase: 1, flash: 0, ringT: 0, rings: 0, hitId: -1, chain: 0 };
@@ -1252,7 +1265,7 @@ function createGame(cfg, text, seed) {
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
     buildMsg: '', buildMsgOk: false, buildMsgT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, ghostOn: false, ghostT: '', ghostDir: 0, ghostTool: -1, ghostVer: -1, ghostRoom: -1, lockOk: true, testOk: true,
-    choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0,
+    choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0, corrupt: '',
     // E4f continue: what the choice card picks between ('' ending, 'cont' continue), paid continues this run, banked cruelty points,
     // a counter the shell watches to save the continue point when it changes
     choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
@@ -1291,7 +1304,7 @@ function createGame(cfg, text, seed) {
     P.sa = false; P.sb = false;
     for (let i = 0; i < room.hazCount; i++) { const f = map[hazList[i]]; if (f & F_SPA) P.sa = true; if (f & F_SPB) P.sb = true; }
     P.laser = false; P.tesla = false;
-    for (let i = 0; i < lasers.length; i++) if (lasers[i].on) P.laser = true;
+    for (let i = 0; i < lasers.length; i++) if (lasers[i].on) { P.laser = true; if (lasers[i].both) P.sb = true; }
     for (let i = 0; i < teslas.length; i++) if (teslas[i].on) P.tesla = true;
     P.a = spikeState(t, 0); P.b = spikeState(t, cfg.COUNTER_OFFSET); P.ph = beatPh(t, 0); P.door = room.doorOpen; P.fire = fireCol(t);
   }
@@ -1761,6 +1774,8 @@ function createGame(cfg, text, seed) {
       greedN = learnBag[greedK] - before;
     }
     G.greedK = greedK; G.greedN = greedN;
+    // c1 Mana Corruption (owner 2026-12-05 22:0x): from CORRUPT_FROM, the type you spent the most Cruelty on (your own pieces, not his fill)
+    G.corrupt = cfg.FEATURES.manaCorruption && G.cycle >= cfg.CORRUPT_FROM ? greedBest() : '';
     const n = G.nRooms;
     let k = 0;
     for (let i = 0; i < n; i++) {
@@ -1781,6 +1796,7 @@ function createGame(cfg, text, seed) {
     if (ll) lines.push(text.learnLead, ll);
     if (!underScene || cfg.FEATURES.imps) lines.push(cfg.FEATURES.imps ? text.impReveal : '');
     if (greedN > 0) lines.push(text.greedLine + ' ' + text.names[greedK] + ' +' + greedN);
+    if (G.corrupt) lines.push(text.corruptLine.replace('{p}', text.names[G.corrupt]), text.corruptWhat[cfg.CORRUPT_KIND[G.corrupt]]);
     if (filled.length) { lines.push(text.fillLead); for (let i = 0; i < filled.length; i += 3) lines.push(filled.slice(i, i + 3).join(', ')); } else lines.push(text.noFill);
     emit('lock', filled.length);
     // kid1: the same lines in up to 3 short cards: story (+ roll call), then the pit (+ imps), then what he learned / filled
@@ -1933,9 +1949,8 @@ function createGame(cfg, text, seed) {
   function covered(k) {
     const c = k % COLS, r = (k / COLS) | 0, x = tileX(c), y = tileX(r);
     if ((map[k] & F_COVER) || laserMask[k] || c <= fireCol(room.t) || c >= fire2Col(room.t)) return true;
-    const RL = cfg.LANTERN_R * T + cfg.LANTERN_RING_W, RT = cfg.TESLA_R * T;
-    for (let i = 0; i < lanterns.length; i++) { const o = lanterns[i]; if (o.on && (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y) < RL * RL) return true; }
-    for (let i = 0; i < teslas.length; i++) { const o = teslas[i]; if (o.on && (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y) < RT * RT) return true; }
+    for (let i = 0; i < lanterns.length; i++) { const o = lanterns[i], RL = o.k * T + cfg.LANTERN_RING_W; if (o.on && (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y) < RL * RL) return true; }
+    for (let i = 0; i < teslas.length; i++) { const o = teslas[i], RT = o.r * T; if (o.on && (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y) < RT * RT) return true; }
     for (let i = 0; i < saws.length; i++) {
       const o = saws[i];
       if (!o.on) continue;
@@ -1998,7 +2013,7 @@ function createGame(cfg, text, seed) {
     for (let i = 0; i < turrets.length; i++) {
       const t = turrets[i];
       if (t.on) continue;
-      t.on = true; t.x = x; t.y = y; t.phase = phase; t.dir = dir; t.spread = spread; t.owner = owner; t.mini = mini; t.shot = spread ? 'prismball' : 'fireball';
+      t.on = true; t.spd = 1; t.x = x; t.y = y; t.phase = phase; t.dir = dir; t.spread = spread; t.owner = owner; t.mini = mini; t.shot = spread ? 'prismball' : 'fireball';
       return t;
     }
     return null;
@@ -2007,30 +2022,32 @@ function createGame(cfg, text, seed) {
   function take(list) { for (let i = 0; i < list.length; i++) if (!list[i].on) { list[i].on = true; return list[i]; } return null; }
   function placeTrap(type, c, r, dir, hpScale) {
     const x = tileX(c), y = tileX(r);
-    if (type === 'spike') { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) setFlag(c + dc, r + dr, F_SPA); }
-    else if (type === 'tar') { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) setFlag(c + dc, r + dr, F_TAR); }
-    else if (type === 'glyph') { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) setFlag(c + dc, r + dr, F_GLYPH); }
-    else if (type === 'turret') { map[r * COLS + c] = F_WALL; addTurret(x, y, 0, dir, false, 'yours', false); }
-    else if (type === 'lantern') { map[r * COLS + c] = F_WALL; const o = take(lanterns); if (o) { o.x = x; o.y = y; } }
-    else if (type === 'tesla') { map[r * COLS + c] = F_WALL; const o = take(teslas); if (o) { o.x = x; o.y = y; o.arc = 0; } }
+    // c1 Mana Corruption: every piece of the corrupted type this cycle (CORRUPT_KIND)
+    const cr = cfg.FEATURES.manaCorruption && G.corrupt === type ? cfg.CORRUPT_KIND[type] : '', rad = cr === 'area' ? 2 : 1;
+    if (type === 'spike') { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) setFlag(c + dc, r + dr, cr === 'beat' ? F_SPA | F_SPB : F_SPA); }
+    else if (type === 'tar') { for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) setFlag(c + dc, r + dr, F_TAR); }
+    else if (type === 'glyph') { for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) setFlag(c + dc, r + dr, F_GLYPH); }
+    else if (type === 'turret') { map[r * COLS + c] = F_WALL; const tu = addTurret(x, y, 0, dir, false, 'yours', false); if (tu && cr === 'speed') tu.spd = cfg.CORRUPT_SPEED; }
+    else if (type === 'lantern') { map[r * COLS + c] = F_WALL; const o = take(lanterns); if (o) { o.x = x; o.y = y; o.k = cfg.LANTERN_R + (cr === 'area' ? 1 : 0); } }
+    else if (type === 'tesla') { map[r * COLS + c] = F_WALL; const o = take(teslas); if (o) { o.x = x; o.y = y; o.arc = 0; o.r = cfg.TESLA_R + (cr === 'area' ? 1 : 0); } }
     else if (type === 'laser') {
       map[r * COLS + c] = F_WALL;
       const o = take(lasers);
       if (o) {
         let cc = c + DX[dir], rr = r + DY[dir], n = 0;
-        while (floorAt(cc, rr)) { laserMask[rr * COLS + cc] = 1; cc += DX[dir]; rr += DY[dir]; n++; }
-        o.x = x; o.y = y; o.dir = dir; o.len = n;
+        while (floorAt(cc, rr)) { laserMask[rr * COLS + cc] = cr === 'beat' ? 2 : 1; cc += DX[dir]; rr += DY[dir]; n++; }
+        o.x = x; o.y = y; o.dir = dir; o.len = n; o.both = cr === 'beat';
       }
     } else if (type === 'saw') {
       const o = take(saws);
       if (o) {
         let cc = c, rr = r, n = 0;
         while (n < cfg.SAW_LEN && floorAt(cc + DX[dir], rr + DY[dir])) { cc += DX[dir]; rr += DY[dir]; n++; }
-        o.x0 = x; o.y0 = y; o.dx = DX[dir]; o.dy = DY[dir]; o.len = n * T; o.x = x; o.y = y;
+        o.x0 = x; o.y0 = y; o.dx = DX[dir]; o.dy = DY[dir]; o.len = n * T; o.x = x; o.y = y; o.spd = cr === 'speed' ? cfg.CORRUPT_SPEED : 1;
       }
     } else {
       const hp = type === 'skeleton' ? cfg.SKEL_HP : (type === 'wraith' ? cfg.WRAITH_HP : (type === 'summoner' ? cfg.SUMMONER_HP : cfg.DRONE_HP));
-      spawnEnemy(type, x, y, 'yours', hpScale ? 1 : hp);
+      spawnEnemy(type, x, y, 'yours', hpScale ? 1 : hp * (cr === 'hp' ? cfg.CORRUPT_HP : 1));
     }
   }
   function onRoute(L, p) {
@@ -2927,17 +2944,17 @@ function createGame(cfg, text, seed) {
   // floor hazards (fire, your spikes, Hero spikes, laser, lantern ring, saw) hurt monsters standing in them
   function monsterHazards() {
     const t = room.t, fc = fireCol(t), f2c = fire2Col(t), sa = spikeState(t, 0) === 2, sb = spikeState(t, cfg.COUNTER_OFFSET) === 2, lp = beatPh(t, 0);
-    const ringOn = lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME, R = ringOn ? lanternR(lp) : 0;
+    const ringOn = lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME;
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (!e.on || e.hinv > 0 || (e.type === 'wraith' && e.st === 1)) continue;
       const c = Math.floor(e.x / T), r = Math.floor(e.y / T), k = r * COLS + c, f = flagsAt(c, r);
-      let hit = c <= fc || (sb && c >= f2c) || (sa && (f & F_SPA) !== 0) || (sb && (f & (F_SPB | F_JET | F_ROD)) !== 0) || (sa && laserMask[k] === 1);
+      let hit = c <= fc || (sb && c >= f2c) || (sa && (f & F_SPA) !== 0) || (sb && (f & (F_SPB | F_JET | F_ROD)) !== 0) || (sa && laserMask[k] !== 0) || (sb && laserMask[k] === 2);
       for (let j = 0; j < lanterns.length && !hit && ringOn; j++) {
         const o = lanterns[j];
         if (!o.on) continue;
         const dx = e.x - o.x, dy = e.y - o.y, d = Math.sqrt(dx * dx + dy * dy);
-        if (Math.abs(d - R) < cfg.LANTERN_RING_W) hit = true;
+        if (Math.abs(d - lanternR(lp, o.k)) < cfg.LANTERN_RING_W) hit = true;
       }
       for (let j = 0; j < saws.length && !hit; j++) { const o = saws[j]; if (o.on && Math.abs(e.x - o.x) < 8 && Math.abs(e.y - o.y) < 8) hit = true; }
       if (hit) hurtEnemy(e);
@@ -2965,13 +2982,15 @@ function createGame(cfg, text, seed) {
     if (!cfg.FEATURES.exitBeat || (room.kind !== 'plain' && room.kind !== 'remix')) return true;
     return beatPh(t, cfg.SPIKE_WARN + cfg.SPIKE_UP) < cfg.EXIT_OPEN_T;
   }
-  function lanternR(ph) { return T * 0.5 + (ph - cfg.SPIKE_WARN) / cfg.LANTERN_RING_TIME * (cfg.LANTERN_R * T - T * 0.5); }
-  function sawPos(o, t) { const L2 = 2 * o.len; if (L2 <= 0) return 0; let q = (t * cfg.SAW_SPEED) % L2; if (q > o.len) q = L2 - q; return q; }
+  // c1: k = this lantern's reach in tiles (o.k; LANTERN_R, +1 when corrupted)
+  function lanternR(ph, k) { return T * 0.5 + (ph - cfg.SPIKE_WARN) / cfg.LANTERN_RING_TIME * ((k || cfg.LANTERN_R) * T - T * 0.5); }
+  function sawPos(o, t) { const L2 = 2 * o.len; if (L2 <= 0) return 0; let q = (t * cfg.SAW_SPEED * o.spd) % L2; if (q > o.len) q = L2 - q; return q; }
   function updateTraps(dt) {
-    const p = player, t = room.t, ph = beatPh(t, 0), prev = beatPh(t - dt, 0), Rt = cfg.TESLA_R * T;
+    const p = player, t = room.t, ph = beatPh(t, 0), prev = beatPh(t - dt, 0);
     for (let i = 0; i < teslas.length; i++) {
       const o = teslas[i];
       if (!o.on) continue;
+      const Rt = o.r * T;
       if (o.arc > 0) o.arc -= dt;
       if ((prev < cfg.TESLA_CHARGE || ph < prev) && ph >= cfg.TESLA_CHARGE) {
         o.arc = 0.15; sfx(X_TESLA);
@@ -3000,15 +3019,17 @@ function createGame(cfg, text, seed) {
     // Vine Snare (7d3): any hit while in vines (or 1 s after) is credited to the vines
     if (f & F_VINE) { p.creditKey = 'vine'; p.creditT = cfg.LEARN_WINDOW; }
     if (p.inv > 0 || p.dashInv > 0) return;
-    if (laserMask[r * COLS + c] && spikeState(t, 0) === 2) { if (hurt('yours', 'laser', beatPh(t, 0))) return; }
+    const lm = laserMask[r * COLS + c];
+    if (lm && spikeState(t, 0) === 2) { if (hurt('yours', 'laser', beatPh(t, 0))) return; }
+    // c1: a corrupted laser (mask 2) also burns on his counter beat, with his beat's tell
+    if (lm === 2 && spikeState(t, cfg.COUNTER_OFFSET) === 2) { if (hurt('yours', 'laser', beatPh(t, cfg.COUNTER_OFFSET))) return; }
     const lp = beatPh(t, 0);
     if (lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME) {
-      const R = lanternR(lp);
       for (let i = 0; i < lanterns.length; i++) {
         const o = lanterns[i];
         if (!o.on) continue;
         const dx = p.x - o.x, dy = p.y - o.y, d = Math.sqrt(dx * dx + dy * dy);
-        if (Math.abs(d - R) < cfg.LANTERN_RING_W) { if (hurt('yours', 'lantern', lp)) return; }
+        if (Math.abs(d - lanternR(lp, o.k)) < cfg.LANTERN_RING_W) { if (hurt('yours', 'lantern', lp)) return; }
       }
     }
     if (c >= fire2Col(t) && c < COLS - 1 && spikeState(t, cfg.COUNTER_OFFSET) === 2) { if (hurt('hero', 'pincer', beatPh(t, cfg.COUNTER_OFFSET))) return; }
@@ -3052,7 +3073,7 @@ function createGame(cfg, text, seed) {
       const s = shots[i];
       if (s.on) continue;
       const lead = tu.dir >= 0 ? T * 0.6 : 0;
-      s.on = true; s.x = s.px = tu.x + (tu.dir >= 0 ? DX[tu.dir] : 0) * lead; s.y = s.py = tu.y + (tu.dir >= 0 ? DY[tu.dir] : 0) * lead; s.vx = Math.cos(a) * cfg.FIREBALL_SPEED; s.vy = Math.sin(a) * cfg.FIREBALL_SPEED;
+      s.on = true; s.x = s.px = tu.x + (tu.dir >= 0 ? DX[tu.dir] : 0) * lead; s.y = s.py = tu.y + (tu.dir >= 0 ? DY[tu.dir] : 0) * lead; s.vx = Math.cos(a) * cfg.FIREBALL_SPEED * tu.spd; s.vy = Math.sin(a) * cfg.FIREBALL_SPEED * tu.spd;
       s.owner = tu.owner; s.name = tu.shot; s.tell0 = tell0; s.src = tu.src;
       return;
     }
@@ -6056,7 +6077,7 @@ var SFX = (function () {
       R(tu.x - 6, OY + tu.y - 6, 12, 12, glow ? (tu.owner === 'hero' ? C.heroWarn : C.youWarn) : base);
       if (tu.dir >= 0) R(tu.x - 2 + core.DX[tu.dir] * 4, OY + tu.y - 2 + core.DY[tu.dir] * 4, 4, 4, C.bg); else R(tu.x - 2, OY + tu.y - 2, 4, 4, C.bg);
     }
-    const lp = core.beatPh(t, 0), ringOn = lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME, ringR = ringOn ? core.lanternR(lp) : 0;
+    const lp = core.beatPh(t, 0), ringOn = lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME;
     const lan = core.lanterns;
     for (let i = 0; i < lan.length; i++) {
       const o = lan[i];
@@ -6067,7 +6088,7 @@ var SFX = (function () {
     // 7c perf: every lantern's ring dots go into one path, filled once (was 24 fillRects per lantern; 8 arena lanterns pushed the throne to 408 draws)
     if (ringOn) {
       ctx.beginPath();
-      for (let i = 0; i < lan.length; i++) { const o = lan[i]; if (o.on) for (let j = 0; j < 24; j++) { const a = j * 0.2618; ctx.rect(o.x + Math.cos(a) * ringR - 2, OY + o.y + Math.sin(a) * ringR - 2, 4, 4); } }
+      for (let i = 0; i < lan.length; i++) { const o = lan[i]; if (o.on) { const rr = core.lanternR(lp, o.k); for (let j = 0; j < 24; j++) { const a = j * 0.2618; ctx.rect(o.x + Math.cos(a) * rr - 2, OY + o.y + Math.sin(a) * rr - 2, 4, 4); } } }
       fillCol(C.mystic); ctx.fill(); drawCount++;
     }
     const las = core.lasers;
@@ -6076,17 +6097,18 @@ var SFX = (function () {
       if (!o.on) continue;
       R(o.x - 7, OY + o.y - 7, 14, 14, C.techDim);
       R(o.x - 2 + core.DX[o.dir] * 5, OY + o.y - 2 + core.DY[o.dir] * 5, 4, 4, C.laser);
-      if (o.len > 0 && sa > 0) {
-        const th = sa === 2 ? 4 : 1, col = sa === 2 ? C.laser : C.laserWarn, L = o.len * T, dx = core.DX[o.dir], dy = core.DY[o.dir];
+      const st = sa > 0 ? sa : (o.both && sb > 0 ? sb : 0);
+      if (o.len > 0 && st > 0) {
+        const th = st === 2 ? 4 : 1, col = st === 2 ? C.laser : C.laserWarn, L = o.len * T, dx = core.DX[o.dir], dy = core.DY[o.dir];
         if (dx !== 0) R(dx > 0 ? o.x + T / 2 : o.x - T / 2 - L, OY + o.y - th / 2, L, th, col);
         else R(o.x - th / 2, OY + (dy > 0 ? o.y + T / 2 : o.y - T / 2 - L), th, L, col);
       }
     }
-    const tes = core.teslas, Rt = cfg.TESLA_R * T;
+    const tes = core.teslas;
     for (let i = 0; i < tes.length; i++) {
       const o = tes[i];
       if (!o.on) continue;
-      const charging = lp < cfg.TESLA_CHARGE;
+      const charging = lp < cfg.TESLA_CHARGE, Rt = o.r * T;
       R(o.x - 6, OY + o.y - 7, 12, 14, C.tech);
       R(o.x - 3, OY + o.y - 4, 6, 3, charging ? C.ivory : C.techDim);
       // 7c perf: the 16 arc dots in one path, one fill
@@ -6195,7 +6217,7 @@ var SFX = (function () {
     artTurrets(t);
     const lp = core.beatPh(t, 0);
     artLanterns(lp);
-    artLasers(sa);
+    artLasers(sa, sb);
     artTeslasSaws(t, lp);
     const orbs = core.orbs, of = ((t * cfg.ART.ORB_FPS) | 0) % 2;
     for (let i = 0; i < orbs.length; i++) if (orbs[i].on) S(A_ORB[of], orbs[i].x - 4, OY + orbs[i].y - 4);
@@ -6273,32 +6295,35 @@ var SFX = (function () {
     }
   }
   function artLanterns(lp) {
-    const lan = core.lanterns, ringOn = lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME, ringR = ringOn ? core.lanternR(lp) : 0;
+    const lan = core.lanterns, ringOn = lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME;
     for (let i = 0; i < lan.length; i++) if (lan[i].on) S(A_LAN[lp < cfg.SPIKE_WARN ? 1 : 0], lan[i].x - 8, OY + lan[i].y - 8);
     if (ringOn) {
       ctx.beginPath();
-      for (let i = 0; i < lan.length; i++) { const o = lan[i]; if (o.on) for (let j = 0; j < 24; j++) { const a = j * 0.2618; ctx.rect(o.x + Math.cos(a) * ringR - 2, OY + o.y + Math.sin(a) * ringR - 2, 4, 4); } }
+      for (let i = 0; i < lan.length; i++) { const o = lan[i]; if (o.on) { const rr = core.lanternR(lp, o.k); for (let j = 0; j < 24; j++) { const a = j * 0.2618; ctx.rect(o.x + Math.cos(a) * rr - 2, OY + o.y + Math.sin(a) * rr - 2, 4, 4); } } }
       fillCol(C.mystic); ctx.fill(); drawCount++;
     }
   }
-  function artLasers(sa) {
-    const las = core.lasers, flL = flashOn(room.t, room.flA);
+  function artLasers(sa, sb) {
+    const las = core.lasers, flL = flashOn(room.t, room.flA), flLB = flashOn(room.t, room.flB);
     for (let i = 0; i < las.length; i++) {
       const o = las[i];
       if (!o.on) continue;
       S(A_LAS[o.dir], o.x - 8, OY + o.y - 8);
-      if (o.len > 0 && sa > 0) {
-        const th = sa === 2 ? 4 : 1, col = sa === 2 ? (flL ? C.laserFlash : C.laser) : C.laserWarn, L = o.len * T, dx = core.DX[o.dir], dy = core.DY[o.dir];
+      // c1: a corrupted laser also warns and burns on his counter beat (sb)
+      const onB = !(sa > 0) && o.both && sb > 0, st = onB ? sb : sa;
+      if (o.len > 0 && st > 0) {
+        const th = st === 2 ? 4 : 1, col = st === 2 ? ((onB ? flLB : flL) ? C.laserFlash : C.laser) : C.laserWarn, L = o.len * T, dx = core.DX[o.dir], dy = core.DY[o.dir];
         if (dx !== 0) R(dx > 0 ? o.x + T / 2 : o.x - T / 2 - L, OY + o.y - th / 2, L, th, col);
         else R(o.x - th / 2, OY + (dy > 0 ? o.y + T / 2 : o.y - T / 2 - L), th, L, col);
       }
     }
   }
   function artTeslasSaws(t, lp) {
-    const tes = core.teslas, Rt = cfg.TESLA_R * T;
+    const tes = core.teslas;
     for (let i = 0; i < tes.length; i++) {
       const o = tes[i];
       if (!o.on) continue;
+      const Rt = o.r * T;
       const charging = lp < cfg.TESLA_CHARGE;
       S(A_TES[charging ? 1 : 0], o.x - 8, OY + o.y - 8);
       if (charging || o.arc > 0) { const sz = o.arc > 0 ? 3 : 2; ctx.beginPath(); for (let j = 0; j < 16; j++) { const a = j * 0.3927; ctx.rect(o.x + Math.cos(a) * Rt - 1, OY + o.y + Math.sin(a) * Rt - 1, sz, sz); } fillCol(o.arc > 0 ? C.ivory : C.tech); ctx.fill(); drawCount++; }
