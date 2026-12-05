@@ -1,7 +1,8 @@
 # Shorts2 (2026-12-05, owner 13:19): three YouTube Shorts from the capture2.js frames, 1080x1920, 30 fps, game font (Ark Pixel, OFL).
 #   A hidden: twist hidden, motion from frame 1, montage 6 s, loops (no still end card)
 #   B reveal: twist shown on purpose (betrayal cutscene, card, climb); music switches at the throw
-#   C song:   twist hidden; cuts, zoom pulses and one-word captions on the beat of "Smile for the Spikes" (152 bpm)
+#   C song:   twist hidden; the lyrics of "Smile for the Spikes" as karaoke captions (word times from a speech-to-text pass),
+#             a cut and a zoom pulse on every beat (152 bpm)
 # usage: python3 make.py <frames dir> <out dir> [A|B|C ...]
 import sys, os, re, math, subprocess
 import numpy as np
@@ -112,7 +113,7 @@ if 'A' in WHICH:
     srcs = OPEN + clip('C', 1, 360, 2.0) + clip('D', 41, 250)
     caps = [(0, 2.0, 'He deserves it.', WHITE, 5, CAP_Y), (2.0, 5.0, 'Build the cruellest dungeon you can.', WHITE, 5, CAP_Y),
             (5.0, 8.0, 'Spikes. Turrets. Skeletons that never quit.', WHITE, 5, CAP_Y), (8.0, 12.2, 'He deserves it.', WHITE, 5, CAP_Y),
-            (12.2, 99, 'Probably.', RED, 6, CAP_Y), (12.2, 99, 'Play it on itch.io', WHITE, 4, CAP_Y + 130)]
+            (12.2, 99, 'Probably.', RED, 6, CAP_Y), (12.2, 99, 'Free on itch.io & OpenGame', WHITE, 4, CAP_Y + 130), (12.2, 99, 'Links on my channel', GOLD, 3, CAP_Y + 200)]
     render('A_twist_hidden', srcs, caps, 'full', music(SPIKES, DROP - 2.0))
 
 if 'B' in WHICH:
@@ -126,7 +127,7 @@ if 'B' in WHICH:
             (T_SW - 2.0, T_SW, '"Relax, Your Darkness. Go with the flow."', WHITE, 4, CAP_Y), (T_SW, T_SW + 64 / FPS, 'Wait.', RED, 6, CAP_Y),
             (T_SW + 64 / FPS, T_SW + 109 / FPS, '"Mm. Still warm."', WHITE, 5, CAP_Y), (T_SW + 109 / FPS, T_CL, 'He throws you down your own pit.', RED, 5, CAP_Y),
             (T_CL, T_CL + 3.4, 'Every trap you built...', WHITE, 5, CAP_Y), (T_CL + 3.4, T_CL + 6.67, '...was for you.', RED, 6, CAP_Y),
-            (T_CL + 6.67, 99, 'Play it on itch.io', WHITE, 4, CAP_Y)]
+            (T_CL + 6.67, 99, 'Free on itch.io & OpenGame', WHITE, 4, CAP_Y), (T_CL + 6.67, 99, 'Links on my channel', GOLD, 3, CAP_Y + 70)]
     def aud(a, dur):
         return ['ffmpeg', '-v', 'error', '-y', '-ss', '%.3f' % (DROP - 2.0), '-t', '%.3f' % T_SW, '-i', SPIKES, '-ss', '0', '-t', '%.3f' % (dur - T_SW), '-i', CORON,
                 '-filter_complex', '[0]afade=t=out:st=%.3f:d=0.12[a];[1]afade=t=out:st=%.3f:d=0.25[b];[a][b]concat=n=2:v=0:a=1' % (T_SW - 0.12, dur - T_SW - 0.25),
@@ -134,38 +135,71 @@ if 'B' in WHICH:
     render('B_twist_reveal', srcs, caps, 'full', aud)
 
 if 'C' in WHICH:
-    # C: on the beat. 13 bars of 4 beats from the drop; one caption word per beat; cut and zoom pulse on every beat
-    NB = 52; beat = lambda k: k * PER
+    # C: the first chorus of "Smile for the Spikes" (owner 14:18: captions are the lyrics). Words revealed as sung, the sung word in gold.
+    # Word times: faster-whisper large-v3 on 41-58 s and medium on 38-70 s (release/shorts2/lyrics_times.json). Text: LYRICS below;
+    # lines marked '?' in the README are best guesses until the owner sends the written lyrics (only the words change, not the times).
+    LYRICS = [
+        (5, [('I', 42.26), ('am', 42.98), ('Kaymuse,', 43.60), ('and', 45.58), ('you', 46.00), ('will', 46.18), ('lose.', 46.42)]),
+        (5, [('Every', 47.12), ('foe', 47.84), ('remembers', 48.40), ('how', 48.94), ('you', 49.36), ('fell.', 49.58)]),
+        (5, [('Line', 50.12), ('of', 50.72), ('Rangers,', 51.16), ('take', 51.94), ('away', 52.08), ('the', 52.42), ('fruit.', 52.72)]),
+        (5, [('Your', 53.26), ('brave', 53.46), ('little', 53.88), ('hearts', 54.24), ('will', 54.70), ('bring', 54.96), ('us', 55.32), ('hell.', 55.82)]),
+        (6, [('Oh', 58.58), ('oh', 59.15), ('oh', 59.73), ('oh', 60.30), ('oh', 60.88), ('oh', 61.45), ('oh', 62.03), ('oh!', 62.60)]),
+        (8, [('KAYMUSE!', 65.82)]),
+        (8, [('SMILE', 66.23), ('FOR', 67.49), ('THE', 67.71), ('SPIKES!', 68.01)]),
+    ]
+    S0 = DROP - 6 * PER          # 41.833 s: the beat before "I am"
+    NB = 70; END = S0 + NB * PER  # 69.47 s
     nfr = int(round(NB * PER * FPS))
+    def lyric_line(t):
+        # the line on screen at song time t: from its first word to the next line's first word (the last line to the end)
+        cur = None
+        for k, (sc, ws) in enumerate(LYRICS):
+            nxt = LYRICS[k + 1][1][0][1] if k + 1 < len(LYRICS) else END + 1
+            stop = min(nxt, ws[-1][1] + 2.2)
+            if ws[0][1] <= t < stop: cur = (sc, ws)
+        return cur
+    def lay(sc, ws):
+        # wrap words into lines no wider than CAP_W; returns [(word, x, y, start)]
+        sp = tw(' ') * sc; lines, cur, wcur = [], [], 0
+        for w, st in ws:
+            ww = tw(w) * sc
+            if cur and wcur + sp + ww > CAP_W: lines.append((cur, wcur)); cur, wcur = [], 0
+            wcur += (sp if cur else 0) + ww; cur.append((w, st, ww))
+        lines.append((cur, wcur)); out = []; y = CAP_Y
+        for ln, lw in lines:
+            x = (W - lw) // 2
+            for w, st, ww in ln: out.append((w, x, y, st)); x += ww + sp
+            y += (FH + 2) * sc + 14
+        return out
+    _lay = {}
+    def karaoke(im, t):
+        st = S0 + t; cur = lyric_line(st)
+        if cur:
+            k = id(cur[1])
+            if k not in _lay: _lay[k] = lay(*cur)
+            placed = [p for p in _lay[k] if p[3] <= st]
+            for j, (w, x, y, s0) in enumerate(placed):
+                im.alpha_composite(text_img(w, cur[0], GOLD if j == len(placed) - 1 else WHITE), (x, y))
+        if st >= 68.6:
+            put_lines(im, ['Free on itch.io & OpenGame'], 4, CAP_Y + 330, WHITE); put_lines(im, ['Links on my channel'], 3, CAP_Y + 400, GOLD)
     hits = [(95, 108), (118, 131), (136, 149), (100, 113), (122, 135), (262, 275), (276, 289), (140, 153)]
+    T_TEST, T_HITS = 47.12, 54.12
     srcs = []
     for k in range(nfr):
-        t = k / FPS; b = int(t / PER); u = t - b * PER
-        if b < 8 or b >= 40:  # bars 1-2 and 11-13: a hit window per beat
+        t = k / FPS; st = S0 + t; b = int(t / PER); u = t - b * PER
+        if st < T_TEST:      # "I am Kaymuse, and you will lose": the build montage
+            srcs.append(('C', min(360, 1 + int((st - S0) / (T_TEST - S0) * 360))))
+        elif st < T_HITS:    # "Every foe remembers how you fell": the test, 1x
+            srcs.append(('D', min(250, 41 + int((st - T_TEST) * FPS))))
+        else:                # a hit window per beat to the end
             a0, a1 = hits[b % len(hits)]; srcs.append(('D', min(a1, a0 + int(u * FPS))))
-        elif b < 24:          # bars 3-6: the montage, 360 frames over 16 beats
-            srcs.append(('C', min(360, 1 + int((t - beat(8)) / (16 * PER) * 360))))
-        else:                 # bars 7-10: the test, 210 frames over 16 beats
-            srcs.append(('D', min(250, 41 + int((t - beat(24)) / (16 * PER) * 210))))
-    # bars 1-2: the title band builds word by word on the beat (no caption words there)
-    words = {8: 'BUILD', 9: 'THE', 10: 'CRUELLEST', 11: 'DUNGEON', 12: 'SPIKES.', 13: 'TURRETS.', 14: 'SKELETONS.', 15: 'TAR.',
-             16: 'ONE', 17: 'DUNGEON', 18: 'ONE', 19: 'HERO', 20: 'TEST', 21: 'IT', 22: 'ON', 23: 'HIM.',
-             24: 'HE', 25: 'DESERVES', 26: 'IT.', 28: 'EVERY', 29: 'SINGLE', 30: 'HIT.', 32: 'HE', 33: 'DESERVES', 34: 'IT.',
-             36: 'PROBABLY.', 44: 'PLAY', 45: 'IT ON', 46: 'ITCH.IO'}
-    caps = []
-    for b, s in words.items():
-        # a word holds 1 beat (PROBABLY. a bar, the itch line to the end) and never past the next word
-        hold = 4 if s == 'PROBABLY.' else (NB - b if b == 46 else 1)
-        nxt = min([k for k in words if k > b], default=NB)
-        col = RED if s == 'PROBABLY.' else (GOLD if b >= 44 else WHITE)
-        caps.append((beat(b), beat(min(b + hold, nxt)) - 0.001, s, col, 10, CAP_Y))
-    def title(t):
-        b = int(t / PER)
-        if b >= 8: return 'full'
-        top = ' '.join(w for i, w in ((0, 'THE'), (1, 'GAME'), (2, 'IS')) if b >= i)
-        bot = ' '.join(w for i, w in ((4, 'OUT'), (5, 'TO'), (6, 'GET'), (7, 'YOU')) if b >= i)
-        return (top, bot)
     def zoomf(t):
         u = t - int(t / PER) * PER
-        return 1.0 + 0.07 * math.exp(-u / 0.10)
-    render('C_on_the_beat', srcs, caps, title, music(SPIKES, DROP), zoomf)
+        return 1.0 + 0.06 * math.exp(-u / 0.10)
+    class _K:
+        pass
+    # karaoke draws through compose's extra hook: wrap compose for this render
+    _compose = compose
+    def compose(src, t, caps, title, zoom=1.0, extra=None):
+        return _compose(src, t, caps, title, zoom, karaoke)
+    render('C_lyrics', srcs, [], 'full', music(SPIKES, S0), zoomf)
