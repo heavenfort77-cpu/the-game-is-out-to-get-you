@@ -4640,7 +4640,12 @@ var SFX = (function () {
       else if (t === 'turret' || t === 'laser') hot = dr === 0 && dc >= 1;
       else if (t === 'saw') hot = dr === 0 && dc >= 0;
       else if (cat >= 0) hot = t === 'lantern' || t === 'tesla' ? dc * dc + dr * dr <= 4 : Math.abs(dc) <= 2;
-      uiR(g, mx + c * (cs + 1), my + r * (cs + 1), cs, cs, hot ? (ph ? UI.PAT_LO[cat] : UI.PAT_HI[cat]) : UI.STRIP_GRID[(c + r) % 2]);
+      const x = mx + c * (cs + 1), y = my + r * (cs + 1);
+      // fix2: an aimed piece's line in its own line colour here too (it1 did the board): filled on the beat, a hollow box between
+      if (hot && cfg.FEATURES.rayPreview && core.DIRECTED[t] && (c !== 3 || r !== 2)) {
+        if (ph) { uiR(g, x, y, cs, cs, UI.STRIP_GRID[(c + r) % 2]); uiR(g, x, y, cs, 1, UI.RAY[t]); uiR(g, x, y + cs - 1, cs, 1, UI.RAY[t]); uiR(g, x, y + 1, 1, cs - 2, UI.RAY[t]); uiR(g, x + cs - 1, y + 1, 1, cs - 2, UI.RAY[t]); }
+        else uiR(g, x, y, cs, cs, UI.RAY[t]);
+      } else uiR(g, x, y, cs, cs, hot ? (ph ? UI.PAT_LO[cat] : UI.PAT_HI[cat]) : UI.STRIP_GRID[(c + r) % 2]);
     }
     if (t !== 'erase') uiBlit(g, uiIconKey(t, 0), mx + 3 * (cs + 1) - 5, my + 2 * (cs + 1) - 5);
   }
@@ -4850,6 +4855,9 @@ var SFX = (function () {
 
   function resize() {
     const iw = window.innerWidth, ih = window.innerHeight, dpr = window.devicePixelRatio || 1;
+    // fix2 (owner 2026-12-05 "fix it, new build"): a 0-wide or 0-tall window (hidden iframe, split screen) keeps the last layout; its
+    // scale 0 made every pointer coordinate x / 0 and a held stick fed NaN movement (the perf1 crash chain, reached by a real player)
+    if (iw <= 0 || ih <= 0) return;
     rotateNeeded = ih > iw * 1.1;
     cssScale = Math.min(iw / W, ih / H);
     // E4c0: 2x with the pixel font on (owner 2026-12-02), the old cap of 4 while system-font text draws (UI off or its font failed)

@@ -279,6 +279,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./audit1_checks.js')({ errors, check, GAME: GAME_REAL });
   // it1 (owner 2026-12-04 08:51): the turn preview of an aimed piece in its own line colour (real hover, canvas pixels)
   await require('./it1_checks.js')({ errors, check, GAME: GAME_REAL });
+  // fix2 (owner 2026-12-05): strip mini grid line colour; a held stick through a 0 x 0 window (tests/fix2_checks.js)
+  await require('./fix2_checks.js')({ errors, check, GAME: GAME_REAL });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));
