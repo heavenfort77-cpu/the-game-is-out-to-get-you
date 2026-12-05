@@ -137,13 +137,12 @@ if 'B' in WHICH:
 if 'C' in WHICH:
     # C: the first chorus of "Smile for the Spikes" (owner 14:18: captions are the lyrics). Words revealed as sung, the sung word in gold.
     # Word times: faster-whisper large-v3 on 41-58 s and medium on 38-70 s (release/shorts2/lyrics_times.json). Text: LYRICS below;
-    # lines marked '?' in the README are best guesses until the owner sends the written lyrics (only the words change, not the times).
+    # owner 14:40: the written lyrics (first chorus). Times: large-v3 words; line 3 from medium (8 words, matches the line)
     LYRICS = [
-        (5, [('I', 42.26), ('am', 42.98), ('Kaymuse,', 43.60), ('and', 45.58), ('you', 46.00), ('will', 46.18), ('lose.', 46.42)]),
-        (5, [('Every', 47.12), ('foe', 47.84), ('remembers', 48.40), ('how', 48.94), ('you', 49.36), ('fell.', 49.58)]),
-        (5, [('Line', 50.12), ('of', 50.72), ('Rangers,', 51.16), ('take', 51.94), ('away', 52.08), ('the', 52.42), ('fruit.', 52.72)]),
-        (5, [('Your', 53.26), ('brave', 53.46), ('little', 53.88), ('hearts', 54.24), ('will', 54.70), ('bring', 54.96), ('us', 55.32), ('hell.', 55.82)]),
-        (6, [('Oh', 58.58), ('oh', 59.15), ('oh', 59.73), ('oh', 60.30), ('oh', 60.88), ('oh', 61.45), ('oh', 62.03), ('oh!', 62.60)]),
+        (5, [('I', 42.26), ('am', 42.98), ('Kaymuse,', 43.60), ('and', 45.58), ('you', 46.00), ('will', 46.18), ('lose,', 46.42)]),
+        (5, [('Every', 47.12), ('wall', 47.84), ('remembers', 48.40), ('how', 48.94), ('you', 49.36), ('fell.', 49.58)]),
+        (5, [('Line', 50.28), ('up,', 51.18), ('Rangers,', 51.48), ('pick', 52.26), ('the', 52.36), ('way', 52.62), ('you', 52.80), ('bruise,', 53.04)]),
+        (5, [('Your', 53.26), ('brave', 53.46), ('little', 53.88), ('hearts', 54.24), ('will', 54.70), ('break', 54.96), ('as', 55.32), ('well.', 55.82)]),
         (8, [('KAYMUSE!', 65.82)]),
         (8, [('SMILE', 66.23), ('FOR', 67.49), ('THE', 67.71), ('SPIKES!', 68.01)]),
     ]
