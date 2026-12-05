@@ -9,7 +9,7 @@ const CATS = ['devtools.timeline', 'v8', 'v8.execute', 'disabled-by-default-v8.g
   const srv = http.createServer((q, r) => { const f = path.join(DIR, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f)) { r.writeHead(404); r.end(); return; }
     r.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html' : 'application/octet-stream', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Resource-Policy': 'same-origin' }); fs.createReadStream(f).pipe(r); });
   await new Promise((o) => srv.listen(0, '127.0.0.1', o));
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: process.env.JSFLAGS ? ['--js-flags=' + process.env.JSFLAGS] : [] });
   for (let n = 0; n < N; n++) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     await ctx.addInitScript({ content: CAP60 });
@@ -39,7 +39,10 @@ const CATS = ['devtools.timeline', 'v8', 'v8.execute', 'disabled-by-default-v8.g
       const ins = main.filter((e) => e.ts + e.dur > a - 200 && e.ts < b && !/^(RunTask|ThreadControllerImpl::RunTask|FunctionCall|FireAnimationFrame|v8\.callFunction|V8\.Execute|TimerFire|EventDispatch|v8\.run|AnimationFrame|PageAnimator::serviceScriptedAnimations|ProxyMain::BeginMainFrame|LocalFrameView::RunPostLifecycleSteps|WidgetBase::BeginMainFrame|BeginMainFrame)$/.test(e.name))
         .map((e) => e.name + ' ' + (e.dur / 1000).toFixed(2) + '@' + ((e.ts - a) / 1000).toFixed(1));
       const oth = ev.filter((e) => e.tid !== tid && e.ph === 'X' && e.dur > 300 && e.ts + e.dur > a && e.ts < a + x[1] * 1000 && !/^(ThreadControllerImpl::RunTask|RunTask|ThreadPool_RunTask)$/.test(e.name)).map((e) => 'T' + e.tid % 1000 + ':' + e.name.replace('V8.', '') + ' ' + (e.dur / 1000).toFixed(1));
-      console.log('  ' + x[0] + ' f' + k + ' ' + x[1].toFixed(2) + ' ms | main: ' + ins.join(', ') + ' | other threads: ' + [...new Set(oth)].slice(0, 12).join(', '));
+      // gate3 probe: the main-thread task(s) holding the frame, wall ms vs thread CPU ms (a big gap = the thread was not on a core)
+      const tk = ev.filter((e) => e.tid === tid && e.ph === 'X' && /^(ThreadControllerImpl::RunTask|RunTask)$/.test(e.name) && e.ts < a + x[1] * 1000 && e.ts + e.dur > a && e.dur > x[1] * 500)
+        .map((e) => 'task wall ' + (e.dur / 1000).toFixed(2) + ' cpu ' + (e.tdur === undefined ? '?' : (e.tdur / 1000).toFixed(2)));
+      console.log('  ' + x[0] + ' f' + k + ' ' + x[1].toFixed(2) + ' ms | ' + tk.join('; ') + ' | main: ' + ins.join(', ') + ' | other threads: ' + [...new Set(oth)].slice(0, 12).join(', '));
     }
     await ctx.close();
   }

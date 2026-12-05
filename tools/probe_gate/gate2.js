@@ -8,7 +8,7 @@ const TYPES = { '.html': 'text/html', '.png': 'image/png', '.json': 'application
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(DIR, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
   await new Promise((o) => srv.listen(0, '127.0.0.1', o));
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: process.env.JSFLAGS ? ['--js-flags=' + process.env.JSFLAGS] : [] });
   for (const rate of RATES) for (const b of BUILDS) {
     const worst = [], fails = [];
     for (let n = 0; n < N; n++) {

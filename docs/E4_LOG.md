@@ -429,3 +429,28 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   pages load /index.html by name; now the file under test).
 - Final: run.js 77 of 77 (/tmp/run_fix1.log); browser.js run 2 with TRACE 117 of 117 (/tmp/br_fix1b.log), 0 page errors, finite in all 3 bot runs.
 - Project claude/GDD.md replaced with repo docs/GDD.md (the 3 pre-it1 strings gone).
+
+## fix2 (lead, 2026-12-05 17:5x-18:35, owner "fix it, new build" + "grid red line"): build da8779075c05 (game change)
+- (a) cause: resize() set cssScale = min(iw / W, ih / H) = 0 for a 0-wide or 0-tall window; lx/ly = (clientX - ox) / 0; a held stick then
+  gave dx / d = Infinity / Infinity = NaN (readMove) -> NaN player (the perf1 crash chain) / removed by: resize() returns at once for
+  iw <= 0 or ih <= 0 (last layout kept) / proof: tests/fix2_checks.js phone check: old input NaN,NaN player NaN,NaN; new finite, 0 errors,
+  same canvas box after restore.
+- (b) cause: uiMiniGrid (build strip 7x5 grid) coloured every hot cell PAT_HI/PAT_LO[cat]; it1 changed only the board / removed by: an aimed
+  piece's line cells (turret, laser, saw; not the icon cell) filled UI.RAY[t] on the beat, hollow UI.RAY[t] box between / proof: fix2_checks.js
+  desktop check, cells c5-6 r2 over 1.25 beats: new 96-128 line px, 0 other, all 3 pieces; old laser 0 line px, turret/saw off-beat other px.
+- Checks: fix2_checks.js 2/2 new, 0/2 on game_before_fix2.html (7aa3004e). run.js 77/77 (/tmp/run_fix2.log); browser.js TRACE 119/119
+  (/tmp/br_fix2.log; perf1 12/12: boss2 drawImage 151.0 / 151.3 per frame, alloc 0.37 / 0.27 KB/s; E4c2 entry gate worst 2.00 ms).
+- Release zip "The Game Is Out To Get You (da877907).zip" (index.html, assets, music; 5.5 MB). Served unzipped over http: release_shots.js
+  0 errors, 7 shots retaken into release/screenshots; blocked ui_atlas / figures_atlas / music: each reaches build, 0 page errors.
+
+## gate3 (lead, 2026-12-05 18:2x, owner asked to keep profiling the E4c2 entry-gate stalls): probe only, no game change
+- gate2.js 20 runs on da877907: 3 of 20 over 4 ms (room entry 4.50, 4.70; 0/1 4.00) (/tmp/gate_fix2_a.log).
+- trace4.js now prints, per slow entry frame, the main-thread task's wall ms and thread CPU ms (trace tdur). 20 runs, LIM 3.5
+  (/tmp/trace_fix2_cpu.log): 4 slow frames, wall / CPU 5.86 / 0.55, 5.27 / 1.79, 5.26 / 1.17, 4.78 / 1.86 ms. Other threads in the same
+  frames: TurbofanTask 20.9 ms, MaglevTask 8.3 ms, compositor draw 1.3 ms.
+- Conclusion: in every slow frame the game's main-thread CPU work was 0.55-1.86 ms (under the 4 ms limit); the rest of the wall time the
+  thread was off a core while V8's background optimisers and the compositor ran on this 2-core machine. The earlier "V8.CompileCode 7.28 ms"
+  and "FlushInstructionCache 2.6 ms" are the same stall landing inside those events. With --no-flush-bytecode (/tmp/trace_fix2_noflush.log)
+  the compile spikes go but slow frames remain (empty main thread, BytecodeBudgetInterrupt 3.5-4.4 ms wall), so flushing is not the cause.
+- What would differ if our code were at fault: CPU ms close to wall ms. It is not (0.55-1.86 of 4.78-5.86). Not run: a machine with more
+  cores (CI billing refused), a real phone. Gate decision is the owner's: the check is unchanged (never loosened).
