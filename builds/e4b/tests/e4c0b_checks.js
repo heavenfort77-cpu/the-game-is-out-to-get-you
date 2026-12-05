@@ -150,7 +150,7 @@ if (require.main === module) {
     const errors = [];
     let pass = 0, n = 0;
     const check = (name, ok, detail) => { n++; if (ok) pass++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '\n  ' + detail)); };
-    const r = await run({ errors, check, GAME: path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html')) });
+    const r = await run({ errors, check, GAME: path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html')) });
     if (r && r.warm) console.log('  warm-up slowest frames [step, ms, gap]: ' + JSON.stringify(r.warm.top));
     if (r && r.entries) for (const e of r.entries) console.log('  ' + e.name.padEnd(9) + ' worst cpu ' + e.worst.toFixed(2) + ' ms over ' + e.frames + ' frames, cpu ' + JSON.stringify(e.cpu) + ' wall ' + JSON.stringify(e.ms));
     console.log(pass + ' of ' + n + ' checks pass');

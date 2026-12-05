@@ -1,10 +1,10 @@
-// Balance measurement (batch 7c). Usage: node tests/balance.js [thronefall.html] [seeds]
+// Balance measurement (batch 7c). Usage: node tests/balance.js [index.html] [seeds]
 // Plays cycle 1 with bots at 3 skills on two builds and prints the numbers the owner's targets use.
 // Measurement only: no PASS/FAIL here; run.js holds the checks.
 const fs = require('fs');
 const path = require('path');
 const { makeBot } = require('./bot.js');
-const file = process.argv[2] || path.join(__dirname, '..', 'thronefall.html');
+const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const SEEDS = +(process.argv[3] || 12);
 // MUT='{"KEY":value}' tries CONFIG values without editing the game; ONLY=full skips the light build
 const SEED0 = +(process.env.SEED0 || 0);

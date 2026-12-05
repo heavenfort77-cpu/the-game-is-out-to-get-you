@@ -67,7 +67,10 @@ module.exports = async function perfGateChecks({ errors, check, GAME }) {
       await pg.waitForFunction(() => window.__game.core.room.kind === 'boss2' && window.__game.core.G.state === 'room', null, { timeout: 10000 });
       await pg.evaluate(() => {
         const core = window.__game.core, bot = window.makeBot(core, { skill: 'good', seed: 1 }), orig = core.update;
-        core.update = function (dt) { bot(dt); orig(dt); if (core.G.state === 'room') { core.G.hearts = core.cfg.HEARTS; core.hero.hp = 1e9; } };
+        // fix1 invariant: the first non-finite bot input, player or live shot is kept with its game time (no allocation unless it fires)
+        window.__finite = ''; const fin = Number.isFinite, inp = core.input, p = core.player;
+        const watch = function () { if (window.__finite) return; let w = ''; if (!fin(inp.mx) || !fin(inp.my)) w = 'input'; else if (core.G.state === 'room' && (!fin(p.x) || !fin(p.y))) w = 'player'; else for (let i = 0; i < core.shots.length; i++) { const s = core.shots[i]; if (s.on && !(fin(s.vx) && fin(s.vy) && fin(s.x) && fin(s.y))) { w = 'shot ' + s.name; break; } } if (w) window.__finite = w + ' at room t ' + core.room.t.toFixed(2); };
+        core.update = function (dt) { bot(dt); orig(dt); watch(); if (core.G.state === 'room') { core.G.hearts = core.cfg.HEARTS; core.hero.hp = 1e9; } };
         core.hero.ringT = 0; window.__game.setTimeScale(1);
       });
       await pg.waitForTimeout(LIM.SETTLE_MS);
@@ -116,11 +119,11 @@ module.exports = async function perfGateChecks({ errors, check, GAME }) {
       let grow = 0; for (const k of Object.keys(s2)) grow += s2[k] - (s1[k] || 0); for (const k of Object.keys(s1)) if (!(k in s2)) grow -= s1[k];
       grow /= 1024;
       const growTop = keys.slice(0, 4).map((k) => k + ' ' + ((s2[k] - (s1[k] || 0)) / 1024).toFixed(1) + ' KB').join(', ');
-      const endErr = await pg.evaluate(() => window.__game.getError());
+      const endErr = await pg.evaluate(() => window.__game.getError()), finP = await pg.evaluate(() => window.__finite);
       const scene = b.kind === 'boss2' && b.state === 'room' && b.rings === 3 && b.lant === 8;
       const info = 'frame JS ms median ' + b.ft.med + ' p95 ' + b.ft.p95 + ' p99 ' + b.ft.p99 + ' worst ' + b.ft.worst + ' (not gated: no real GPU); loops ' + loops + ' draws ' + draws + ' in ' + secs + ' s';
-      ck('real play in the throne fight (boss2, 3 rings, 8 lanterns, bot slashing ' + (b.sl - a.sl) + ' times), no page errors', scene && b.sl - a.sl > 0 && draws > 0 && !b.err && !endErr && errs.length === 0,
-        JSON.stringify({ kind: b.kind, state: b.state, rings: b.rings, lant: b.lant, err: b.err || endErr, errs: errs.slice(0, 3) }) + '; ' + info);
+      ck('real play in the throne fight (boss2, 3 rings, 8 lanterns, bot slashing ' + (b.sl - a.sl) + ' times), no page errors, input / player / shots finite', scene && b.sl - a.sl > 0 && draws > 0 && !b.err && !endErr && errs.length === 0 && !finP,
+        JSON.stringify({ kind: b.kind, state: b.state, rings: b.rings, lant: b.lant, err: b.err || endErr, errs: errs.slice(0, 3), nonFinite: finP || 'none' }) + '; ' + info);
       ck('game-code allocation ' + kbps.toFixed(2) + ' KB/s <= ' + LIM.ALLOC_KBPS + ' (heap sampling)', scene && kbps <= LIM.ALLOC_KBPS, 'top sites KB/s: ' + (top || 'none'));
       ck('main canvas per drawn frame: no save/restore/text/gradient/pattern/shadow/filter', scene && draws > 0 && banned.length === 0, banned.length ? banned.join(', ') : 'none; ' + JSON.stringify(c1.main));
       ck('main canvas drawImage per drawn frame ' + per('drawImage').toFixed(1) + ' <= ' + LIM.DRAW_IMAGE, scene && draws > 0 && per('drawImage') <= LIM.DRAW_IMAGE, info);

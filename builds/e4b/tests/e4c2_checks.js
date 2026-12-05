@@ -23,7 +23,7 @@ function serve(dir, block) {
     const s = http.createServer((q, r) => {
       const u = decodeURIComponent(q.url.split('?')[0]);
       if (block.some((b) => u.endsWith(b))) { r.writeHead(404); r.end(); return; }
-      const f = path.join(dir, u === '/' ? 'thronefall.html' : u);
+      const f = path.join(dir, u === '/' ? name : u);
       if (!f.startsWith(dir) || !fs.existsSync(f)) { r.writeHead(404); r.end(); return; }
       r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
     });
@@ -232,7 +232,7 @@ module.exports = async function e4c2Checks({ errors, check, GAME }) {
 };
 if (require.main === module) {
   const results = [];
-  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html'));
+  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
   const errors = [];
   module.exports({ errors, GAME, check: (n, ok, d) => results.push({ n, ok, d }) }).then(() => {
     let pass = 0; for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.n); if (!r.ok && r.d) console.log('     ' + r.d); }

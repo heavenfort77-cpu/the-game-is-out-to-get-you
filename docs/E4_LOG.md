@@ -404,3 +404,28 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   guarded (|| 1 or dl < 1). Headless sweep (/home/claude/audit/nan_sweep.js: 120 bot runs, good/mid/weak x 40 seeds, cycles 1-2, hearts
   held) found no non-finite shot, enemy or player. Unproven suspect: pointer input when cssScale is 0 (resize with a 0 viewport: lx/ly divide
   by it -> stick NaN -> player NaN -> aimed shots NaN). Cause not named: no fix (rule: no cause, no fix). Next: TRACE runs until it recurs.
+
+## fix1 (lead, 2026-12-05 13:1x, owner "do it" on the handoff): the perf1 intermittent crash. Test tools only: index.html unchanged (7aa3004e6601)
+- Cause: tests/bot.js 230 (tryAttack): d = Math.hypot(shot - her) with no zero guard; a live shot exactly on her (hearts held, so shots
+  pass through her while she is invulnerable) gives 0 / 0 = NaN input -> updatePlayer moves her to NaN -> the next aimed turret / drone
+  shot gets atan2(NaN) velocity -> dir8 NaN -> A_BUL[NaN] undefined -> drawImage TypeError at S (6143) <- drawRoomArt (6170).
+  Removed by: `|| 1` (a shot on her gives input 0, 0 and a slash), as every other bot normalisation already had.
+- Proof of the chain (tools/probe_fix1): nan_chain.js: old bot with a shot at d = 0 writes mx NaN, my NaN (control d = 0.5: 1, 0); one NaN
+  input step puts her at NaN, NaN; nan_b.js: an aimed turret then fires vx NaN vy NaN, dir8 NaN, table read undefined; nan_page.js (real
+  page, art loaded): a NaN shot throws the exact perf1 trace, S 6143 <- drawRoomArt 6170 <- drawRoom 5955. Not observed: the d = 0 moment in
+  perf1 run 1 itself (its log is gone); this is the only NaN source found in game and bot code, and it reproduces the exact error.
+- Game guard not added (no silent guards). Real-player route to NaN input still open and unproven: pointer math divides by cssScale, which
+  is 0 if the viewport is ever 0 x 0 (stick -> Infinity / Infinity = NaN). Owner decision: a resize guard is a game change (new sha, rezip).
+- New checks: run.js "fix1": the bot with a shot exactly on her gives finite input, and run()'s new finite invariant (input, player, live
+  shots, enemies every step, in every journey / sweep / flow run) catches one injected NaN input step. Old bot: FAIL "input NaN,NaN", not a
+  throw (/tmp/run_fix1_oldbot.log 76 of 77). browser.js desktop flow and perf_gate_checks.js: first non-finite input / player / shot kept
+  with its game time, part of their pass condition.
+- Run 1 on the new tools (/tmp/br_fix1.log): 116 of 117. The FAIL: "E4d tutorial safety: with TUT.SAFE off she dies" b0 {"state":"over"}
+  from arm(false), which changes no state. Cause: the check set time scale 1 between parts (a) and (b); real frames ran with her in the
+  fire, the guard line over (TUT.SAFE only shields while a line is up, index.html 2590), 1 heart / removed by: time stays frozen from (a)
+  through arm(false) / proof: e4d_checks.js standalone 14 of 14 (b: hearts 0, dt 0.02), full run 2 below.
+- Also fixed: TRACE printed a blank "PAGE ERROR" for every errors.push() with nothing in it (41 lines in run 1; the page-error check passed);
+  15 standalone test entry points still defaulted to the stale thronefall.html (now index.html); 3 test servers mapped "/" to it (dead path,
+  pages load /index.html by name; now the file under test).
+- Final: run.js 77 of 77 (/tmp/run_fix1.log); browser.js run 2 with TRACE 117 of 117 (/tmp/br_fix1b.log), 0 page errors, finite in all 3 bot runs.
+- Project claude/GDD.md replaced with repo docs/GDD.md (the 3 pre-it1 strings gone).

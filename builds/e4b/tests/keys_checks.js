@@ -33,7 +33,7 @@ module.exports = async function keysChecks({ browser, errors, check, GAME }) {
 };
 if (require.main === module) {
   const { chromium } = require('/opt/npm-tools/node_modules/playwright');
-  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html'));
+  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
   (async () => { const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' }); const res = []; const errors = [];
     await module.exports({ browser: b, errors, GAME, check: (n, ok, d) => res.push({ n, ok, d }) }); await b.close();
     for (const x of res) { console.log((x.ok ? 'PASS ' : 'FAIL ') + x.n); if (!x.ok) console.log('     ' + x.d); } console.log('errors ' + errors.length); process.exit(res.every((x) => x.ok) && !errors.length ? 0 : 1); })();

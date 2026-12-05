@@ -1,6 +1,15 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-05 11:4x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-05 14:1x UTC+8)
 
-## perf1 (2026-12-05, owner 09:53 audit + 10:18 apply): test tools only, index.html unchanged (7aa3004e6601)
+## fix1 (2026-12-05, owner "do it"): perf1 crash cause found and removed; test tools only, index.html unchanged (7aa3004e6601)
+- Cause: tests/bot.js tryAttack divided by d = 0 when a shot sat exactly on her -> NaN input -> NaN player -> NaN aimed shot ->
+  drawImage(undefined) at index.html 6170. Fixed (|| 1); chain proven by tools/probe_fix1 (exact perf1 trace reproduced). Details
+  docs/E4_LOG.md "fix1".
+- run.js 77/77 (new fix1 check + finite invariant in every bot run; old bot FAILs it). browser.js 117/117 with TRACE (E4d tutorial-safety
+  check race fixed: time frozen between its two parts). All standalone test defaults now index.html.
+- Owner decision open: real players reach NaN input only if the viewport is ever 0 x 0 (pointer math divides by cssScale). Guarding resize
+  is a game change (new sha + rezip). Not done.
+
+## perf1 (2026-12-05, owner 09:53 audit + 10:18 apply): test tools only, index.html unchanged (7aa3004e6601). Crash item: fixed in fix1
 - run.js 76/76 (tighter static scan + perf1 mutation check). New tests/perf_gate_checks.js in browser.js (boss2 real play, desktop +
   phone: alloc <= 1 KB/s, 0 save/restore/text/shadow/gradient, drawImage <= 200, heap objects <= 32 KB / 30 s, pools fixed): 12/12.
 - browser.js: run 1 116/117, run 2 (TRACE) 117/117. OPEN, intermittent crash: one page error in run 1, drawImage of an undefined
@@ -10,7 +19,7 @@
 
 ## Start here
 - Repo main = 4ed6110 or later (pushed). Shipped build builds/e4b/index.html sha 7aa3004e6601 (it1 + gate1 + audit1 + audit2).
-  run.js 75/75, browser.js 105/105 on index.html (run both with NO argument now: they default to index.html and print its sha;
+  run.js 77/77, browser.js 117/117 on index.html (fix1; run both with NO argument now: they default to index.html and print its sha;
   builds/e4b/thronefall.html is a stale untracked copy, never test it).
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright. browser.js takes ~20 min: run it in the
   background and wait for its "exit" line (a 10 min foreground call times out). One heavy job at a time (2 cores).
@@ -32,7 +41,6 @@
   stalls (V8 code install, first-call compiles, scheduler); control page shows 7.5-8.3 ms stalls with no game. Probes now in
   tools/probe_gate/ (gate2.js = the check's flow; mkinst.py/mklite.py make instrumented copies; v8log.js + v8parse.py; ctl.js control).
 - The small pattern grid in the build info strip still draws an aimed piece's line in the category red (not changed in it1).
-- Project GDD copy (claude/GDD.md) still quotes 3 pre-it1 strings; repo docs/GDD.md is current.
 - Real phone, real GPU, Firefox/WebKit: not run.
 
 ## HISTORY below (older batches). Where it disagrees with the sections above, the sections above are current.

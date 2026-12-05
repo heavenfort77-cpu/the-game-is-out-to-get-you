@@ -188,8 +188,13 @@ function run(opts) {
     if (opts.flow && G.state === 'room') G.hearts = cfg.HEARTS;
     if (opts.stop && opts.stop(core)) { out.finished = true; break; }
     if (out.over && !opts.allowOver) break;
+    // fix1 invariant: bot input, player, live shots and enemies stay finite every step (a NaN player once reached the shot draw as a crash)
+    if (!Number.isFinite(core.input.mx) || !Number.isFinite(core.input.my)) out.bad.push('non-finite input ' + core.input.mx + ',' + core.input.my + ' at ' + t.toFixed(2) + 's');
     if (G.state === 'room') {
       const p = core.player;
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) out.bad.push('non-finite player at ' + t.toFixed(2) + 's in ' + core.room.kind);
+      for (let i = 0; i < core.shots.length; i++) { const s = core.shots[i]; if (s.on && !(Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(s.vx) && Number.isFinite(s.vy))) { out.bad.push('non-finite shot ' + s.name + ' at ' + t.toFixed(2) + 's'); break; } }
+      for (let i = 0; i < core.enemies.length; i++) { const e = core.enemies[i]; if (e.on && !(Number.isFinite(e.x) && Number.isFinite(e.y))) { out.bad.push('non-finite ' + e.type + ' at ' + t.toFixed(2) + 's'); break; } }
       if (G.hearts < 0 || G.hearts > cfg.HEARTS) out.bad.push('hearts out of range ' + G.hearts);
       if (core.solid(Math.floor(p.x / cfg.TILE), Math.floor(p.y / cfg.TILE)) && !(core.room.exitOpen)) out.bad.push('player inside wall at ' + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ' in ' + core.room.kind);
       if ((core.room.kind === 'plain' || core.room.kind === 'remix') && core.room.exitOpen && core.room.guards > 0) out.bad.push('exit open with guards alive');
@@ -2437,6 +2442,24 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const bad = [], walk = (v, k) => { if (typeof v === 'string') { if (/\b(it|its|it's|itself)\b/i.test(v)) bad.push(k + ' "' + v + '"'); } else if (v && typeof v === 'object') for (const q in v) walk(v[q], k + '.' + q); };
     walk(BASE.TEXT, 'TEXT');
     check(NAME, bad.length === 0, bad.length + ': ' + bad.slice(0, 6).join('; '));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
+// fix1 (perf1 crash): the bot's shot dodge with a shot exactly on her (d = 0) must give finite input; the old bot gave NaN, NaN.
+// The monitor half: one NaN input step must be caught by the run() finite invariant (mutation of the monitor)
+(function fix1Bot() {
+  const NAME = 'fix1: bot with a shot exactly on her gives finite input, and the run() finite invariant catches a NaN input step';
+  try {
+    const core = BASE.createGame(freshCfg(), BASE.TEXT, 1);
+    core.startBuild(); core.lockBuild(); passCard(core, 1 / 60);
+    const bot = makeBot(core, { skill: 'good', seed: 1 }), p = core.player;
+    for (const e of core.enemies) e.on = false;
+    const s = core.shots[0]; s.on = true; s.x = p.x; s.y = p.y; s.vx = 60; s.vy = 0; s.owner = 'yours'; s.name = 'fireball';
+    bot(1 / 60);
+    const fin = Number.isFinite(core.input.mx) && Number.isFinite(core.input.my);
+    let n = 0;
+    const r = run({ seed: 3, maxT: 60, flow: true, setup: (c) => { const u = c.update; c.update = function (dt) { if (c.G.state === 'room' && n++ === 30) { c.input.mx = NaN; c.input.my = NaN; } u(dt); }; } });
+    const caught = r.bad.some((b) => /non-finite/.test(b));
+    check(NAME, fin && caught, 'input ' + core.input.mx + ',' + core.input.my + '; monitor caught NaN step: ' + caught + ' (' + r.bad.slice(0, 2).join('; ') + ')');
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
 // ---------- report ----------

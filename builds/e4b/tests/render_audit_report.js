@@ -2,7 +2,7 @@
 // name on that source line), paints and canvas-API ms per class; then totals
 const fs = require('fs');
 const [jf, html] = process.argv.slice(2);
-const J = JSON.parse(fs.readFileSync(jf)); const src = fs.readFileSync(html || require('path').join(__dirname, '..', 'thronefall.html'), 'utf8').split('\n');
+const J = JSON.parse(fs.readFileSync(jf)); const src = fs.readFileSync(html || require('path').join(__dirname, '..', 'index.html'), 'utf8').split('\n');
 function nameOf(st) {
   // first stack line inside the game that is not the uiCanvas helper; the variable assigned at that column
   for (const s of st) { const m = /^(\d+):(\d+)$/.exec(s); if (!m) continue; const ln = +m[1], col = +m[2], line = src[ln - 1] || '';

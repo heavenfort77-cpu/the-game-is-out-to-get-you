@@ -61,7 +61,7 @@ module.exports = async function rebuildChecks({ errors, check, GAME }) {
   await browser.close(); srv.close();
 };
 if (require.main === module) {
-  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html'));
+  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
   const res = [];
   module.exports({ errors: [], GAME, check: (n, ok, d) => res.push({ n, ok, d }) }).then(() => {
     for (const r of res) { console.log((r.ok ? 'PASS ' : 'FAIL ') + r.n); if (!r.ok) console.log('     ' + r.d); }

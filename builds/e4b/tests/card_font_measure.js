@@ -1,10 +1,10 @@
 // E4b: measures card lines with the real Ark Pixel 10 px widths (index block "ui".font) to decide the card font.
 // Bots play (good, mid, weak; seeds 1..4; deaths allowed; 4 cycles max) and every card line shown is measured.
-// Usage: node tests/card_font_measure.js [thronefall.html]. Prints the widest lines and how many are over 410 px. Informational.
+// Usage: node tests/card_font_measure.js [index.html]. Prints the widest lines and how many are over 410 px. Informational.
 const fs = require('fs');
 const path = require('path');
 const { makeBot } = require('./bot.js');
-const file = process.argv[2] || path.join(__dirname, '..', 'thronefall.html');
+const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const html = fs.readFileSync(file, 'utf8');
 const BASE = new Function(html.slice(html.indexOf('/*CORE-START*/'), html.indexOf('/*CORE-END*/')) + '\nreturn { CONFIG, TEXT, createGame };')();
 const i0 = html.indexOf('"ui": {');

@@ -41,7 +41,7 @@ function serve(dir) {
   return new Promise((ok) => {
     const s = http.createServer((q, r) => {
       const u = decodeURIComponent(q.url.split('?')[0]);
-      const f = path.join(dir, u === '/' ? 'thronefall.html' : u);
+      const f = path.join(dir, u === '/' ? name : u);
       if (!f.startsWith(dir) || !fs.existsSync(f)) { r.writeHead(404); r.end(); return; }
       r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
     });
@@ -254,7 +254,8 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     const a0 = await arm(true); await ev(pg, () => window.__game.setTimeScale(0)); await key(pg, 'Enter'); await step(); const a = await read();
     check('E4d tutorial safety: with TUT.SAFE on, standing in the fire through the guard line\'s play window costs no heart and the line goes after MIN_SHOW (' + JSON.stringify(a) + ')',
       a0.state === 'room' && a0.fire >= 1 && a.state === 'room' && a.hearts === 1 && a.line === -1, JSON.stringify({ a0, a }));
-    await ev(pg, () => window.__game.setTimeScale(1));
+    // fix1 (cause: full run 2026-12-05 b0 {"state":"over"} from arm(false), which changes no state: at time scale 1 between (a) and (b) real
+    // frames ran with her in the fire, line over, so no TUT.SAFE, 1 heart / removed by: time stays frozen from (a) through arm(false))
     const b0 = await arm(false); await ev(pg, () => window.__game.setTimeScale(0)); await key(pg, 'Enter'); await step(); const b = await read();
     await ev(pg, () => window.__game.setTimeScale(1));
     check('E4d tutorial safety: with TUT.SAFE off she dies in the fire and the guard line ends with the room (' + JSON.stringify(b) + ')',
@@ -421,7 +422,8 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
 };
 if (require.main === module) {
   const results = [];
-  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html'));
+  // fix1: default = the shipped build index.html (thronefall.html is a stale copy, never test it)
+  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
   const errors = [];
   module.exports({ errors, GAME, check: (n, ok, d) => results.push({ n, ok, d }) }).then(() => {
     let pass = 0; for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.n); if (!r.ok && r.d) console.log('     ' + r.d); }

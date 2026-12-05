@@ -225,7 +225,9 @@
       for (let i = 0; i < core.shots.length; i++) {
         const s = core.shots[i];
         if (!s.on) continue;
-        const d = Math.hypot(s.x - p.x, s.y - p.y);
+        // fix1 (cause: perf1 page error, drawImage of A_BUL[NaN] at index.html 6170: a shot exactly on her gave d = 0 here, 0 / 0 = NaN input,
+        // NaN player, NaN aimed shot / removed by: || 1, a shot on her gives 0, 0 and a slash / proof: run.js "bot: a shot exactly on her")
+        const d = Math.hypot(s.x - p.x, s.y - p.y) || 1;
         if (d < 22) {
           const ax = (s.x - p.x) / d, ay = (s.y - p.y) / d;
           if (rnd() >= sk.slashMiss) { inp.mx = ax; inp.my = ay; inp.slash = true; }

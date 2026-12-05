@@ -39,7 +39,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   browser.newContext = async (o) => { const c = await newCtx(o); await c.addInitScript(CAP_LOCK); return c; };
   const errors = [];
   // perf1 diagnostics: with TRACE set, every page error is printed with its time as it arrives, between the traced steps and checks
-  if (process.env.TRACE) errors.push = function () { console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] PAGE ERROR ' + Array.prototype.join.call(arguments, ' | ').slice(0, 400)); return Array.prototype.push.apply(this, arguments); };
+  // fix1: printed only when something is pushed (errors.push(...errs) with an empty errs printed a blank PAGE ERROR line)
+  if (process.env.TRACE) errors.push = function () { if (arguments.length) console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] PAGE ERROR ' + Array.prototype.join.call(arguments, ' | ').slice(0, 400)); return Array.prototype.push.apply(this, arguments); };
   async function page(opts) {
     const ctx = await browser.newContext(opts);
     const pg = await ctx.newPage();
@@ -99,15 +100,18 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
     const core = window.__game.core, bot = window.makeBot(core, { skill: 'good', seed: 1 }), orig = core.update;
     // flow check (7d2b): hearts stay full so the real page must get through build > climb > bosses > cycle 2; bot skill is measured headless (run.js journey + sweep).
     // It used to fail on ~3-7% of random seeds from bot deaths (headless replay of this setup: 56-58/60), never from page errors.
-    core.update = function (dt) { bot(dt); orig(dt); if (core.G.state === 'room') core.G.hearts = core.cfg.HEARTS; };
+    // fix1 invariant: the first non-finite bot input, player or live shot (a NaN player once reached the shot draw as a crash) is kept with its game time
+    window.__finite = ''; const fin = Number.isFinite, inp = core.input, p = core.player;
+    const watch = function () { if (window.__finite) return; let w = ''; if (!fin(inp.mx) || !fin(inp.my)) w = 'input'; else if (core.G.state === 'room' && (!fin(p.x) || !fin(p.y))) w = 'player'; else for (let i = 0; i < core.shots.length; i++) { const s = core.shots[i]; if (s.on && !(fin(s.vx) && fin(s.vy) && fin(s.x) && fin(s.y))) { w = 'shot ' + s.name; break; } } if (w) window.__finite = w + ' at room t ' + core.room.t.toFixed(2) + ' in ' + core.G.state + '/' + core.room.kind; };
+    core.update = function (dt) { bot(dt); orig(dt); watch(); if (core.G.state === 'room') core.G.hearts = core.cfg.HEARTS; };
     window.__builds = []; core.G.onEvent = function (n, a) { if (n === 'build') window.__builds.push(a); };
     window.__game.setTimeScale(8);
   });
   let ok = true;
   try { await d.waitForFunction(() => window.__builds.indexOf(2) >= 0 || window.__game.core.G.state === 'over', null, { timeout: 120000, polling: 100 }); } catch (e) { ok = false; }
   const sd = await state(d);
-  const reached = await d.evaluate(() => window.__builds.indexOf(2) >= 0);
-  check('desktop (flow, hearts kept full): real page plays build > climb > midway boss > throne > cycle 2 build with no errors', ok && reached && !sd.err, JSON.stringify(sd) + ' reached ' + reached);
+  const reached = await d.evaluate(() => window.__builds.indexOf(2) >= 0), finD = await d.evaluate(() => window.__finite);
+  check('desktop (flow, hearts kept full): real page plays build > climb > midway boss > throne > cycle 2 build with no errors, input / player / shots finite every step', ok && reached && !sd.err && !finD, JSON.stringify(sd) + ' reached ' + reached + ' non-finite: ' + (finD || 'none'));
 
   // ---- heaviest scene: throne fight with all 3 rings, 20 s real time at 1x ----
   await d.evaluate(() => {

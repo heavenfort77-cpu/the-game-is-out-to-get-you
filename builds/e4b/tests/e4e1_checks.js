@@ -16,7 +16,7 @@ function serve(dir) {
   return new Promise((ok) => {
     const s = http.createServer((q, r) => {
       const u = decodeURIComponent(q.url.split('?')[0]);
-      const f = path.join(dir, u === '/' ? 'thronefall.html' : u);
+      const f = path.join(dir, u === '/' ? name : u);
       if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { served404.push(u); r.writeHead(404); r.end(); return; }
       r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
     });
@@ -300,7 +300,7 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
   await browser.close(); srv.close();
 };
 if (require.main === module) {
-  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'thronefall.html'));
+  const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
   const res = [], errors = [];
   module.exports({ errors, GAME, check: (n, ok, d) => res.push({ n, ok, d }) }).then(() => {
     for (const r of res) { console.log((r.ok ? 'PASS ' : 'FAIL ') + r.n); if (!r.ok) console.log('     ' + r.d); }
