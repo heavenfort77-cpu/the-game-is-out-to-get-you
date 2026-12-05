@@ -472,3 +472,17 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
 - gate4: tests/e4c2_cpu.js reports each screen's worst early frame: JS ms, task wall, task CPU (not gated; gate unchanged).
 - Final: run.js 78/78 (/tmp/run_fx1f.log); browser.js TRACE 120/120 (/tmp/br_fx1.log; perf1 boss2 drawImage 147.4 / 150.4, alloc 0.14 / 0.53
   KB/s; E4c2 gate worst 3.20 ms). Sample: strike vs 0.1 s later at desktop play size (sent).
+
+## c1 Mana Corruption (lead, 2026-12-05 22:0x-23:xx, owner: "Your most-spent type"): build 8ad30910db7c, FEATURES.manaCorruption OFF by default
+- Design: docs/design/content1.md. From CORRUPT_FROM (cycle 3), lockFinish sets G.corrupt = greedBest() (your own pieces' Cruelty, not his
+  fill); the betrayal card adds TEXT.corruptLine with the piece name and TEXT.corruptWhat[kind] (no "it": owner it1 rule, run.js it1 caught
+  the first wording). Kinds (CONFIG.CORRUPT_KIND), changed from the note where the note did not fit the piece: beat = spike (tiles get F_SPB:
+  his spikes' warn, strike, sound, flash) and laser (laserMask 2: warns / burns on his beat too, his beat's tell, his beat's sounds);
+  speed = turret shots and saw rail CORRUPT_SPEED 1.25; hp = skeleton / wraith / summoner / drone CORRUPT_HP 1.4; area = tar / glyph 5x5,
+  lantern ring and tesla reach +1 tile (glyph and tesla moved from "beat" in the note: a glyph never fires; a tesla on both beats would
+  charge almost all the time, a weak tell).
+- Per-object fields set in placeTrap every room (pool defaults = uncorrupted): lantern k, tesla r, saw spd, laser both, turret spd (addTurret
+  resets 1; drone gun spd 1). Hit tests, covered(), art and fallback drawing read them.
+- Checks: run.js "c1" (card + G.corrupt at cycle 3, none at cycle 2 or switch off; every kind's numbers on vs off; a corrupted spike and a
+  corrupted laser hurt her on his beat while yours is down) FAILs on 2b1d5fa1; tests/c1_checks.js (corrupted laser warn px 192, beam px 800
+  vs 32 switch off) FAILs on 2b1d5fa1. run.js 79/79 (/tmp/run_c1c.log).

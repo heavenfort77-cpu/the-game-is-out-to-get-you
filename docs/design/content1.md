@@ -1,5 +1,8 @@
 # content1 design notes (2026-12-05, owner picked: Throne phase 3, Mana Corruption, Hero new moves)
 
+OWNER DECISIONS 2026-12-05 22:0x: phase 3 = alternative B "Throne crumbles"; Mana Corruption picks your most-spent type;
+Hero new moves = Smite + Fan throw. fx1 (hit-stop, trap flash): owner plays 2b1d5fa1 first, release held.
+
 Team: designer drafts, critics question, producer trims. Nothing is built until the owner approves. Each feature gets a FEATURES switch
 (phase3, manaCorruption, heroNewMoves already exist, off), its values in CONFIG, fairness checks (every hit has a tell of at least 0.4 s,
 escalation capped at 1.4x) and a bot sweep (good / mid / weak still meet the balance targets).
@@ -29,6 +32,11 @@ escalation capped at 1.4x) and a bot sweep (good / mid / weak still meet the bal
 - Fan throw (from cycle 3): 3 light bolts in a 30-degree fan from his pooled shots; 0.5 s wind-up glow on his hands.
 - Red gets both at once from his first fight in the loop; Brutal keeps the tells (0.4 s floor).
 - Cost: shots pool already sized for bosses (check: pools keep their size); Smite square about +9 drawImage while up.
+
+## Status
+- c1 Mana Corruption BUILT 2026-12-05 (switch off until the owner plays it). Kinds as in docs/E4_LOG.md "c1": glyph and tesla moved to
+  'area', laser to 'beat' (a glyph never fires; a tesla on both beats would charge almost always).
+- Hero new moves (Smite + Fan throw) and phase 3 (Throne crumbles): next, not started.
 
 ## Order and gates
 Mana Corruption first (logic only, smallest), then Hero new moves, then phase 3 (largest). Each one: design note -> prototype behind
