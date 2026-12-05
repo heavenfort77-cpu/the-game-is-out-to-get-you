@@ -6,6 +6,9 @@
   run.js 81/81, browser.js TRACE 122/123 on b7750169 (the 1 = E4c0b warm gap 33.3 ms, the open item below). Details and kinds: docs/E4_LOG.md "c1", "c2", "c3".
 - Before a switch goes on by default: owner plays it (needs a build with it on); perf gate with switches on (Red throne, phase 3: the
   current gate holds his HP and never reaches phase 3); a bot balance sweep past cycle 1.
+- Content switches all on: balance FAILs (good 3.0, mid 1.4 clears; docs/E4_LOG.md "player report"). Next: teach tests/bot.js cracks /
+  holes, re-measure, then owner picks a retune (e.g. phase 3 from cycle 2). No content-on build handed over.
+- Player report (owner 23:10): spike taps refused on 81% of empty tiles ("Doesn't fit"); options asked, nothing changed.
 - Open (pre-existing, shown on 8ad30910 control 2 of 3): E4c0b item 7 title warm-up "worst frame gap" (wall, limit 25 ms) fails at 33 ms
   intermittently on this 2-vCPU VM; frame callback 0.2 ms. Same class as gate3. Check unchanged.
 

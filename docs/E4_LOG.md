@@ -516,3 +516,12 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
 - Final on b77501694f06: run.js 81/81 (/tmp/run_c3b.log); browser.js TRACE 122/123 (/tmp/br_c3.log): c1, c2, c3 drawing checks pass;
   perf1 boss2 drawImage 147.0 / 146.1; 0 page errors; the 1 FAIL = E4c0b item 7 title warm-up gap 33.3 ms (callback 2.80 ms), the
   pre-existing intermittent shown on 8ad30910 in "c2" above.
+
+## player report 2026-12-05 23:10 (owner relayed): "top-down or side? ... clicked, it wouldn't place [spikes] even with enough space"
+- Probe tools/probe_spike_taps.js (b77501694f06, cycle 1, room 0 in each of the 7 shapes, Spike Grid tapped on every empty build tile):
+  msgNoFit 727, placed 136, placed red 34 of 897 taps: the 3x3 patch must sit on open floor (owner audit1 23:27 rule) and the single-route
+  shapes are mostly 1-2 tiles wide, so 81% of empty tiles refuse a spike with "Doesn't fit. Even cruelty needs elbow room." and no ghost
+  (owner rule: no ghost where a tap gives a message). Options sent to the owner; nothing changed.
+- Content switches all on (copy c65a2d237924, not committed): run.js 80/81, balance FAILs: good 3.0 clears (target 4-8), mid 1.4
+  (2-6), restarts good 2.96 / mid 2.37 / weak 1.56 (/tmp/run_con.log). Cause not separated yet: phase 3 is in the cycle-1 throne fight
+  and tests/bot.js knows nothing of cracks / holes (bots must be told). No content-on playtest build handed over.
