@@ -525,3 +525,26 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
 - Content switches all on (copy c65a2d237924, not committed): run.js 80/81, balance FAILs: good 3.0 clears (target 4-8), mid 1.4
   (2-6), restarts good 2.96 / mid 2.37 / weak 1.56 (/tmp/run_con.log). Cause not separated yet: phase 3 is in the cycle-1 throne fight
   and tests/bot.js knows nothing of cracks / holes (bots must be told). No content-on playtest build handed over.
+
+## fit1 + bot2 (lead, 2026-12-06 00:xx, owner picks: "Patch may touch walls"; "Teach bots, then measure"): build 31fb986f112f
+- fit1: fits() / patchOff() with FEATURES.patchWalls: a 3x3 Spike Grid / Tar / Glyph may overlap wall tiles of the build grid; centre must
+  be buildable; doorway columns, outside the grid, pillars and other pieces still refuse. placeTrap marks floor tiles only (also fixes c1's
+  corrupted 5x5 patches flagging walls). Build drawing (UI static layer, ghost, old fallback layer) draws patch tiles on floor only.
+- Measured with patchWalls ON: spike taps placed on 673 of 897 empty tiles (was 170; tools/probe_spike_taps.js); balance FAILs: good 2.9
+  clears (4-8), mid 1.2 (2-6), mid boss restarts 0.73, weak 0.45 (>= 1), your share 63-69% (/tmp/run_fit1a.log): a 3x3 now covers a whole
+  1-3 wide corridor, so every crossing is a timing test and fewer runs reach the bosses. Also signature "vine" ratio 0.56 (cause not traced).
+  So patchWalls is OFF by default until the owner picks a retune; with it off everything is as before (run.js 82/82, balance identical).
+- bot2 (tests/bot.js, test tool): the bot now sees what a player sees: holes and cracks of the falling throne room, the Smite square,
+  a corrupted laser on his beat, per-object lantern / tesla reach and saw speed. Content switches ON (copy, not committed): good 3.7
+  clears (target >= 4), mid 2.7, weak 0.2, restarts good 2.47 / mid 1.66 / weak 1.56: only good clears miss (was good 3.0, mid 1.4 with
+  the blind bot). Default build unchanged (good 4.3, mid 2.8, weak 0.3).
+- Checks: run.js "fit1" (673 vs 170 placed, no centre on wall, no doorway, climb flags on walls 0) FAILs on b7750169. run.js 82/82
+  (/tmp/run_fit1d.log). The drawing of floor-only patch icons has no browser check yet (switch off; add with the retune).
+- First full browser run on fit1 (31fb986f): "E4c0 same pixels" FAIL, hover over a placed spike 14499 px: cause: the ghost and piece icons
+  were filtered to buildable tiles even with patchWalls off (the ghost of a turn / erase hover can sit off the grid) and the fallback
+  tar dots moved / removed by: the floor-only filter only when patchWalls is on; tar dots at their old patch px 4,4 and 20,18 / proof:
+  run 2 passes it.
+- Final 3d330ec2bb67: run.js 82/82 (/tmp/run_fit1e.log); browser.js TRACE 121/123 (/tmp/br_fit1b.log). The 2 FAILs are the two timing
+  gates on this VM: E4c2 room entry 4.10 ms (gate3 class, 3/20 standalone before), E4c0b warm-up worst callback 5.40 ms + gap 33.5 ms.
+  Standalone e4c0b_checks.js alternating, 3 runs each: 3d330ec2 warm worst 1.10 / 0.70 / 1.30 ms, gap 16.7-16.8; b7750169 0.50 / 1.50 /
+  0.70, gap 16.7-16.8: no difference shown; not proven either way for the one full-run frame.

@@ -1,4 +1,10 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 00:xx UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 02:xx UTC+8)
+
+## fit1 + bot2 (2026-12-06 00:xx-02:xx, owner: "Patch may touch walls", "Teach bots, then measure")
+- Build 3d330ec2bb67 (main pushed). FEATURES.patchWalls built but OFF: with it on, spikes place on 673/897 empty tiles (was 170) but balance
+  FAILs (good 2.9, mid 1.2 clears; boss restarts mid 0.73, weak 0.45). Owner must pick a retune before it goes on.
+- bot2: bots see cracks / holes / Smite / corrupted pieces. Content switches on: good 3.7 clears (< 4), mid 2.7, weak 0.2: only good misses.
+- run.js 82/82; browser.js 121/123 (two VM timing gates, docs/E4_LOG.md "fit1 + bot2").
 
 ## c1 + c2 + c3 content (2026-12-05 22:0x-2026-12-06 00:xx, owner picks: corruption = most-spent type; Smite + Fan; phase 3 = Throne crumbles)
 - Builds: c1 8ad30910 (Mana Corruption), c2 449212d1 (Hero Smite + Fan throw), c3 b77501694f06 (throne phase 3 crumbles). All three
@@ -47,8 +53,8 @@
 - Audit report and probe: claude.ai Project claude/PERF_AUDIT_2026-12-05.md, claude/tools/perf_probe.js.
 
 ## Start here
-- Repo main = see git log (pushed). Build builds/e4b/index.html sha b77501694f06 (c1-c3 switches off; da877907 is the upload build,
-  2b1d5fa1 the fx1 playtest). run.js 81/81 on index.html (c3; run both with NO argument now: they default to index.html and print its sha;
+- Repo main = see git log (pushed). Build builds/e4b/index.html sha 3d330ec2bb67 (c1-c3 + patchWalls switches off; da877907 is the upload build,
+  2b1d5fa1 the fx1 playtest). run.js 82/82 on index.html (fit1; run both with NO argument now: they default to index.html and print its sha;
   builds/e4b/thronefall.html is a stale untracked copy, never test it).
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright. browser.js takes ~20 min: run it in the
   background and wait for its "exit" line (a 10 min foreground call times out). One heavy job at a time (2 cores).
