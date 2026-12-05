@@ -1,4 +1,13 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-05 14:1x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-05 18:4x UTC+8)
+
+## fix2 + gate3 (2026-12-05 17:18-18:4x, owner picks: "fix it, new build", headroom "1, 2 and 3", grid red line, E4c2 stalls)
+- Build da8779075c05 (main 3d2e169+): 0 x 0 window keeps the last layout (no NaN stick); strip mini grid draws turret/laser/saw lines in
+  UI.RAY. run.js 77/77, browser.js TRACE 119/119 (fix2_checks.js 2/2 new, 0/2 old). Zip "The Game Is Out To Get You (da877907).zip"
+  sent to the owner; served-zip shots retaken (0 errors), blocked-asset runs 3/3. Owner: upload it to itch + OpenGame (replaces 7aa3004e).
+- Boss measured (perf1 gate in the same suite): boss2 drawImage 151/frame of 200, alloc 0.37 KB/s; frame JS worst 2.2-5.0 ms (perf1 audit).
+- gate3: E4c2 slow entry frames are the main thread off a core (wall 4.8-5.9 ms, game CPU 0.55-1.86 ms) while V8 background optimisers
+  run on the 2-core box. docs/E4_LOG.md "gate3". Gate unchanged; owner decides whether to add a CPU-time gate beside it.
+- Headroom: owner chose effects AND content (after the boss measure). Design note with options asked 18:4x; nothing built yet.
 
 ## fix1 (2026-12-05, owner "do it"): perf1 crash cause found and removed; test tools only, index.html unchanged (7aa3004e6601)
 - Cause: tests/bot.js tryAttack divided by d = 0 when a shot sat exactly on her -> NaN input -> NaN player -> NaN aimed shot ->
@@ -18,8 +27,8 @@
 - Audit report and probe: claude.ai Project claude/PERF_AUDIT_2026-12-05.md, claude/tools/perf_probe.js.
 
 ## Start here
-- Repo main = 0e9237b or later (pushed). Shipped build builds/e4b/index.html sha 7aa3004e6601 (it1 + gate1 + audit1 + audit2).
-  run.js 77/77, browser.js 117/117 on index.html (fix1; run both with NO argument now: they default to index.html and print its sha;
+- Repo main = c63e33a or later (pushed). Build builds/e4b/index.html sha da8779075c05 (fix2 on 7aa3004e; owner to upload).
+  run.js 77/77, browser.js 119/119 on index.html (fix2; run both with NO argument now: they default to index.html and print its sha;
   builds/e4b/thronefall.html is a stale untracked copy, never test it).
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright. browser.js takes ~20 min: run it in the
   background and wait for its "exit" line (a 10 min foreground call times out). One heavy job at a time (2 cores).
@@ -40,7 +49,6 @@
 - E4c2 entry gate: over 4 ms in about 6 of 70 standalone runs (was 8 of 10); last full suite worst 2.20 ms. Residual = main-thread
   stalls (V8 code install, first-call compiles, scheduler); control page shows 7.5-8.3 ms stalls with no game. Probes now in
   tools/probe_gate/ (gate2.js = the check's flow; mkinst.py/mklite.py make instrumented copies; v8log.js + v8parse.py; ctl.js control).
-- The small pattern grid in the build info strip still draws an aimed piece's line in the category red (not changed in it1).
 - Real phone, real GPU, Firefox/WebKit: not run.
 
 ## HISTORY below (older batches). Where it disagrees with the sections above, the sections above are current.
