@@ -486,3 +486,16 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
 - Checks: run.js "c1" (card + G.corrupt at cycle 3, none at cycle 2 or switch off; every kind's numbers on vs off; a corrupted spike and a
   corrupted laser hurt her on his beat while yours is down) FAILs on 2b1d5fa1; tests/c1_checks.js (corrupted laser warn px 192, beam px 800
   vs 32 switch off) FAILs on 2b1d5fa1. run.js 79/79 (/tmp/run_c1c.log).
+
+## c2 Hero new moves (lead, 2026-12-05 23:xx, owner "Smite + Fan throw"): build 449212d1ae66, FEATURES.heroNewMoves OFF by default
+- heroMoves(h, p, dt) in updateHero, both boss fights: Smite from SMITE_FROM 2 (3x3 under her, SMITE_WARN 0.6 s blinking gold frame, burns
+  SMITE_TIME 0.25 s, hurts her inside and monsters inside), Fan throw from FAN_FROM 3 (his warn-glow sprite FAN_WARN 0.5 s, aim locked at
+  its start, FAN_N 3 'holybolt' shots from the shots pool via hgun, FAN_SPREAD 0.26 rad); Red (ENDING_RANGER) gets both. A move starts
+  only while he walks; no Holy Dash starts in the Fan glow. Text: names / tips smite, holybolt. Drawing: art and fallback (smiteSquare).
+- Checks: run.js "c2" (cycle 1 none, cycle 2 Smite x3, cycle 3 Smite x3 + Fan x3, Red both, switch off none, no dash in glow, 3 bolts,
+  Smite tell 0.62 s / warn 0.60 s, outside no hit, monster hurt) FAILs on 8ad30910; tests/c2_checks.js (warn frame px 410, burn px 1871 of
+  2304, off none) FAILs on 8ad30910. run.js 80/80 (/tmp/run_c2b.log).
+- browser.js TRACE 121/122 (/tmp/br_c2.log): the 1 FAIL = E4c0b item 7 gate, title JIT warm-up "worst frame gap 33.2 ms" (limit 25; the
+  frame's callback 0.2 ms; all entries pass, worst 2.80 ms CPU). Not caused by c2: standalone e4c0b_checks.js alternating builds, 3 runs
+  each: 449212d1 gaps 16.7 / 16.7 / 16.7, 8ad30910 (control, passed its own full run) 33.4 / 33.4 / 16.7. Open: the warm-up gap is a wall
+  time on this 2-vCPU VM (the check's own header: host takes the CPU 2-12 ms at random); same class as gate3. Check unchanged.
