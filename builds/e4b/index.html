@@ -688,11 +688,13 @@ const CONFIG = {
   // banners the first time each Sidekick kind, your Imps and the bonfire show up in a climb; splitCards betrayal card in 3 short cards;
   // plainDeath cycle-1 death cards say only what killed you, one tip and the score; keepBuild rising again restores your last build
   // audit1 (owner 2026-12-03 23:27): ghostRule = no ghost where a tap does not place / turn / erase, red only when it would wall off the route
+  // ret1 (owner 2026-12-06 00:56 "after defeat each ranger, kaymuse should be back at her throne first before continuing next build"): throneReturn =
+  // the 'return' scene (assets/scene/ambush_scripts.json: Kaymuse on her throne, no ranger) plays over the victory card before the next build
   // fit1 (owner 2026-12-06 "patch may touch walls", player report 2026-12-05 23:10: spikes refused on 81% of empty tiles): patchWalls = a 3x3
   // Spike Grid / Tar Pit / Curse Glyph may overlap walls (only its floor tiles are hazard); its centre on floor; doorways, pillars and other pieces still refuse
   // fx1 (owner 2026-12-05 20:5x): hitStop = the room holds HITSTOP_HIT / HITSTOP_HURT s on a landed slash / her hurt; trapFlash = spikes and laser beams bright for TRAP_FLASH s from the strike
   // it1 (owner 2026-12-04 08:51): rayPreview = an aimed piece's preview line in its own colour (off = the category's pattern tiles)
-  FEATURES: { patchWalls: false, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { throneReturn: true, patchWalls: false, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -1894,9 +1896,9 @@ function createGame(cfg, text, seed) {
   // ---------- E4d cutscenes and tutorial (logic; the shell draws them) ----------
   // the shell fills scn once its scene files are in (setScenes): per script the end time and the caption time (where a skip lands),
   // the script of cycles 1-9, the self-jump rotation from cycle 10, the ending's index, the scripts seen (bits)
-  const scn = { ok: false, n: 0, end: new Float32Array(16), cap: new Float32Array(16), cyc: new Int8Array(10).fill(-1), rot: new Int8Array(3).fill(-1), ending: -1, seen: 0 };
+  const scn = { ok: false, n: 0, end: new Float32Array(16), cap: new Float32Array(16), cyc: new Int8Array(10).fill(-1), rot: new Int8Array(3).fill(-1), ending: -1, ret: -1, seen: 0 };
   function setScenes(o) {
-    scn.n = o.n; scn.ending = o.ending; scn.seen = o.seen | 0;
+    scn.n = o.n; scn.ending = o.ending; scn.ret = o.ret === undefined ? -1 : o.ret; scn.seen = o.seen | 0;
     for (let i = 0; i < o.n; i++) { scn.end[i] = o.end[i]; scn.cap[i] = o.cap[i]; }
     for (let c = 1; c <= 9; c++) scn.cyc[c] = o.cyc[c];
     for (let i = 0; i < 3; i++) scn.rot[i] = o.rot[i];
@@ -2749,6 +2751,8 @@ function createGame(cfg, text, seed) {
       G.choice = 0; G.choiceKind = '';
       showCard([(multiverse() ? text.rangersMulti : text.rangers)[ranger.i] + ' ' + text.endOut, text.victory2, '', text.victory3 + ': ' + s, '', text.endAsk, text.endWarn], 'choice');
     } else showCard([text.victory1, text.victory2, '', text.victory3 + ': ' + s, '', text.victory4], 'cycle');
+    // ret1 (owner 2026-12-06 00:56): she is back on her throne first (scene over the card), then the card, then the next build
+    if (cfg.FEATURES.throneReturn && scn.ok && cfg.FEATURES.scenes && scn.ret >= 0) startScene(scn.ret);
     emit('victory', s);
   }
 
@@ -5374,7 +5378,7 @@ var SFX = (function () {
   const keyCapX = new Int16Array(7);
   const sc = { trapSeen: 0, state: 'off', failed: '', json: null, sit: null, sitImg: null, sitTry: 0, timer: 0, part: 0, ask: false, seen0: 0, seenSaved: -1,
     cur: -1, tapSeen: 0, fullSay: -1, sayOn: -1, sayNl: 1, sayTot: 0, capSeen: 0, frames: 0, last: -1, lastCap: 0, fit: 0, cps: 45, walk: 38, run: 80,
-    wfps: 6, tutSaved: -1, tutLine: -1, tutBoxY: 0, names: null, ending: -1, cutT: -1, cutN: 0, cutTot: 0, prevT: 0, fps: 12, picKey: -1, puts: 0, curN: -1 };
+    wfps: 6, tutSaved: -1, tutLine: -1, tutBoxY: 0, names: null, ending: -1, ret: -1, cutT: -1, cutN: 0, cutTot: 0, prevT: 0, fps: 12, picKey: -1, puts: 0, curN: -1 };
   const SC_N = 16, SC_S = 24, SC_SAY = 64, SC_LN = 128;
   // step kinds and effects (ambush.py names, in this order)
   const SC_KIND = ['', 'walk', 'run', 'say', 'effect', 'hit', 'slide', 'arc', 'float', 'wander', 'kaywalk', 'stand', 'trap', 'drop', 'jump', 'sit',
@@ -5473,7 +5477,7 @@ var SFX = (function () {
     sc.cps = C0.TYPE_CPS; sc.fps = C0.FPS; sc.walk = C0.WALK_SPEED; sc.run = C0.RUN_SPEED; sc.wfps = C0.WALK_FPS;
     let nSay = 0;
     for (let i = 0; i < names.length; i++) nSay = scParseOne(i, j.scripts[names[i]], C0, nSay);
-    sc.names = names; sc.ending = names.indexOf('ending');
+    sc.names = names; sc.ending = names.indexOf('ending'); sc.ret = names.indexOf('return');
     sc.cyc = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1]; sc.rot = [-1, -1, -1];
     for (let c = 1; c <= 9; c++) sc.cyc[c] = names.indexOf(j.cycle_script[String(c)]);
     for (let i = 0; i < 3; i++) sc.rot[i] = names.indexOf(j.self_rotation[i]);
@@ -5594,7 +5598,7 @@ var SFX = (function () {
     sceneX.putImageData(sceneImg, 0, 0);
     ctx.drawImage(sceneCan, 0, 0, 1, 1, 0, 0, 1, 1); dirty = true;
     sc.sayOn = -1;
-    core.setScenes({ n: sc.names.length, end: scEndT, cap: scCapT, cyc: sc.cyc, rot: sc.rot, ending: sc.ending, seen: sc.seen0 });
+    core.setScenes({ n: sc.names.length, end: scEndT, cap: scCapT, cyc: sc.cyc, rot: sc.rot, ending: sc.ending, ret: sc.ret, seen: sc.seen0 });
     sc.seenSaved = core.scn.seen; sc.state = 'ready';
   }
   // the two captions (centred, typed by clipping) and the widest say line (the fit check)

@@ -1088,6 +1088,42 @@
      "for": 2.0
     }
    ]
+  },
+  "return": {
+   "suit": "red",
+   "name": "",
+   "steps": [
+    {
+     "t": 0.0,
+     "do": "push",
+     "z0": 1.0,
+     "z1": 1.35,
+     "dur": 5.6
+    },
+    {
+     "t": 0.5,
+     "do": "say",
+     "who": "kay",
+     "text": [
+      "My throne. Still warm. Still mine."
+     ],
+     "for": 2.4
+    },
+    {
+     "t": 3.1,
+     "do": "say",
+     "who": "kay",
+     "text": [
+      "Never again, I said. I always say that."
+     ],
+     "for": 2.6
+    },
+    {
+     "t": 5.7,
+     "do": "hold",
+     "for": 0.6
+    }
+   ]
   }
  },
  "cycle_script": {
