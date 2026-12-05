@@ -688,9 +688,11 @@ const CONFIG = {
   // banners the first time each Sidekick kind, your Imps and the bonfire show up in a climb; splitCards betrayal card in 3 short cards;
   // plainDeath cycle-1 death cards say only what killed you, one tip and the score; keepBuild rising again restores your last build
   // audit1 (owner 2026-12-03 23:27): ghostRule = no ghost where a tap does not place / turn / erase, red only when it would wall off the route
+  // fit1 (owner 2026-12-06 "patch may touch walls", player report 2026-12-05 23:10: spikes refused on 81% of empty tiles): patchWalls = a 3x3
+  // Spike Grid / Tar Pit / Curse Glyph may overlap walls (only its floor tiles are hazard); its centre on floor; doorways, pillars and other pieces still refuse
   // fx1 (owner 2026-12-05 20:5x): hitStop = the room holds HITSTOP_HIT / HITSTOP_HURT s on a landed slash / her hurt; trapFlash = spikes and laser beams bright for TRAP_FLASH s from the strike
   // it1 (owner 2026-12-04 08:51): rayPreview = an aimed piece's preview line in its own colour (off = the category's pattern tiles)
-  FEATURES: { hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { patchWalls: false, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -1503,7 +1505,13 @@ function createGame(cfg, text, seed) {
   function wallAt(L, c, r) { return c <= 0 || r <= 0 || c >= COLS - 1 || r >= ROWS - 1 || shapeMask[L.shape][r * COLS + c] !== 0; }
   function fits(L, type, c, r) {
     const k = radius(type);
-    for (let dr = -k; dr <= k; dr++) for (let dc = -k; dc <= k; dc++) if (!buildable(L, c + dc, r + dr) || occupiedBy(L, c + dc, r + dr) !== -1) return false;
+    if (!buildable(L, c, r)) return false;
+    for (let dr = -k; dr <= k; dr++) for (let dc = -k; dc <= k; dc++) {
+      const x = c + dc, y = r + dr;
+      // fit1: a patch tile on a wall is fine (it is simply not hazard); a doorway or the space outside the grid is not
+      if (!buildable(L, x, y)) { if (cfg.FEATURES.patchWalls && inBuild(x, y) && wallAt(L, x, y)) continue; return false; }
+      if (occupiedBy(L, x, y) !== -1) return false;
+    }
     return true;
   }
   function addPiece(L, type, c, r, dir, hero) { const p = L.pieces[L.np++]; p.type = type; p.c = c; p.r = r; p.dir = dir; p.hero = hero; p.ok = true; return p; }
@@ -1572,7 +1580,8 @@ function createGame(cfg, text, seed) {
   // a tile of the piece's patch is not buildable floor (wall, doorway, outside the grid)
   function patchOff(L, type, c, r) {
     const k = radius(type);
-    for (let dr = -k; dr <= k; dr++) for (let dc = -k; dc <= k; dc++) if (!buildable(L, c + dc, r + dr)) return true;
+    if (!buildable(L, c, r)) return true;
+    for (let dr = -k; dr <= k; dr++) for (let dc = -k; dc <= k; dc++) { const x = c + dc, y = r + dr; if (!buildable(L, x, y) && !(cfg.FEATURES.patchWalls && inBuild(x, y) && wallAt(L, x, y))) return true; }
     return false;
   }
   // the Hero drops a piece on a random spot that keeps the path and threatens the route
@@ -2049,9 +2058,10 @@ function createGame(cfg, text, seed) {
     const x = tileX(c), y = tileX(r);
     // c1 Mana Corruption: every piece of the corrupted type this cycle (CORRUPT_KIND)
     const cr = cfg.FEATURES.manaCorruption && G.corrupt === type ? cfg.CORRUPT_KIND[type] : '', rad = cr === 'area' ? 2 : 1;
-    if (type === 'spike') { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) setFlag(c + dc, r + dr, cr === 'beat' ? F_SPA | F_SPB : F_SPA); }
-    else if (type === 'tar') { for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) setFlag(c + dc, r + dr, F_TAR); }
-    else if (type === 'glyph') { for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) setFlag(c + dc, r + dr, F_GLYPH); }
+    // fit1: a patch marks floor only (it may overlap walls, and a corrupted 5x5 often does)
+    if (type === 'spike') { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (floorAt(c + dc, r + dr)) setFlag(c + dc, r + dr, cr === 'beat' ? F_SPA | F_SPB : F_SPA); }
+    else if (type === 'tar') { for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) if (floorAt(c + dc, r + dr)) setFlag(c + dc, r + dr, F_TAR); }
+    else if (type === 'glyph') { for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) if (floorAt(c + dc, r + dr)) setFlag(c + dc, r + dr, F_GLYPH); }
     else if (type === 'turret') { map[r * COLS + c] = F_WALL; const tu = addTurret(x, y, 0, dir, false, 'yours', false); if (tu && cr === 'speed') tu.spd = cfg.CORRUPT_SPEED; }
     else if (type === 'lantern') { map[r * COLS + c] = F_WALL; const o = take(lanterns); if (o) { o.x = x; o.y = y; o.k = cfg.LANTERN_R + (cr === 'area' ? 1 : 0); } }
     else if (type === 'tesla') { map[r * COLS + c] = F_WALL; const o = take(teslas); if (o) { o.x = x; o.y = y; o.arc = 0; o.r = cfg.TESLA_R + (cr === 'area' ? 1 : 0); } }
@@ -4522,7 +4532,7 @@ var SFX = (function () {
     for (let i = 0; i < L.np; i++) {
       const p = L.pieces[i], rad = p.type === 'spike' || p.type === 'tar' || p.type === 'glyph' ? 1 : 0;
       const x = gx + (p.c - rad) * BTL, y = gy + (p.r - rad) * BTL, w = (2 * rad + 1) * BTL;
-      if (rad) { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) uiBlit(g, 'i_' + p.type, x + b * BTL, y + a * BTL); }
+      if (rad) { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (!cfg.FEATURES.patchWalls || core.buildable(L, p.c - 1 + b, p.r - 1 + a)) uiBlit(g, 'i_' + p.type, x + b * BTL, y + a * BTL); }
       else {
         if (core.DIRECTED[p.type]) uiRayDots(g, L, p);
         uiBlit(g, uiIconKey(p.type, p.dir), x, y);
@@ -4765,7 +4775,7 @@ var SFX = (function () {
   function uiGhost(g, t) {
     const rad = t === 'spike' || t === 'tar' || t === 'glyph' ? 1 : 0, BTL = cfg.BUILD_TILE;
     const x = core.ui.grid.ox + (G.hc - rad) * BTL, y = core.ui.grid.oy + (G.hr - rad) * BTL, w = (2 * rad + 1) * BTL, col = G.ghostOk ? UI.OK : UI.BAD;
-    if (t !== 'erase') { if (rad) { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) uiBlit(g, 'i_' + t, x + b * BTL, y + a * BTL); } else uiBlit(g, uiIconKey(t, uiPv.dir), x, y); }
+    if (t !== 'erase') { if (rad) { const L = core.layouts[G.buildRoom]; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (!cfg.FEATURES.patchWalls || core.buildable(L, G.hc - 1 + b, G.hr - 1 + a)) uiBlit(g, 'i_' + t, x + b * BTL, y + a * BTL); } else uiBlit(g, uiIconKey(t, uiPv.dir), x, y); }
     uiR(g, x, y, 4, 1, col); uiR(g, x, y, 1, 4, col); uiR(g, x + w - 4, y, 4, 1, col); uiR(g, x + w - 1, y, 1, 4, col);
     uiR(g, x, y + w - 1, 4, 1, col); uiR(g, x, y + w - 4, 1, 4, col); uiR(g, x + w - 4, y + w - 1, 4, 1, col); uiR(g, x + w - 1, y + w - 4, 1, 4, col);
   }
@@ -5983,9 +5993,15 @@ var SFX = (function () {
     for (let i = 0; i < L.np; i++) {
       const p = L.pieces[i], rad = p.type === 'spike' || p.type === 'tar' || p.type === 'glyph' ? 1 : 0;
       const x = gx + (p.c - rad) * BTL, y = gy + (p.r - rad) * BTL, w = (2 * rad + 1) * BTL;
-      if (p.type === 'spike') { BR(x, y, w, w, C.youDark); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) BR(x + a * BTL + 3, y + b * BTL + 3, BTL - 6, BTL - 6, C.you); }
-      else if (p.type === 'tar') { BR(x, y, w, w, C.tar); BR(x + 4, y + 4, 3, 3, C.tarDot); BR(x + 20, y + 18, 3, 3, C.tarDot); }
-      else if (p.type === 'glyph') { BR(x, y, w, w, C.mysticDim); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) BR(x + a * BTL + 5, y + b * BTL + 3, 3, BTL - 6, C.mystic); }
+      // fit1: patch tiles drawn on floor only (a patch may overlap walls)
+      if (rad) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+        if (cfg.FEATURES.patchWalls && !core.buildable(L, p.c - 1 + a, p.r - 1 + b)) continue;
+        const tx = x + a * BTL, ty = y + b * BTL;
+        if (p.type === 'spike') { BR(tx, ty, BTL, BTL, C.youDark); BR(tx + 3, ty + 3, BTL - 6, BTL - 6, C.you); }
+        // the tar's two dots where they always were (patch px 4,4 and 20,18)
+        else if (p.type === 'tar') { BR(tx, ty, BTL, BTL, C.tar); if (a === 0 && b === 0) BR(x + 4, y + 4, 3, 3, C.tarDot); if (a === 1 && b === 1) BR(x + 20, y + 18, 3, 3, C.tarDot); }
+        else { BR(tx, ty, BTL, BTL, C.mysticDim); BR(tx + 5, ty + 3, 3, BTL - 6, C.mystic); }
+      }
       else if (core.DIRECTED[p.type]) {
         let c = p.c + core.DX[p.dir], r = p.r + core.DY[p.dir], n = 0;
         const max = p.type === 'saw' ? cfg.SAW_LEN : 99, dot = p.type === 'turret' ? C.youWarn : (p.type === 'laser' ? C.laser : C.tech);
