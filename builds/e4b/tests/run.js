@@ -2624,6 +2624,72 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
   } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
 })();
+// c3 throne phase 3 "Throne crumbles" (owner 2026-12-05 22:0x): switch on, the throne Hero at 0 HP starts phase 3 (HERO_HP_P3 x ranger, rings
+// quiet, banner); every CRUMBLE_EVERY s a wave cracks floor (first crack within 2 tiles of her), a crack falls after CRUMBLE_WARN s, a hole
+// hurts her (tell >= 0.4) and never more than CRUMBLE_MAX of the floor falls; CRUMBLE_SURVIVE s in phase 3 wins the fight; a death in
+// phase 3 retries in phase 3; boss1 still flees at 0 HP; switch off: 0 HP in phase 2 wins at once. Fails on 449212d1 (no phase 3).
+(function c3Phase3() {
+  const NAME = 'c3: throne phase 3 starts at his 0 HP (fresh HP, rings quiet), cracks fall after CRUMBLE_WARN with the first crack near her, holes hurt her, at most CRUMBLE_MAX falls, surviving CRUMBLE_SURVIVE s wins, a death retries in phase 3; switch off: no phase 3';
+  const S = 1 / 60, C = BASE.CONFIG, bad = [], rows = [];
+  try {
+    const mk = (on, kind) => {
+      const core = BASE.createGame(freshCfg((c) => { c.FEATURES.phase3 = on; }), BASE.TEXT, 13), G = core.G;
+      core.startBuild(); pinFix(core); core.lockBuild(); passCard(core, S);
+      let j = 0; while (core.chambers[j].kind !== (kind || 'boss2')) j++; G.ci = j - 1; core.goNext('next'); passCard(core, S);
+      for (const e of core.enemies) e.on = false;
+      return core;
+    };
+    const kill = (core) => { const h = core.hero, p = core.player, G = core.G; const ph0 = h.phase;
+      for (let n = 0; n < 300 && G.state === 'room' && h.phase === ph0 && h.on; n++) { h.hp = Math.min(h.hp, 0.001); p.x = h.x - 10; p.y = h.y; p.fx = 1; p.fy = 0; p.inv = 99; if (p.slashCd <= 0) core.input.slash = true; core.update(S); holdOut(core); } };
+    // (a) into phase 3
+    const a = mk(true), h = a.hero, G = a.G; kill(a);
+    const mult = C.FEATURES.rangers ? C.RANGER_HERO_HP[a.ranger.i] : 1;
+    const rings = Array.from(a.ringActive).reduce((x, y) => x + y, 0);
+    if (!(h.on && h.phase === 3 && Math.abs(h.maxhp - C.HERO_HP_P3 * mult) < 1e-9 && rings === 0 && G.banner === 'crumble' && G.p3ck && G.state === 'room')) bad.push('phase 3 start: on ' + h.on + ' phase ' + h.phase + ' maxhp ' + h.maxhp + ' rings ' + rings + ' banner ' + G.banner + ' ck ' + G.p3ck + ' state ' + G.state);
+    // (b)-(d) the floor: track cracks, their fall time, distance of each wave's first crack, holes hurting her
+    { const p = a.player, cr = a.crumble, first = new Map(); let waves = 0, nearOk = 0, fallOk = 0, fallBad = 0, maxShare = 0, holeHit = 0, holeTell = 0;
+      let floor = 0; for (let k = 0; k < cr.length; k++) if (a.solid(k % 26, (k / 26) | 0) === false) floor++;
+      const tells = []; G.onDamage = (o, n, tell) => { if (n === 'crumble') tells.push(tell); };
+      for (let i = 0; i < 18 * 60 && G.state === 'room' && h.on; i++) {
+        h.hp = h.maxhp; G.hearts = C.HEARTS; h.gap = 99; h.st = 0; p.inv = 99; p.x = 12.5 * 16; p.y = 5.5 * 16;
+        const before = Array.from(cr), pc = Math.floor(p.x / 16), pr = Math.floor(p.y / 16);
+        a.update(S); holdOut(a);
+        let newCr = 0, near = false;
+        for (let k = 0; k < cr.length; k++) {
+          if (before[k] === 0 && cr[k] === 1) { first.set(k, i); newCr++; if (Math.abs((k % 26) - pc) <= 2 && Math.abs(((k / 26) | 0) - pr) <= 2) near = true; }
+          if (before[k] === 1 && cr[k] === 2) { const d = (i - first.get(k)) * S; if (Math.abs(d - C.CRUMBLE_WARN) <= S * 1.5) fallOk++; else fallBad++; }
+        }
+        if (newCr) { waves++; if (near) nearOk++; }
+        let holes = 0; for (let k = 0; k < cr.length; k++) if (cr[k] === 2) holes++;
+        maxShare = Math.max(maxShare, holes / floor);
+      }
+      // she steps on a hole
+      let hk = -1; for (let k = 0; k < cr.length && hk < 0; k++) if (cr[k] === 2) hk = k;
+      if (hk >= 0 && G.state === 'room') { p.inv = 0; p.dashInv = 0; p.x = (hk % 26 + 0.5) * 16; p.y = (((hk / 26) | 0) + 0.5) * 16; const d0 = G.stats.damage; a.update(S); holeHit = G.stats.damage - d0; holdOut(a); }
+      holeTell = tells.length ? tells[tells.length - 1] : -1;
+      rows.push(waves + ' waves, first crack near her ' + nearOk + ', falls on time ' + fallOk + '/' + (fallOk + fallBad) + ', max share ' + maxShare.toFixed(2));
+      if (waves < 10 || nearOk < waves * 0.8 || fallBad > 0 || fallOk < 5) bad.push('floor: ' + rows[rows.length - 1]);
+      if (maxShare > C.CRUMBLE_MAX + 0.01) bad.push('share ' + maxShare.toFixed(2) + ' over ' + C.CRUMBLE_MAX);
+      if (holeHit !== 1 || !(holeTell >= 0.4)) bad.push('hole: hit ' + holeHit + ', tell ' + holeTell); }
+    // (e) survive -> win
+    { const b = mk(true), hb = b.hero, Gb = b.G, p = b.player; kill(b);
+      for (let i = 0; i < (C.CRUMBLE_SURVIVE + 1) * 60 && Gb.state === 'room'; i++) { hb.hp = hb.maxhp; p.inv = 99; Gb.hearts = C.HEARTS; b.update(S); holdOut(b); }
+      const won = Gb.state === 'card' && (Gb.cardNext === 'cycle' || Gb.cardNext === 'choice' || Gb.cardNext === 'cardq');
+      rows.push('survive win ' + won);
+      if (!won || Gb.p3ck) bad.push('survive: state ' + Gb.state + ' next ' + Gb.cardNext + ' ck ' + Gb.p3ck); }
+    // (f) a death in phase 3 retries in phase 3
+    { const c = mk(true), hc = c.hero, Gc = c.G, p = c.player; kill(c);
+      Gc.hearts = 1; p.inv = 0; p.dashInv = 0; c.room.t = 9; c.hurt('hero', 'holy', 1);
+      const card = Gc.state === 'card' && Gc.cardNext === 'retry'; passCard(c, S);
+      if (!card || Gc.state !== 'room' || hc.phase !== 3 || !hc.on) bad.push('retry: card ' + card + ', state ' + Gc.state + ', phase ' + hc.phase); }
+    // (g) switch off and (h) boss1
+    { const d = mk(false); kill(d); const won = d.G.state === 'card' && d.hero.phase === 2;
+      const e = mk(true, 'boss1'); kill(e); const fled = e.G.state === 'card' && e.hero.phase === 1;
+      if (!won) bad.push('switch off: state ' + d.G.state + ' phase ' + d.hero.phase);
+      if (!fled) bad.push('boss1: state ' + e.G.state + ' phase ' + e.hero.phase); }
+    check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
+})();
 // ---------- report ----------
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
