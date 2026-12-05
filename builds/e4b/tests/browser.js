@@ -285,6 +285,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./fix2_checks.js')({ errors, check, GAME: GAME_REAL });
   // fx1 (owner 2026-12-05 20:5x): trap fire flash drawn on the strike frame only (tests/fx1_checks.js)
   await require('./fx1_checks.js')({ errors, check, GAME: GAME_REAL });
+  // c1 (owner 2026-12-05 22:0x): Mana Corruption drawn (a corrupted laser on his beat) (tests/c1_checks.js)
+  await require('./c1_checks.js')({ errors, check, GAME: GAME_REAL });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));

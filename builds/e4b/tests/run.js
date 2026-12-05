@@ -2520,6 +2520,63 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
+// c1 Mana Corruption (owner 2026-12-05 22:0x; docs/design/content1.md): with the switch on, from cycle CORRUPT_FROM the betrayal card names
+// the type you spent the most Cruelty on and what it does now; every piece of that type in the climb carries CORRUPT_KIND: spike / laser
+// also on his counter beat (and hurt her there), turret shots / saw CORRUPT_SPEED x, monster HP CORRUPT_HP x, tar / glyph 5x5, lantern /
+// tesla reach +1 tile. Cycle 2 and the switch off: nothing. Fails on 2b1d5fa1 (no corruption).
+(function c1Corruption() {
+  const NAME = 'c1: Mana Corruption from cycle 3 names your most-spent type on the betrayal card and changes every piece of that type in the climb (beat, speed, HP, reach); not in cycle 2, not with the switch off; a corrupted spike or laser hurts on his beat';
+  const S = 1 / 60, C = BASE.CONFIG, bad = [], rows = [];
+  try {
+    const mk = (type, cycle, on) => {
+      const core = BASE.createGame(freshCfg((c) => { c.FEATURES.manaCorruption = on; }), BASE.TEXT, 7);
+      core.G.cycle = cycle; core.startBuild(); pinFix(core); near(core, 0, type, 7, 5); near(core, 0, type, 16, 6);
+      core.lockBuild(); const lines = [];
+      for (let i = 0; i < 12 && core.G.state === 'card'; i++) { for (const l of core.G.cardLines) lines.push(l); core.G.cardT = 1; core.input.confirm = true; core.update(S); }
+      return { core, lines: lines.join(' | ') };
+    };
+    const rd = (core) => {
+      const F = core.F; let spa = 0, both = 0, tar = 0, glyph = 0, m2 = 0;
+      for (let k = 0; k < core.map.length; k++) { const f = core.map[k]; if (f & F.SPA) { spa++; if (f & F.SPB) both++; } if (f & F.TAR) tar++; if (f & F.GLYPH) glyph++; if (core.laserMask[k] === 2) m2++; }
+      const tu = core.turrets ? core.turrets.filter((t) => t.on && t.owner === 'yours') : [];
+      const sk = core.enemies.filter((e) => e.on && e.owner === 'yours' && e.type === 'skeleton');
+      return { spa, both, tar, glyph, m2, tuSpd: tu.map((t) => t.spd), sawSpd: core.saws.filter((o) => o.on).map((o) => o.spd), lanK: core.lanterns.filter((o) => o.on).map((o) => o.k),
+        tesR: core.teslas.filter((o) => o.on).map((o) => o.r), skHp: sk.map((e) => e.hp) };
+    };
+    const name = (t) => BASE.TEXT.names[t];
+    // standing on tile k0 for 3 beats (hearts kept): a hit lands while his beat is up and yours is down
+    const hitOnB = (core, isTile) => { const p = core.player, G = core.G; let k0 = -1; for (let k = 0; k < core.map.length && k0 < 0; k++) if (isTile(k)) k0 = k;
+      core.room.t = 5; for (const e of core.enemies) e.on = false;
+      for (let i = 0; i < 3 * 60 * C.BEAT; i++) { G.hearts = C.HEARTS; p.dashInv = 0; p.x = (k0 % 26 + 0.5) * 16; p.y = (((k0 / 26) | 0) + 0.5) * 16; p.inv = 0; const d0 = G.stats.damage;
+        core.update(S); if (G.stats.damage > d0 && core.spikeState(core.room.t, C.COUNTER_OFFSET) === 2 && core.spikeState(core.room.t, 0) !== 2) return true; holdOut(core); }
+      return false; };
+    // the card and G.corrupt
+    { const a = mk('spike', 3, true), b = mk('spike', 2, true), c = mk('spike', 3, false);
+      if (a.core.G.corrupt !== 'spike' || a.lines.indexOf(name('spike')) < 0 || a.lines.indexOf(BASE.TEXT.corruptWhat.beat) < 0) bad.push('cycle 3: corrupt ' + a.core.G.corrupt + ', card ' + a.lines.slice(0, 160));
+      if (b.core.G.corrupt !== '' || c.core.G.corrupt !== '') bad.push('cycle 2 / switch off corrupt: ' + b.core.G.corrupt + ' / ' + c.core.G.corrupt);
+      const ra = rd(a.core), rc = rd(c.core);
+      rows.push('spike tiles on both beats ' + ra.both + '/' + ra.spa + ' (off ' + rc.both + ')');
+      if (!(ra.spa > 0 && ra.both === ra.spa) || rc.both !== 0) bad.push('spike: both ' + ra.both + '/' + ra.spa + ', off ' + rc.both);
+      // a corrupted spike hurts on his beat while yours is down
+      const core = a.core, p = core.player, G = core.G; let k0 = -1; for (let k = 0; k < core.map.length && k0 < 0; k++) if (core.map[k] & core.F.SPA) k0 = k;
+      if (!hitOnB(core, (k) => k === k0)) bad.push('corrupted spike: no hit on his beat'); }
+    // each kind
+    const want = { laser: (r) => r.m2 > 0, turret: (r) => r.tuSpd.length > 0 && r.tuSpd.every((v) => v === C.CORRUPT_SPEED), saw: (r) => r.sawSpd.length > 0 && r.sawSpd.every((v) => v === C.CORRUPT_SPEED),
+      skeleton: (r) => r.skHp.length > 0 && r.skHp.every((v) => Math.abs(v - C.SKEL_HP * C.CORRUPT_HP) < 1e-9), tar: (r) => r.tar > 18, glyph: (r) => r.glyph > 18,
+      lantern: (r) => r.lanK.length > 0 && r.lanK.every((v) => v === C.LANTERN_R + 1), tesla: (r) => r.tesR.length > 0 && r.tesR.every((v) => v === C.TESLA_R + 1) };
+    const plain = { laser: (r) => r.m2 === 0, turret: (r) => r.tuSpd.every((v) => v === 1), saw: (r) => r.sawSpd.every((v) => v === 1), skeleton: (r) => r.skHp.every((v) => v === C.SKEL_HP),
+      tar: (r) => r.tar <= 18, glyph: (r) => r.glyph <= 18, lantern: (r) => r.lanK.every((v) => v === C.LANTERN_R), tesla: (r) => r.tesR.every((v) => v === C.TESLA_R) };
+    for (const t of Object.keys(want)) {
+      const a = mk(t, 3, true), c = mk(t, 3, false), ra = rd(a.core), rc = rd(c.core);
+      if (a.core.G.corrupt !== t || !want[t](ra) || !plain[t](rc)) bad.push(t + ': corrupt ' + a.core.G.corrupt + ' on ' + JSON.stringify(ra) + ' off ' + JSON.stringify(rc));
+    }
+    // a corrupted laser burns her on his beat
+    { const a = mk('laser', 3, true), core = a.core, p = core.player, G = core.G; let k0 = -1; for (let k = 0; k < core.map.length && k0 < 0; k++) if (core.laserMask[k] === 2) k0 = k;
+      if (k0 < 0) bad.push('no corrupted laser tile');
+      else if (!hitOnB(core, (k) => k === k0)) bad.push('corrupted laser: no hit on his beat'); }
+    check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
+})();
 // ---------- report ----------
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
