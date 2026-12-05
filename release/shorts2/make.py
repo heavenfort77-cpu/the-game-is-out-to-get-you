@@ -2,7 +2,7 @@
 #   A hidden: twist hidden, motion from frame 1, montage 6 s, loops (no still end card)
 #   B reveal: twist shown on purpose (betrayal cutscene, card, climb); music switches at the throw
 #   C song:   twist hidden; the lyrics of "Smile for the Spikes" as karaoke captions (word times from a speech-to-text pass),
-#             a cut and a zoom pulse on every beat (152 bpm)
+#             cuts on the bar line after the test (152 bpm), no zoom pulse (owner 14:36)
 # usage: python3 make.py <frames dir> <out dir> [A|B|C ...]
 import sys, os, re, math, subprocess
 import numpy as np
@@ -182,7 +182,8 @@ if 'C' in WHICH:
                 im.alpha_composite(text_img(w, cur[0], GOLD if j == len(placed) - 1 else WHITE), (x, y))
         if st >= 68.6:
             put_lines(im, ['Free on itch.io & OpenGame'], 4, CAP_Y + 330, WHITE); put_lines(im, ['Links on my channel'], 3, CAP_Y + 400, GOLD)
-    hits = [(95, 108), (118, 131), (136, 149), (100, 113), (122, 135), (262, 275), (276, 289), (140, 153)]
+    # owner 14:36 "don't pop at every frame": no zoom pulse; after the test, one cut per bar (4 beats) between longer hit stretches
+    hits = [(95, 141), (200, 246), (118, 164), (230, 276), (136, 182), (160, 206), (100, 146), (244, 290), (120, 166), (210, 256)]
     T_TEST, T_HITS = 47.12, 54.12
     srcs = []
     for k in range(nfr):
@@ -191,11 +192,10 @@ if 'C' in WHICH:
             srcs.append(('C', min(360, 1 + int((st - S0) / (T_TEST - S0) * 360))))
         elif st < T_HITS:    # "Every foe remembers how you fell": the test, 1x
             srcs.append(('D', min(250, 41 + int((st - T_TEST) * FPS))))
-        else:                # a hit window per beat to the end
-            a0, a1 = hits[b % len(hits)]; srcs.append(('D', min(a1, a0 + int(u * FPS))))
-    def zoomf(t):
-        u = t - int(t / PER) * PER
-        return 1.0 + 0.06 * math.exp(-u / 0.10)
+        else:                # a hit stretch per bar to the end, cut on the bar line
+            tb = st - T_HITS; bar = int(tb / (4 * PER)); ub = tb - bar * 4 * PER
+            a0, a1 = hits[bar % len(hits)]; srcs.append(('D', min(a1, a0 + int(ub * FPS))))
+    zoomf = None
     class _K:
         pass
     # karaoke draws through compose's extra hook: wrap compose for this render
