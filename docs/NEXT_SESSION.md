@@ -1,4 +1,13 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-05 21:4x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 00:xx UTC+8)
+
+## c1 + c2 + c3 content (2026-12-05 22:0x-2026-12-06 00:xx, owner picks: corruption = most-spent type; Smite + Fan; phase 3 = Throne crumbles)
+- Builds: c1 8ad30910 (Mana Corruption), c2 449212d1 (Hero Smite + Fan throw), c3 b77501694f06 (throne phase 3 crumbles). All three
+  behind FEATURES switches, ALL OFF by default (manaCorruption, heroNewMoves, phase3): the shipped game plays as 2b1d5fa1 (fx1).
+  run.js 81/81, browser.js TRACE 122/123 on b7750169 (the 1 = E4c0b warm gap 33.3 ms, the open item below). Details and kinds: docs/E4_LOG.md "c1", "c2", "c3".
+- Before a switch goes on by default: owner plays it (needs a build with it on); perf gate with switches on (Red throne, phase 3: the
+  current gate holds his HP and never reaches phase 3); a bot balance sweep past cycle 1.
+- Open (pre-existing, shown on 8ad30910 control 2 of 3): E4c0b item 7 title warm-up "worst frame gap" (wall, limit 25 ms) fails at 33 ms
+  intermittently on this 2-vCPU VM; frame callback 0.2 ms. Same class as gate3. Check unchanged.
 
 ## fx1 + gate4 (2026-12-05 20:5x-21:35, owner picks: effects hit-stop + trap fire flash; content phase 3 + Mana Corruption + Hero new moves; gate kept + CPU line)
 - Build 2b1d5fa1f7e1 (main dc52dd6+): hit-stop and trap fire flash, each behind a switch, values in CONFIG. run.js 78/78, browser.js 120/120.
@@ -35,8 +44,8 @@
 - Audit report and probe: claude.ai Project claude/PERF_AUDIT_2026-12-05.md, claude/tools/perf_probe.js.
 
 ## Start here
-- Repo main = dc52dd6 or later (pushed). Build builds/e4b/index.html sha 2b1d5fa1f7e1 (fx1 on da877907; da877907 is the upload build).
-  run.js 78/78, browser.js 120/120 on index.html (fx1; run both with NO argument now: they default to index.html and print its sha;
+- Repo main = see git log (pushed). Build builds/e4b/index.html sha b77501694f06 (c1-c3 switches off; da877907 is the upload build,
+  2b1d5fa1 the fx1 playtest). run.js 81/81 on index.html (c3; run both with NO argument now: they default to index.html and print its sha;
   builds/e4b/thronefall.html is a stale untracked copy, never test it).
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright. browser.js takes ~20 min: run it in the
   background and wait for its "exit" line (a 10 min foreground call times out). One heavy job at a time (2 cores).

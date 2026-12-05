@@ -36,7 +36,8 @@ escalation capped at 1.4x) and a bot sweep (good / mid / weak still meet the bal
 ## Status
 - c1 Mana Corruption BUILT 2026-12-05 (switch off until the owner plays it). Kinds as in docs/E4_LOG.md "c1": glyph and tesla moved to
   'area', laser to 'beat' (a glyph never fires; a tesla on both beats would charge almost always).
-- Hero new moves (Smite + Fan throw) and phase 3 (Throne crumbles): next, not started.
+- c2 Hero new moves BUILT 2026-12-05 (FEATURES.heroNewMoves, off). c3 phase 3 "Throne crumbles" BUILT 2026-12-06 (FEATURES.phase3, off).
+- Before any switch goes on by default: owner plays it; perf gate with the switches on (Red throne, phase 3); bot sweep past cycle 1.
 
 ## Order and gates
 Mana Corruption first (logic only, smallest), then Hero new moves, then phase 3 (largest). Each one: design note -> prototype behind

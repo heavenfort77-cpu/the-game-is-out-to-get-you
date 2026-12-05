@@ -499,3 +499,20 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   frame's callback 0.2 ms; all entries pass, worst 2.80 ms CPU). Not caused by c2: standalone e4c0b_checks.js alternating builds, 3 runs
   each: 449212d1 gaps 16.7 / 16.7 / 16.7, 8ad30910 (control, passed its own full run) 33.4 / 33.4 / 16.7. Open: the warm-up gap is a wall
   time on this 2-vCPU VM (the check's own header: host takes the CPU 2-12 ms at random); same class as gate3. Check unchanged.
+
+## c3 throne phase 3 "Throne crumbles" (lead, 2026-12-06 00:xx, owner pick B): build b77501694f06, FEATURES.phase3 OFF by default
+- His 0 HP in the throne fight (boss2, phase 2) calls startPhase3(): HERO_HP_P3 16 x ranger factor (Red 20), counter-spike rings go
+  quiet (ringActive / ringWarn cleared, no new rings), floor cleared, banner TEXT.crumbleBanner, G.p3ck = true (checkpoint). Phase 3:
+  crumbleStep every step: cracks (crumble 1) fall after CRUMBLE_WARN 0.8 s into holes (2); every CRUMBLE_EVERY 0.8 s a wave cracks
+  CRUMBLE_N 2 whole tiles, the first within 2 tiles of her; at most CRUMBLE_MAX 0.3 of the floor. A hole hurts her ('crumble', tell 0.8)
+  and monsters. CRUMBLE_SURVIVE 20 s in phase 3, or his phase-3 HP to 0, wins (heroDefeated, which clears G.p3ck). A retry of a throne fight
+  that reached phase 3 starts in phase 3 (startHero(2) -> startPhase3). He keeps Holy Dash (and c2 moves if on). Drawing: crumbleTiles
+  (cracks: blinking C.hole frame; holes: one path, one fill), art and fallback. Text: crumbleBanner (fit-checked), names / tips crumble.
+- Checks: run.js "c3" (start state, 22 waves with the first crack near her 22/22, falls on time 42/42, max share 0.18, hole hit with tell
+  0.8, survive wins, death retries in phase 3, switch off wins at once, boss1 still flees) FAILs on 449212d1; tests/c3_checks.js (hole px
+  256 of 256, crack frame px 112, switch off none) FAILs on 449212d1. run.js 81/81 (/tmp/run_c3b.log).
+- Not run: the perf gate with the content switches on (it holds his HP, so it never reaches phase 3), a bot balance sweep past cycle 1
+  with them on. Both are needed before any of the three switches goes on by default.
+- Final on b77501694f06: run.js 81/81 (/tmp/run_c3b.log); browser.js TRACE 122/123 (/tmp/br_c3.log): c1, c2, c3 drawing checks pass;
+  perf1 boss2 drawImage 147.0 / 146.1; 0 page errors; the 1 FAIL = E4c0b item 7 title warm-up gap 33.3 ms (callback 2.80 ms), the
+  pre-existing intermittent shown on 8ad30910 in "c2" above.
