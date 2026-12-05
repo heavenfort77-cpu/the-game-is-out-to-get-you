@@ -37,6 +37,15 @@ const CONFIG = {
   HEARTS: 3,
   // Invulnerable time after a hit, seconds
   HIT_IFRAMES: 1.0,
+  // c2 Hero new moves (owner 2026-12-05 22:0x "Smite + Fan throw"; docs/design/content1.md), both boss fights; Red gets both from his first fight.
+  // first cycle of the Smite (a 3x3 square marked under her, then it strikes)
+  SMITE_FROM: 2,
+  // c2: first cycle of the Fan throw (3 bolts in a fan at her)
+  FAN_FROM: 3,
+  // c2: seconds between Smites; its marked warning (tell, >= 0.4); how long the square burns
+  SMITE_GAP: 4.0, SMITE_WARN: 0.6, SMITE_TIME: 0.25,
+  // c2: seconds between Fan throws; his glow before it (tell, >= 0.4; aim locked when it starts); bolts; radians between bolts
+  FAN_GAP: 5.0, FAN_WARN: 0.5, FAN_N: 3, FAN_SPREAD: 0.26,
   // c1 Mana Corruption (owner 2026-12-05 22:0x: picks your most-spent type; docs/design/content1.md): first cycle it happens
   CORRUPT_FROM: 3,
   // c1: what corruption does per piece type: beat = also strikes on his counter beat (his tell); speed = shots / rail CORRUPT_SPEED x;
@@ -1027,6 +1036,8 @@ const TEXT = {
     wraith: 'dodge the grab wind-up; slash only while the wraith is solid.',
     imp: 'your Imps crouch before they hop. Step away from the crouch.',
     holy: 'he winds up before every Holy Dash. Step sideways, then punish.',
+    smite: 'a gold square marks the Smite under you. Step out before the square burns.',
+    holybolt: 'he glows before the Fan throw. Step across the fan, not along the bolts.',
     fireball: 'your turrets fire straight. Leave the line or slash the fireball.',
     prismball: 'the Prism fires your own shots back. Leave the shard\'s line or slash the shard.',
     drone: 'drones fire 3-shot bursts. Dash through, then slash.'
@@ -1042,7 +1053,7 @@ const TEXT = {
     ispike: 'Inverted Phase Spikes', prism: 'Prism Mirror Turret', crusader: 'Zealot Crusader', gust: 'Gust Repulsor Pad',
     lantern: 'Soul Lantern', glyph: 'Curse Glyph', wraith: 'Wraith', summoner: 'Bone Summoner',
     laser: 'Laser Tripwire', tesla: 'Tesla Coil', saw: 'Saw Rail', drone: 'Sentry Drone',
-    holy: 'Holy Dash', fire: 'Holy Bonfire', ring: 'Sacred Sabotage', fireball: 'Hellfire', prismball: 'Prism shard', test: 'test',
+    holy: 'Holy Dash', smite: 'Holy Smite', holybolt: 'Holy Bolt', fire: 'Holy Bonfire', ring: 'Sacred Sabotage', fireball: 'Hellfire', prismball: 'Prism shard', test: 'test',
     wall: 'Shield Wall', grabber: 'Grabber', herder: 'Herder', imp: 'Your own Imp',
     pincer: 'Holy Pincer', riptide: 'Riptide Floor', rod: 'Lightning Rod', vine: 'Vine Snare', charm: 'Charm Bubble', flamejet: 'Flame Jet'
   },
@@ -1115,7 +1126,10 @@ function createGame(cfg, text, seed) {
   const turrets = pool(8, () => ({ on: false, x: 0, y: 0, phase: 0, dir: -1, spread: false, owner: '', mini: false, shot: 'fireball', src: -1, spd: 1 }));
   const sparks = pool(48, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, hero: false }));
   const orbs = pool(4, () => ({ on: false, x: 0, y: 0 }));
-  const hero = { on: false, x: 0, y: 0, px: 0, py: 0, hp: 0, maxhp: 1, st: 0, tm: 0, dx: 1, dy: 0, gap: 0, phase: 1, flash: 0, ringT: 0, rings: 0, hitId: -1, chain: 0 };
+  const hero = { on: false, x: 0, y: 0, px: 0, py: 0, hp: 0, maxhp: 1, st: 0, tm: 0, dx: 1, dy: 0, gap: 0, phase: 1, flash: 0, ringT: 0, rings: 0, hitId: -1, chain: 0,
+    smT: 0, smOn: 0, smTm: 0, smC: 0, smR: 0, fanT: 0, sp: 0, spT: 0, fa: 0 };
+  // c2: the Fan throw's gun (his bolts come from the shots pool through fire())
+  const hgun = { x: 0, y: 0, dir: -1, spread: false, owner: 'hero', shot: 'holybolt', src: -1, spd: 1 };
   const player = { cursed: false, x: 0, y: 0, px: 0, py: 0, fx: 1, fy: 0, inv: 0, dashT: 0, dashInv: 0, dashCd: 0, dvx: 0, dvy: 0,
     slashT: 0, slashCd: 0, slashId: 0, kbT: 0, kbVx: 0, kbVy: 0, creditKey: '', creditT: 0, held: 0, charmT: 0 };
   const input = { mx: 0, my: 0, slash: false, dash: false, confirm: false, tap: false, tx: 0, ty: 0, pause: false, sel: -1 };
@@ -2526,6 +2540,8 @@ function createGame(cfg, text, seed) {
     const h = hero;
     h.on = true; h.phase = phase; h.x = h.px = 20 * T; h.y = h.py = 6 * T; h.st = 0; h.tm = 0; h.gap = 1.4; h.flash = 0; h.hitId = -1;
     h.maxhp = (phase === 1 ? cfg.HERO_HP_P1 : cfg.HERO_HP_P2) * (cfg.FEATURES.rangers ? cfg.RANGER_HERO_HP[ranger.i] : 1); h.hp = h.maxhp; h.ringT = 1.0; h.rings = 0; h.chain = 0;
+    // c2: new moves start clear, the first Smite and Fan after their gaps (staggered)
+    h.smOn = 0; h.smT = cfg.SMITE_GAP; h.sp = 0; h.fanT = cfg.FAN_GAP * 0.75;
   }
 
   // ---------- E4c0b: JIT warm-up for a throwaway instance ----------
@@ -3243,7 +3259,7 @@ function createGame(cfg, text, seed) {
       if (d > 110) { mx = dx / d; my = dy / d; } else if (d < 70) { mx = -dx / d; my = -dy / d; } else { mx = -dy / d; my = dx / d; }
       moveBox(h, 6, mx * cfg.HERO_SPEED * dt, my * cfg.HERO_SPEED * dt);
       h.gap -= dt;
-      if (h.gap <= 0) { h.st = 1; h.tm = cfg.HOLY_WARN; h.dx = dx / d; h.dy = dy / d; sfx(X_HOLY_WARN); }
+      if (h.gap <= 0 && h.sp === 0) { h.st = 1; h.tm = cfg.HOLY_WARN; h.dx = dx / d; h.dy = dy / d; sfx(X_HOLY_WARN); }
     } else if (h.st === 1) {
       h.tm -= dt;
       if (h.tm > cfg.HOLY_LOCK) { h.dx = dx / d; h.dy = dy / d; }
@@ -3261,10 +3277,44 @@ function createGame(cfg, text, seed) {
       h.tm -= dt;
       if (h.tm <= 0) { h.st = 0; h.gap = cfg.HOLY_GAP * (cfg.FEATURES.rangers ? cfg.RANGER_HOLY_GAP[ranger.i] : 1); }
     }
+    if (cfg.FEATURES.heroNewMoves) heroMoves(h, p, dt);
     if (h.phase === 2) {
       h.ringT -= dt;
       if (h.ringT <= 0 && h.rings < cfg.RING_MAX) { h.rings++; ringWarn[h.rings] = cfg.RING_WARN; h.ringT = cfg.RING_GAP; }
       for (let k = 1; k <= cfg.RING_MAX; k++) if (ringWarn[k] > 0) { ringWarn[k] -= dt; if (ringWarn[k] <= 0) ringActive[k] = 1; }
+    }
+  }
+  // c2 Hero new moves: Smite (from SMITE_FROM) and Fan throw (from FAN_FROM); Red gets both. Each starts only while he walks (no dash, no
+  // other move's warning), with its own tell; the Smite square and his bolts hurt monsters too
+  function heroMoves(h, p, dt) {
+    const red = cfg.FEATURES.rangers && ranger.i === cfg.ENDING_RANGER, smite = red || G.cycle >= cfg.SMITE_FROM, fan = red || G.cycle >= cfg.FAN_FROM;
+    if (smite) {
+      if (h.smOn === 0) {
+        h.smT -= dt;
+        if (h.smT <= 0 && h.st === 0 && h.sp === 0) { h.smOn = 1; h.smTm = cfg.SMITE_WARN; h.smC = Math.floor(p.x / T); h.smR = Math.floor(p.y / T); sfx(X_HOLY_WARN); }
+      } else {
+        h.smTm -= dt;
+        if (h.smOn === 1) { if (h.smTm <= 0) { h.smOn = 2; h.smTm = cfg.SMITE_TIME; sfx(X_HOLY); } }
+        else {
+          const pc = Math.floor(p.x / T), pr = Math.floor(p.y / T);
+          if (Math.abs(pc - h.smC) <= 1 && Math.abs(pr - h.smR) <= 1) hurt('hero', 'smite', cfg.SMITE_WARN + cfg.SMITE_TIME - h.smTm);
+          for (let i = 0; i < enemies.length; i++) { const e = enemies[i]; if (e.on && Math.abs(Math.floor(e.x / T) - h.smC) <= 1 && Math.abs(Math.floor(e.y / T) - h.smR) <= 1) hurtEnemy(e); }
+          if (h.smTm <= 0) { h.smOn = 0; h.smT = cfg.SMITE_GAP; }
+        }
+      }
+    }
+    if (fan) {
+      if (h.sp === 0) {
+        h.fanT -= dt;
+        if (h.fanT <= 0 && h.st === 0 && h.smOn !== 1) { h.sp = 2; h.spT = cfg.FAN_WARN; h.fa = Math.atan2(p.y - h.y, p.x - h.x); sfx(X_HOLY_WARN); }
+      } else {
+        h.spT -= dt;
+        if (h.spT <= 0) {
+          hgun.x = h.x; hgun.y = h.y;
+          for (let k = 0; k < cfg.FAN_N; k++) fire(hgun, h.fa + (k - (cfg.FAN_N - 1) / 2) * cfg.FAN_SPREAD, cfg.FAN_WARN);
+          h.sp = 0; h.fanT = cfg.FAN_GAP;
+        }
+      }
     }
   }
   function updateSparks(dt) {
@@ -6131,9 +6181,10 @@ var SFX = (function () {
       drawEnemyBox(e, x, y, t);
     }
     if (hero.on) {
+      smiteSquare(t);
       const x = lerp(hero.px, hero.x, alpha), y = OY + lerp(hero.py, hero.y, alpha);
       if (hero.st === 1) for (let j = 1; j <= 8; j++) R(x + hero.dx * j * 14 - 1, y + hero.dy * j * 14 - 1, 3, 3, C.heroWarn);
-      R(x - 7, y - 9, 14, 18, hero.flash > 0 ? C.ivory : (hero.st === 1 ? C.heroWarn : core.ranger.col));
+      R(x - 7, y - 9, 14, 18, hero.flash > 0 ? C.ivory : (hero.st === 1 || hero.sp === 2 ? C.heroWarn : core.ranger.col));
       R(x - 4, y - 6, 8, 3, C.ivory);
       R(W / 2 - 60, OY + 4, 120, 4, C.btn);
       R(W / 2 - 60, OY + 4, 120 * (hero.hp > 0 ? hero.hp / hero.maxhp : 0), 4, core.ranger.col);
@@ -6406,17 +6457,25 @@ var SFX = (function () {
   // the Hero boss as this cycle's ranger: warn rows while charging, flash rows when hit; dash line and HP bar as before
   function artHero(alpha, t) {
     if (!hero.on) return;
+    smiteSquare(t);
     const x = lerp(hero.px, hero.x, alpha), y = OY + lerp(hero.py, hero.y, alpha), ri = core.ranger.i;
     if (hero.st === 1) for (let j = 1; j <= 8; j++) R(x + hero.dx * j * 14 - 1, y + hero.dy * j * 14 - 1, 3, 3, C.heroWarn);
     const dx = hero.x - hero.px, dy = hero.y - hero.py, moving = Math.abs(dx) + Math.abs(dy) > cfg.ART.WALK_EPS;
     const d8 = moving ? dir8(dx, dy) : dir8(player.x - hero.x, player.y - hero.y), fi = walkFrame(dx, dy, t, 0), feet = y + cfg.ART.FEET_HERO;
     if (hero.flash > 0) charSpr(IMG_FX, 5 + RANGER_FX[ri], d8, fi, x, feet, groundR);
-    else if (hero.st === 1) charSpr(IMG_FX, RANGER_FX[ri], d8, fi, x, feet, groundR);
+    else if (hero.st === 1 || hero.sp === 2) charSpr(IMG_FX, RANGER_FX[ri], d8, fi, x, feet, groundR);
     else charSpr(IMG_SPR, RANGER_ROW[ri], d8, fi, x, feet, groundR);
     // with the UI on, his HP bar is in the HUD strip
     if (uiS.on) return;
     R(W / 2 - 60, OY + 4, 120, 4, C.btn);
     R(W / 2 - 60, OY + 4, 120 * (hero.hp > 0 ? hero.hp / hero.maxhp : 0), 4, core.ranger.col);
+  }
+  // c2: the Smite's 3x3 square: a blinking gold frame while it warns, filled while it burns (4 or 1 rects)
+  function smiteSquare(t) {
+    if (!hero.smOn) return;
+    const x = (hero.smC - 1) * T, y = OY + (hero.smR - 1) * T, w = 3 * T;
+    if (hero.smOn === 2) { R(x, y, w, w, C.heroWarn); return; }
+    if (((t * 12) | 0) % 2 === 0) { R(x, y, w, 2, C.hero); R(x, y + w - 2, w, 2, C.hero); R(x, y, 2, w, C.hero); R(x + w - 2, y, 2, w, C.hero); }
   }
   // Kaymuse (8 dirs, walk frames while moving, HIT_FX hop and red frames); in Test on Hero the dummy is this cycle's ranger
   function artPlayer(alpha, t) {
