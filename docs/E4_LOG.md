@@ -454,3 +454,21 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   the compile spikes go but slow frames remain (empty main thread, BytecodeBudgetInterrupt 3.5-4.4 ms wall), so flushing is not the cause.
 - What would differ if our code were at fault: CPU ms close to wall ms. It is not (0.55-1.86 of 4.78-5.86). Not run: a machine with more
   cores (CI billing refused), a real phone. Gate decision is the owner's: the check is unchanged (never loosened).
+
+## fx1 (lead, 2026-12-05 20:5x-21:35, owner picks "hit-stop", "trap fire flash"): build 2b1d5fa1f7e1 (game change; playtest zip sent)
+- Hit-stop: a landed slash (minion or Hero) holds the room HITSTOP_HIT 0.05 s, her hurt HITSTOP_HURT 0.08 s (no room logic: room time,
+  hazards, enemies, her); SLASH / DASH pressed in the hold act on the first step after it; cleared in sfxRoom (every room and Test).
+  FEATURES.hitStop. Room only (not Test on Hero).
+- Trap fire flash: the strike step of your spikes / laser (beat A edge to up) and his spikes (beat B) stamps room.flA / room.flB; for
+  TRAP_FLASH 0.05 s spikes draw from spkFl (the two raised-spike sprites with TRAP_FLASH_MIX 0.6 white, built once at art load, warmed
+  with the other sources) and the laser beam in C.laserFlash. Same draw count (0 extra drawImage). FEATURES.trapFlash. Saws: no flash
+  (they never "fire": always moving); art-off fallback drawing unchanged.
+- First run.js 71/77: cause: tests/bot.js counted the hold as being stuck (lastProg, think) -> mid clears 2.8 -> 1.8 / removed by: the
+  bot skips its tick in the hold / proof: balance back to good 4.3, mid 2.8, weak 0.3 (identical to da877907). Then 5 scripted checks
+  that count ROOM steps (winCycle, hitOn, fireHit x2, grabber free, knockback) ran short inside holds / removed by: run.js holdOut(core)
+  after their steps (room time, not update calls) / proof: 77/77. Float: 0.05 - 3/60 > 0 held a 4th step / removed by: hold while > 1e-6.
+- New checks: run.js "fx1" (hold 3 / 5 steps, DASH in hold acts after, switch off, next room, strike stamp) FAILs on da877907;
+  tests/fx1_checks.js (strike frame spike lum 188 vs 139 later, laser flash px 256 -> 0; switch off 139 -> 139, 0 px) FAILs on da877907.
+- gate4: tests/e4c2_cpu.js reports each screen's worst early frame: JS ms, task wall, task CPU (not gated; gate unchanged).
+- Final: run.js 78/78 (/tmp/run_fx1f.log); browser.js TRACE 120/120 (/tmp/br_fx1.log; perf1 boss2 drawImage 147.4 / 150.4, alloc 0.14 / 0.53
+  KB/s; E4c2 gate worst 3.20 ms). Sample: strike vs 0.1 s later at desktop play size (sent).

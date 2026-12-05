@@ -1,4 +1,12 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-05 18:4x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-05 21:4x UTC+8)
+
+## fx1 + gate4 (2026-12-05 20:5x-21:35, owner picks: effects hit-stop + trap fire flash; content phase 3 + Mana Corruption + Hero new moves; gate kept + CPU line)
+- Build 2b1d5fa1f7e1 (main dc52dd6+): hit-stop and trap fire flash, each behind a switch, values in CONFIG. run.js 78/78, browser.js 120/120.
+  Playtest zip "(2b1d5fa1).zip" + flash sample sent for OWNER APPROVAL (look + feel); not for upload until approved (then retake shots).
+- gate4: browser.js prints "E4C2 CPU (reported, not gated)" per screen. Gate unchanged.
+- Content: design notes docs/design/content1.md (phase 3 "He becomes you", Mana Corruption traits, Smite + Fan throw) sent for
+  approval. Nothing built. Order once approved: Mana Corruption -> Hero new moves -> phase 3.
+- Saws get no flash (never fire); said to owner.
 
 ## fix2 + gate3 (2026-12-05 17:18-18:4x, owner picks: "fix it, new build", headroom "1, 2 and 3", grid red line, E4c2 stalls)
 - Build da8779075c05 (main 3d2e169+): 0 x 0 window keeps the last layout (no NaN stick); strip mini grid draws turret/laser/saw lines in
@@ -27,8 +35,8 @@
 - Audit report and probe: claude.ai Project claude/PERF_AUDIT_2026-12-05.md, claude/tools/perf_probe.js.
 
 ## Start here
-- Repo main = c63e33a or later (pushed). Build builds/e4b/index.html sha da8779075c05 (fix2 on 7aa3004e; owner to upload).
-  run.js 77/77, browser.js 119/119 on index.html (fix2; run both with NO argument now: they default to index.html and print its sha;
+- Repo main = dc52dd6 or later (pushed). Build builds/e4b/index.html sha 2b1d5fa1f7e1 (fx1 on da877907; da877907 is the upload build).
+  run.js 78/78, browser.js 120/120 on index.html (fx1; run both with NO argument now: they default to index.html and print its sha;
   builds/e4b/thronefall.html is a stale untracked copy, never test it).
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright. browser.js takes ~20 min: run it in the
   background and wait for its "exit" line (a 10 min foreground call times out). One heavy job at a time (2 cores).
@@ -121,3 +129,4 @@
 - Bots must be told what pulses/flashes, or they report jams the player would not have.
 - Bot math gets the same zero guards as game math: a bot NaN reaches the page as a game crash (fix1). Every bot run checks finite state.
 - A check that switches time back on between two steps lets real frames run in between: keep time frozen across the steps (fix1).
+- Hit-stop holds room time while update() steps pass: scripts that count room steps call holdOut(core); bots skip ticks in the hold (fx1).
