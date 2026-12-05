@@ -2728,6 +2728,37 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
   } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
 })();
+// ret1 (owner 2026-12-06 00:56 "after defeat each ranger, kaymuse should be back at her throne first before continuing next build"):
+// with scenes loaded, beating the throne Hero (any ranger, Red's ending choice too) starts the 'return' scene over the victory card; the
+// scene ends on game time (or taps), then the card, then the next cycle's build. Switch off: no scene. Fails on 3d330ec2 (no return scene).
+(function ret1Return() {
+  const NAME = 'ret1: beating each ranger plays the throne-return scene first (over the victory card), then the card, then the next build; Red too; switch off none';
+  const S = 1 / 60, C = BASE.CONFIG, bad = [], rows = [];
+  try {
+    const mk = (on) => { const core = BASE.createGame(freshCfg((c) => { c.FEATURES.throneReturn = on; }), BASE.TEXT, 21);
+      // scenes as the shell hands them over: 14 scripts, 'return' = 13, 6.3 s long, no caption (cap = end)
+      const end = new Array(14).fill(8), cap = new Array(14).fill(6); end[13] = 6.3; cap[13] = 6.3;
+      core.setScenes({ n: 14, end, cap, cyc: [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1], rot: [-1, -1, -1], ending: 12, ret: 13, seen: 0 });
+      core.startBuild(); pinFix(core); core.lockBuild(); passCard(core, S); return core; };
+    const win = (core) => { const G = core.G, h = core.hero, p = core.player; let j = 0; while (core.chambers[j].kind !== 'boss2') j++; G.ci = j - 1; core.goNext('next'); passCard(core, S);
+      for (let n = 0; n < 600 && G.state === 'room'; n++) { if (h.on) { h.hp = Math.min(h.hp, 0.001); p.x = h.x - 10; p.y = h.y; p.fx = 1; p.fy = 0; } p.inv = 99; if (p.slashCd <= 0) core.input.slash = true; core.update(S); holdOut(core); } };
+    { const core = mk(true), G = core.G; win(core);
+      const sceneNow = G.scene, next = G.cardNext, cyc = G.cycle;
+      let steps = 0; while (G.scene >= 0 && steps < 1000) { core.update(S); steps++; }
+      const stillCard = G.state === 'card' && G.cardNext === 'cycle';
+      passCard(core, S);
+      rows.push('scene ' + sceneNow + ' for ' + (steps / 60).toFixed(2) + ' s, then card ' + stillCard + ', then ' + G.state + ' cycle ' + G.cycle);
+      if (sceneNow !== 13 || next !== 'cycle' || Math.abs(steps / 60 - 6.3) > 2 * S || !stillCard || G.state !== 'build' || G.cycle !== cyc + 1) bad.push(rows[0]); }
+    { const core = mk(true), G = core.G; core.ranger.i = C.ENDING_RANGER; win(core);
+      if (G.scene !== 13 || G.cardNext !== 'choice') bad.push('Red: scene ' + G.scene + ', next ' + G.cardNext); }
+    { const core = mk(false), G = core.G; win(core);
+      if (G.scene !== -1 || G.cardNext !== 'cycle') bad.push('switch off: scene ' + G.scene + ', next ' + G.cardNext); }
+    { const core = mk(true), G = core.G; let j = 0; while (core.chambers[j].kind !== 'boss1') j++; G.ci = j - 1; core.goNext('next'); passCard(core, S);
+      const h = core.hero, p = core.player; for (let n = 0; n < 600 && G.state === 'room'; n++) { if (h.on) { h.hp = Math.min(h.hp, 0.001); p.x = h.x - 10; p.y = h.y; p.fx = 1; p.fy = 0; } p.inv = 99; if (p.slashCd <= 0) core.input.slash = true; core.update(S); holdOut(core); }
+      if (G.scene !== -1) bad.push('midway boss flee played the scene'); }
+    check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
+})();
 // ---------- report ----------
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }

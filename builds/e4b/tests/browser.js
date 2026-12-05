@@ -291,6 +291,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./c2_checks.js')({ errors, check, GAME: GAME_REAL });
   // c3 (owner 2026-12-05 22:0x): throne phase 3 holes and cracks drawn (tests/c3_checks.js)
   await require('./c3_checks.js')({ errors, check, GAME: GAME_REAL });
+  // ret1 (owner 2026-12-06 00:56): Kaymuse back on her throne after each ranger, before the next build (tests/ret1_checks.js)
+  await require('./ret1_checks.js')({ errors, check, GAME: GAME_REAL });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));
