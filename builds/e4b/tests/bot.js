@@ -321,6 +321,8 @@
       if (s === 'card' && (G.choiceKind === 'lock' || G.choiceKind === 'test')) { if (G.cardT >= cfg.CARD_MIN) { inp.sel = 0; inp.confirm = true; } return; }
       if (s === 'card' || s === 'over') { if (G.cardT >= cfg.CARD_MIN) inp.confirm = true; return; }
       if (s !== 'room' || G.paused) return;
+      // fx1 hit-stop: the room holds still; a player sees the hold and does not count it as being stuck (the bot's timers wait too)
+      if (G.hitStop > 1e-6) return;
       if (opts.idle) return;
       if (room.version !== lastRoom) { terr = (rnd() * 2 - 1) * sk.jitter; lastRoom = room.version; stuckT = 0; lastProg = 0; think = 0; fTile = -1; bestD = 1e9; boldT = 0; }
       if (Math.abs(p.x - lastX) > 0.5) { lastProg = 0; } else lastProg += dt;

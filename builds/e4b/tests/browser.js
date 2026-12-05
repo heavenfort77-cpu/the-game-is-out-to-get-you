@@ -255,6 +255,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]);
   // E4c2 front end and music (tests/e4c2_checks.js): its own browser, pages over http, without the __noFrontEnd flag
   await require('./e4c2_checks.js')({ errors, check, GAME });
+  // gate4 (owner 2026-12-05 "keep it, add CPU line"): the same journey traced once more, reported beside the gate, not gated
+  const e4c2Cpu = await require('./e4c2_cpu.js')(GAME);
   // E4d tutorial, ambush scenes and ending (tests/e4d_checks.js): its own browser, pages over http, without the __noFrontEnd flag
   await require('./e4d_checks.js')({ errors, check, GAME });
   // E4e1 panel 3 fixes (tests/e4e1_checks.js): Test on Hero HUD, guard banner + line, line minimum time, her build box, pause text, end card, failed requests
@@ -281,11 +283,14 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./it1_checks.js')({ errors, check, GAME: GAME_REAL });
   // fix2 (owner 2026-12-05): strip mini grid line colour; a held stick through a 0 x 0 window (tests/fix2_checks.js)
   await require('./fix2_checks.js')({ errors, check, GAME: GAME_REAL });
+  // fx1 (owner 2026-12-05 20:5x): trap fire flash drawn on the strike frame only (tests/fx1_checks.js)
+  await require('./fx1_checks.js')({ errors, check, GAME: GAME_REAL });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));
   let pass = 0;
   for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail); }
+  console.log('E4C2 CPU (reported, not gated): ' + e4c2Cpu);
   console.log('PERF (software GPU, counts only, not real fps): ' + JSON.stringify({ frames: perf.frames, p50ms: +perf.p50.toFixed(1), p95ms: +perf.p95.toFixed(1), worstms: +perf.worst.toFixed(1), maxDrawsPerFrame: perf.maxRects, heapGrowKB: +heapGrowKB.toFixed(0) }));
   console.log('\n' + pass + ' of ' + results.length + ' browser checks pass');
   process.exitCode = pass === results.length ? 0 : 1;

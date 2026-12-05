@@ -146,6 +146,9 @@ const J = (o) => { const z = {}; for (const k of KEYS) z[k] = (o && o[k]) || 0; 
 })();
 
 // ---------- harness ----------
+// fx1 (owner 2026-12-05 hit-stop): a landed slash or her hurt holds the room still for HITSTOP_* s (room time stands; update() steps pass).
+// Scripts that count steps of ROOM time (walks, knockback, scripted fights) let a hold run out before their next measured step.
+function holdOut(core) { for (let n = 0; n < 60 && core.G.state === 'room' && core.G.hitStop > 1e-6; n++) core.update(1 / 60); }
 function run(opts) {
   const cfg = freshCfg(opts.mut);
   const core = BASE.createGame(cfg, BASE.TEXT, opts.seed || 1);
@@ -813,7 +816,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     for (let n = 0; n < 600 && G.state === 'room'; n++) {
       if (h.on) { h.hp = Math.min(h.hp, 0.001); p.x = h.x - 10; p.y = h.y; p.fx = 1; p.fy = 0; }
       p.inv = 99; if (p.slashCd <= 0) { core.input.slash = true; core.input.mx = 0.3; core.input.my = 0; }
-      core.update(S);
+      core.update(S); holdOut(core);
     }
     // 7d1b: beating the ending ranger shows the GO ON / END HERE card; confirm with the default picks GO ON
     const won = G.state === 'card' && (G.cardNext === 'cycle' || G.cardNext === 'choice');
@@ -831,6 +834,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     let q = null; for (let k = 0; k < 312 && !q; k++) if (test(core.map[k], k)) q = [((k % 26) + 0.5) * 16, (((k / 26) | 0) + 0.5) * 16];
     if (!q) return 'no tile';
     for (let n = 0; n < 600 && G.stats.damage === d0; n++) { p.inv = 0; p.dashInv = 0; if (prep) prep(); p.x = q[0]; p.y = q[1]; core.update(S); }
+    holdOut(core);
     G.hearts = BASE.CONFIG.HEARTS;
     return G.stats.damage > d0 ? G.lastName : 'no hit';
   }
@@ -1061,7 +1065,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   }
   function fireHit(core) { // one fire hit at the entry, to read what it is credited to
     const p = core.player, d0 = core.G.stats.damage;
-    core.room.fire = true; p.inv = 0; p.dashInv = 0; p.x = 1.5 * T16; p.y = 6.5 * T16; core.room.t = BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME + 0.02; core.update(S);
+    core.room.fire = true; p.inv = 0; p.dashInv = 0; p.x = 1.5 * T16; p.y = 6.5 * T16; core.room.t = BASE.CONFIG.FIRE_DELAY + BASE.CONFIG.FIRE_COL_TIME + 0.02; core.update(S); holdOut(core);
     core.room.fire = false; core.G.hearts = BASE.CONFIG.HEARTS;
     return core.G.stats.damage > d0;
   }
@@ -1135,7 +1139,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const slow = walk(0.4);
     const grabCredit = p.creditKey === 'grabber';
     if (!fireHit(core) || core.learnHits.grabber !== 1) bad.push('hit while grabbed not credited (' + core.learnHits.grabber + ')');
-    if (!g.on) { p.held = 0; } else { p.x = 3.5 * T16; p.y = 6.5 * T16; p.fx = 1; p.fy = 0; for (let n = 0; n < 30 && g.on; n++) { if (p.slashCd <= 0) core.input.slash = true; core.update(S); } }
+    if (!g.on) { p.held = 0; } else { p.x = 3.5 * T16; p.y = 6.5 * T16; p.fx = 1; p.fy = 0; for (let n = 0; n < 30 && g.on; n++) { if (p.slashCd <= 0) core.input.slash = true; core.update(S); holdOut(core); } }
     p.x = 3.5 * T16; p.y = 6.5 * T16;
     const free = walk(0.4);
     rows.push('grab tell ' + tell.toFixed(2) + ' s, speed held/free ' + (slow / free).toFixed(2));
@@ -1291,7 +1295,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   }
   function fireHit(core) {
     const p = core.player, d0 = core.G.stats.damage;
-    core.room.fire = true; p.inv = 0; p.dashInv = 0; p.x = 1.5 * T16; p.y = 6.5 * T16; core.room.t = C.FIRE_DELAY + C.FIRE_COL_TIME + 0.02; core.update(S);
+    core.room.fire = true; p.inv = 0; p.dashInv = 0; p.x = 1.5 * T16; p.y = 6.5 * T16; core.room.t = C.FIRE_DELAY + C.FIRE_COL_TIME + 0.02; core.update(S); holdOut(core);
     core.room.fire = false; core.G.hearts = C.HEARTS;
     return core.G.stats.damage > d0;
   }
@@ -2388,7 +2392,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
       if (wallSide) { for (let x = 3; x < 24; x++) if (c.solid(x + 1, 6) && !c.solid(x, 6) && !c.solid(x - 1, 6)) { p.x = (x - 1 + 0.5) * 16; ex = (x + 0.5) * 16; break; } }
       const e = c.spawnEnemy('skeleton', ex, ey, 'yours', 99); e.st = 0;
       const x0 = e.x; p.slashId++; if (c.applySlash) c.applySlash(); else { c.input.slash = true; }
-      for (let i = 0; i < Math.round(C.SLASH_KB_T / S) + 1; i++) { e.st = 0; c.update(S); }
+      for (let i = 0; i < Math.round(C.SLASH_KB_T / S) + 1; i++) { e.st = 0; c.update(S); holdOut(c); }
       return { moved: e.x - x0, inWall: c.solid(Math.floor((e.x + 5) / 16), Math.floor(e.y / 16)), hp: e.hp };
     };
     const k1 = kb(null, false), k2 = kb((cf) => { cf.FEATURES.slashKb = false; }, false), k3 = kb(null, true);
@@ -2460,6 +2464,60 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const r = run({ seed: 3, maxT: 60, flow: true, setup: (c) => { const u = c.update; c.update = function (dt) { if (c.G.state === 'room' && n++ === 30) { c.input.mx = NaN; c.input.my = NaN; } u(dt); }; } });
     const caught = r.bad.some((b) => /non-finite/.test(b));
     check(NAME, fin && caught, 'input ' + core.input.mx + ',' + core.input.my + '; monitor caught NaN step: ' + caught + ' (' + r.bad.slice(0, 2).join('; ') + ')');
+  } catch (e) { check(NAME, false, 'threw: ' + e.message); }
+})();
+// fx1 (owner 2026-12-05 20:5x): hit-stop and trap fire flash, logic side (the drawing is checked in tests/fx1_checks.js).
+// (a) a landed slash holds room time, enemies and her for HITSTOP_HIT; a DASH pressed in the hold acts on the first step after it;
+// (b) her hurt holds HITSTOP_HURT; (c) switch off: no hold; (d) the next room starts with no hold and no buffered press;
+// (e) a spike strike (beat edge to state 2) stamps room.flA with that step's room time; the next room clears it. Fails on 7aa3004e / da877907.
+(function fx1Logic() {
+  const NAME = 'fx1: a landed slash holds the room HITSTOP_HIT s, her hurt HITSTOP_HURT s, a DASH in the hold acts right after it, no hold with the switch off or in the next room; a spike strike stamps room.flA, cleared in the next room';
+  const S = 1 / 60, C = BASE.CONFIG, bad = [], rows = [];
+  try {
+    const mk = (mut) => { const core = BASE.createGame(freshCfg(mut), BASE.TEXT, 5); core.startBuild(); pinFix(core); near(core, 0, 'spike', 7, 5); core.lockBuild(); passCard(core, S); for (const e of core.enemies) e.on = false; return core; };
+    // steps until room time moves again (the hold), reading what moved meanwhile
+    const held = (core, during) => { let n = 0; const t0 = core.room.t; while (n < 30 && core.room.t === t0) { if (during) during(n); core.update(S); if (core.room.t === t0) n++; } return n; };
+    const slashHit = (core) => { const p = core.player; p.x = 12.5 * 16; p.y = 6.5 * 16; p.fx = 1; p.fy = 0; p.inv = 99; const e = core.spawnEnemy('skeleton', p.x + 14, p.y, 'yours', 99); e.st = 0;
+      const hp = e.hp; core.input.slash = true; core.update(S); return { e, hit: e.hp < hp }; };
+    // (a)
+    { const core = mk(), { e, hit } = slashHit(core), ex = e.x, ey = e.y, px = core.player.x, d0 = core.G.sfx[6];
+      let dashIn = -1, moved = false;
+      const n = held(core, (k) => { if (e.x !== ex || e.y !== ey || core.player.x !== px) moved = true; if (k === 0) core.input.dash = true; if (core.G.sfx[6] !== d0 && dashIn < 0) dashIn = k; });
+      const dashAfter = core.G.sfx[6] - d0;
+      rows.push('slash hold ' + n + ' steps');
+      if (!hit) bad.push('slash did not land');
+      if (!(Math.abs(n * S - C.HITSTOP_HIT) <= S)) bad.push('slash hold ' + n + ' steps (' + (n * S).toFixed(3) + ' s, want ' + C.HITSTOP_HIT + ')');
+      if (moved) bad.push('something moved in the hold');
+      if (dashIn >= 0 || dashAfter !== 1) bad.push('dash in the hold: during ' + dashIn + ', after ' + dashAfter);
+    }
+    // (b) her hurt, on a spike tile of yours after the safe start
+    { const core = mk(), p = core.player, G = core.G, F = core.F;
+      let k0 = -1; for (let k = 0; k < core.map.length && k0 < 0; k++) if (core.map[k] & F.SPA) k0 = k;
+      if (k0 < 0) bad.push('no spike tile');
+      else {
+        core.room.t = 5; const d0 = G.stats.damage;
+        for (let i = 0; i < 600 && G.stats.damage === d0; i++) { p.inv = 0; p.dashInv = 0; p.x = (k0 % 26 + 0.5) * 16; p.y = (((k0 / 26) | 0) + 0.5) * 16; core.update(S); }
+        const n = G.stats.damage > d0 ? held(core) : -1;
+        rows.push('hurt hold ' + n + ' steps');
+        if (n < 0 || !(Math.abs(n * S - C.HITSTOP_HURT) <= S)) bad.push('hurt hold ' + n + ' steps (want ' + C.HITSTOP_HURT + ' s)');
+      }
+    }
+    // (c) switch off
+    { const core = mk((c) => { c.FEATURES.hitStop = false; }), { hit } = slashHit(core), n = held(core);
+      if (!hit || n !== 0) bad.push('switch off: hit ' + hit + ', hold ' + n + ' steps'); }
+    // (d) the next room
+    { const core = mk(), G = core.G; slashHit(core); core.input.dash = true; core.update(S);
+      const was = G.hitStop > 0 && G.hsBuf !== 0; G.ci = 0; core.goNext('next');
+      if (!was || G.hitStop !== 0 || G.hsBuf !== 0) bad.push('next room: hold before ' + was + ', after ' + G.hitStop + ' / ' + G.hsBuf); }
+    // (e) trap flash stamp
+    { const core = mk(), p = core.player; p.x = 22.5 * 16; p.y = 9.5 * 16; p.inv = 99;
+      let prev = core.spikeState(core.room.t, 0), edge = -1, stamp = -9;
+      for (let i = 0; i < 600 && edge < 0; i++) { p.inv = 99; core.update(S); const a = core.spikeState(core.room.t, 0); if (a === 2 && prev !== 2) { edge = core.room.t; stamp = core.room.flA; } prev = a; }
+      if (edge < 0 || stamp !== edge) bad.push('strike at ' + edge + ', room.flA ' + stamp);
+      core.G.ci = 0; core.goNext('next');
+      if (core.room.flA !== -9 || core.room.flB !== -9) bad.push('next room flA ' + core.room.flA + ' flB ' + core.room.flB);
+      rows.push('strike stamp ' + (stamp === edge)); }
+    check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();
 // ---------- report ----------
