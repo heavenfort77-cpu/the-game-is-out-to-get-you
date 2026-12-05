@@ -30,6 +30,11 @@
       // E4e6 (cause: trace turret+vine / laser+vine 2026-12-03: the flat vine tax x 40 beat 16 px of progress, so the bot stood at vine-covered
       // routes until time ran out): once path progress has stalled 1.5 s, vines are only slow ground
       if ((f & F_VINE) && boldT <= 1.5) d += 0.4;
+      // c3 / c2 (a player sees these): holes and cracks of the falling throne room; the Smite square while it is marked or burning
+      const ck = Math.floor(y / T) * cfg.COLS + Math.floor(x / T), hz = core.hero;
+      if (core.crumble && core.crumble[ck] === 2) d += 4 * (1 + look);
+      else if (core.crumble && core.crumble[ck] === 1) d += 3 * (1 + look);
+      if (hz && hz.on && hz.smOn && Math.abs(Math.floor(x / T) - hz.smC) <= 1 && Math.abs(Math.floor(y / T) - hz.smR) <= 1) d += 3 * (1 + look);
       for (let tau = 0; tau <= look; tau += 0.05) {
         const tt = t + tau, w = 1 + (look - tau);
         if ((f & F.SPA) && core.spikeState(tt, 0) === 2) d += 3 * w;
@@ -44,16 +49,18 @@
         // 7c item 3: the pincer columns burn on the counter beat
         if (core.fire2Col && Math.floor(x / T) >= core.fire2Col(tt) && Math.floor(x / T) < cfg.COLS - 1 && core.spikeState(tt, off) === 2) d += 3 * w;
         const lp = core.beatPh(tt, 0);
-        if (core.laserMask[Math.floor(y / T) * cfg.COLS + Math.floor(x / T)] && core.spikeState(tt, 0) === 2) d += 3 * w;
+        const lmk = core.laserMask[Math.floor(y / T) * cfg.COLS + Math.floor(x / T)];
+        if (lmk && core.spikeState(tt, 0) === 2) d += 3 * w;
+        // c1: a corrupted laser (mask 2) also burns on his beat
+        if (lmk === 2 && core.spikeState(tt, off) === 2) d += 3 * w;
         if (lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME) {
-          const R = core.lanternR(lp);
-          for (let i = 0; i < core.lanterns.length; i++) { const o = core.lanterns[i]; if (o.on && Math.abs(Math.hypot(x - o.x, y - o.y) - R) < 9) d += 3 * w; }
+          for (let i = 0; i < core.lanterns.length; i++) { const o = core.lanterns[i]; if (o.on && Math.abs(Math.hypot(x - o.x, y - o.y) - core.lanternR(lp, o.k)) < 9) d += 3 * w; }
         }
-        if (lp > cfg.TESLA_CHARGE - 0.35 && lp < cfg.TESLA_CHARGE + 0.05) for (let i = 0; i < core.teslas.length; i++) { const o = core.teslas[i]; if (o.on && Math.hypot(x - o.x, y - o.y) < cfg.TESLA_R * T + 8) d += 3 * w; }
+        if (lp > cfg.TESLA_CHARGE - 0.35 && lp < cfg.TESLA_CHARGE + 0.05) for (let i = 0; i < core.teslas.length; i++) { const o = core.teslas[i]; if (o.on && Math.hypot(x - o.x, y - o.y) < (o.r || cfg.TESLA_R) * T + 8) d += 3 * w; }
         for (let i = 0; i < core.saws.length; i++) {
           const o = core.saws[i];
           if (!o.on) continue;
-          const L2 = 2 * o.len; let q = L2 > 0 ? (tt * cfg.SAW_SPEED) % L2 : 0; if (q > o.len) q = L2 - q;
+          const L2 = 2 * o.len; let q = L2 > 0 ? (tt * cfg.SAW_SPEED * (o.spd || 1)) % L2 : 0; if (q > o.len) q = L2 - q;
           // E4e6 (cause: trace f9 Switchback 2026-12-03: a 1-tile rail across a 2-wide corridor; a 13 px margin judged every lane unsafe at every
           // moment, the game hits at 8 px): once path progress has stalled 1.5 s, judge the blade at the game's reach + 2 px
           const sm = boldT > 1.5 ? 10 : 13;

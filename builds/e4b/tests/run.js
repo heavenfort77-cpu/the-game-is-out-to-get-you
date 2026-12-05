@@ -2690,6 +2690,44 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
   } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
 })();
+// fit1 (owner 2026-12-06 "patch may touch walls"; player report 2026-12-05 23:10): with FEATURES.patchWalls on, a Spike Grid tap on an
+// empty build tile places on most tiles (the 3x3 may overlap walls); never with its centre on a wall, never over a doorway column, never
+// over another piece; in the climb a patch marks floor tiles only. Switch off: the old rule (msgNoFit where any patch tile is a wall).
+// Fails on b7750169 (no switch: refused as before).
+(function fit1Patch() {
+  const NAME = 'fit1: patchWalls lets a 3x3 Spike Grid overlap walls (centre on floor; doorways, pieces still refuse); its climb tiles are floor only; switch off keeps the old rule';
+  const S = 1 / 60, bad = [], rows = [];
+  try {
+    const tapAll = (on) => { let placed = 0, noFit = 0, n = 0, wallC = 0, door = 0;
+      for (let sh = 0; sh < 7; sh++) {
+        const core = BASE.createGame(freshCfg((c) => { c.FEATURES.patchWalls = on; }), BASE.TEXT, 3); core.startBuild(); core.setShape(0, sh);
+        const L = core.layouts[0];
+        for (let r = 0; r < 13; r++) for (let x = 0; x < 26; x++) {
+          const m0 = core.placeAt(0, 'spike', x, r); if (!m0) { core.placeAt(0, 'erase', x, r); }
+          if (!core.buildable(L, x, r)) { if (!m0) wallC++; continue; }
+          if (core.occupiedBy(L, x, r) !== -1) continue;
+          n++; if (!m0) placed++; else if (m0 === 'msgNoFit') noFit++;
+          if (!m0 && (x - 1 < 3 || x + 1 > 22)) door++;
+        }
+      }
+      return { n, placed, noFit, wallC, door }; };
+    const on = tapAll(true), off = tapAll(false);
+    rows.push('spike placed on ' + on.placed + ' of ' + on.n + ' empty tiles (switch off ' + off.placed + ')');
+    if (!(on.placed > on.n * 0.5) || off.placed > on.n * 0.25 || on.wallC || on.door) bad.push(rows[0] + ', centre on a wall placed ' + on.wallC + ', over a doorway column ' + on.door);
+    // climb: patch flags on floor only, for a build with spikes / tar / glyph hugging walls
+    { const core = BASE.createGame(freshCfg((c) => { c.FEATURES.patchWalls = true; }), BASE.TEXT, 5); core.startBuild(); pinFix(core);
+      const L = core.layouts[0];
+      for (const [t, c0, r0] of [['spike', 6, 3], ['tar', 12, 8], ['glyph', 18, 3], ['spike', 20, 9]]) near(core, 0, t, c0, r0);
+      // patches of this room that overlap a wall tile
+      let k = 0; for (let i = 0; i < L.np; i++) { const q = L.pieces[i]; if (q.type !== 'spike' && q.type !== 'tar' && q.type !== 'glyph') continue;
+        let w = false; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (!core.buildable(L, q.c + dc, q.r + dr)) w = true; if (w) k++; }
+      core.lockBuild(); passCard(core, S);
+      const F = core.F; let onWall = 0; for (let i = 0; i < core.map.length; i++) if ((core.map[i] & F.WALL) && (core.map[i] & (F.SPA | F.TAR | F.GLYPH))) onWall++;
+      rows.push(k + ' wall-hugging patches, flags on walls ' + onWall);
+      if (k < 1 || onWall) bad.push('climb: ' + rows[1]); }
+    check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
+})();
 // ---------- report ----------
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
