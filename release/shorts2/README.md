@@ -14,3 +14,7 @@ to 6 s or less, no still title or end card, loops back to its opener.
 - All 1080x1920, 30 fps, H.264 + AAC; captions in the game font (Ark Pixel, OFL), centred, <= 860 px, above y 1560.
 - Remake: node capture2.js <frames> (build 7aa3004e, virtual 30 fps clock, real keys; mid bot in the climb, hearts held),
   then python3 make.py <frames> <out> [A B C].
+- Owner 14:43 "all three need Kaymuse on the throne to sell the objective": A and B open on 1 s of hits, then 1.9 s of the throne room
+  (iris in, push-in, her line typing; capture_intro.js segment I) with 'Another Hero. Another "chosen one".', then the montage from the
+  drop. C shows the tower zoom into her throne while she sings "I am Kaymuse,", the montage to "how you fell.", the test from "Line up".
+  A 15.9 s, B 28.2 s, C 27.6 s.

@@ -107,29 +107,39 @@ def music(path, start, fade_in=0.0):
     return cmd
 
 OPEN = clip('D', 95, 155)  # the dummy Hero walking into turret fire, a skeleton and the spikes (hits 0 -> 2)
+# owner 14:43 "all three need Kaymuse on the throne to sell the objective": 1 s of hits as the hook, then the throne room (iris in 2x,
+# push-in, her line typing; frames before the "Tap or press Enter" prompt), then the build montage
+HOOK = clip('D', 95, 124)
+THRONE = clip('I', 49, 72, 2.0) + clip('I', 73, 118)
+CHOSEN = 'Another Hero. Another "chosen one".'
 
 if 'A' in WHICH:
-    # A: twist hidden. 2 s of hits before the drop, montage 6 s on the drop, the test, loops back to the opener
-    srcs = OPEN + clip('C', 1, 360, 2.0) + clip('D', 41, 250)
-    caps = [(0, 2.0, 'He deserves it.', WHITE, 5, CAP_Y), (2.0, 5.0, 'Build the cruellest dungeon you can.', WHITE, 5, CAP_Y),
-            (5.0, 8.0, 'Spikes. Turrets. Skeletons that never quit.', WHITE, 5, CAP_Y), (8.0, 12.2, 'He deserves it.', WHITE, 5, CAP_Y),
-            (12.2, 99, 'Probably.', RED, 6, CAP_Y), (12.2, 99, 'Free on itch.io & OpenGame', WHITE, 4, CAP_Y + 130), (12.2, 99, 'Links on my channel', GOLD, 3, CAP_Y + 200)]
-    render('A_twist_hidden', srcs, caps, 'full', music(SPIKES, DROP - 2.0))
+    # A: twist hidden. 1 s of hits, Kaymuse on her throne, montage 6 s from the drop, the test, loops back to the hits
+    t1 = len(HOOK) / FPS; t2 = t1 + len(THRONE) / FPS; t3 = t2 + 6.0; t4 = t3 + 210 / FPS
+    srcs = HOOK + THRONE + clip('C', 1, 360, 2.0) + clip('D', 41, 250)
+    caps = [(0, t1, 'He deserves it.', WHITE, 5, CAP_Y), (t1, t2, CHOSEN, WHITE, 5, CAP_Y), (t2, t2 + 3.0, 'Build the cruellest dungeon you can.', WHITE, 5, CAP_Y),
+            (t2 + 3.0, t3, 'Spikes. Turrets. Skeletons that never quit.', WHITE, 5, CAP_Y), (t3, t3 + 4.2, 'He deserves it.', WHITE, 5, CAP_Y),
+            (t3 + 4.2, 99, 'Probably.', RED, 6, CAP_Y), (t3 + 4.2, 99, 'Free on itch.io & OpenGame', WHITE, 4, CAP_Y + 130), (t3 + 4.2, 99, 'Links on my channel', GOLD, 3, CAP_Y + 200)]
+    render('A_twist_hidden', srcs, caps, 'full', music(SPIKES, DROP - t2))
 
 if 'B' in WHICH:
-    # B: twist reveal (owner asked). Build, test, LOCK & ARM, the Blue Ranger's betrayal, the pit card, the climb through her own traps
-    srcs = (OPEN + clip('C', 1, 360, 3.0) + clip('D', 160, 239) + clip('E', 1, 40) + clip('F', 1, 60, 2.0) + clip('F', 65, 124)
-            + clip('F', 161, 224) + clip('F', 255, 299) + clip('F', 321, 350) + clip('H', 1, 200) + clip('G', 110, 199))
-    T_SW = (len(OPEN) + 120 + 80 + 40 + 30 + 60) / FPS  # the throw starts: music switches here
-    T_CL = T_SW + (64 + 45 + 30) / FPS                   # the climb starts
-    caps = [(0, 2.0, 'Build a dungeon to kill the Hero.', WHITE, 5, CAP_Y), (2.0, 6.0, 'Spikes. Turrets. Skeletons.', WHITE, 5, CAP_Y),
-            (6.0, 8.67, 'He deserves it.', WHITE, 5, CAP_Y), (8.67, 10.0, 'Send him in.', GOLD, 5, CAP_Y),
-            (T_SW - 2.0, T_SW, '"Relax, Your Darkness. Go with the flow."', WHITE, 4, CAP_Y), (T_SW, T_SW + 64 / FPS, 'Wait.', RED, 6, CAP_Y),
-            (T_SW + 64 / FPS, T_SW + 109 / FPS, '"Mm. Still warm."', WHITE, 5, CAP_Y), (T_SW + 109 / FPS, T_CL, 'He throws you down your own pit.', RED, 5, CAP_Y),
+    # B: twist reveal (owner asked). Hits, her throne, build, test, LOCK & ARM, the Blue Ranger's betrayal, the pit card, the climb
+    pre = HOOK + THRONE; t1 = len(HOOK) / FPS; t2 = len(pre) / FPS
+    mont = clip('C', 1, 360, 3.0); test = clip('D', 160, 239); lock = clip('E', 1, 40); walk = clip('F', 1, 60, 2.0); talk = clip('F', 65, 124)
+    throw = clip('F', 161, 224); warm = clip('F', 255, 299); card = clip('F', 321, 350); climb = clip('H', 1, 200) + clip('G', 110, 199)
+    srcs = pre + mont + test + lock + walk + talk + throw + warm + card + climb
+    t3 = t2 + len(mont) / FPS; t4 = t3 + len(test) / FPS; t5 = t4 + len(lock) / FPS
+    T_SW = t5 + (len(walk) + len(talk)) / FPS            # the throw starts: music switches here
+    T_CL = T_SW + (len(throw) + len(warm) + len(card)) / FPS  # the climb starts
+    caps = [(0, t1, 'He deserves it.', WHITE, 5, CAP_Y), (t1, t2, CHOSEN, WHITE, 5, CAP_Y), (t2, t3, 'Build a dungeon to kill the Hero.', WHITE, 5, CAP_Y),
+            (t3, t4, 'Test it on him. He deserves it.', WHITE, 5, CAP_Y), (t4, t5, 'Send him in.', GOLD, 5, CAP_Y),
+            (T_SW - 2.0, T_SW, '"Relax, Your Darkness. Go with the flow."', WHITE, 4, CAP_Y), (T_SW, T_SW + len(throw) / FPS, 'Wait.', RED, 6, CAP_Y),
+            (T_SW + len(throw) / FPS, T_SW + (len(throw) + len(warm)) / FPS, '"Mm. Still warm."', WHITE, 5, CAP_Y),
+            (T_SW + (len(throw) + len(warm)) / FPS, T_CL, 'He throws you down your own pit.', RED, 5, CAP_Y),
             (T_CL, T_CL + 3.4, 'Every trap you built...', WHITE, 5, CAP_Y), (T_CL + 3.4, T_CL + 6.67, '...was for you.', RED, 6, CAP_Y),
             (T_CL + 6.67, 99, 'Free on itch.io & OpenGame', WHITE, 4, CAP_Y), (T_CL + 6.67, 99, 'Links on my channel', GOLD, 3, CAP_Y + 70)]
     def aud(a, dur):
-        return ['ffmpeg', '-v', 'error', '-y', '-ss', '%.3f' % (DROP - 2.0), '-t', '%.3f' % T_SW, '-i', SPIKES, '-ss', '0', '-t', '%.3f' % (dur - T_SW), '-i', CORON,
+        return ['ffmpeg', '-v', 'error', '-y', '-ss', '%.3f' % (DROP - t2), '-t', '%.3f' % T_SW, '-i', SPIKES, '-ss', '0', '-t', '%.3f' % (dur - T_SW), '-i', CORON,
                 '-filter_complex', '[0]afade=t=out:st=%.3f:d=0.12[a];[1]afade=t=out:st=%.3f:d=0.25[b];[a][b]concat=n=2:v=0:a=1' % (T_SW - 0.12, dur - T_SW - 0.25),
                 '-c:a', 'aac', '-b:a', '192k', a]
     render('B_twist_reveal', srcs, caps, 'full', aud)
@@ -183,13 +193,16 @@ if 'C' in WHICH:
             put_lines(im, ['Free on itch.io & OpenGame'], 4, CAP_Y + 330, WHITE); put_lines(im, ['Links on my channel'], 3, CAP_Y + 400, GOLD)
     # owner 14:36 "don't pop at every frame": no zoom pulse; after the test, one cut per bar (4 beats) between longer hit stretches
     hits = [(95, 141), (200, 246), (118, 164), (230, 276), (136, 182), (160, 206), (100, 146), (244, 290), (120, 166), (210, 256)]
-    T_TEST, T_HITS = 47.12, 54.12
+    # owner 14:43: Kaymuse on her throne while she sings "I am Kaymuse,"; montage to "how you fell."; the test from "Line up, Rangers"
+    T_MONT, T_TEST = 45.58, 50.12; T_HITS = T_TEST + 7.0
     srcs = []
     for k in range(nfr):
         t = k / FPS; st = S0 + t; b = int(t / PER); u = t - b * PER
-        if st < T_TEST:      # "I am Kaymuse, and you will lose": the build montage
-            srcs.append(('C', min(360, 1 + int((st - S0) / (T_TEST - S0) * 360))))
-        elif st < T_HITS:    # "Every foe remembers how you fell": the test, 1x
+        if st < T_MONT:      # the tower window zoom into her throne room, her line typing
+            srcs.append(('I', min(118, 25 + int((st - S0) / (T_MONT - S0) * 94))))
+        elif st < T_TEST:    # "and you will lose, Every wall remembers how you fell": the build montage
+            srcs.append(('C', min(360, 1 + int((st - T_MONT) / (T_TEST - T_MONT) * 360))))
+        elif st < T_HITS:    # "Line up, Rangers ... break as well": the test, 1x
             srcs.append(('D', min(250, 41 + int((st - T_TEST) * FPS))))
         else:                # a hit stretch per bar to the end, cut on the bar line
             tb = st - T_HITS; bar = int(tb / (4 * PER)); ub = tb - bar * 4 * PER
