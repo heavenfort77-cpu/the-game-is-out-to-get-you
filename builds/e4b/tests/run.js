@@ -66,21 +66,51 @@ const J = (o) => { const z = {}; for (const k of KEYS) z[k] = (o && o[k]) || 0; 
     [/`/, 'template string'], [/['"]\s*\+|\+\s*['"]/, 'string building'], [/=>/, 'closure'], [/\bmatchMedia\b/, 'matchMedia'],
     [/getObjectByName|traverse\(/, 'name lookup / traversal']
   ];
-  let inFrame = false;
-  for (let i = 0; i < lines.length; i++) {
-    const raw = lines[i];
-    if (raw.includes('/*FRAME*/')) { inFrame = true; continue; }
-    if (raw.includes('/*END-FRAME*/')) { inFrame = false; continue; }
-    if (!inFrame) continue;
-    const code = raw.replace(/\/\/.*$/, '').replace(/'(?:[^'\\]|\\.)*'/g, "''").replace(/"(?:[^"\\]|\\.)*"/g, '""');
-    const codeKeepQuotes = raw.replace(/\/\/.*$/, '');
-    for (const [re, what] of pats) {
-      const target = what === 'string building' ? codeKeepQuotes : code;
-      if (re.test(target)) bad.push('L' + (i + 1) + ' ' + what + ': ' + raw.trim().slice(0, 90));
+  // perf1 (audit 2026-12-05, owner 10:18): patterns the scan missed. They apply to every FRAME line except inside the functions named in
+  // PERF1_ALLOW, each with its reason; the older patterns above stay strict everywhere.
+  const pats1 = [
+    [/\bfunction\s*\(/, 'closure (function)'], [/=\s*\{\s*\}/, 'empty object'], [/[(,]\s*\[/, 'array literal as argument'],
+    [/\.(split|replace|substring|substr|toFixed|padStart)\(|\bString\(|Array\.from|Object\.(keys|assign)|JSON\./, 'string/array builtin'],
+    [/fillText|strokeText|measureText|shadowBlur|create(Linear|Radial|Conic)Gradient|\.save\(\)|\.restore\(\)/, 'costly canvas call']
+  ];
+  const PERF1_ALLOW = {
+    showResume: 'event: runs once when the resume card opens',
+    txt: 'art-fallback text path only; with the art loaded the main canvas draws no text (tests/perf_gate_checks.js counts fillText 0)'
+  };
+  function scanFrame(ls) {
+    const out = [];
+    let inFrame = false, fn = '';
+    for (let i = 0; i < ls.length; i++) {
+      const raw = ls[i];
+      if (raw.includes('/*FRAME*/')) { inFrame = true; continue; }
+      if (raw.includes('/*END-FRAME*/')) { inFrame = false; continue; }
+      if (!inFrame) continue;
+      const fm = /^ {2}function\s+([A-Za-z_$][\w$]*)\s*\(/.exec(raw);
+      if (fm) fn = fm[1];
+      const code = raw.replace(/\/\/.*$/, '').replace(/'(?:[^'\\]|\\.)*'/g, "''").replace(/"(?:[^"\\]|\\.)*"/g, '""');
+      const codeKeepQuotes = raw.replace(/\/\/.*$/, '');
+      for (const [re, what] of pats) {
+        const target = what === 'string building' ? codeKeepQuotes : code;
+        if (re.test(target)) out.push('L' + (i + 1) + ' ' + what + ': ' + raw.trim().slice(0, 90));
+      }
+      if (!PERF1_ALLOW[fn]) for (const [re, what] of pats1) if (re.test(code)) out.push('L' + (i + 1) + ' ' + what + ' (perf1): ' + raw.trim().slice(0, 90));
+      // the allowance ends with its function: a closing brace at function depth, or a one-line function whose braces balance
+      if (/^ {2}\}/.test(raw) || (fm && (code.match(/\{/g) || []).length === (code.match(/\}/g) || []).length)) fn = '';
     }
+    return out;
   }
+  bad.push(...scanFrame(lines));
   const regions = (script.match(/\/\*FRAME\*\//g) || []).length;
   check('static: no allocation/DOM/audio/lookup in per-frame or per-event code (' + regions + ' regions)', bad.length === 0 && regions >= 3, bad.join('\n'));
+  // perf1 mutation: the scan must catch each new pattern inserted into the core's frame code (a copy in memory, the build is untouched)
+  {
+    const at = lines.findIndex((l) => /^ {2}function update\(dt\) \{/.test(l));
+    const muts = ['    const cb = function () { return 1; };', '    const o = {};', '    showCard([1, 2], 0);', '    const s = String(G.ci).split(1);', '    ctx.save(); ctx.restore();'];
+    const base = scanFrame(lines).length;
+    const missed = muts.filter((m) => { const ls = lines.slice(); ls.splice(at + 1, 0, m); return scanFrame(ls).length <= base; });
+    check('static perf1 mutation: the scan catches a closure, {}, an array argument, string builtins and ctx.save/restore inserted into update() (' + (muts.length - missed.length) + ' of ' + muts.length + ')',
+      at > 0 && missed.length === 0, 'update() at ' + at + '; missed: ' + missed.join(' | '));
+  }
   // lead 2026-12-02 22:40 (owner: "anything constantly rebuilt?"): a whole-picture rebuild or pixel upload in per-frame code must be keyed.
   // putImageData / getImageData / a typed-array .set( copy in a FRAME region fail unless one of the 3 lines above it has a comment
   // 'KEYED: <the key that must change>' (the call runs only when that key changes; tests/rebuild_checks.js counts the calls per second)

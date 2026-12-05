@@ -374,3 +374,33 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   2.15; chamber 1 (move, slash, dash) 619 frames 0.09 / 0.20 / 2.39. Frame-to-frame p95 16.8-16.9 ms everywhere: no dropped frames.
 - Trace, 5.07 s of chamber 1: renderer main thread busy 19.6% (996 ms; BeginMainFrame 471, rAF 271, Commit 166, under tracing), GPU-process
   compositor 12.7% (643 ms, software raster), renderer compositor 3.6%. Not measured: later chambers, the boss, a real GPU, a real phone.
+
+## perf1 (lead, 2026-12-05): owner 09:53 perf audit (mobile + desktop), owner 10:18 apply the tightened checks. Test tools only: index.html unchanged (7aa3004e6601)
+- Audit (claude.ai Project claude/PERF_AUDIT_2026-12-05.md, probe claude/tools/perf_probe.js): throne fight with the good bot, 4 viewports,
+  frame JS p99 1.5-4.1 ms, worst 2.2-5.0 ms; game-code allocation about 0.3 KB/s; main canvas about 120-150 drawImage per frame and no
+  save/restore/text/shadow/gradient; pools fixed. No FPS bottleneck found; real GPU and real phone not run.
+- run.js static scan: 5 more patterns (closure `function (`, `{}`, array literal as argument, string/array builtins, costly canvas calls)
+  for every FRAME line except inside PERF1_ALLOW (showResume: event, once per resume card; txt: art-fallback text path), each with its
+  reason; the older patterns stay strict. Without the allowance it flags exactly those 3 lines. New check "static perf1 mutation": each of
+  5 inserted lines in update() is caught (5 of 5).
+- tests/perf_gate_checks.js (called from browser.js; standalone too): boss2, 3 rings, 8 lanterns, good bot, desktop 1920x1080 and phone
+  844x390 dpr3 touch, 6 s settle + 20 s + 30 s. Gates: game-code allocation <= 1 KB/s; main canvas per drawn frame 0 save/restore/text/
+  gradient/pattern/shadow/filter and drawImage <= 200; heap objects grow <= 32 KB in 30 s; pools keep their size; bot slashes; no errors.
+  Frame JS reported, not gated (no real GPU).
+- Heap gate: cause: the first version read performance.memory and failed (118 / 102 KB in 30 s); a snapshot diff showed the growth is
+  compiled code (InstructionStream +58.9 KB, TrustedByteArray +22.3 KB, ProtectedFixedArray +10.0 KB: V8 optimising more functions),
+  game objects +5 KB / removed by: the gate diffs two heap snapshots after GC and leaves out type 'code' / proof: clean 5.3 and 3.6 KB.
+- Mutation proof (copies next to index.html, deleted after): update() allocating an object per step, leaking an array per step and growing
+  the shots pool, render() calling save/restore: alloc 5.92 / 5.54 KB/s FAIL, save/restore 1.00 per frame FAIL, heap 178 / 180 KB FAIL,
+  shots 730 -> 1932 FAIL (4 of 12 pass: scene and drawImage). 80 extra drawImage per frame: 232 / 231 FAIL (10 of 12).
+- Clean build: perf_gate_checks.js 12 of 12 (/tmp/perf1_clean2.log); run.js 76 of 76 (/tmp/run_perf1.log).
+- Full browser.js on index.html 7aa3004e, run 1: 116 of 117 (/tmp/br_perf1.log); perf1 12 of 12 inside it. The 1 FAIL: "no page errors"
+  with ONE page error: TypeError drawImage "provided value is not of type" at S (6143) <- drawRoomArt (6170, the shot sprite
+  A_BUL[kind*16 + own + dir8(vx, vy)]) <- render <- frame. A real crash (frame catch -> fatal error screen). Which run raised it is not
+  known (the suite printed only the message). Run 2 with TRACE (browser.js now prints each page error with its time under TRACE): 117 of 117
+  (/tmp/br_perf1_trace.log), no error. So it is intermittent.
+- What is known: A_BUL is complete when the art is loaded; dir8 returns 0-7 for any finite vector, NaN for a NaN one, so the shot had a
+  non-finite velocity (or the art tables were not ready). Every shot angle comes from atan2 of positions; every core normalisation found is
+  guarded (|| 1 or dl < 1). Headless sweep (/home/claude/audit/nan_sweep.js: 120 bot runs, good/mid/weak x 40 seeds, cycles 1-2, hearts
+  held) found no non-finite shot, enemy or player. Unproven suspect: pointer input when cssScale is 0 (resize with a 0 viewport: lx/ly divide
+  by it -> stick NaN -> player NaN -> aimed shots NaN). Cause not named: no fix (rule: no cause, no fix). Next: TRACE runs until it recurs.

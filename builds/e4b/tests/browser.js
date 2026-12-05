@@ -38,6 +38,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   browser.__rawNewContext = newCtx;
   browser.newContext = async (o) => { const c = await newCtx(o); await c.addInitScript(CAP_LOCK); return c; };
   const errors = [];
+  // perf1 diagnostics: with TRACE set, every page error is printed with its time as it arrives, between the traced steps and checks
+  if (process.env.TRACE) errors.push = function () { console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] PAGE ERROR ' + Array.prototype.join.call(arguments, ' | ').slice(0, 400)); return Array.prototype.push.apply(this, arguments); };
   async function page(opts) {
     const ctx = await browser.newContext(opts);
     const pg = await ctx.newPage();
@@ -259,6 +261,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./render_audit_checks.js')({ errors, check, GAME });
   // lead 2026-12-02 22:40: pixel rebuild / upload rate per moving window (tests/rebuild_checks.js)
   await require('./rebuild_checks.js')({ errors, check, GAME });
+  // perf1 (audit 2026-12-05, owner 10:18): runtime perf gate in the throne fight as real play, desktop and phone (tests/perf_gate_checks.js)
+  await require('./perf_gate_checks.js')({ errors, check, GAME: GAME_REAL });
   // E4f continue (tests/cont_checks.js, owner 2026-12-03 12:21-12:23): device save, title resume, NEW RUN, malformed save, death-card buttons
   await require('./cont_checks.js')({ errors, check, GAME });
   // keys1 (tester 2026-12-03, keys dead on laptop): the game inside an itch-style cross-origin iframe (tests/iframe_checks.js)

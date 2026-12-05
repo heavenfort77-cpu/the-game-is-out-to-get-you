@@ -1,4 +1,12 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-05 00:22 UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-05 11:4x UTC+8)
+
+## perf1 (2026-12-05, owner 09:53 audit + 10:18 apply): test tools only, index.html unchanged (7aa3004e6601)
+- run.js 76/76 (tighter static scan + perf1 mutation check). New tests/perf_gate_checks.js in browser.js (boss2 real play, desktop +
+  phone: alloc <= 1 KB/s, 0 save/restore/text/shadow/gradient, drawImage <= 200, heap objects <= 32 KB / 30 s, pools fixed): 12/12.
+- browser.js: run 1 116/117, run 2 (TRACE) 117/117. OPEN, intermittent crash: one page error in run 1, drawImage of an undefined
+  sprite from the shot draw (index.html 6170, dir8 of a non-finite velocity?). Cause not found; details docs/E4_LOG.md "perf1".
+  Run browser.js with TRACE=1: page errors now print with their time between the traced steps.
+- Audit report and probe: claude.ai Project claude/PERF_AUDIT_2026-12-05.md, claude/tools/perf_probe.js.
 
 ## Start here
 - Repo main = 4ed6110 or later (pushed). Shipped build builds/e4b/index.html sha 7aa3004e6601 (it1 + gate1 + audit1 + audit2).
