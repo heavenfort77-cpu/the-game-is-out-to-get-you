@@ -287,6 +287,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./fx1_checks.js')({ errors, check, GAME: GAME_REAL });
   // c1 (owner 2026-12-05 22:0x): Mana Corruption drawn (a corrupted laser on his beat) (tests/c1_checks.js)
   await require('./c1_checks.js')({ errors, check, GAME: GAME_REAL });
+  // c2 (owner 2026-12-05 22:0x): the Hero's Smite square drawn while it warns and burns (tests/c2_checks.js)
+  await require('./c2_checks.js')({ errors, check, GAME: GAME_REAL });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));

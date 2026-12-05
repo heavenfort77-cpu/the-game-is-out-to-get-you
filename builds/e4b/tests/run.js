@@ -2577,6 +2577,53 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
   } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
 })();
+// c2 Hero new moves (owner 2026-12-05 22:0x "Smite + Fan throw"): switch on, in the throne fight: cycle 1 (not Red) neither; cycle 2 the
+// Smite (a 3x3 square marked under her SMITE_WARN s, then burning SMITE_TIME s: hurts her inside with a tell >= 0.4, not outside, and a
+// monster inside); cycle 3 also the Fan throw (his glow FAN_WARN s with no Holy Dash starting, then FAN_N holy bolts from the shots pool);
+// Red in cycle 1 gets both; switch off in cycle 3: neither. Fails on 8ad30910 (no moves).
+(function c2HeroMoves() {
+  const NAME = 'c2: Hero Smite from cycle 2 and Fan throw from cycle 3 (Red both), each with its tell (>= 0.4 s), no Holy Dash in the Fan glow, Smite hurts inside the square only and hurts monsters; none in cycle 1 or with the switch off';
+  const S = 1 / 60, C = BASE.CONFIG, bad = [], rows = [];
+  try {
+    const mk = (cycle, on, red) => {
+      const core = BASE.createGame(freshCfg((c) => { c.FEATURES.heroNewMoves = on; }), BASE.TEXT, 11), G = core.G;
+      G.cycle = cycle; core.startBuild(); pinFix(core); core.lockBuild(); passCard(core, S);
+      let j = 0; while (core.chambers[j].kind !== 'boss2') j++; G.ci = j - 1; core.goNext('next'); passCard(core, S);
+      if (red) core.ranger.i = C.ENDING_RANGER;
+      for (const e of core.enemies) e.on = false;
+      return core;
+    };
+    // watch 20 s of the fight with her safe (no damage taken); what moves started
+    const watch = (core) => { const h = core.hero, p = core.player, G = core.G; let sm = 0, fan = 0, dashInGlow = 0, bolts = 0;
+      let lastSm = 0, lastSp = 0;
+      for (let i = 0; i < 20 * 60 && G.state === 'room'; i++) { p.inv = 99; h.hp = h.maxhp; p.x = 6.5 * 16; p.y = 6.5 * 16; core.update(S); holdOut(core);
+        if (h.smOn === 1 && lastSm === 0) sm++; if (h.sp === 2 && lastSp === 0) fan++; if (h.sp === 2 && h.st !== 0) dashInGlow++; lastSm = h.smOn; lastSp = h.sp;
+        for (const s of core.shots) if (s.on && s.name === 'holybolt') bolts = Math.max(bolts, core.shots.filter((x) => x.on && x.name === 'holybolt').length); }
+      return { sm, fan, dashInGlow, bolts, state: G.state }; };
+    const c1 = watch(mk(1, true, false)), c2 = watch(mk(2, true, false)), c3 = watch(mk(3, true, false)), red = watch(mk(1, true, true)), off = watch(mk(3, false, false));
+    rows.push('smites c1/c2/c3/red/off ' + [c1, c2, c3, red, off].map((r) => r.sm).join('/') + ', fans ' + [c1, c2, c3, red, off].map((r) => r.fan).join('/'));
+    if (c1.sm || c1.fan || c2.sm < 2 || c2.fan || c3.sm < 2 || c3.fan < 2 || red.sm < 2 || red.fan < 2 || off.sm || off.fan) bad.push(rows[0]);
+    if (c3.dashInGlow || red.dashInGlow) bad.push('Holy Dash started in the Fan glow (' + c3.dashInGlow + ', ' + red.dashInGlow + ' steps)');
+    if (c3.bolts < C.FAN_N) bad.push('Fan bolts on at once ' + c3.bolts + ' (want ' + C.FAN_N + ')');
+    // the Smite: tell and hit inside; nothing outside; a monster inside is hurt
+    const smiteHit = (stay) => { const core = mk(2, true, false), h = core.hero, p = core.player, G = core.G; const tells = []; G.onDamage = (o, n, tell) => { if (n === 'smite') tells.push(tell); };
+      let warnSteps = 0, mon = null;
+      for (let i = 0; i < 12 * 60 && G.state === 'room'; i++) {
+        h.hp = h.maxhp; G.hearts = C.HEARTS; p.dashInv = 0; h.gap = 99; h.st = 0;
+        if (h.smOn === 0) { p.x = 6.5 * 16; p.y = 6.5 * 16; p.inv = 99; }
+        else if (h.smOn === 1) { warnSteps++; p.inv = 0; if (!stay) { p.x = (h.smC + 3 + 0.5) * 16; p.y = (h.smR + 0.5) * 16; }
+          if (!mon) { mon = core.spawnEnemy('skeleton', (h.smC + 0.5) * 16, (h.smR + 1 + 0.5) * 16, 'yours', 99); mon.st = 0; } }
+        if (mon) mon.st = 0;
+        const was = h.smOn; core.update(S); holdOut(core); if (was === 2 && h.smOn === 0) break; }
+      return { tells, warnSteps, monHp: mon ? mon.hp : -1 }; };
+    const inS = smiteHit(true), outS = smiteHit(false);
+    rows.push('smite tell ' + (inS.tells[0] !== undefined ? inS.tells[0].toFixed(2) : '-') + ' s, warn ' + (inS.warnSteps / 60).toFixed(2) + ' s');
+    if (inS.tells.length !== 1 || !(inS.tells[0] >= 0.4) || Math.abs(inS.warnSteps / 60 - C.SMITE_WARN) > S * 1.5) bad.push('smite inside: tells ' + JSON.stringify(inS.tells) + ', warn steps ' + inS.warnSteps);
+    if (outS.tells.length !== 0) bad.push('smite outside hit her ' + outS.tells.length + 'x');
+    if (!(inS.monHp >= 0 && inS.monHp < 99)) bad.push('smite: monster in the square hp ' + inS.monHp);
+    check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
+})();
 // ---------- report ----------
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
