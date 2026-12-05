@@ -37,6 +37,12 @@ const CONFIG = {
   HEARTS: 3,
   // Invulnerable time after a hit, seconds
   HIT_IFRAMES: 1.0,
+  // c3 throne phase 3 "Throne crumbles" (owner 2026-12-05 22:0x; docs/design/content1.md): his HP in phase 3 (x the ranger factor)
+  HERO_HP_P3: 16,
+  // c3: seconds between waves of cracking floor; tiles per wave (one near her, the rest anywhere); crack warning (tell, >= 0.4)
+  CRUMBLE_EVERY: 0.8, CRUMBLE_N: 2, CRUMBLE_WARN: 0.8,
+  // c3: survive this long in phase 3 and he gives up (or take his last HP); at most this share of the floor falls
+  CRUMBLE_SURVIVE: 20, CRUMBLE_MAX: 0.3,
   // c2 Hero new moves (owner 2026-12-05 22:0x "Smite + Fan throw"; docs/design/content1.md), both boss fights; Red gets both from his first fight.
   // first cycle of the Smite (a 3x3 square marked under her, then it strikes)
   SMITE_FROM: 2,
@@ -817,7 +823,7 @@ const CONFIG = {
     bg: '#07060a', floor: '#16121c', floor2: '#1a1621', wall: '#2c2436', wallTop: '#3b3147',
     exit: '#5ee08a', exitShut: '#4a2a2a', tar: '#2b2a12', tarDot: '#3d3b1a',
     you: '#c0283a', youDark: '#6e1422', youWarn: '#ff7a3c',
-    hero: '#e8c24a', ivory: '#f3ead2', heroWarn: '#fff2a8',
+    hero: '#e8c24a', ivory: '#f3ead2', heroWarn: '#fff2a8', hole: '#07050a',
     // Sentai rangers in cycle order (owner 2026-12-01 23:38: Red last, the strongest): Blue, Yellow, Green, Pink, Red (scarlet, kept apart from your crimson)
     rangers: ['#3a7bff', '#f2d23c', '#3ccf5a', '#ff6fb5', '#ff5a36'],
     pad: '#7cc7ff', padWarn: '#cfeaff', jetBase: '#3a1d14', rodBase: '#6b5a1a', vine: '#183520', vineDot: '#3ccf5a', bone: '#b9a7c9', orb: '#9b5cff',
@@ -917,6 +923,8 @@ const TEXT = {
   moved: 'The Hero rearranged your room.',
   // owner 2026-12-03 00:50 (E4e1 fix 2): the banner of a chamber whose exit waits for the guards
   guardBanner: 'Guards first. Then the door.',
+  // c3 phase 3 banner (the throne room starts to fall)
+  crumbleBanner: 'Fine. Down comes the roof. Last 20 s, or finish him.',
   // kid1: first-sight banners (once per climb), named as on the death card
   seen: { wall: 'Shield Wall: his Sidekicks. Slash one to break the wall.', grabber: 'Grabber: his Sidekick. Grabs you, slows you. Slash the Grabber.',
     herder: 'Herder: his Sidekick. Shoves you into your own traps.', imp: 'Your own Imps: they hop at you now. Step back, slash.',
@@ -1037,6 +1045,7 @@ const TEXT = {
     imp: 'your Imps crouch before they hop. Step away from the crouch.',
     holy: 'he winds up before every Holy Dash. Step sideways, then punish.',
     smite: 'a gold square marks the Smite under you. Step out before the square burns.',
+    crumble: 'cracks show before a tile falls. Keep off the cracks and the holes.',
     holybolt: 'he glows before the Fan throw. Step across the fan, not along the bolts.',
     fireball: 'your turrets fire straight. Leave the line or slash the fireball.',
     prismball: 'the Prism fires your own shots back. Leave the shard\'s line or slash the shard.',
@@ -1053,7 +1062,7 @@ const TEXT = {
     ispike: 'Inverted Phase Spikes', prism: 'Prism Mirror Turret', crusader: 'Zealot Crusader', gust: 'Gust Repulsor Pad',
     lantern: 'Soul Lantern', glyph: 'Curse Glyph', wraith: 'Wraith', summoner: 'Bone Summoner',
     laser: 'Laser Tripwire', tesla: 'Tesla Coil', saw: 'Saw Rail', drone: 'Sentry Drone',
-    holy: 'Holy Dash', smite: 'Holy Smite', holybolt: 'Holy Bolt', fire: 'Holy Bonfire', ring: 'Sacred Sabotage', fireball: 'Hellfire', prismball: 'Prism shard', test: 'test',
+    holy: 'Holy Dash', crumble: 'Falling Throne Room', smite: 'Holy Smite', holybolt: 'Holy Bolt', fire: 'Holy Bonfire', ring: 'Sacred Sabotage', fireball: 'Hellfire', prismball: 'Prism shard', test: 'test',
     wall: 'Shield Wall', grabber: 'Grabber', herder: 'Herder', imp: 'Your own Imp',
     pincer: 'Holy Pincer', riptide: 'Riptide Floor', rod: 'Lightning Rod', vine: 'Vine Snare', charm: 'Charm Bubble', flamejet: 'Flame Jet'
   },
@@ -1127,7 +1136,9 @@ function createGame(cfg, text, seed) {
   const sparks = pool(48, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, hero: false }));
   const orbs = pool(4, () => ({ on: false, x: 0, y: 0 }));
   const hero = { on: false, x: 0, y: 0, px: 0, py: 0, hp: 0, maxhp: 1, st: 0, tm: 0, dx: 1, dy: 0, gap: 0, phase: 1, flash: 0, ringT: 0, rings: 0, hitId: -1, chain: 0,
-    smT: 0, smOn: 0, smTm: 0, smC: 0, smR: 0, fanT: 0, sp: 0, spT: 0, fa: 0 };
+    smT: 0, smOn: 0, smTm: 0, smC: 0, smR: 0, fanT: 0, sp: 0, spT: 0, fa: 0, p3T: 0, crT: 0 };
+  // c3: the throne room floor in phase 3: 0 whole, 1 cracked (crumT s to fall), 2 fallen (a hole)
+  const crumble = new Uint8Array(COLS * ROWS), crumT = new Float32Array(COLS * ROWS);
   // c2: the Fan throw's gun (his bolts come from the shots pool through fire())
   const hgun = { x: 0, y: 0, dir: -1, spread: false, owner: 'hero', shot: 'holybolt', src: -1, spd: 1 };
   const player = { cursed: false, x: 0, y: 0, px: 0, py: 0, fx: 1, fy: 0, inv: 0, dashT: 0, dashInv: 0, dashCd: 0, dvx: 0, dvy: 0,
@@ -1279,7 +1290,7 @@ function createGame(cfg, text, seed) {
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
     buildMsg: '', buildMsgOk: false, buildMsgT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, ghostOn: false, ghostT: '', ghostDir: 0, ghostTool: -1, ghostVer: -1, ghostRoom: -1, lockOk: true, testOk: true,
-    choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0, corrupt: '',
+    choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0, corrupt: '', p3ck: false,
     // E4f continue: what the choice card picks between ('' ending, 'cont' continue), paid continues this run, banked cruelty points,
     // a counter the shell watches to save the continue point when it changes
     choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
@@ -2482,7 +2493,7 @@ function createGame(cfg, text, seed) {
     const ch = chambers[i];
     applyTempo(ch);
     clearPools();
-    map.fill(0); ringIdx.fill(0);
+    map.fill(0); ringIdx.fill(0); crumble.fill(0);
     for (let c = 0; c < COLS; c++) { map[c] = F_WALL; map[(ROWS - 1) * COLS + c] = F_WALL; }
     for (let r = 0; r < ROWS; r++) { map[r * COLS] = F_WALL; map[r * COLS + COLS - 1] = F_WALL; }
     map[5 * COLS + COLS - 1] = F_EXIT; map[6 * COLS + COLS - 1] = F_EXIT;
@@ -2542,6 +2553,15 @@ function createGame(cfg, text, seed) {
     h.maxhp = (phase === 1 ? cfg.HERO_HP_P1 : cfg.HERO_HP_P2) * (cfg.FEATURES.rangers ? cfg.RANGER_HERO_HP[ranger.i] : 1); h.hp = h.maxhp; h.ringT = 1.0; h.rings = 0; h.chain = 0;
     // c2: new moves start clear, the first Smite and Fan after their gaps (staggered)
     h.smOn = 0; h.smT = cfg.SMITE_GAP; h.sp = 0; h.fanT = cfg.FAN_GAP * 0.75;
+    // c3 checkpoint: a retry of a throne fight that reached phase 3 starts in phase 3
+    if (phase === 2 && cfg.FEATURES.phase3 && G.p3ck) startPhase3();
+  }
+  // c3 phase 3 "Throne crumbles": fresh HP, the counter-spike rings go quiet, the floor starts to crack and fall
+  function startPhase3() {
+    const h = hero;
+    h.phase = 3; h.maxhp = cfg.HERO_HP_P3 * (cfg.FEATURES.rangers ? cfg.RANGER_HERO_HP[ranger.i] : 1); h.hp = h.maxhp; h.p3T = 0; h.crT = cfg.CRUMBLE_EVERY;
+    ringActive.fill(0); ringWarn.fill(0); h.rings = cfg.RING_MAX; crumble.fill(0);
+    G.p3ck = true; G.banner = 'crumble'; G.bannerT = cfg.BANNER_TIME; G.bannerN++; G.uiVersion++; sfx(X_HOLY_WARN);
   }
 
   // ---------- E4c0b: JIT warm-up for a throwaway instance ----------
@@ -2597,7 +2617,7 @@ function createGame(cfg, text, seed) {
     const L = layouts[G.buildRoom];
     if (!buildOk(L)) { buildMsg('msgFixRed'); return; }
     clearPools();
-    map.fill(0); ringIdx.fill(0);
+    map.fill(0); ringIdx.fill(0); crumble.fill(0);
     for (let c = 0; c < COLS; c++) { map[c] = F_WALL; map[(ROWS - 1) * COLS + c] = F_WALL; }
     for (let r = 0; r < ROWS; r++) { map[r * COLS] = F_WALL; map[r * COLS + COLS - 1] = F_WALL; }
     map[5 * COLS + COLS - 1] = F_EXIT; map[6 * COLS + COLS - 1] = F_EXIT;
@@ -2709,6 +2729,7 @@ function createGame(cfg, text, seed) {
   }
   function heroDefeated() {
     hero.on = false;
+    if (hero.phase >= 2) G.p3ck = false;
     if (hero.phase === 1) { showCard([text.heroFlee1, text.heroFlee2], 'next'); return; }
     learnFromClimb(); sfx(X_VICTORY);
     const s = scoreCycle(G.hearts);
@@ -2947,7 +2968,7 @@ function createGame(cfg, text, seed) {
     const h = hero;
     if (h.on && h.hitId !== p.slashId && inArc(h.x, h.y, cfg.SLASH_RANGE + 6)) {
       h.hitId = p.slashId; h.hp -= dmg; h.flash = 0.12; p.cursed = false; burst(h.x, h.y, true, 4); sfx(X_HIT); hitStop(cfg.HITSTOP_HIT);
-      if (h.hp <= 0) heroDefeated();
+      if (h.hp <= 0) { if (cfg.FEATURES.phase3 && h.phase === 2 && room.kind === 'boss2') startPhase3(); else heroDefeated(); }
     }
   }
   // a hazard hits a monster: wraiths are immune while faded; the crusader's shield does not block hazards
@@ -2965,7 +2986,7 @@ function createGame(cfg, text, seed) {
       const e = enemies[i];
       if (!e.on || e.hinv > 0 || (e.type === 'wraith' && e.st === 1)) continue;
       const c = Math.floor(e.x / T), r = Math.floor(e.y / T), k = r * COLS + c, f = flagsAt(c, r);
-      let hit = c <= fc || (sb && c >= f2c) || (sa && (f & F_SPA) !== 0) || (sb && (f & (F_SPB | F_JET | F_ROD)) !== 0) || (sa && laserMask[k] !== 0) || (sb && laserMask[k] === 2);
+      let hit = c <= fc || (sb && c >= f2c) || (sa && (f & F_SPA) !== 0) || (sb && (f & (F_SPB | F_JET | F_ROD)) !== 0) || (sa && laserMask[k] !== 0) || (sb && laserMask[k] === 2) || crumble[k] === 2;
       for (let j = 0; j < lanterns.length && !hit && ringOn; j++) {
         const o = lanterns[j];
         if (!o.on) continue;
@@ -3050,6 +3071,8 @@ function createGame(cfg, text, seed) {
     }
     if (c >= fire2Col(t) && c < COLS - 1 && spikeState(t, cfg.COUNTER_OFFSET) === 2) { if (hurt('hero', 'pincer', beatPh(t, cfg.COUNTER_OFFSET))) return; }
     if (c <= fireCol(t)) { if (hurt('hero', 'fire', t - (cfg.FIRE_DELAY + c * cfg.FIRE_COL_TIME - cfg.FIRE_WARN))) return; }
+    // c3: a fallen tile of the throne room (its crack showed CRUMBLE_WARN s first)
+    if (crumble[r * COLS + c] === 2) { if (hurt('hero', 'crumble', cfg.CRUMBLE_WARN)) return; }
     if ((f & F_SPA) && spikeState(t, 0) === 2) { if (hurt('yours', 'spike', beatPh(t, 0))) return; }
     if ((f & F_SPB) && spikeState(t, cfg.COUNTER_OFFSET) === 2) { if (hurt('hero', 'ispike', beatPh(t, cfg.COUNTER_OFFSET))) return; }
     if ((f & F_JET) && spikeState(t, cfg.COUNTER_OFFSET) === 2) { if (hurt('hero', 'flamejet', beatPh(t, cfg.COUNTER_OFFSET))) return; }
@@ -3278,6 +3301,7 @@ function createGame(cfg, text, seed) {
       if (h.tm <= 0) { h.st = 0; h.gap = cfg.HOLY_GAP * (cfg.FEATURES.rangers ? cfg.RANGER_HOLY_GAP[ranger.i] : 1); }
     }
     if (cfg.FEATURES.heroNewMoves) heroMoves(h, p, dt);
+    if (h.phase === 3) { crumbleStep(h, p, dt); if (h.p3T >= cfg.CRUMBLE_SURVIVE) { heroDefeated(); return; } }
     if (h.phase === 2) {
       h.ringT -= dt;
       if (h.ringT <= 0 && h.rings < cfg.RING_MAX) { h.rings++; ringWarn[h.rings] = cfg.RING_WARN; h.ringT = cfg.RING_GAP; }
@@ -3286,6 +3310,30 @@ function createGame(cfg, text, seed) {
   }
   // c2 Hero new moves: Smite (from SMITE_FROM) and Fan throw (from FAN_FROM); Red gets both. Each starts only while he walks (no dash, no
   // other move's warning), with its own tell; the Smite square and his bolts hurt monsters too
+  // c3: cracks run down to holes; every CRUMBLE_EVERY s a wave cracks CRUMBLE_N whole floor tiles (the first within 2 tiles of her), until
+  // CRUMBLE_MAX of the floor is gone
+  function crumbleStep(h, p, dt) {
+    h.p3T += dt;
+    let fallen = 0, floor = 0;
+    for (let k = 0; k < crumble.length; k++) {
+      const c = k % COLS, r = (k / COLS) | 0;
+      if (!floorAt(c, r)) continue;
+      floor++;
+      if (crumble[k] === 1) { crumT[k] -= dt; if (crumT[k] <= 0) crumble[k] = 2; }
+      if (crumble[k] === 2) fallen++;
+    }
+    h.crT -= dt;
+    if (h.crT > 0) return;
+    h.crT = cfg.CRUMBLE_EVERY;
+    const pc = Math.floor(p.x / T), pr = Math.floor(p.y / T);
+    for (let n = 0; n < cfg.CRUMBLE_N && fallen + n < floor * cfg.CRUMBLE_MAX; n++) {
+      for (let tries = 0; tries < 40; tries++) {
+        const c = n === 0 ? pc + Math.floor(rnd() * 5) - 2 : 1 + Math.floor(rnd() * (COLS - 2)), r = n === 0 ? pr + Math.floor(rnd() * 5) - 2 : 1 + Math.floor(rnd() * (ROWS - 2)), k = r * COLS + c;
+        if (c < 2 || c >= COLS - 1 || r < 1 || r >= ROWS - 1 || !floorAt(c, r) || crumble[k] !== 0) continue;
+        crumble[k] = 1; crumT[k] = cfg.CRUMBLE_WARN; break;
+      }
+    }
+  }
   function heroMoves(h, p, dt) {
     const red = cfg.FEATURES.rangers && ranger.i === cfg.ENDING_RANGER, smite = red || G.cycle >= cfg.SMITE_FROM, fan = red || G.cycle >= cfg.FAN_FROM;
     if (smite) {
@@ -3375,7 +3423,7 @@ function createGame(cfg, text, seed) {
     hazList, chambers, layouts, ui, fillBag, counterLog, distField, padDir, TOOLS,
     F: { WALL: F_WALL, EXIT: F_EXIT, SPA: F_SPA, SPB: F_SPB, TAR: F_TAR, PAD: F_PAD, RING: F_RING, GLYPH: F_GLYPH, SIDE: F_SIDE, JET: F_JET, RIP: F_RIP, ROD: F_ROD, VINE: F_VINE },
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
-    hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
+    crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
@@ -4929,6 +4977,7 @@ var SFX = (function () {
     const nk = Object.keys(TEXT.names), half = (str) => Math.floor(uiTw(str) / 2);
     fit(TEXT.moved, W / 2 - half(TEXT.moved), 2, W - 2);
     fit(TEXT.guardBanner, W / 2 - half(TEXT.guardBanner), 2, W - 2);
+    fit(TEXT.crumbleBanner, W / 2 - half(TEXT.crumbleBanner), 2, W - 2);
     fit(TEXT.testStop, W / 2 - half(TEXT.testStop), 2, W - 2);
     for (let i = 0; i < nk.length; i++) { const b = TEXT.remix + ': ' + TEXT.names[nk[i]]; fit(b, W / 2 - half(b), 2, W - 2); }
     // E4c0: pixel-font title, rotate, tap and pause lines on the screen; card button labels inside their buttons
@@ -5889,7 +5938,7 @@ var SFX = (function () {
     hud.mid = kind === 'boss1' ? TEXT.midBoss : (kind === 'boss2' ? TEXT.throne : TEXT.chamber + ' ' + core.chamberNumber(G.ci) + '/' + (G.nRooms * 2));
     hud.left = TEXT.cycle + ' ' + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '');
     hud.right = TEXT.cruelty + ' ' + G.cruelty;
-    hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? TEXT.remix + ': ' + TEXT.names[G.banner] : '')));
+    hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : G.banner === 'crumble' ? TEXT.crumbleBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? TEXT.remix + ': ' + TEXT.names[G.banner] : '')));
     if (G.state === 'test') { hud.mid = TEXT.testHud + ': ' + G.testHits; hud.left = TEXT.shapes[core.layouts[G.buildRoom].shape]; }
     if (uiS.on) { refreshHudUi(); rasterNow(uiH); }
   }
@@ -6181,6 +6230,7 @@ var SFX = (function () {
       drawEnemyBox(e, x, y, t);
     }
     if (hero.on) {
+      crumbleTiles(t);
       smiteSquare(t);
       const x = lerp(hero.px, hero.x, alpha), y = OY + lerp(hero.py, hero.y, alpha);
       if (hero.st === 1) for (let j = 1; j <= 8; j++) R(x + hero.dx * j * 14 - 1, y + hero.dy * j * 14 - 1, 3, 3, C.heroWarn);
@@ -6457,6 +6507,7 @@ var SFX = (function () {
   // the Hero boss as this cycle's ranger: warn rows while charging, flash rows when hit; dash line and HP bar as before
   function artHero(alpha, t) {
     if (!hero.on) return;
+    crumbleTiles(t);
     smiteSquare(t);
     const x = lerp(hero.px, hero.x, alpha), y = OY + lerp(hero.py, hero.y, alpha), ri = core.ranger.i;
     if (hero.st === 1) for (let j = 1; j <= 8; j++) R(x + hero.dx * j * 14 - 1, y + hero.dy * j * 14 - 1, 3, 3, C.heroWarn);
@@ -6471,6 +6522,20 @@ var SFX = (function () {
     R(W / 2 - 60, OY + 4, 120 * (hero.hp > 0 ? hero.hp / hero.maxhp : 0), 4, core.ranger.col);
   }
   // c2: the Smite's 3x3 square: a blinking gold frame while it warns, filled while it burns (4 or 1 rects)
+  // c3: cracked tiles blink a dark frame; fallen tiles are holes, one path filled once
+  function crumbleTiles(t) {
+    if (hero.phase !== 3) return;
+    const cr = core.crumble, blink = ((t * 10) | 0) % 2 === 0;
+    let holes = 0;
+    ctx.beginPath();
+    for (let k = 0; k < cr.length; k++) {
+      if (!cr[k]) continue;
+      const x = (k % cfg.COLS) * T, y = OY + ((k / cfg.COLS) | 0) * T;
+      if (cr[k] === 2) { ctx.rect(x, y, T, T); holes++; }
+      else if (blink) { R(x, y, T, 2, C.hole); R(x, y + T - 2, T, 2, C.hole); R(x, y, 2, T, C.hole); R(x + T - 2, y, 2, T, C.hole); }
+    }
+    if (holes) { fillCol(C.hole); ctx.fill(); drawCount++; }
+  }
   function smiteSquare(t) {
     if (!hero.smOn) return;
     const x = (hero.smC - 1) * T, y = OY + (hero.smR - 1) * T, w = 3 * T;
