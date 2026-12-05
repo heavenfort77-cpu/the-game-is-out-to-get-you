@@ -18,7 +18,7 @@
 - Audit report and probe: claude.ai Project claude/PERF_AUDIT_2026-12-05.md, claude/tools/perf_probe.js.
 
 ## Start here
-- Repo main = 4ed6110 or later (pushed). Shipped build builds/e4b/index.html sha 7aa3004e6601 (it1 + gate1 + audit1 + audit2).
+- Repo main = 0e9237b or later (pushed). Shipped build builds/e4b/index.html sha 7aa3004e6601 (it1 + gate1 + audit1 + audit2).
   run.js 77/77, browser.js 117/117 on index.html (fix1; run both with NO argument now: they default to index.html and print its sha;
   builds/e4b/thronefall.html is a stale untracked copy, never test it).
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright. browser.js takes ~20 min: run it in the
@@ -111,3 +111,5 @@
 - Background jobs die when a reply ends: run long checks under AskUserQuestion or wait in the foreground.
 - Do not edit index.html or tests while browser.js runs (it loads modules and the game mid-run).
 - Bots must be told what pulses/flashes, or they report jams the player would not have.
+- Bot math gets the same zero guards as game math: a bot NaN reaches the page as a game crash (fix1). Every bot run checks finite state.
+- A check that switches time back on between two steps lets real frames run in between: keep time frozen across the steps (fix1).
