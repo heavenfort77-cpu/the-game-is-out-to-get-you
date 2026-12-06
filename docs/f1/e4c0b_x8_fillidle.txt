@@ -1,0 +1,16 @@
+JIT warm-up done 532 ms after page start, over 11 title frames: worst callback 5.10 ms, worst frame gap 33.4 ms
+  warm-up slowest frames [step, ms, gap]: [[30,5.1,16.7],[3,3,16.7],[56,1.1,16.7],[3,0.4,16.6]]
+JIT warm-up done 473 ms after page start, over 8 title frames: worst callback 2.20 ms, worst frame gap 33.3 ms
+  warm-up slowest frames [step, ms, gap]: [[29,2.2,16.6],[53,0.7,16.7],[26,0.3,16.7],[26,0.2,16.6]]
+JIT warm-up done 515 ms after page start, over 9 title frames: worst callback 2.30 ms, worst frame gap 16.7 ms
+  warm-up slowest frames [step, ms, gap]: [[36,2.3,16.7],[14,0.9,16.7],[14,0.3,16.7],[14,0.2,16.6]]
+JIT warm-up done 566 ms after page start, over 6 title frames: worst callback 6.80 ms, worst frame gap 33.4 ms
+  warm-up slowest frames [step, ms, gap]: [[5,6.8,16.6],[61,0.9,16.7],[-1,0.9,16.6],[5,0.3,16.6]]
+JIT warm-up done 489 ms after page start, over 11 title frames: worst callback 3.50 ms, worst frame gap 16.7 ms
+  warm-up slowest frames [step, ms, gap]: [[10,3.5,16.7],[15,2.2,16.7],[63,0.4,16.7],[-1,0.4,16.6]]
+JIT warm-up done 646 ms after page start, over 8 title frames: worst callback 3.90 ms, worst frame gap 33.4 ms
+  warm-up slowest frames [step, ms, gap]: [[56,3.9,16.6],[3,3.4,16.7],[-1,1.5,16.6],[33,0.3,16.6]]
+JIT warm-up done 511 ms after page start, over 9 title frames: worst callback 3.60 ms, worst frame gap 33.4 ms
+  warm-up slowest frames [step, ms, gap]: [[40,3.6,16.6],[51,0.8,16.7],[8,0.3,16.6],[-1,0.3,16.6]]
+JIT warm-up done 479 ms after page start, over 5 title frames: worst callback 3.50 ms, worst frame gap 33.3 ms
+  warm-up slowest frames [step, ms, gap]: [[8,3.5,16.6],[-1,0.4,16.7],[8,0.2,16.7],[62,0.2,16.6]]

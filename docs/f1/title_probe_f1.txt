@@ -1,0 +1,13 @@
+run 0: roomWarm 2, frames over 4 ms: 2
+  t 143 warm 0 title 28.7 ms: d2 1.7/2, texSubImage2D 7.8/2, getProgramParameter 0.5/3 [HTMLCanvasElement 1024x832 4.9; HTMLCanvasElement 640x832 2.9]
+  t 427 warm 35 title 5.4 ms: 
+run 1: roomWarm 2, frames over 4 ms: 1
+  t 124 warm 0 title 30.5 ms: d2 1.5/2, texSubImage2D 8.1/2, getProgramParameter 0.8/3 [HTMLCanvasElement 1024x832 4.6; HTMLCanvasElement 640x832 3.5]
+run 2: roomWarm 2, frames over 4 ms: 3
+  t 111 warm 0 title 25.8 ms: d2 1.7/2, texSubImage2D 8.3/2, getProgramParameter 1.0/3 [HTMLCanvasElement 1024x832 5.3; HTMLCanvasElement 640x832 3.0]
+  t 269 warm 0 title 5.9 ms: d2 1.9/284, texSubImage2D 1.7/1 [HTMLCanvasElement 416x208 1.7]
+  t 369 warm 4 title 4.3 ms: 
+run 3: roomWarm 2, frames over 4 ms: 3
+  t 110 warm 0 title 28.6 ms: d2 1.4/2, texSubImage2D 8.1/2, getProgramParameter 1.2/3 [HTMLCanvasElement 1024x832 5.2; HTMLCanvasElement 640x832 2.9]
+  t 304 warm 0 title 5.0 ms: d2 2.4/284, texSubImage2D 0.6/1 [HTMLCanvasElement 416x208 0.6]
+  t 310 warm 0 title 5.8 ms: d2 0.3/79, getProgramParameter 0.3/3

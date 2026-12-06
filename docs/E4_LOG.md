@@ -607,3 +607,8 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   (0.5-4.7 ms) + MinorGC. Fix list F1-F3 in NEXT_SESSION.md; waiting on owner. Probe: tools/probe_a1/c0b_trace.js (pw_shim adds GC,
   compile and CPU-sample trace categories; its heavier trace makes the gate itself fail more: use it for composition only).
 - b1: content-on copy measured (docs/b1/), perf 24/24 at cycle 3 with Smite and lantern corruption live; playtest zip sent.
+
+## f1 + gfx1 (2026-12-07 06:08-09:xx, owner picks graphics 1-4 + F1-F3)
+- F1: see docs/f1/NOTES.md and NEXT_SESSION.md. index.html c7431ee0a4fd. run.js 87/88, browser.js 140/140 (docs/f1/).
+- F2 held (no failing measurement today; trade-off is later taps / entries). F3 held (no removal known).
+- gfx1 sample: builds/e4b/sample_gfx1.html, docs/gfx1/. Waiting on the owner.

@@ -1,4 +1,25 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-07 07:xx UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-07 09:xx UTC+8)
+
+## 2026-12-07 f1 + gfx1 (owner 06:08 picks graphics 1-4 + F1-F3): index.html c7431ee0a4fd (main), upload build still da877907
+- F1 DONE (game change): title warm-up textures. Cause: one split source's pages uploaded together in one title frame (11.6-20.8 ms).
+  Removed by: GLX upPage/upLeft (one page per call); warmMain draws a source only once its pages are up; moving screens: one page per
+  idle period (upIdle, UI.UP_IDLE_MS 8); front end's dark loading screen (fe 'painted') or no requestIdleCallback: page slices of
+  UI.WARM_SLICE_MS. Hook texWarm() (read-only). Proof + every variant measured: docs/f1/NOTES.md (filling idle periods dropped frames
+  6 of 8; one page everywhere held the splash to 1.3-1.5 s). Splash 0.59-0.70 s (old 0.53-0.63).
+- Test change (own commit): E4c0 warm-up check starts its journey when texWarm() is 0 (was a fixed 400 ms); assertion unchanged.
+- Final on c7431ee0: run.js 87/88 (owner-accepted balance), browser.js 140/140 (docs/f1/). Zips itch + opengame (41 / 42 files) from
+  c7431ee0: play_check all ok, 23 requests 200, 0 errors; served zip: GL desktop + phone, three.min.js blocked -> Canvas2D, 0 errors;
+  release/screenshots 01-07 retaken (0 errors). NOT uploaded.
+- F2 NOT started: on this VM the entry gate passed 6/6 on bd041fec and 7/7 on F1 today (the a1 9.5 / 16.9 ms entries did not repeat), so
+  nothing fails to fix. Splitting the build / room layers further adds held vsyncs (taps and entries show later): owner decision.
+- F3 not started (no removal known). Still open: the loading screen's first frame (flat canvas 1664x832, 26-41 ms; first frame of the page).
+- gfx1 SAMPLE (owner approval needed, nothing in index.html): builds/e4b/sample_gfx1.html = F1 build + switches lightPool, footShadow
+  + ART.LIGHT / ART.FOOT. Light pool: cached darkness canvas, banded holes at lanterns, teslas, fire front, Kaymuse; repainted on light
+  move / flicker step (8 Hz); one quad, same on Canvas2D. Foot shadow: baked pixel ellipse under Kaymuse and grounded figures (not wraiths).
+  Sheet docs/gfx1/gfx1_light_sample_sheet.png (rows chamber 1 t4, t24, throne; off | on), zoom docs/gfx1/gfx1_foot_shadow_zoom.png.
+  Script tools/gfx1/sample.js (places 2 lanterns + 1 tesla: the bare rooms have none). Not measured yet: perf gate with it on, upload
+  per repaint while Kaymuse moves (repaints every frame she moves a pixel). Items 3 (placement pop) and 4 (corruption glitch): after
+  the owner's word on this sample.
 
 ## 2026-12-07 session (owner 05:28 "approve." + A, B, C): index.html still bd041feca2ca, nothing in the game changed
 - Approved (owner 05:28): msgLockEmpty, msgRemoveHint wording and the fireShader look. CONFIG comment beside them goes in with the

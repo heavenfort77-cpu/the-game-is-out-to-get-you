@@ -1,0 +1,8 @@
+PASS entries 2.76 | worst callback 0.80 ms, worst frame gap 16.7 ms
+PASS entries 2.82 | worst callback 0.40 ms, worst frame gap 16.8 ms
+PASS entries 2.26 | worst callback 3.30 ms, worst frame gap 16.7 ms
+PASS entries 2.47 | worst callback 0.60 ms, worst frame gap 16.7 ms
+FAIL entries 2.65 | worst callback 3.30 ms, worst frame gap 33.3 ms
+FAIL entries 2.94 | worst callback 3.80 ms, worst frame gap 33.3 ms
+FAIL entries 3.28 | worst callback 2.70 ms, worst frame gap 33.2 ms
+PASS entries 2.26 | worst callback 3.80 ms, worst frame gap 16.7 ms

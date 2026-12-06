@@ -1,0 +1,22 @@
+run 0: roomWarm 2, frames over 4 ms: 7
+  t 209 warm 0 title 51.3 ms: d2 2.4/2, texSubImage2D 14.2/2, getProgramParameter 0.7/3, drawElements 0.4/2 [HTMLCanvasElement 1024x832 9.6; HTMLCanvasElement 640x832 4.6]
+  t 404 warm 0 title 13.9 ms: d2 0.9/2, texSubImage2D 6.1/2 [HTMLCanvasElement 1024x832 4.3; HTMLCanvasElement 640x832 1.8]
+  t 543 warm 0 title 10.1 ms: texSubImage2D 3.6/8 [HTMLCanvasElement 416x192 0.3; HTMLImageElement 256x128 0.6; HTMLImageElement 256x72 0.2; HTMLImageElement 448x192 0.9; HTMLImageElement 256x220 0.4; HTMLImageElement 128x16 0.1; ImageBitmap 1024x224 0.7; Imag
+  t 671 warm 0 title 24.0 ms: texSubImage2D 20.8/6 [ImageBitmap 1024x320 0.8; ImageBitmap 768x320 1.0; ImageBitmap 1024x1024 3.8; ImageBitmap 768x1024 2.9; ImageBitmap 1024x600 2.4; ImageBitmap 768x600 9.9]
+  t 754 warm 0 title 6.3 ms: texSubImage2D 3.6/6 [HTMLCanvasElement 96x12 0.0; HTMLCanvasElement 32x16 0.0; HTMLImageElement 515x16 0.1; HTMLImageElement 256x132 0.3; HTMLImageElement 224x768 2.1; HTMLCanvasElement 515x640 1.1]
+  t 796 warm 0 title 5.4 ms: texSubImage2D 3.0/10 [HTMLCanvasElement 416x208 0.5; HTMLCanvasElement 416x208 0.2; HTMLCanvasElement 416x18 0.0; HTMLCanvasElement 416x16 0.0; HTMLCanvasElement 416x30 0.1; HTMLCanvasElement 45x45 0.0; HTMLCanvasElement 45x45 0.0;
+  t 1071 warm -1 title 5.4 ms: d2 4.5/33, raster 0.4/1
+run 1: roomWarm 2, frames over 4 ms: 6
+  t 114 warm 0 title 35.2 ms: d2 2.3/2, texSubImage2D 11.1/2, getProgramParameter 0.9/3 [HTMLCanvasElement 1024x832 6.8; HTMLCanvasElement 640x832 4.3]
+  t 291 warm 0 title 4.1 ms: d2 2.4/284, texSubImage2D 0.5/1 [HTMLCanvasElement 416x208 0.5]
+  t 298 warm 0 title 8.4 ms: d2 0.2/79, texSubImage2D 3.4/5 [HTMLCanvasElement 416x192 0.4; HTMLImageElement 256x128 0.9; HTMLImageElement 256x72 0.3; HTMLImageElement 448x192 1.2; HTMLImageElement 256x220 0.6]
+  t 326 warm 0 title 20.0 ms: d2 0.8/79, texSubImage2D 17.4/9 [HTMLImageElement 128x16 0.1; ImageBitmap 1024x224 0.5; ImageBitmap 768x224 0.4; ImageBitmap 1024x320 0.8; ImageBitmap 768x320 0.5; ImageBitmap 1024x1024 3.9; ImageBitmap 768x1024 7.4; ImageBitmap 1
+  t 384 warm 0 title 7.6 ms: texSubImage2D 4.3/6 [HTMLCanvasElement 96x12 0.1; HTMLCanvasElement 32x16 0.0; HTMLImageElement 515x16 0.1; HTMLImageElement 256x132 0.3; HTMLImageElement 224x768 2.0; HTMLCanvasElement 515x640 1.8]
+  t 402 warm 0 title 6.5 ms: raster 0.2/9, texSubImage2D 3.7/10 [HTMLCanvasElement 416x208 0.6; HTMLCanvasElement 416x208 0.3; HTMLCanvasElement 416x18 0.0; HTMLCanvasElement 416x16 0.0; HTMLCanvasElement 416x30 0.0; HTMLCanvasElement 45x45 0.0; HTMLCanvasElem
+run 2: roomWarm 2, frames over 4 ms: 6
+  t 98 warm 0 title 29.6 ms: d2 1.6/2, texSubImage2D 8.5/2, getProgramParameter 0.5/3 [HTMLCanvasElement 1024x832 5.2; HTMLCanvasElement 640x832 3.3]
+  t 259 warm 0 title 4.4 ms: 
+  t 285 warm 0 title 7.4 ms: texSubImage2D 3.3/8 [HTMLCanvasElement 416x192 0.1; HTMLImageElement 256x128 0.5; HTMLImageElement 256x72 0.3; HTMLImageElement 448x192 0.9; HTMLImageElement 256x220 0.6; HTMLImageElement 128x16 0.1; ImageBitmap 1024x224 0.4; Image
+  t 310 warm 0 title 13.1 ms: texSubImage2D 11.6/6 [ImageBitmap 1024x320 0.9; ImageBitmap 768x320 0.5; ImageBitmap 1024x1024 3.4; ImageBitmap 768x1024 3.0; ImageBitmap 1024x600 2.2; ImageBitmap 768x600 1.6]
+  t 363 warm 0 title 5.6 ms: texSubImage2D 3.8/5, bufferSubData 0.2/3 [HTMLCanvasElement 96x12 1.0; HTMLCanvasElement 32x16 0.0; HTMLImageElement 515x16 0.2; HTMLImageElement 256x132 0.4; HTMLImageElement 224x768 2.2]
+  t 375 warm 0 title 8.0 ms: raster 0.3/10, texSubImage2D 5.5/11 [HTMLCanvasElement 515x640 1.8; HTMLCanvasElement 416x208 0.3; HTMLCanvasElement 416x208 0.4; HTMLCanvasElement 416x18 0.0; HTMLCanvasElement 416x16 0.0; HTMLCanvasElement 416x30 0.0; HTMLCanvasE
