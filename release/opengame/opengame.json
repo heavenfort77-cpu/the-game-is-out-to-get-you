@@ -1,9 +1,9 @@
 {
   "$schema": "https://opengame.io/schema/opengame.json",
-  "title": "auto",
-  "description": "auto",
-  "tagline": "auto",
-  "genre": "auto",
-  "controls": "auto",
-  "players": "auto"
+  "title": "The Game Is Out To Get You",
+  "description": "You are Kaymuse, the Demon Lord. Another Hero. Another \"chosen one\". How original. So you build him a dungeon so cruel he begs to be un-chosen. Spikes. Turrets. Soul Lanterns. Skeletons that don't know when to quit. Spend every point of cruelty you have. He deserves it. Probably. Build: place traps and minions in four rooms. Anything goes, as long as the Hero's path stays open. Watch: the Hero and his five Sentai rangers come to answer your little masterpiece. The rest: you'll find out. Controls: click or tap to place a piece; click or tap a turret, laser or saw to turn it. Number keys pick a piece, Enter for LOCK & ARM. Phone: play in landscape.",
+  "tagline": "Build the cruellest dungeon you can. What could possibly go wrong?",
+  "genre": "action-adventure",
+  "controls": ["keyboard", "mouse"],
+  "players": "single"
 }
