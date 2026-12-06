@@ -581,3 +581,14 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
 - Final 86b015cd3dcb: run.js 84/84 (/tmp/run_tune2c.log); browser.js TRACE 138/138 (/tmp/br_tune2b.log).
 - Softer content measured (switches on via MUT, tools/tune_runs.js T*/U*): cycle 2 good 4.4 / mid 1.3 = today's build (nothing new at 2);
   cycle 3 good 2.7 / mid 1.0 vs today 3.9 / 1.5 (Smite and Corruption both start at 3); cycle 4 4.1 / 1.6 vs 5.1 / 2.0.
+
+## 3js3 (2026-12-06 18:15-19:4x, owner 16:54 "put into next session", 18:15 "go"): entry gates on the three.js build, index.html 23360094b87b
+- Profile first (tools/probe_3js3: entry.js = E4c2 build entry per-frame GL / Canvas2D time + CPU profile; e4c0b_probe.js = the E4c0b
+  flow with per-frame GL time, CPU profile and a V8 trace of the first room's draw frame; title.js = title frames over 4 ms with uploads).
+- Build entry: slices tutorial box / grid / part 1 / panel then the draw (2 layer uploads 0.6-0.8 ms). Canvas2D fallback of the same file
+  the same per-slice times (raster 0.5-1.9 ms per slice). Room entry draw frame 4-7 ms: texSubImage2D 1.0-1.4 ms (3-5 layers) + V8.CompileCode
+  2.9-3.5 ms (ParseFunction 1.1-1.4, CompileIgnition 0.9-1.1): the room drawing code compiled on its first call.
+- Fixes: layer uploads in their slices (GLX upload, shell layerUp); compile hint //# allFunctionsCalledOnLoad; room-art draw warm-up
+  in idle time (roomWarm). Test: E4c0b 3js3 proof check (FAILs on 7d85b3d3 with roomWarm 0).
+- Final: run.js 84/84, browser.js 139/139 on 23360094 (docs/3js3/). Zips + play_check + served-zip GL/fallback check + screenshots 01-07.
+- Open: E4c0b warm-up part about 1 in 3 standalone (title texture uploads overlap the core warm-up; NEXT_SESSION.md 3js3 OPEN).

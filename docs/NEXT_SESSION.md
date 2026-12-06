@@ -1,13 +1,36 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 15:xx UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 19:4x UTC+8)
 
-## NEXT SESSION, DO FIRST (owner 2026-12-06 16:54 "put into next session to do it")
-1. 3js3: fix the two entry-time gates on the three.js build (E4c2 build entry 5.9-7.3 ms, E4c0b first plain room entry 5.7 ms; limit 4).
-   Profile first (rule 28): what runs on those entry frames (suspect, a guess: layer texture uploads). Fix the cause, spread or shrink
-   the work, never move it. Same batch: three.js line in the in-game credits. Then run.js + ONE full browser.js, new zips, play_check,
-   screenshots from the exact build. No tutorial text edits (owner 16:54).
-2. Open design question (owner 16:54): teach trap placement better WITHOUT editing the tutorial. Options given to the owner in chat
-   (none built): show the tiles where the picked piece fits; show each piece's reach before placing; per-trap hit counts after Test on
-   Hero; Kaymuse one-liners on first mistakes. Wait for the owner's pick; then design note -> sample -> gate.
+## QUEUE (owner 2026-12-06 18:15 "ok. go"): 1. 3js3 (DONE below) 2. teach1 3. fire1, one after another (all change index.html)
+- teach1 (owner 18:05-18:15): new players lock an empty build (tutorial lines move on with any tap, tutBuild ~line 2851; LOCK & ARM is live
+  with 0 pieces; one more tap on SEND HIM IN locks). Build: switch lockGuard (first build, tutorial on: LOCK & ARM grey until room 1 has a
+  piece; a tap on it shows one new Kaymuse line, draft "An empty room. He'd send me a thank-you card. Pick a piece."), switch fitShow
+  (picked piece: the tiles where it fits light up, every build; drawn as quads, redrawn only when the piece or grid changes), Erase -> Remove
+  (tool name 'Remove'; owner "get rid of" "Any tool but Erase." and "Nothing to erase there."), Remove hint the first time a placed piece
+  turns red (draft "Wrong spot? Remove takes it back. Full refund."). No tutorial text edits. Draft lines need owner approval.
+- fire1 (owner 18:08): the chasing fire's warning is the ember strip (76 px of 16x192, 2.5%, blinking 12 Hz) = "yellow dotted line, lame";
+  fire starts 30 s in, 8 s per column (26 columns). Pick: FIRE_DELAY 10, FIRE_COL_TIME 5 (balance.js full build 12 seeds: good 7 clears
+  = same as now; 5/3 -> 5, 3/1.7 -> 2). Look: real flames rising in the warning column + a bonfire at the left edge from second 0;
+  sample at play size first (replaces the ember strip art: tell the owner).
+
+## 3js3 DONE (2026-12-06 18:15-19:4x): entry gates on the three.js build: index.html 23360094b87b
+- Final run on one commit (23360094): run.js 84/84 (docs/3js3/run_23360094.txt), browser.js 139/139, 0 page errors
+  (docs/3js3/browser_23360094_run2.txt): E4c2 entry worst 2.10 ms, E4c0b item 7 worst 3.36 ms, warm-up gap 16.7 ms.
+- Causes / removed by / proof (commits 35ce445, e575143, next):
+  1. Fresh layers (room layer, HUD, banner, tutorial box, build phase, card) uploaded in the first draw frame, 0.6-1.5 ms / GLX upload(img)
+     in the refresh slice that finishes the layer (layerUp) / E4c2 entry 2.7-3.8 ms standalone 6 of 6 (old build 5.1-10.6, 3 of 3 FAIL).
+  2. First calls compiled inside the first room's draw frame (V8.CompileCode 2.9-3.5 ms, trace in tools/probe_3js3/e4c0b_probe.js) /
+     Chrome compile hint //# allFunctionsCalledOnLoad on the game script + a thrown-away room-art draw in idle time after the core warm-up
+     (roomWarm hook, new check E4c0b 3js3, FAILs on 7d85b3d3) / plain 1 2.0-2.6 ms in 9 of 9 standalone runs (was 3.7-8.7).
+- Credits: line 3 "Sprite Fusion by Hugo Duprez (MIT); three.js r187 (MIT)" (281 px of 320).
+- Release pieces from 23360094, made, NOT uploaded (upload build still da877907): "The Game Is Out To Get You (23360094).zip" (41 files)
+  and "... opengame.zip" (42 files, + opengame.json), 5.7 MB each. play_check.js from /games/tgiootgy/: all steps ok, 23 requests 200,
+  0 errors. Served zip: three.js on desktop + phone, three.min.js blocked -> Canvas2D, 0 errors. release/screenshots 01-07 retaken from the
+  served zip, 0 errors.
+- OPEN (found in 3js3, next round, not fixed): E4c0b warm-up part fails about 1 run in 3 standalone (worst callback 11-17 ms, gap 33-67 ms).
+  Cause (probe tools/probe_3js3/title.js): title-frame texture uploads overlap the core warm-up: warmMain's slices run 6-18 ms (one source's
+  pages upload together, 1792x1024 figures 6-8 ms; uploads at render are not sliced) and the loading screen's flat canvas (1664x832, 2 pages)
+  re-uploads 3x at 13-16 ms. Fix idea: page uploads in idle callbacks, one page per idle period; front end waits only for its own textures.
+  It passed in the final run above. Not run: real GPU, real phone, Firefox / WebKit.
 
 ## 3js2 (2026-12-06 14:0x-17:xx, owner pick (a) phone compositor 14:1x; "push it", "complete it" 15:0x): three.js build is index.html
 - index.html = three.js build 7d85b3d33e28 (bytes of index_3js0.html, no game change in 3js2); canvas build kept as game_before_3js2.html
@@ -151,7 +174,7 @@
 - Audit report and probe: claude.ai Project claude/PERF_AUDIT_2026-12-05.md, claude/tools/perf_probe.js.
 
 ## Start here
-- Repo main = see git log (pushed). Build builds/e4b/index.html sha 86b015cd3dcb (ret1, phase 3 on; corruption, Hero moves, patchWalls off; da877907 is the upload build,
+- Repo main = see git log (pushed). Build builds/e4b/index.html sha 23360094b87b (3js3, three.js; was 86b015cd3dcb (ret1, phase 3 on; corruption, Hero moves, patchWalls off; da877907 is the upload build,
   2b1d5fa1 the fx1 playtest). run.js 84/84, browser.js 138/138 on index.html (tune2; run both with NO argument now: they default to index.html and print its sha;
   builds/e4b/thronefall.html is a stale untracked copy, never test it).
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright. browser.js takes ~20 min: run it in the
