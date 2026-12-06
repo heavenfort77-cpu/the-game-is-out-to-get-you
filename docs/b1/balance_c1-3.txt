@@ -1,0 +1,37 @@
+== cycle 1 index.html
+{"build":"full","skill":"good","clearedPer12":1,"bossRestartsPerRun":1.25,"reachedBoss1":8,"yoursShare":"62%","counterShare":"38%","fireShare":"0%","bossHitsPerRun":4.8,"cruelty":60,"timeouts":0,"avgTime":282,"deathsTop":"hero:ispike 3, yours:laser 3, yours:spike 2, yours:bone 1, hero:ring 1"}
+{"build":"full","skill":"mid","clearedPer12":1,"bossRestartsPerRun":1.42,"reachedBoss1":6,"yoursShare":"65%","counterShare":"35%","fireShare":"0%","bossHitsPerRun":4.8,"cruelty":60,"timeouts":0,"avgTime":303,"deathsTop":"hero:ispike 5, yours:spike 2, yours:fireball 1, hero:ring 1, yours:bone 1"}
+{"build":"full","skill":"weak","clearedPer12":2,"bossRestartsPerRun":1.42,"reachedBoss1":3,"yoursShare":"56%","counterShare":"44%","fireShare":"0%","bossHitsPerRun":4.8,"cruelty":60,"timeouts":0,"avgTime":240,"deathsTop":"yours:spike 4, hero:ispike 4, hero:crumble 1, yours:laser 1"}
+TEST-ON-HERO light: 2.2 hits per room (10 s)
+TEST-ON-HERO full: 4.6 hits per room (10 s)
+== cycle 1 play_content.html
+{"build":"full","skill":"good","clearedPer12":1,"bossRestartsPerRun":1.25,"reachedBoss1":8,"yoursShare":"62%","counterShare":"38%","fireShare":"0%","bossHitsPerRun":4.8,"cruelty":60,"timeouts":0,"avgTime":282,"deathsTop":"hero:ispike 3, yours:laser 3, yours:spike 2, yours:bone 1, hero:ring 1"}
+{"build":"full","skill":"mid","clearedPer12":1,"bossRestartsPerRun":1.42,"reachedBoss1":6,"yoursShare":"65%","counterShare":"35%","fireShare":"0%","bossHitsPerRun":4.8,"cruelty":60,"timeouts":0,"avgTime":303,"deathsTop":"hero:ispike 5, yours:spike 2, yours:fireball 1, hero:ring 1, yours:bone 1"}
+{"build":"full","skill":"weak","clearedPer12":2,"bossRestartsPerRun":1.42,"reachedBoss1":3,"yoursShare":"56%","counterShare":"44%","fireShare":"0%","bossHitsPerRun":4.8,"cruelty":60,"timeouts":0,"avgTime":240,"deathsTop":"yours:spike 4, hero:ispike 4, hero:crumble 1, yours:laser 1"}
+TEST-ON-HERO light: 2.2 hits per room (10 s)
+TEST-ON-HERO full: 4.6 hits per room (10 s)
+== cycle 2 index.html
+{"build":"full","skill":"good","clearedPer12":4,"bossRestartsPerRun":1,"reachedBoss1":9,"yoursShare":"65%","counterShare":"32%","fireShare":"3%","bossHitsPerRun":3.8,"cruelty":74,"timeouts":0,"avgTime":284,"deathsTop":"hero:ispike 4, yours:lantern 2, yours:spike 1, hero:fire 1"}
+{"build":"full","skill":"mid","clearedPer12":0,"bossRestartsPerRun":0,"reachedBoss1":6,"yoursShare":"69%","counterShare":"31%","fireShare":"0%","bossHitsPerRun":0.3,"cruelty":74,"timeouts":0,"avgTime":0,"deathsTop":"yours:spike 5, yours:laser 2, yours:fireball 2, hero:ispike 2, yours:lantern 1"}
+{"build":"full","skill":"weak","clearedPer12":0,"bossRestartsPerRun":0.17,"reachedBoss1":3,"yoursShare":"70%","counterShare":"30%","fireShare":"0%","bossHitsPerRun":0.6,"cruelty":74,"timeouts":0,"avgTime":0,"deathsTop":"yours:spike 7, hero:ispike 3, yours:laser 1, yours:lantern 1"}
+TEST-ON-HERO light: 2.2 hits per room (10 s)
+TEST-ON-HERO full: 4.6 hits per room (10 s)
+== cycle 2 play_content.html
+{"build":"full","skill":"good","clearedPer12":4,"bossRestartsPerRun":1,"reachedBoss1":9,"yoursShare":"65%","counterShare":"32%","fireShare":"3%","bossHitsPerRun":3.8,"cruelty":74,"timeouts":0,"avgTime":284,"deathsTop":"hero:ispike 4, yours:lantern 2, yours:spike 1, hero:fire 1"}
+{"build":"full","skill":"mid","clearedPer12":0,"bossRestartsPerRun":0,"reachedBoss1":6,"yoursShare":"69%","counterShare":"31%","fireShare":"0%","bossHitsPerRun":0.3,"cruelty":74,"timeouts":0,"avgTime":0,"deathsTop":"yours:spike 5, yours:laser 2, yours:fireball 2, hero:ispike 2, yours:lantern 1"}
+{"build":"full","skill":"weak","clearedPer12":0,"bossRestartsPerRun":0.17,"reachedBoss1":3,"yoursShare":"70%","counterShare":"30%","fireShare":"0%","bossHitsPerRun":0.6,"cruelty":74,"timeouts":0,"avgTime":0,"deathsTop":"yours:spike 7, hero:ispike 3, yours:laser 1, yours:lantern 1"}
+TEST-ON-HERO light: 2.2 hits per room (10 s)
+TEST-ON-HERO full: 4.6 hits per room (10 s)
+== cycle 3 index.html
+{"build":"full","skill":"good","clearedPer12":1,"bossRestartsPerRun":0.25,"reachedBoss1":6,"yoursShare":"65%","counterShare":"35%","fireShare":"0%","bossHitsPerRun":1,"cruelty":89,"timeouts":0,"avgTime":317,"deathsTop":"yours:spike 4, yours:lantern 3, hero:ispike 3, yours:laser 1"}
+{"build":"full","skill":"mid","clearedPer12":0,"bossRestartsPerRun":0,"reachedBoss1":4,"yoursShare":"61%","counterShare":"39%","fireShare":"0%","bossHitsPerRun":0.3,"cruelty":89,"timeouts":0,"avgTime":0,"deathsTop":"yours:lantern 3, hero:ispike 3, yours:spike 2, yours:laser 2, yours:bone 1"}
+{"build":"full","skill":"weak","clearedPer12":0,"bossRestartsPerRun":0,"reachedBoss1":4,"yoursShare":"75%","counterShare":"25%","fireShare":"0%","bossHitsPerRun":0.1,"cruelty":89,"timeouts":0,"avgTime":0,"deathsTop":"hero:ispike 6, yours:lantern 4, yours:spike 1, yours:laser 1"}
+TEST-ON-HERO light: 2.2 hits per room (10 s)
+TEST-ON-HERO full: 4.6 hits per room (10 s)
+== cycle 3 play_content.html
+{"build":"full","skill":"good","clearedPer12":1,"bossRestartsPerRun":0.42,"reachedBoss1":10,"yoursShare":"61%","counterShare":"39%","fireShare":"0%","bossHitsPerRun":1.7,"cruelty":89,"timeouts":0,"avgTime":299,"deathsTop":"hero:ispike 4, yours:laser 3, yours:lantern 2, hero:pincer 1, yours:spike 1"}
+{"build":"full","skill":"mid","clearedPer12":0,"bossRestartsPerRun":0,"reachedBoss1":1,"yoursShare":"44%","counterShare":"56%","fireShare":"0%","bossHitsPerRun":0,"cruelty":89,"timeouts":0,"avgTime":0,"deathsTop":"hero:ispike 8, yours:lantern 2, yours:spike 2"}
+{"build":"full","skill":"weak","clearedPer12":0,"bossRestartsPerRun":0,"reachedBoss1":1,"yoursShare":"46%","counterShare":"54%","fireShare":"0%","bossHitsPerRun":0,"cruelty":89,"timeouts":0,"avgTime":0,"deathsTop":"hero:ispike 9, yours:spike 2, yours:lantern 1"}
+TEST-ON-HERO light: 2.2 hits per room (10 s)
+TEST-ON-HERO full: 4.6 hits per room (10 s)
+done

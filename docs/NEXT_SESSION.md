@@ -1,4 +1,29 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 22:3x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-07 07:xx UTC+8)
+
+## 2026-12-07 session (owner 05:28 "approve." + A, B, C): index.html still bd041feca2ca, nothing in the game changed
+- Approved (owner 05:28): msgLockEmpty, msgRemoveHint wording and the fireShader look. CONFIG comment beside them goes in with the
+  next game change (a comment alone would change the sha and the zips).
+- A (title warm-up stutter) MEASURED, NOT FIXED, waiting on owner pick. Baseline bd041fec (docs/a1/):
+  * E4c0b standalone 3 of 6 FAIL (e4c0b_x6): warm part once (worst callback 5.4 ms WALL at warm step 42), room entries twice
+    (plain 2 9.5 ms CPU, boss1 2 16.9 ms CPU). So the gate fails mostly on ENTRIES, not on the title warm-up.
+  * Title uploads (title_probe): frames 6-17 ms on the title (one split source's pages upload together: 1024x1024 + 768x1024 +
+    1024x600 + 768x600 = 12.3-14.8 ms in one frame; 1664x832 flat canvas 2 pages 9.4-13.4 ms in the first frame). In 16 runs they all
+    fell BEFORE the warm-up window (warm step 0), so they are a real title stutter but not what the gate catches.
+  * Entry frames over ~3.5 ms CPU (trace probe tools/probe_a1/c0b_trace.js, tagged by entry): Canvas2D layer painting in the frame
+    (samples in the Canvas2D patch line 4094: uiGridDraw, uiPanel, refreshBuildUi, buildRoomLayerArt) 15-32 samples, plus V8 Maglev
+    concurrent-compile finalize run on the main thread inside the frame (V8.FinalizeMaglevConcurrentCompilation 0.5-4.7 ms), MinorGC 1-2 ms.
+  * Fix list (not started): F1 title page uploads in idle callbacks, one page per idle period (cause proven); F2 entry Canvas2D layer
+    work cut to smaller slices (cause proven, slice sizes not chosen); F3 Maglev finalize in entry frames: no removal known yet.
+  * Note: the warm part is gated on WALL time, the entries on CPU time (check header says the limit is CPU). Not changed (rule 18).
+- B (content switches) DONE as measurement + playtest zip, index.html unchanged: playtest copy = index.html with manaCorruption and
+  heroNewMoves true (sha bcf5d7491618, not committed: one-line diff). Both start at cycle 3 (CORRUPT_FROM 3, SMITE_FROM 3; Fan Red only).
+  * balance.js ONLY=full 12 seeds (docs/b1/balance_c1-3.txt): cycles 1-2 identical both builds. Cycle 3 shipped vs content-on: good
+    1 vs 1 clears, reached boss1 6 vs 10; mid 0 vs 0, reached boss1 4 vs 1; weak 0 vs 0, reached boss1 4 vs 1; hero's own kills 39% vs 56%.
+  * Perf gate on the copy: cycle 1 24/24 (content not active there); probe at cycle 3 (tools/probe_a1/perf_cycle3_probe.js: corrupt =
+    lantern, Smite fired 32-53 steps) 24/24, alloc <= 0.33 KB/s, drawImage <= 148.7.
+  * Zip "The Game Is Out To Get You content-on playtest (bcf5d749).zip" (46 files), served play_check all ok, 23 requests 200, 0 errors.
+    Sent to the owner. Not for upload.
+- C (similar games review): docs/design/similar_games_2026-12-07.md (Project copy claude/design/similar_games_2026-12-07.md). Nothing built.
 
 ## QUEUE (owner 2026-12-06 18:15 "ok. go"): 1. 3js3 (DONE) 2. teach1 (DONE) 3. fire1 + fire2 (DONE). Queue empty, one after another (all change index.html)
 - teach1 (owner 18:05-18:15): new players lock an empty build (tutorial lines move on with any tap, tutBuild ~line 2851; LOCK & ARM is live

@@ -599,3 +599,11 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
 
 ## fire1 + fire2 (2026-12-06 21:3x-22:3x, owner 18:08, 21:5x): bd041feca2ca
 - See NEXT_SESSION.md. run.js 87/88 (owner-accepted balance), browser.js 140/140 on bd041fec. Real-GPU fps of the shader not measured.
+
+## a1 + b1 + c1 review (2026-12-07 05:28-07:xx, owner "approve." + A title warm-up stutter, B content switches, C similar games)
+- Approvals logged (msgLockEmpty, msgRemoveHint, fireShader look). No game change this round; index.html bd041feca2ca.
+- a1 baseline (docs/a1/): E4c0b standalone 3/6 FAIL on bd041fec: warm part 5.4 ms wall once; entries plain 2 9.5 / boss1 2 16.9 ms CPU.
+  Title upload frames 6-17 ms all before the warm-up window (16 runs). Entry frames: Canvas2D layer painting + V8 Maglev finalize
+  (0.5-4.7 ms) + MinorGC. Fix list F1-F3 in NEXT_SESSION.md; waiting on owner. Probe: tools/probe_a1/c0b_trace.js (pw_shim adds GC,
+  compile and CPU-sample trace categories; its heavier trace makes the gate itself fail more: use it for composition only).
+- b1: content-on copy measured (docs/b1/), perf 24/24 at cycle 3 with Smite and lantern corruption live; playtest zip sent.
