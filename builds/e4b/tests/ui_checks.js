@@ -14,6 +14,9 @@ function stage(tmp, name, src, skip) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'game.html'), src);
   const adir = path.join(path.dirname(GAME_REF.file), 'assets');
+  // 3js1: the copy also sees lib/ (three.min.js), as the real build does
+  const ldir = path.join(path.dirname(GAME_REF.file), 'lib');
+  if (fs.existsSync(ldir)) fs.symlinkSync(ldir, path.join(dir, 'lib'));
   if (!skip) { fs.symlinkSync(adir, path.join(dir, 'assets')); return path.join(dir, 'game.html'); }
   fs.mkdirSync(path.join(dir, 'assets'));
   for (const f of fs.readdirSync(adir)) if (f !== skip) fs.symlinkSync(path.join(adir, f), path.join(dir, 'assets', f));

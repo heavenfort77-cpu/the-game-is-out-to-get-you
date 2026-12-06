@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // keys1 (tester 2026-12-03: "keys don't work on laptop"): every earlier key check loaded the game as its own page, which always has focus.
 // On itch.io the game runs in a cross-origin iframe; the canvas pointerdown called preventDefault(), so a click never gave the iframe focus.
 // These checks run the game the itch way: parent page on localhost inserts the iframe after a "Run game" click, game served from 127.0.0.1.

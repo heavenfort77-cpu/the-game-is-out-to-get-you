@@ -1,0 +1,48 @@
+     sample index_3js0.html sha 7d85b3d33e28, canvas build index.html sha 86b015cd3dcb
+PASS A phase 2: the sample draws with three.js (WebGL2), not the Canvas2D fallback
+     A build screen 832x416: differ 0 px (0.000%), > 2 levels 0 (0.000%), max 0, colours GL 48 / Canvas2D 48, quads 6, runs 3, draw calls 3
+PASS A phase 2: 5 same-frame captures taken, no page errors  [5 captures, 0 errors ]
+PASS A phase 2: context lost + restored: drawing resumes, frame matches its mirror (> 2 levels under 2%), no errors  [after restore 832x416: differ 5002 px (1.445%), > 2 levels 2371 (0.685%), max 40, colours GL 306 / Canvas2D 436, quads 328, runs 8, draw calls 8, diff box 129,65,830,409]
+     A phase 2 mean differ 0.275%, mean > 2 levels 0.153%
+     A phase 2 worst frame 832x416: differ 4420 px (1.277%), > 2 levels 2656 (0.767%), max 58, colours GL 289 / Canvas2D 385, quads 270, runs 7, draw calls 7, diff box 171,107,788,404
+PASS A phase 3: the sample draws with three.js (WebGL2), not the Canvas2D fallback
+PASS A phase 3: 5 same-frame captures taken, no page errors  [5 captures, 0 errors ]
+     A phase 3 mean differ 0.017%, mean > 2 levels 0.000%
+     A phase 3 worst frame 832x416: differ 153 px (0.044%), > 2 levels 0 (0.000%), max 2, colours GL 128 / Canvas2D 125, quads 39, runs 8, draw calls 8, diff box 221,204,387,324
+PASS B canvas   desktop phase 2: real play in the throne fight (3 rings, 8 lanterns, bot slashing 12x), no page errors, finite
+     B canvas   desktop phase 2: frame JS (update + render + GL submit) med 0.4 / p95 2.4 / p99 3.3 / worst 4.6 ms over 1201 loops; drawn 1201 frames; shell draw calls last frame 183 (sprites 175)
+PASS B canvas   desktop phase 2: game-file allocation <= 1 KB/s  [0.40 KB/s; three.min.js 0.00 KB/s; top index capGap:6843 0.13, index playerHazards:3097 0.09, index applySlash:2991 0.06, index killEnemy:3045 0.04]
+PASS B three.js desktop phase 2: real play in the throne fight (3 rings, 8 lanterns, bot slashing 5x), no page errors, finite
+     B three.js desktop phase 2: frame JS (update + render + GL submit) med 0.5 / p95 1.1 / p99 1.6 / worst 2.4 ms over 1202 loops; drawn 1202 frames; shell draw calls last frame 182 (sprites 179)
+PASS B three.js desktop phase 2: game-file allocation <= 1 KB/s  [0.05 KB/s; three.min.js 0.00 KB/s; top index_3js0 fillQuad:4224 0.05]
+PASS B three.js desktop phase 2: draw calls per frame < 500, triangles < 500000  [max calls 12 (last 7), max quads 386, max runs 12, max triangles 772]
+PASS B three.js desktop phase 2: GL memory counts flat over the 20 s (textures, geometries, programs)  [49/19/1 -> 49/19/1]
+PASS B three.js desktop phase 2: heap objects after GC grow <= 32 KB over 30 s  [14.6 KB; top native system / WeakArrayList 13.5, native system / ProtectedFixedArray 0.2, native PerformanceLongAnimationFrameTiming 0.2]
+PASS B canvas   phone phase 2: real play in the throne fight (3 rings, 8 lanterns, bot slashing 10x), no page errors, finite
+     B canvas   phone phase 2: frame JS (update + render + GL submit) med 0.3 / p95 0.8 / p99 1.4 / worst 2.4 ms over 1202 loops; drawn 1202 frames; shell draw calls last frame 186 (sprites 176)
+PASS B canvas   phone phase 2: game-file allocation <= 1 KB/s  [0.36 KB/s; three.min.js 0.00 KB/s; top index artFire:6423 0.15, index playerHazards:3097 0.06, index updatePlayer:2955 0.05, index killEnemy:3045 0.04]
+PASS B three.js phone phase 2: real play in the throne fight (3 rings, 8 lanterns, bot slashing 3x), no page errors, finite
+     B three.js phone phase 2: frame JS (update + render + GL submit) med 0.4 / p95 0.9 / p99 1.3 / worst 3.5 ms over 1201 loops; drawn 1201 frames; shell draw calls last frame 189 (sprites 177)
+PASS B three.js phone phase 2: game-file allocation <= 1 KB/s  [0.03 KB/s; three.min.js 0.05 KB/s; top three a:6 0.03, index_3js0 fxSample:7141 0.03, three Lf:4124 0.03]
+PASS B three.js phone phase 2: draw calls per frame < 500, triangles < 500000  [max calls 11 (last 8), max quads 392, max runs 11, max triangles 784]
+PASS B three.js phone phase 2: GL memory counts flat over the 20 s (textures, geometries, programs)  [49/16/1 -> 49/16/1]
+PASS B three.js phone phase 2: heap objects after GC grow <= 32 KB over 30 s  [12.3 KB; top native system / WeakArrayList 12.3, native system / ProtectedFixedArray 0.2, native PerformanceLongAnimationFrameTiming 0.2]
+PASS B canvas   desktop phase 3: real play in the throne fight (phase 3, 55 holes, 8 lanterns, bot slashing 17x), no page errors, finite
+     B canvas   desktop phase 3: frame JS (update + render + GL submit) med 0.3 / p95 1.6 / p99 3.8 / worst 5.9 ms over 1202 loops; drawn 1202 frames; shell draw calls last frame 31 (sprites 21)
+PASS B canvas   desktop phase 3: game-file allocation <= 1 KB/s  [0.33 KB/s; three.min.js 0.00 KB/s; top index updatePlayer:2955 0.10, index applySlash:2991 0.08, index hitHop:6630 0.06, index playerHazards:3097 0.06]
+PASS B three.js desktop phase 3: real play in the throne fight (phase 3, 60 holes, 8 lanterns, bot slashing 12x), no page errors, finite
+     B three.js desktop phase 3: frame JS (update + render + GL submit) med 0.5 / p95 1.1 / p99 1.6 / worst 3.9 ms over 1202 loops; drawn 1201 frames; shell draw calls last frame 51 (sprites 28)
+PASS B three.js desktop phase 3: game-file allocation <= 1 KB/s  [0.24 KB/s; three.min.js 0.13 KB/s; top three onBeforeRender:2 0.07, index_3js0 playerHazards:3118 0.06, index_3js0 applySlash:3012 0.06, index_3js0 updatePlayer:2976 0.05]
+PASS B three.js desktop phase 3: draw calls per frame < 500, triangles < 500000  [max calls 13 (last 9), max quads 301, max runs 13, max triangles 602]
+PASS B three.js desktop phase 3: GL memory counts flat over the 20 s (textures, geometries, programs)  [49/16/1 -> 49/16/1]
+PASS B three.js desktop phase 3: heap objects after GC grow <= 32 KB over 30 s  [10.7 KB; top native system / WeakArrayList 10.6, native PerformanceLongAnimationFrameTiming 0.2, native system / ProtectedFixedArray 0.2]
+PASS B canvas   phone phase 3: real play in the throne fight (phase 3, 60 holes, 8 lanterns, bot slashing 3x), no page errors, finite
+     B canvas   phone phase 3: frame JS (update + render + GL submit) med 0.3 / p95 0.9 / p99 1.3 / worst 1.8 ms over 1201 loops; drawn 1201 frames; shell draw calls last frame 44 (sprites 28)
+PASS B canvas   phone phase 3: game-file allocation <= 1 KB/s  [0.18 KB/s; three.min.js 0.00 KB/s; top index playerHazards:3097 0.06, index frame:7439 0.05, index killEnemy:3045 0.04, index hitStop:2886 0.03]
+PASS B three.js phone phase 3: real play in the throne fight (phase 3, 60 holes, 8 lanterns, bot slashing 10x), no page errors, finite
+     B three.js phone phase 3: frame JS (update + render + GL submit) med 0.5 / p95 1.2 / p99 1.7 / worst 6.8 ms over 1202 loops; drawn 1202 frames; shell draw calls last frame 28 (sprites 21)
+PASS B three.js phone phase 3: game-file allocation <= 1 KB/s  [0.27 KB/s; three.min.js 0.03 KB/s; top index_3js0 applySlash:3012 0.09, index_3js0 playerHazards:3118 0.06, index_3js0 updatePlayer:2976 0.05, index_3js0 killEnemy:3066 0.04]
+PASS B three.js phone phase 3: draw calls per frame < 500, triangles < 500000  [max calls 12 (last 8), max quads 294, max runs 12, max triangles 588]
+PASS B three.js phone phase 3: GL memory counts flat over the 20 s (textures, geometries, programs)  [49/17/1 -> 49/17/1]
+PASS B three.js phone phase 3: heap objects after GC grow <= 32 KB over 30 s  [8.7 KB; top native system / WeakArrayList 9.2, native system / ProtectedFixedArray 0.3, native PerformanceLongAnimationFrameTiming 0.2]
+3js0 sample: 33/33 passed

@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // Full journey over http with the front end on (fresh storage: tutorial on), desktop 1248x624, frame cap 60, with the unused-render
 // audit. usage: node audit_journey.js <game.html> <out.json> [extra init script]
 const path = require('path'), http = require('http'), fs = require('fs');

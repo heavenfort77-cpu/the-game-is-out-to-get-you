@@ -28,7 +28,8 @@ Read this, then docs/NEXT_SESSION.md "Start here" and "Rules that bit". Do not r
   (preserveDrawingBuffer only in tests, or readRenderTargetPixels) and keep the same assertions. Never loosen a check.
 
 ## Status
-- 3js0 sample built and measured 2026-12-06, awaiting owner approval: docs/NEXT_SESSION.md "3js0", evidence docs/3js0/.
+- 3js0 sample approved (owner "three.js"). 3js1: checks ported, GL suite 137/138, one owner pick open (phone compositing):
+  docs/NEXT_SESSION.md "3js1", evidence docs/3js0/, docs/3js1/.
 
 ## Plan (owner rules: one sample first, prove before porting)
 1. Batch 3js0 (ONE SCENE SAMPLE, owner approval gate): the throne fight (boss2) in three.js: orthographic camera at 416 x 208 logical

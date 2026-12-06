@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // kid1 (owner 2026-12-03 18:13, kid review): the shipped settings end to end on a phone (844x390 touch, no front end): LOCK & ARM -> SEND HIM IN ->
 // the betrayal lines as short cards (none over 5 lines) -> chamber 1 with no damage in its first SAFE_START s -> a first-sight name banner ->
 // a cycle-1 death card with no "Put there by" / tally / cycle lines -> rising again keeps the pieces placed. Fails on game_before_kid1.html.

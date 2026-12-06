@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // E4d checks: tutorial (E4c-T), ambush scenes and the ending (E4d). Pages are served over http from the game's folder (scenes read
 // pixels, which a file:// page cannot), frame cap locked at 60, WITHOUT window.__noFrontEnd. Each check fails cleanly on
 // game_before_E4d.html (no __game.scene / __game.tut hooks). Called from tests/browser.js; standalone: node tests/e4d_checks.js [game.html]

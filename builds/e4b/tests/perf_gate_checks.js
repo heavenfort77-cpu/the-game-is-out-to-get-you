@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // perf1 (audit 2026-12-05, owner 10:18): runtime perf gate in the heaviest scene, as real play. The throne fight (boss2) with all 3 rings and
 // a lantern-only dungeon (8 lanterns, the pool cap), the good bot playing, hearts and hero HP held, 1x, frame cap locked at 60.
 // Desktop 1920x1080 (master) and phone 844x390 at 3x density with touch. 6 s settle, then 20 s measured, then 30 s more for the heap.
@@ -96,7 +97,7 @@ module.exports = async function perfGateChecks({ errors, check, GAME }) {
       // allocation by site: sampled bytes whose top frame is in the game file
       const nodes = {}; (function idx(nd) { nodes[nd.id] = nd; (nd.children || []).forEach(idx); })(prof.head);
       let gameB = 0; const sites = {};
-      for (const s of prof.samples || []) { const f = nodes[s.nodeId].callFrame; if (path.basename(f.url.split('?')[0]) !== name) continue; gameB += s.size; const k = (f.functionName || '(anon)') + ':' + (f.lineNumber + 1); sites[k] = (sites[k] || 0) + s.size; }
+      for (const s of prof.samples || []) { const f = nodes[s.nodeId].callFrame; { const u = path.basename(f.url.split('?')[0]); if (u !== name && u !== 'three.min.js') continue; } gameB += s.size; const k = (f.functionName || '(anon)') + ':' + (f.lineNumber + 1); sites[k] = (sites[k] || 0) + s.size; }
       const secs = LIM.MEASURE_MS / 1000, kbps = gameB / 1024 / secs;
       const top = Object.entries(sites).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k, s]) => k + ' ' + (s / 1024 / secs).toFixed(2)).join(', ');
       const draws = b.d - a.d, loops = b.f - a.f, c0 = JSON.parse(a.cc), c1 = JSON.parse(b.cc);

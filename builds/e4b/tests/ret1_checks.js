@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // ret1 (owner 2026-12-06 00:56 "after defeat each ranger, kaymuse should be back at her throne first before continuing next build"):
 // the real page with its scene files (served over http), desktop. Beat the throne Hero of cycle 1: the 'return' scene plays first (no
 // ranger in the script, Kaymuse on her throne, her two lines), then the victory card, then the cycle-2 build. Shot of the scene at its

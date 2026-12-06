@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // fix2 (owner 2026-12-05 "fix it, new build"): two game fixes, checked on the shipped build through the real page.
 //   1 desktop: the build strip's small pattern grid draws an aimed piece's line (turret, laser, saw) in the piece's own line colour
 //     (UI.RAY) on and off the beat, never the category's pattern colours (it1 fixed the board, not this grid). Canvas pixels of the

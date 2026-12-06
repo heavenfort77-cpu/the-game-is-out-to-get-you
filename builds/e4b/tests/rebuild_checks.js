@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // Lead 2026-12-02 22:40 (owner: "is anything constantly rebuilt?"): pixel rebuild / upload rate per moving window.
 // Counts putImageData and getImageData calls per second (the whole-picture rebuild path) in the menu, intro, build screen, an ambush
 // scene, a plain chamber and the throne fight. Each must be at or under the rate its content changes: 0 outside scenes, 14/s in a scene

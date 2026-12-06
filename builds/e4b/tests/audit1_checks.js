@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // audit1 (owner 2026-12-03 23:27, audit questions 1-16 "fix them"): the build screen through REAL pointer events on the shipped build
 // (the core checks in run.js cannot see the ghost drawing, the touch lift or the pointer handlers, where these bugs lived).
 //   1 desktop: hovering an aimed tool over your own aimed piece of another type never turns it; one click turns it once

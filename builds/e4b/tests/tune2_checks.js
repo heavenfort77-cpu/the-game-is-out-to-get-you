@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // tune2 (owner 2026-12-06 09:xx, panel PANEL_TUNE_2026-12-06): a refused 3x3 tap draws a grey 3x3 frame (UI.NOFIT) where the patch would
 // sit, for NOFIT_FLASH s, then none; the line names the piece. Desktop and phone (touch tap), served over http (getImageData), build
 // screen of cycle 1, a Spike Grid tapped on a floor tile touching a wall. Fails on game_before_tune2.html. Called from tests/browser.js.
@@ -41,11 +42,13 @@ module.exports = async function tune2Checks({ errors, check, GAME }) {
         for (let j = 0; j < d.length; j += 4) if (d[j] === g[0] && d[j + 1] === g[1] && d[j + 2] === g[2]) n++;
         return { n: n / (k * k), msg: window.__game.core.G.buildMsg, nf: window.__game.core.G.nfT };
       }, [sp, GREY]);
-      const f1 = await pg.evaluate(() => window.__game.stats.frames); await pg.waitForFunction((f) => window.__game.stats.frames - f > 2, f1, { timeout: 10000 });
+      // 3js1: read after a frame DRAWN with the flash on (2 loop frames was not enough when the shell held a draw: flaky on either build, 1 run in 3)
+      await pg.waitForFunction(() => window.__game.core.G.nfT > 0, null, { timeout: 10000 }).catch(() => {});
+      const d1 = await pg.evaluate(() => window.__game.stats.draws); await pg.waitForFunction((d) => window.__game.stats.draws > d, d1, { timeout: 10000 });
       const on = await count();
       if (process.env.SHOT) await pg.screenshot({ path: process.env.SHOT + '_' + v.label + '.png' });
       await pg.waitForFunction(() => window.__game.core.G.nfT <= 0, null, { timeout: 10000 });
-      const f2 = await pg.evaluate(() => window.__game.stats.frames); await pg.waitForFunction((f) => window.__game.stats.frames - f > 3, f2, { timeout: 10000 });
+      const d2 = await pg.evaluate(() => window.__game.stats.draws); await pg.waitForFunction((d) => window.__game.stats.draws > d, d2, { timeout: 10000 });
       const off = await count();
       res.d = 'tap ' + sp.x + ',' + sp.r + ': line ' + on.msg + ', frame px ' + on.n.toFixed(0) + '; after ' + off.n.toFixed(0);
       res.ok = on.msg === 'msgNoFitSpike' && on.n >= (8 * sp.bt - 4) * 0.5 && off.n === 0;

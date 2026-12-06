@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // E4c0b item 7 gate: worst frame callback under 4 ms on the first build frame and on every room entry (plain, remix, boss1, boss2),
 // fresh page, phone 844x390 dpr 3, frame cap locked at 60, two cycles. Each entry is measured from the callback whose logic changed the
 // scene (state or room.version) to the first callback after it that drew. Scene changes run inside core.update, as in play (lock,

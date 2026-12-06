@@ -96,6 +96,9 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
       for (let n = 0; n < 90; n++) c.update(c.cfg.STEP);
       for (const q of [c.player, c.hero].concat(c.enemies, c.shots)) { q.px = q.x; q.py = q.y; }
     });
+    // 3js1: game time frozen for the room scenes (both builds): the 3 frames before each shot ran 3 or 4 logic steps by wall clock
+    // (room.t +0.05 or +0.0667 s in either build), so two builds could be shot at different moments (boss1 39528 px on the GL build)
+    await pg.evaluate(() => window.__game.setTimeScale(0));
     if (phone) {
       const b = await pg.locator('canvas').boundingBox(), css = (x, y) => ({ x: b.x + x * b.width / 416, y: b.y + y * b.height / 208 });
       const p = css(150, 100); await pg.touchscreen.tap(p.x, p.y);
@@ -248,6 +251,14 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
     const pg = await open(GAME, PHONE, [INST]);
     await pg.waitForTimeout(400);
     const b = await pg.locator('canvas').boundingBox(), tap = async (x, y) => { await pg.touchscreen.tap(b.x + x * b.width / 416, b.y + y * b.height / 208); await pg.waitForTimeout(120); };
+    // 3js1 (rule "cards ignore input until CARD_MIN: tests wait on G.cardT, not a timer"): each card is tapped once it takes input, until
+    // the wanted state (the fixed 500 / 600 ms waits left the betrayal cards up by 0.1 s luck on either build; then SLASH / DASH hit a card)
+    const cardsTo = async (want) => {
+      for (let i = 0; i < 8 && await pg.evaluate((w) => window.__game.core.G.state !== w, want); i++) {
+        await pg.waitForFunction((w) => { const G = window.__game.core.G; return G.state === w || (G.state === 'card' && G.cardT >= window.__game.core.cfg.CARD_MIN); }, want, { timeout: 8000 }).catch(() => {});
+        if (await pg.evaluate(() => window.__game.core.G.state === 'card')) await tap(208, 104);
+      }
+    };
     await tap(208, 150);
     await pg.waitForFunction(() => window.__game.core.G.state === 'build');
     const ui = await pg.evaluate(() => window.__game.core.ui);
@@ -259,13 +270,12 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
     await pg.evaluate(() => window.__game.setTimeScale(8));
     await pg.waitForFunction(() => window.__game.core.G.state !== 'test', null, { timeout: 8000 }).catch(() => {});
     await pg.evaluate(() => window.__game.setTimeScale(1));
-    if (await pg.evaluate(() => window.__game.core.G.state === 'card')) { await pg.waitForTimeout(500); await tap(208, 104); }
+    await cardsTo('build');
     await pg.waitForFunction(() => window.__game.core.G.state === 'build', null, { timeout: 4000 }).catch(() => {});
     await tap(ui.lock.x + ui.lock.w / 2, ui.lock.y + ui.lock.h / 2);
     // ask1: SEND HIM IN on the confirm window
     await pg.waitForTimeout(500); await tap(ui.choice[0].x + 60, ui.choice[0].y + 15);
-    await pg.waitForTimeout(600); await tap(208, 104);
-    await pg.waitForFunction(() => window.__game.core.G.state === 'room', null, { timeout: 4000 }).catch(() => {});
+    await cardsTo('room');
     await pg.evaluate(() => { window.__game.core.player.inv = 99; });
     const cdp = await pg.context().newCDPSession(pg), c0 = { x: b.x + 60 * b.width / 416, y: b.y + 150 * b.height / 208 };
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: c0.x, y: c0.y, id: 1 }] });

@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // c1 Mana Corruption (owner 2026-12-05 22:0x), the drawing side. Desktop, art on, served over http (getImageData).
 // Cycle 3, a dungeon of lasers only (most-spent: laser, kind 'beat'), switch on vs off, time frozen and stepped by hand:
 //   at a step where HIS beat is up and yours is down, the corrupted laser's beam is drawn (beam pixels >= 100 more than switch off,

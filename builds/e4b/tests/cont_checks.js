@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // E4f continue checks (owner 2026-12-03 12:21-12:23): the continue point is saved on the device (localStorage 'tgiootgy.cont') and
 // survives a reload; the title offers CONTINUE / NEW RUN; an armed point costs a quarter of the banked cruelty points; NEW RUN removes
 // the save; a malformed save is ignored; the 'over' death card draws the two buttons. Pages over http, front end on (no __noFrontEnd).

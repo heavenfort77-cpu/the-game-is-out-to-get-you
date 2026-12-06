@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // it1 (owner 2026-12-04 08:51): an aimed piece's turn preview is drawn in the piece's own line colour, not the category's red
 // pattern tiles (red reads as "refused"). Real mouse hover on the shipped build; pixels read from the game canvas (game px).
 //   1 desktop: hovering your own turret with the Turret tool, over 1.25 beats (game frames): the next preview tile holds turret-orange

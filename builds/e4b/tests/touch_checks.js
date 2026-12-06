@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // ask1 (owner video 2026-12-03 14:31, "the adjust of angle always veer off"): on touch every grid tap was lifted TOUCH_LIFT px, so a tap on a laser
 // landed on the tile above it (turned the wrong piece, hit a wall, "Nothing to erase there"). Phone taps on the build grid:
 //   1. a tap on a laser with Laser picked turns that laser (no new piece)   2. a tap on it with Erase removes it

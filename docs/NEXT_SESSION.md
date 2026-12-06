@@ -1,4 +1,35 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 11:5x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 15:xx UTC+8)
+
+## 3js1 DONE (2026-12-06 11:3x-15:xx, owner "three.js" = approach approved; ring-dot edges left soft = default): checks ported to GL
+- Build builds/e4b/index_3js0.html sha 7d85b3d33e28 (upload build still da877907; index.html 86b015cd unchanged).
+- Plan change (said 11:3x): GLX already draws every screen, so no per-screen rewrite batches; 3js1 = the whole browser suite on GL with
+  assertions unchanged + a same-frame mirror diff of the whole journey.
+- Test harness tests/gl_harness.js (first line of all 26 files that launch Chrome): --allow-file-access-from-files + window.__GLX_FILE_OK
+  (GL on file: pages) + __GLX_PRESERVE (drawing buffer kept; main canvas getContext('2d') returns a GL reader; calls echoed on a 1x1
+  Canvas2D with id 'c' so prototype hooks see them). Harmless on Canvas2D builds.
+- Game fixes (cause / removed by / proof):
+  1. Title warm-up uploaded 31 textures in one frame (102.9 ms) and its time set drawEst -> build taps shown 3 loop frames late (tune2 FAIL)
+     / uploads sliced by UI.WARM_SLICE_MS 4, big images cropped to pages by createImageBitmap at load (ctx.prepare; figures_baked copy was
+     40.9-44.3 ms, logo strip 25.9-27.2 ms), warm-up frames kept out of drawEst / title frames <= 13 ms, tap visible in 2 loop frames = canvas.
+  2. three.js draws Math.random 52x while loading, before the game took its dice seed -> pinned tests rolled other rooms (E4c0 boss1
+     39528 px, plain room) / window.__gameSeed taken in a script before three loads / E4c0 desktop 12 scenes 0 px.
+  3. Fallback modes (art or UI off or failed: system-font text) could not match Canvas2D text / drawn flat on a real Canvas2D (glxFlat)
+     and uploaded as one texture / E4a art off, E4b UI off, font-blocked title: 0 px.
+- Test fixes (no assertion changed): staged copies get lib/ (they fell back to Canvas2D + 3 missing-file errors); E4c0 room scenes freeze
+  game time (3 or 4 logic steps by wall clock in either build); E4c0 warm-up flow and tune2 wait on CARD_MIN / a drawn frame instead of
+  fixed waits (both flaky on the canvas build too, 1 run in 3); render audit ALLOW + glxWhite/glxPage/glxText/glxFlat (backend textures,
+  never blitted); perf gate also counts three.min.js allocation (tightened).
+- Results: GL browser.js 137/138 on 7d85b3d3 (tune2 check changed after: 4/4 standalone on both builds); run.js 84/84; journey diff 44/44
+  (front end, intro, build, cards, ambush + ending cutscenes 0 px; rooms <= 2 levels except lantern ring-dot edges 0.3-0.4% px, max 23);
+  3js0 sample 33/33 (draw calls <= 13, frame JS med 0.4-0.5 / p95 0.9-1.2 ms, alloc <= 0.27 KB/s, heap <= 32 KB).
+  Canvas build browser.js 136/138 with the new tests: tune2 (fixed since) and render audit "uiB over" (intermittent, passes 2/2 alone).
+- The 1 GL fail, owner decision: E4c0 phone scenes 9565 px = Chrome composites a WebGL canvas with another pixel phase than a 2D canvas at
+  the phone's non-integer scale (2.81x). Control docs/3js1/compositor_control.html (same pixels, no game): desktop 0 px, phone 6748 px.
+  Options: (a) keep, E4c0 phone scenes compare canvas pixels (the drawing) + report the compositor control; (b) integer CSS scale on
+  screens where it fits (letterbox, smaller picture on phones).
+- Open: render audit intermittent on canvas (cause not named); E4c2 entry gate intermittent (4.50 ms once on GL, 2.90 next run).
+- Next (3js2, after the owner's phone pick): promote index_3js0 to index.html, full suite both runs on one commit, release (OpenGame, itch zip,
+  screenshots from the exact build).
 
 ## 3js0 DONE, awaiting owner approval (2026-12-06 11:0x-11:5x): one-scene sample, the throne fight in three.js
 - Sample builds/e4b/index_3js0.html sha 4c00afea190d (= 86b015cd + lib/three.min.js + GLX block + 5 shell edits); upload build still da877907.

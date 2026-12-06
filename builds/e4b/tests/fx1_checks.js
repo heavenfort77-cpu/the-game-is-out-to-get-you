@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // fx1 (owner 2026-12-05 20:5x "trap fire flash"): the drawing side. Desktop, art on, shipped build served over http (getImageData).
 // A room with your spikes and a laser, time frozen and stepped by hand (1/60 s). At the step where your spikes strike (beat edge to up),
 // then 6 steps later (spikes still up, outside TRAP_FLASH):

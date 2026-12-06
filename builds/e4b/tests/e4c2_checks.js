@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // E4c2 checks: V logo splash, start menu, options, credits, intro, music. Pages are served over http (music needs fetch) from the game's
 // folder by a small node server, with the frame cap locked at 60 and WITHOUT window.__noFrontEnd (the other suites set it).
 // Each check fails cleanly on game_before_E4c2.html (no __game.fe hook). Called from tests/browser.js; standalone: node tests/e4c2_checks.js [game.html]

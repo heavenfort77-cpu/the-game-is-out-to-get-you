@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // E4c0 journey runner (from the E4c0 audit's /tmp/e4c0/journey.js): the whole player journey front to back in one page, one window per
 // scene, main-thread ms per second (CDP TaskDuration) per window. usage: node tests/journey.js <game.html> <desktop|phone> <count|time> <out.json>
 // E4c0 builds run with the frame cap locked at 60 (same draw rate as the before build); count mode adds per-frame canvas counters.

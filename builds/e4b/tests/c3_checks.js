@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // c3 throne phase 3 "Throne crumbles" (owner 2026-12-05 22:0x), the drawing side. Desktop, art on, served over http (getImageData).
 // Throne fight, switch on vs off, time frozen and stepped by hand: his HP to 0 (phase 2 -> 3), then steps until a tile has fallen:
 //   the fallen tile is drawn as a hole (>= 60 % of its 16 x 16 game px in C.hole), and a cracked tile shows the dark frame on a blink

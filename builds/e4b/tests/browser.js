@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // Browser smoke test: real page, real render path. Software GPU, so frame times are correctness only, not real fps.
 // Usage: node tests/browser.js
 // Batch 7a: the open Hall shape is gone; setups pin shape 0 (Zigzag) and use tiles that are legal in it.
@@ -365,6 +366,8 @@ async function artChecks(browser, errors, page) {
   const offSrc = require('./cmp_copy.js').spawnOff(src).replace('art: true }', 'art: false }').replace('art: true, ui: true }', 'art: false, ui: false }').replace('art: true, ui: false }', 'art: false, ui: false }').replace('SPAWN_SAFE: true,', 'SPAWN_SAFE: false,');
   const offOk = offSrc !== src;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'e4a-'));
+  // 3js1: copies staged here load lib/three.min.js like the real build (without it a GL build falls back to Canvas2D and logs a missing file)
+  if (fs.existsSync(path.join(path.dirname(GAME), 'lib'))) fs.symlinkSync(path.join(path.dirname(GAME), 'lib'), path.join(tmp, 'lib'));
   const offFile = path.join(tmp, 'art_off.html');
   fs.writeFileSync(offFile, offSrc);
   async function frozen(file) {
@@ -412,6 +415,7 @@ async function artChecks(browser, errors, page) {
   const bdir = path.join(tmp, 'blocked');
   fs.mkdirSync(path.join(bdir, 'assets'), { recursive: true });
   fs.copyFileSync(GAME, path.join(bdir, 'game.html'));
+  if (fs.existsSync(path.join(path.dirname(GAME), 'lib'))) fs.symlinkSync(path.join(path.dirname(GAME), 'lib'), path.join(bdir, 'lib'));
   const adir = path.join(path.dirname(GAME), 'assets');
   // E4c2: assets/ now holds the scene/ folder too: folders are copied whole (fs.cpSync), files as before
   if (fs.existsSync(adir)) for (const f of fs.readdirSync(adir)) if (f !== BLOCK) fs.cpSync(path.join(adir, f), path.join(bdir, 'assets', f), { recursive: true });

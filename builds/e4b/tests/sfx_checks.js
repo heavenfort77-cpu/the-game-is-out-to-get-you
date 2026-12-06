@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // E4e2 checks: the 29 approved sound effects (owner 2026-12-03 01:14) wired to the game. Pages are served over http (the SFX share the
 // music's AudioContext, which a file:// page does not make), front end on, frame cap 60, autoplay allowed (the unlock is checked in
 // tests/e4c2_checks.js). Each check fails cleanly on game_before_E4e2.html (no __game.sfx hook). Called from tests/browser.js;

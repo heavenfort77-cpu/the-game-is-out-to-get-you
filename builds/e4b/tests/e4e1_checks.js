@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // E4e1 checks (panel 3 fixes, owner decisions 2026-12-03 00:50). Pages are served over http from the game's folder, frame cap locked
 // at 60, WITHOUT window.__noFrontEnd. Each check fails cleanly on game_before_E4e1.html. Called from tests/browser.js; standalone:
 // node tests/e4e1_checks.js [game.html]

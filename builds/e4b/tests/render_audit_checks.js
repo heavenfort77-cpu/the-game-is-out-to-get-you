@@ -4,7 +4,11 @@
 // prepared ahead), the 1x1 raster scratch canvas (rasterC), the UI atlas (uiAt), the floor base, and the caption / key-cap caches
 // (capCan, capsCan). Called from tests/browser.js; standalone: node tests/render_audit_checks.js [game.html]
 const path = require('path'), fs = require('fs'), os = require('os'), { execFileSync } = require('child_process');
-const ALLOW = ['rasterC', 'uiAt', 'floorBase', 'capCan', 'capsCan'];
+// 3js1: the three.js backend's own canvases: glxWhite (1 x 1 white texel under every filled rect, painted once), glxPage (a page copy
+// of an atlas over 1024 px, painted when the atlas is first used, then uploaded as a texture), glxText (system-font text, unused while glxFlat draws the fallback modes):
+// they are drawn as textures, never blitted with drawImage
+// glxFlat: the whole screen drawn on Canvas2D in the fallback modes (art or UI not on, e.g. the title while the art loads), shown as a texture
+const ALLOW = ['rasterC', 'uiAt', 'floorBase', 'capCan', 'capsCan', 'glxWhite', 'glxPage', 'glxText', 'glxFlat'];
 
 module.exports = async function renderAuditChecks({ errors, check, GAME }) {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'raud-')), 'aud.json');

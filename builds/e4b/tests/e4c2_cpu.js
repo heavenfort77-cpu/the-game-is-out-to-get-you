@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // gate4 (owner 2026-12-05 20:5x "keep it, add CPU line"): REPORTED, NOT GATED. The E4c2 entry gate stays as it is (wall ms). This pass
 // runs the same journey once more under Chrome tracing and reports, for each screen entry, its worst early frame: frame JS wall ms
 // (page clock) beside the main-thread task's wall and thread-CPU ms (trace tdur). A big wall / CPU gap = the thread was off a core

@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // c2 Hero new moves (owner 2026-12-05 22:0x "Smite + Fan throw"), the drawing side. Desktop, art on, served over http (getImageData).
 // Throne fight, cycle SMITE_FROM, switch on vs off, time frozen and stepped by hand, her parked away from the square:
 //   while the Smite warns, its 3x3 frame blinks in C.hero (some frame of the warning has >= 60 game px of it in the square's border);

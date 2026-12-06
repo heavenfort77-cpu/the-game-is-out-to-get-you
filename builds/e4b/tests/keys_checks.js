@@ -1,3 +1,4 @@
+require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // Desktop keys (owner 2026-12-02 23:12, PC layout reference; 23:41 E instead of J): in a room Space = dash (not slash), E and left click = slash, J = nothing,
 // Shift and K = dash, Esc / P = pause; on a card Space and Enter confirm. Logic held (time scale 0) so the edges are read before a
 // step clears them. Fails on game_before_keys.html (Space slashed there). Called from tests/browser.js; standalone: node tests/keys_checks.js [game.html]
