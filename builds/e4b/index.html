@@ -739,7 +739,9 @@ const CONFIG = {
   // teach1 (owner 2026-12-06 18:05-18:15 "ensure player know how to build and not press lock and arm"): lockGuard = on a run's first build
   // (cycle 1, tutorial on) LOCK & ARM stays grey until room 1 has a piece, a tap on it says msgLockEmpty; fitShow = the picked piece's
   // fitting tiles light up (UI.FIT); removeHint = the first piece placed where it hurts nobody names Remove (msgRemoveHint)
-  FEATURES: { lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: false, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // teach1 (owner 2026-12-06 20:0x: "3 x 3 allow to cover hero path"; retune asked, owner: "No retune"; bots 24 seeds full build: good 5 -> 2,
+  // mid 2 -> 1 clears per 12): patchWalls on
+  FEATURES: { lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -897,7 +899,8 @@ const TEXT = {
   tut1: 'Four rooms. Four chances for the Hero to trip on something I paid for.',
   tut2: 'Spikes, minions, machines. Pick one. Choice is an illusion, but go on.',
   tut3: 'He walks this line. Put the pain there. Anywhere else is interior decorating.',
-  tut4: 'Red frame: that piece threatens nothing. Like my last three Heroes.',
+  // teach1 (owner 2026-12-06 20:0x "change"): red now only means a piece that walls off his path (path1, LEGAL_ANY)
+  tut4: 'Red ghost: that piece walls off his path. No path, no pain.',
   tut5: "Cruelty has a budget. I'm evil, not made of money.",
   tut6: 'The tiles flash where the pain lands. Memorise them. Someone will need to.',
   tut7: "Test the room on a dummy Hero. He won't complain. The real one never shuts up.",
