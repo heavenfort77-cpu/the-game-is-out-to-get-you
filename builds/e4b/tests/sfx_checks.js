@@ -134,11 +134,14 @@ module.exports = async function sfxChecks({ errors, check, GAME }) {
     // per frame in the page: spike A strike edges and spikeStrike plays
     await ev(pg, () => { const g = window.__game, c = g.core, R = window.__sr = { edges: 0, plays: 0, frames: 0, grids: 0 }; let prev = c.spikeState(c.room.t, 0), p0 = g.sfx().plays[g.sfx().names.indexOf('spikeStrike')];
       for (let k = 0; k < c.map.length; k++) if (c.map[k] & c.F.SPA) R.grids++;
-      (function f() { const st = c.spikeState(c.room.t, 0); if (st === 2 && prev !== 2) R.edges++; prev = st; R.frames++; if (R.frames < 420) requestAnimationFrame(f); })();
+      (function f() { const st = c.spikeState(c.room.t, 0); if (st === 2 && prev !== 2) R.edges++; prev = st; R.frames++; if (R.frames < 420) { requestAnimationFrame(f); return; }
+        // 3js2: plays, sounds and nodes are read on the same frame that ends the edge count (one window; the wall loop below ran 0.6-1.6 s
+        // longer than 420 frames, so a strike in that tail counted as a play with no edge: 4 plays / 3 edges in the 3js2 suite)
+        const s = g.sfx(); R.plays = s.plays[s.names.indexOf('spikeStrike')] - R.p0; R.played = s.total - R.t0; window.__nodesOn = false; R.nodes = Object.assign({}, window.__nodes); R.done = true; })();
       R.p0 = p0; R.t0 = g.sfx().total; for (const k in window.__nodes) delete window.__nodes[k]; window.__nodesOn = true; });
-    for (let t = 0; t < 7200; t += 100) { await ev(pg, () => { const c = window.__game.core; if (c.G.state === 'room') { c.G.hearts = 3; c.player.inv = 9; } }); await pg.waitForTimeout(100); }
+    for (let t = 0; t < 20000; t += 100) { if (await ev(pg, () => { const c = window.__game.core; if (c.G.state === 'room') { c.G.hearts = 3; c.player.inv = 9; } return !!window.__sr.done; })) break; await pg.waitForTimeout(100); }
     // the node window: every audio node made while __nodesOn (the 7 s above), against the sounds played in it
-    const sr = await ev(pg, () => { window.__nodesOn = false; const s = window.__game.sfx(), R = window.__sr; R.plays = s.plays[s.names.indexOf('spikeStrike')] - R.p0; R.nodes = Object.assign({}, window.__nodes); R.played = s.total - R.t0; return R; });
+    const sr = await ev(pg, () => { window.__nodesOn = false; return Object.assign({ plays: -1, played: -1, nodes: { notDone: 1 } }, window.__sr); });
     const playsIn = sr.plays;
     // paused: 3 s, no plays
     await pg.keyboard.press('KeyP'); await pg.waitForTimeout(300);

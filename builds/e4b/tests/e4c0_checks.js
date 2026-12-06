@@ -398,7 +398,9 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
       const tFast = (Date.now() - t1) / 1000, s3 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws, window.__game.frameCap()]);
       await pg.waitForTimeout(1000);
       const s4 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws]);
-      auto = { tSlow, tFast, halfRatio: +((s2[1] - s1[1]) / Math.max(1, s2[0] - s1[0])).toFixed(2), fullRatio: +((s4[1] - s3[1]) / Math.max(1, s4[0] - s3[0])).toFixed(2), p95slow: +s1[2].p95.toFixed(1), half: s1[2].half, back: !s3[2].half };
+      auto = { tSlow, tFast, halfRatio: +((s2[1] - s1[1]) / Math.max(1, s2[0] - s1[0])).toFixed(2), fullRatio: +((s4[1] - s3[1]) / Math.max(1, s4[0] - s3[0])).toFixed(2), p95slow: +s1[2].p95.toFixed(1), half: s1[2].half, back: !s3[2].half,
+        // 3js2 diagnostic (reported only): p95 and vsync estimate when the wait for full speed ended (3js2 suite: still half after 9.1 s)
+        p95fast: +s3[2].p95.toFixed(1), vsFast: +s3[2].vs.toFixed(1) };
     }
     await pg.context().close();
     const okB = auto.half && auto.back && auto.tSlow >= 2 && auto.tSlow <= 4 && auto.tFast >= 4 && auto.tFast <= 7 && auto.halfRatio <= 0.6 && auto.fullRatio >= 0.9;
