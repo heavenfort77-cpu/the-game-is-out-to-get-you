@@ -2,7 +2,7 @@
 // Hero HP held, frame cap 60) in phase 2 (3 rings) and phase 3 (floor falling), desktop 1920x1080 and phone 844x390 dpr 3 touch.
 // Part A (mirror on, desktop): same-frame side by side: every GL draw call is also drawn on a hidden Canvas2D (what the canvas build
 //   does with the same calls); 5 frames per phase plus the build screen: pixel diff (any channel / > 2 levels), colour count, PNGs.
-// Part B (mirror off): the canvas build (index.html) and the three.js sample in the same run: frame JS (reported, software GPU here,
+// Part B (mirror off): the canvas build (game_before_3js2.html = 86b015cd) and the three.js build (index.html, 3js2) in the same run: frame JS (reported, software GPU here,
 //   rule 25), draw calls / quads / runs / triangles per frame, allocation by file (game file gated <= 1 KB/s as perf1; three.min.js
 //   reported), GL memory counts flat, heap growth after GC <= 32 KB / 30 s, no page errors, the bot acts.
 // Served over http (WebGL refuses file: PNGs). Usage: [PART=A|B] node tests/3js0_sample.js [out_dir]   (default both parts, /tmp/3js0)
@@ -96,8 +96,8 @@ function capLine(tag, c) {
     fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(PORT, '127.0.0.1');
   const { chromium } = require(PW);
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc', '--enable-precise-memory-info'] });
-  const sha = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'index_3js0.html'))).digest('hex').slice(0, 12);
-  note('sample index_3js0.html sha ' + sha + ', canvas build index.html sha ' + require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'index.html'))).digest('hex').slice(0, 12));
+  const sha = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'index.html'))).digest('hex').slice(0, 12);
+  note('three.js build index.html sha ' + sha + ', canvas build game_before_3js2.html sha ' + require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'game_before_3js2.html'))).digest('hex').slice(0, 12));
   // ---------- Part A: same-frame side by side (mirror on), desktop ----------
   if (PART.includes('A')) for (const ph of [2, 3]) {
     const ctx = await browser.newContext(VIEWS[0].opts);
@@ -105,7 +105,7 @@ function capLine(tag, c) {
     const pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(String(e)));
     pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
-    await pg.goto('http://127.0.0.1:' + PORT + '/index_3js0.html');
+    await pg.goto('http://127.0.0.1:' + PORT + '/index.html');
     const bc = await toBoss(pg, ph);
     const isGL = await pg.evaluate(() => !!window.__game.glx.isGL);
     check('A phase ' + ph + ': the sample draws with three.js (WebGL2), not the Canvas2D fallback', isGL);
@@ -136,8 +136,8 @@ function capLine(tag, c) {
     await ctx.close();
   }
   // ---------- Part B: canvas build vs three.js sample, mirror off ----------
-  if (PART.includes('B')) for (const ph of [2, 3]) for (const v of VIEWS) for (const file of ['index.html', 'index_3js0.html']) {
-    const gl = file !== 'index.html', tag = 'B ' + (gl ? 'three.js' : 'canvas  ') + ' ' + v.label + ' phase ' + ph + ': ';
+  if (PART.includes('B')) for (const ph of [2, 3]) for (const v of VIEWS) for (const file of ['game_before_3js2.html', 'index.html']) {
+    const gl = file === 'index.html', tag = 'B ' + (gl ? 'three.js' : 'canvas  ') + ' ' + v.label + ' phase ' + ph + ': ';
     const ctx = await browser.newContext(v.opts);
     for (const s of [CAP60, FT]) await ctx.addInitScript({ content: s });
     const pg = await ctx.newPage(), errs = [];

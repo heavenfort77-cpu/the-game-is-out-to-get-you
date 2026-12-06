@@ -9,7 +9,7 @@ require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 // Usage: node tests/3js1_journey_diff.js [game.html] [out_dir]
 const path = require('path'), fs = require('fs'), http = require('http');
 const PW = process.env.PW || '/opt/npm-tools/node_modules/playwright';
-const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index_3js0.html')), OUT = process.argv[3] || '/tmp/3js1_journey';
+const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html')), OUT = process.argv[3] || '/tmp/3js1_journey';
 const LIM = { DIFF2: 0.01 };
 let pass = 0, fail = 0;
 const lines = [];

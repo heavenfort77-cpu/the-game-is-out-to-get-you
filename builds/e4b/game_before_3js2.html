@@ -13,10 +13,6 @@ canvas{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:non
 </head>
 <body>
 <canvas id="c"></canvas>
-<!-- 3js1: the game's dice seed is the page's first Math.random draw, taken before three.js loads (three draws Math.random for object ids
-     while it loads, so a pinned test sequence rolled other rooms: E4c0 plain / boss1) -->
-<script>window.__gameSeed = (Math.random() * 4294967296) >>> 0;</script>
-<script src="lib/three.min.js"></script>
 <script>
 /*CORE-START*/
 const CONFIG = {
@@ -534,21 +530,6 @@ const CONFIG = {
   CAP_FAST_T: 4,
   // E4c0 canvas backing-store scale cap with the pixel font on (owner 2026-12-02 "2x + pixel font cards"); CSS image-rendering:pixelated scales it up
   K_MAX: 2,
-  // 3js0 (owner 2026-12-06 "convert to Three.js"): the main canvas drawn by three.js
-  GL: {
-    // draw the main canvas with three.js (WebGL2); false, or no WebGL2, = the Canvas2D path
-    ON: true,
-    // largest texture side in px: bigger sources are split into pages of this size (rule 37: 1024 max, never shrunk)
-    PAGE: 1024,
-    // quads in the dynamic batch at start (doubles when a frame needs more)
-    QUADS: 1024,
-    // pooled meshes at start, one per run of quads that share a texture (more are added when a frame needs them)
-    RUNS: 32,
-    // edges of rects at fractional positions (lantern and tesla ring dots) shaded by coverage as Canvas2D does; false = hard pixel edges
-    RECT_AA: true,
-    // tests only: every call also drawn on a hidden Canvas2D, for the same-frame pixel diff
-    MIRROR: false
-  },
   // backing-store cap while the UI is off or its font failed: the system-font text keeps its old sharpness (E4b switch-off identity)
   K_MAX_TEXT: 4,
   // E4a art in the climb (chambers, boss arenas, Test on Hero). Atlases load once at start from assets/; a failed file or the cap keeps the old boxes for that load
@@ -702,8 +683,6 @@ const CONFIG = {
     // screen is now 3 slices plus its preview), frames. gate1 (2026-12-04): 5, a room entry is now the logic frame, 2 layer parts, the
     // HUD and her box before its draw (at 3 the HUD and the draw were forced into one frame); the old picture stays up 2 vsyncs longer
     HOLD_MAX: 5,
-    // 3js1: GL texture uploads in the title warm-up per frame, ms (the rest go on the next title frames)
-    WARM_SLICE_MS: 4,
     // E4c0b: the JIT warm-up runs a step in browser idle time only while at least this much of the idle period is left, ms
     WARM_IDLE_MS: 8,
     // E4c0b: expected draw time after a layer refresh before any was measured, ms
@@ -4026,404 +4005,10 @@ var SFX = (function () {
 })();
 // ---- end of the SFX block ----
 
-// ---- 3js0 (owner 2026-12-06 "convert to Three.js"): the main canvas drawn by three.js ----
-// The shell keeps its Canvas2D-style calls on ctx (drawImage, fillRect, rect + fill, globalAlpha, one setTransform). GLX records them as
-// quads in one dynamic buffer and draws them with three.js: orthographic camera in logical px (416 x 208, y down), NearestFilter
-// textures from the same atlases and cached layer canvases, one draw call per run of quads that share a texture page. A source wider or
-// taller than CONFIG.GL.PAGE is split into pages (never shrunk). Without THREE or WebGL2 it hands back the plain Canvas2D context.
-// Cached layer canvases re-upload only when drawn into: every Canvas2D drawing call bumps its canvas.__glxV (patched once below).
-const GLX = (function () {
-  function noop() {}
-  // the old path: Canvas2D with the three extra calls the shell makes (begin, flush, resize)
-  function flat2d(canvas) {
-    const c = canvas.getContext('2d', { alpha: false });
-    if (!c) return c;
-    c.begin = noop; c.flush = noop; c.isGL = false;
-    c.resize = function (w, h) { canvas.width = w; canvas.height = h; };
-    return c;
-  }
-  function patchVersions() {
-    const P = CanvasRenderingContext2D.prototype;
-    const names = ['drawImage', 'fillRect', 'clearRect', 'putImageData', 'fill', 'fillText', 'strokeText', 'stroke', 'strokeRect'];
-    for (let i = 0; i < names.length; i++) {
-      const f = P[names[i]];
-      if (!f) continue;
-      P[names[i]] = function () { const c = this.canvas; c.__glxV = (c.__glxV | 0) + 1; return f.apply(this, arguments); };
-    }
-  }
-  // rc = the filled rect in device px (x0, y0, x1, y1, y down); the fragment's area coverage of it scales alpha (Canvas2D's edge
-  // anti-aliasing of rects at fractional positions); sprites carry a huge rect (coverage 1)
-  const VS = 'precision highp float;\nuniform mat4 projectionMatrix;\nuniform mat4 modelViewMatrix;\nin vec4 pu;\nin vec4 col;\nin vec4 rc;\nout vec2 vUv;\nout vec4 vCol;\nout vec4 vRc;\n' +
-    'void main() { vUv = pu.zw; vCol = col; vRc = rc; gl_Position = projectionMatrix * modelViewMatrix * vec4(pu.xy, 0.0, 1.0); }\n';
-  const FS = 'precision highp float;\nuniform sampler2D map;\nuniform float bufH;\nin vec2 vUv;\nin vec4 vCol;\nin vec4 vRc;\nout vec4 outColor;\n' +
-    'void main() { vec2 p = vec2(gl_FragCoord.x, bufH - gl_FragCoord.y);\n' +
-    '  float cx = clamp(min(p.x + 0.5, vRc.z) - max(p.x - 0.5, vRc.x), 0.0, 1.0), cy = clamp(min(p.y + 0.5, vRc.w) - max(p.y - 0.5, vRc.y), 0.0, 1.0);\n' +
-    '  vec4 c = texture(map, vUv) * vCol; outColor = vec4(c.rgb, c.a * cx * cy); }\n';
-
-  function create(canvas, cfg) {
-    const GC = cfg.GL, mirrorOn = !!(GC.MIRROR || window.__GLX_MIRROR);
-    // a page opened from disk (file:) may not upload its PNGs to WebGL (cross-origin): Canvas2D there; itch and OpenGame serve http(s)
-    // (tests: window.__GLX_FILE_OK with Chrome's --allow-file-access-from-files, tests/gl_harness.js, keeps GL on file: pages)
-    if (!GC.ON || typeof THREE === 'undefined' || (location.protocol === 'file:' && !window.__GLX_FILE_OK)) return flat2d(canvas);
-    let renderer = null;
-    try {
-      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: !!window.__GLX_PRESERVE, powerPreference: 'default' });
-    } catch (e) { renderer = null; }
-    if (!renderer) return flat2d(canvas);
-    patchVersions();
-    const W = cfg.W, H = cfg.H, PAGE = GC.PAGE;
-    renderer.setPixelRatio(1);
-    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-    renderer.setClearColor(0x000000, 1);
-    renderer.sortObjects = true;
-    const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, W, 0, H, -1, 1);
-    scene.matrixWorldAutoUpdate = false;
-    cam.position.set(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-
-    // ---- textures: one descriptor per source (image or canvas), pages of at most PAGE px ----
-    function newTex(src) {
-      const t = new THREE.Texture(src);
-      t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
-      t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
-      t.flipY = false; t.premultiplyAlpha = false; t.colorSpace = THREE.NoColorSpace;
-      return t;
-    }
-    let texN = 0;
-    function makeDesc(img, w, h) {
-      const cols = Math.ceil(w / PAGE), rows = Math.ceil(h / PAGE), split = cols > 1 || rows > 1, pages = [];
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const x = c * PAGE, y = r * PAGE, pw = Math.min(PAGE, w - x), ph = Math.min(PAGE, h - y);
-        // a split source's page gets its pixels at refresh: an ImageBitmap crop (prepare, off the main thread) or a canvas copy
-        pages.push({ t: newTex(split ? null : img), can: null, bm: null, x: x, y: y, w: pw, h: ph });
-        texN++;
-      }
-      return { w: w, h: h, cols: cols, rows: rows, split: split, pages: pages, v: -1, up: false };
-    }
-    function dropDesc(d) { for (let i = 0; i < d.pages.length; i++) d.pages[i].t.dispose(); texN -= d.pages.length; }
-    // the descriptor of a source, its pages refreshed when the source changed; null = nothing to draw (image not loaded)
-    function descOf(img) {
-      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-      if (!w || !h) return null;
-      let d = img.__glx;
-      if (d === undefined || d.w !== w || d.h !== h) { if (d !== undefined) dropDesc(d); d = img.__glx = makeDesc(img, w, h); }
-      const v = img.__glxV | 0;
-      if (d.v !== v) {
-        d.v = v;
-        for (let i = 0; i < d.pages.length; i++) {
-          const p = d.pages[i];
-          if (d.split && p.bm !== null) p.t.image = p.bm;
-          else if (d.split) {
-            if (p.can === null) { const glxPage = document.createElement('canvas'); glxPage.width = p.w; glxPage.height = p.h; p.can = glxPage; }
-            const g = p.can.getContext('2d'); g.clearRect(0, 0, p.w, p.h); g.drawImage(img, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h); p.t.image = p.can;
-          }
-          p.t.needsUpdate = true;
-          // first use uploads now (the warm-up draws under the loading card do this), later changes upload at the next render
-          if (!d.up) renderer.initTexture(p.t);
-        }
-        d.up = true;
-      }
-      return d;
-    }
-    // a 1 x 1 white texel: every filled rect is a quad on it, tinted by the vertex colour (painted once, never blitted)
-    const glxWhite = document.createElement('canvas');
-    glxWhite.width = 1; glxWhite.height = 1;
-    { const g = glxWhite.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1, 1); }
-    const white = descOf(glxWhite).pages[0].t;
-
-    // ---- the batch: quads (x, y, u, v per corner + rgba), runs of quads sharing one texture, one pooled mesh per run ----
-    // drawing buffer height in device px (the shader flips gl_FragCoord.y with it)
-    let bufHv = H;
-    let cap = 0, P = null, Cc = null, Rc = null, aPu = null, aCol = null, aRc = null, aIx = null, n = 0;
-    let runs = 0, curT = null;
-    const runT = [], runS = new Int32Array(4096), meshes = [];
-    function attach(g) { g.setAttribute('pu', aPu); g.setAttribute('col', aCol); g.setAttribute('rc', aRc); g.setIndex(aIx); }
-    function grow(to) {
-      const oP = P, oC = Cc, oR = Rc;
-      cap = to;
-      P = new Float32Array(cap * 16); Cc = new Uint8Array(cap * 16); Rc = new Float32Array(cap * 16);
-      if (oP) { P.set(oP); Cc.set(oC); Rc.set(oR); }
-      const ix = new Uint16Array(cap * 6);
-      for (let q = 0; q < cap; q++) { const v = q * 4, i = q * 6; ix[i] = v; ix[i + 1] = v + 1; ix[i + 2] = v + 2; ix[i + 3] = v; ix[i + 4] = v + 2; ix[i + 5] = v + 3; }
-      aPu = new THREE.BufferAttribute(P, 4); aPu.setUsage(THREE.DynamicDrawUsage);
-      aCol = new THREE.BufferAttribute(Cc, 4, true); aCol.setUsage(THREE.DynamicDrawUsage);
-      aRc = new THREE.BufferAttribute(Rc, 4); aRc.setUsage(THREE.DynamicDrawUsage);
-      aIx = new THREE.BufferAttribute(ix, 1);
-      for (let j = 0; j < meshes.length; j++) { meshes[j].geometry.dispose(); attach(meshes[j].geometry); }
-    }
-    function addMesh() {
-      const g = new THREE.BufferGeometry();
-      attach(g);
-      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(W / 2, H / 2, 0), W + H);
-      const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { map: { value: white }, bufH: { value: bufHv } },
-        transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending });
-      const me = new THREE.Mesh(g, m);
-      me.matrixAutoUpdate = false; me.updateMatrix(); me.updateMatrixWorld(true);
-      me.renderOrder = meshes.length; me.visible = false;
-      scene.add(me); meshes.push(me); runT.push(null);
-    }
-    grow(GC.QUADS);
-    for (let j = 0; j < GC.RUNS; j++) addMesh();
-    renderer.compile(scene, cam);
-
-    // rx0..ry1: the rect for edge coverage in device px (BIG = none)
-    const BIG = 1e7;
-    let rx0 = -BIG, ry0 = -BIG, rx1 = BIG, ry1 = BIG;
-    function quad(t, tw, th, sx, sy, sw, sh, dx, dy, dw, dh, r, g, b, a) {
-      if (n >= cap) grow(cap * 2);
-      if (t !== curT) {
-        if (runs >= runS.length) return;
-        if (runs >= meshes.length) addMesh();
-        runT[runs] = t; runS[runs] = n; runs++; curT = t;
-      }
-      const o = n * 16, u0 = sx / tw, v0 = sy / th, u1 = (sx + sw) / tw, v1 = (sy + sh) / th, x1 = dx + dw, y1 = dy + dh;
-      P[o] = dx; P[o + 1] = dy; P[o + 2] = u0; P[o + 3] = v0;
-      P[o + 4] = x1; P[o + 5] = dy; P[o + 6] = u1; P[o + 7] = v0;
-      P[o + 8] = x1; P[o + 9] = y1; P[o + 10] = u1; P[o + 11] = v1;
-      P[o + 12] = dx; P[o + 13] = y1; P[o + 14] = u0; P[o + 15] = v1;
-      for (let i = 0; i < 16; i += 4) { Cc[o + i] = r; Cc[o + i + 1] = g; Cc[o + i + 2] = b; Cc[o + i + 3] = a; Rc[o + i] = rx0; Rc[o + i + 1] = ry0; Rc[o + i + 2] = rx1; Rc[o + i + 3] = ry1; }
-      n++;
-    }
-
-    // ---- Canvas2D state the shell sets ----
-    let fs = '', fr = 0, fg = 0, fb = 0, fa = 255, ga = 1, sc = 1;
-    let font = '10px sans-serif', align = 'start', base = 'alphabetic', smooth = false;
-    const colCache = new Map(), parseG = document.createElement('canvas').getContext('2d');
-    function parseCol(v) {
-      let c = colCache.get(v);
-      if (c === undefined) {
-        parseG.fillStyle = '#000000'; parseG.fillStyle = v;
-        const s = parseG.fillStyle;
-        c = new Float32Array(4);
-        if (s[0] === '#') { c[0] = parseInt(s.substr(1, 2), 16); c[1] = parseInt(s.substr(3, 2), 16); c[2] = parseInt(s.substr(5, 2), 16); c[3] = 1; }
-        else { const m = s.match(/[\d.]+/g); c[0] = +m[0]; c[1] = +m[1]; c[2] = +m[2]; c[3] = m.length > 3 ? +m[3] : 1; }
-        colCache.set(v, c);
-      }
-      return c;
-    }
-    // path of rects (ctx.rect between beginPath and fill)
-    let path = new Float32Array(1024), pathN = 0;
-    // system-font text (only when the pixel font is off or failed): one cached canvas per string, font, colour and alignment
-    const txtCache = new Map();
-    function txtCan(s) {
-      const key = font + '|' + align + '|' + base + '|' + fs + '|' + sc + '|' + s;
-      let e = txtCache.get(key);
-      if (e === undefined) {
-        const m = parseG; m.font = font;
-        const tw = Math.ceil(m.measureText(s).width) + 4, fh = (parseInt(font, 10) || 10) * 2;
-        const glxText = document.createElement('canvas'); glxText.width = tw * sc; glxText.height = fh * sc;
-        const g = glxText.getContext('2d');
-        g.setTransform(sc, 0, 0, sc, 0, 0); g.font = font; g.textBaseline = base; g.textAlign = 'left'; g.fillStyle = fs;
-        g.fillText(s, 2, fh / 2);
-        const ox = align === 'center' ? tw / 2 - 2 + 2 : (align === 'right' || align === 'end' ? tw - 2 : 2);
-        e = { can: glxText, ox: ox, oy: fh / 2, w: tw, h: fh };
-        txtCache.set(key, e);
-      }
-      return e;
-    }
-
-    function fillQuad(x, y, w, h) {
-      if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; }
-      if (!(w > 0 && h > 0)) return;
-      const X0 = x * sc, Y0 = y * sc, X1 = (x + w) * sc, Y1 = (y + h) * sc;
-      // whole device pixels (or GL.RECT_AA off): a plain quad; else the quad grows by one device px and the shader covers the edges
-      if (!GC.RECT_AA || (X0 === Math.floor(X0) && Y0 === Math.floor(Y0) && X1 === Math.floor(X1) && Y1 === Math.floor(Y1))) { quad(white, 1, 1, 0, 0, 1, 1, x, y, w, h, fr, fg, fb, Math.round(fa * ga * 255)); return; }
-      const e = 1 / sc;
-      rx0 = X0; ry0 = Y0; rx1 = X1; ry1 = Y1;
-      quad(white, 1, 1, 0, 0, 1, 1, x - e, y - e, w + 2 * e, h + 2 * e, fr, fg, fb, Math.round(fa * ga * 255));
-      rx0 = -BIG; ry0 = -BIG; rx1 = BIG; ry1 = BIG;
-    }
-    const mirror = mirrorOn ? document.createElement('canvas') : null, mx0 = mirror ? mirror.getContext('2d', { alpha: false }) : null;
-    // tests only (window.__GLX_PRESERVE): every call is echoed on a 1 x 1 Canvas2D whose canvas has the id 'c' (never in the page), so
-    // checks that hook CanvasRenderingContext2D calls on canvas 'c' (render audit, warm-up first draws, slow-frame hooks) see the main
-    // canvas's calls; with the mirror on, the mirror carries the id instead
-    const glxEcho = !mirror && window.__GLX_PRESERVE ? document.createElement('canvas') : null;
-    if (glxEcho) { glxEcho.width = 1; glxEcho.height = 1; glxEcho.id = 'c'; }
-    if (mirror && window.__GLX_PRESERVE) mirror.id = 'c';
-    const mx = mx0 || (glxEcho ? glxEcho.getContext('2d', { alpha: false }) : null);
-    // tests only: main-canvas call counts into the perf gate's window.__CC.main while window.__ccOn (null in play)
-    const CCm = window.__CC && window.__CC.main ? window.__CC.main : null;
-    // 3js1 fallback modes (art or UI off or failed, system-font text): the frame is drawn on a real Canvas2D (glxFlat) and uploaded as one
-    // full-screen texture, so those screens are Canvas2D's own pixels (GL cannot rasterise system-font text the same way: E4b UI off
-    // 6486 px, font-blocked title 16970 px); fx gets every state set, and the draw calls while flat
-    let flat = false, glxFlat = null, fx = null;
-    function syncFlat() { fx.setTransform(sc, 0, 0, sc, 0, 0); fx.fillStyle = fs || '#000000'; fx.globalAlpha = ga; fx.font = font; fx.textAlign = align; fx.textBaseline = base; fx.imageSmoothingEnabled = smooth; }
-    const stats = { quads: 0, runs: 0, calls: 0, tris: 0, frames: 0, textures: 0, geometries: 0, programs: 0, lost: 0, maxCalls: 0, maxQuads: 0, maxRuns: 0, maxTris: 0 };
-    let capReq = false, capOut = null;
-
-    const api = {
-      isGL: true, canvas: canvas, renderer: renderer, stats: stats,
-      get fillStyle() { return fs; },
-      set fillStyle(v) { if (mx) mx.fillStyle = v; if (fx) fx.fillStyle = v; if (v === fs) return; fs = v; const c = parseCol(v); fr = c[0]; fg = c[1]; fb = c[2]; fa = c[3]; },
-      get globalAlpha() { return ga; },
-      set globalAlpha(v) { if (mx) mx.globalAlpha = v; if (fx) fx.globalAlpha = v; if (v >= 0 && v <= 1) ga = v; },
-      get font() { return font; }, set font(v) { if (mx) mx.font = v; if (fx) fx.font = v; font = v; },
-      get textAlign() { return align; }, set textAlign(v) { if (mx) mx.textAlign = v; if (fx) fx.textAlign = v; align = v; },
-      get textBaseline() { return base; }, set textBaseline(v) { if (mx) mx.textBaseline = v; if (fx) fx.textBaseline = v; base = v; },
-      get imageSmoothingEnabled() { return smooth; }, set imageSmoothingEnabled(v) { if (mx) mx.imageSmoothingEnabled = v; if (fx) fx.imageSmoothingEnabled = v; smooth = v; },
-      setTransform: function (a, b, c, d, e, f) { if (mx) mx.setTransform(a, b, c, d, e, f); if (fx) fx.setTransform(a, b, c, d, e, f); sc = a; },
-      resize: function (w, h) {
-        renderer.setSize(w, h, false);
-        bufHv = h;
-        for (let j = 0; j < meshes.length; j++) meshes[j].material.uniforms.bufH.value = h;
-        if (mirror) { mirror.width = w; mirror.height = h; }
-        if (glxFlat) { glxFlat.width = w; glxFlat.height = h; syncFlat(); }
-        if (mx && !mirror) mx.imageSmoothingEnabled = smooth;
-      },
-      begin: function () { n = 0; runs = 0; curT = null; },
-      // the flat canvas over the whole logical screen (pages when it is over PAGE px)
-      drawImageFlat: function (D) {
-        for (let i = 0; i < D.pages.length; i++) { const p = D.pages[i]; quad(p.t, p.w, p.h, 0, 0, p.w, p.h, p.x * W / D.w, p.y * H / D.h, p.w * W / D.w, p.h * H / D.h, 255, 255, 255, 255); }
-      },
-      // the shell's mode for the next frame: true = a fallback mode, drawn flat on Canvas2D (see glxFlat)
-      setFlat: function (on) {
-        if (on && glxFlat === null) { glxFlat = document.createElement('canvas'); glxFlat.width = canvas.width; glxFlat.height = canvas.height; fx = glxFlat.getContext('2d', { alpha: false }); syncFlat(); }
-        flat = on;
-      },
-      drawImage: function (img, a, b, c, d, e, f, g, h) {
-        const na = arguments.length;
-        if (CCm !== null && window.__ccOn) CCm.drawImage = (CCm.drawImage || 0) + 1;
-        if (mx) { if (na === 3) mx.drawImage(img, a, b); else if (na === 5) mx.drawImage(img, a, b, c, d); else mx.drawImage(img, a, b, c, d, e, f, g, h); }
-        if (flat) { if (na === 3) fx.drawImage(img, a, b); else if (na === 5) fx.drawImage(img, a, b, c, d); else fx.drawImage(img, a, b, c, d, e, f, g, h); return; }
-        const D = descOf(img);
-        if (D === null) return;
-        let sx, sy, sw, sh, dx, dy, dw, dh;
-        if (na === 3) { sx = 0; sy = 0; sw = D.w; sh = D.h; dx = a; dy = b; dw = D.w; dh = D.h; }
-        else if (na === 5) { sx = 0; sy = 0; sw = D.w; sh = D.h; dx = a; dy = b; dw = c; dh = d; }
-        else { sx = a; sy = b; sw = c; sh = d; dx = e; dy = f; dw = g; dh = h; }
-        if (sw < 0) { sx += sw; sw = -sw; } if (sh < 0) { sy += sh; sh = -sh; }
-        if (dw < 0) { dx += dw; dw = -dw; } if (dh < 0) { dy += dh; dh = -dh; }
-        if (!(sw > 0 && sh > 0 && dw > 0 && dh > 0)) return;
-        // clip the source to the image, the destination in proportion (as Canvas2D does)
-        const kx = dw / sw, ky = dh / sh;
-        if (sx < 0) { dx -= sx * kx; sw += sx; sx = 0; }
-        if (sy < 0) { dy -= sy * ky; sh += sy; sy = 0; }
-        if (sx + sw > D.w) sw = D.w - sx;
-        if (sy + sh > D.h) sh = D.h - sy;
-        if (!(sw > 0 && sh > 0)) return;
-        dw = sw * kx; dh = sh * ky;
-        const al = Math.round(ga * 255);
-        if (!D.split) { const p = D.pages[0]; quad(p.t, D.w, D.h, sx, sy, sw, sh, dx, dy, dw, dh, 255, 255, 255, al); return; }
-        // split source: one quad per page the source rect touches
-        const c0 = Math.floor(sx / PAGE), c1 = Math.min(D.cols - 1, Math.floor((sx + sw - 1e-6) / PAGE));
-        const r0 = Math.floor(sy / PAGE), r1 = Math.min(D.rows - 1, Math.floor((sy + sh - 1e-6) / PAGE));
-        for (let r = r0; r <= r1; r++) for (let cc = c0; cc <= c1; cc++) {
-          const p = D.pages[r * D.cols + cc];
-          const qx0 = Math.max(sx, p.x), qx1 = Math.min(sx + sw, p.x + p.w), qy0 = Math.max(sy, p.y), qy1 = Math.min(sy + sh, p.y + p.h);
-          if (qx1 <= qx0 || qy1 <= qy0) continue;
-          quad(p.t, p.w, p.h, qx0 - p.x, qy0 - p.y, qx1 - qx0, qy1 - qy0, dx + (qx0 - sx) * kx, dy + (qy0 - sy) * ky, (qx1 - qx0) * kx, (qy1 - qy0) * ky, 255, 255, 255, al);
-        }
-      },
-      fillRect: function (x, y, w, h) { if (CCm !== null && window.__ccOn) CCm.fillRect = (CCm.fillRect || 0) + 1; if (mx) mx.fillRect(x, y, w, h); if (flat) { fx.fillRect(x, y, w, h); return; } fillQuad(x, y, w, h); },
-      beginPath: function () { if (mx) mx.beginPath(); if (flat) fx.beginPath(); pathN = 0; },
-      rect: function (x, y, w, h) {
-        if (mx) mx.rect(x, y, w, h);
-        if (flat) fx.rect(x, y, w, h);
-        if (pathN + 4 > path.length) { const o = path; path = new Float32Array(o.length * 2); path.set(o); }
-        path[pathN] = x; path[pathN + 1] = y; path[pathN + 2] = w; path[pathN + 3] = h; pathN += 4;
-      },
-      fill: function () {
-        if (mx) mx.fill();
-        if (flat) { fx.fill(); return; }
-        for (let i = 0; i < pathN; i += 4) fillQuad(path[i], path[i + 1], path[i + 2], path[i + 3]);
-      },
-      fillText: function (s, x, y) {
-        if (CCm !== null && window.__ccOn) CCm.fillText = (CCm.fillText || 0) + 1;
-        if (mx) mx.fillText(s, x, y);
-        if (flat) { fx.fillText(s, x, y); return; }
-        const e = txtCan(String(s)), D = descOf(e.can);
-        if (D !== null && !D.split) quad(D.pages[0].t, D.w, D.h, 0, 0, D.w, D.h, x - e.ox, y - e.oy, e.w, e.h, 255, 255, 255, Math.round(ga * 255));
-      },
-      flush: function () {
-        if (flat) { const D = descOf(glxFlat); n = 0; runs = 0; curT = null; if (D !== null) { const s0 = sc, g0 = ga; ga = 1; api.drawImageFlat(D); ga = g0; sc = s0; } }
-        for (let j = 0; j < meshes.length; j++) {
-          const me = meshes[j];
-          if (j < runs) {
-            const end = j + 1 < runs ? runS[j + 1] : n;
-            me.visible = true; me.material.uniforms.map.value = runT[j];
-            me.geometry.setDrawRange(runS[j] * 6, (end - runS[j]) * 6);
-          } else me.visible = false;
-        }
-        if (n > 0) { aPu.needsUpdate = true; aCol.needsUpdate = true; aRc.needsUpdate = true; }
-        renderer.render(scene, cam);
-        const inf = renderer.info;
-        stats.quads = n; stats.runs = runs; stats.calls = inf.render.calls; stats.tris = inf.render.triangles; stats.frames++;
-        if (stats.calls > stats.maxCalls) stats.maxCalls = stats.calls; if (n > stats.maxQuads) stats.maxQuads = n; if (runs > stats.maxRuns) stats.maxRuns = runs; if (stats.tris > stats.maxTris) stats.maxTris = stats.tris;
-        stats.textures = inf.memory.textures; stats.geometries = inf.memory.geometries; stats.programs = inf.programs ? inf.programs.length : -1;
-        if (capReq) { capReq = false; capOut = capture(); }
-        n = 0; runs = 0; curT = null;
-      },
-      // tests only: the next flush reads back the GL frame and compares it with the Canvas2D mirror of the same calls
-      // 3js1: an image over PAGE px is cropped into its pages off the main thread as soon as it loads (the loaders call this), so its
-      // first draw only uploads (cause: copying figures_baked 1792 x 1624 into page canvases on its first draw took 40.9-44.3 ms, the
-      // splash logo strip 25.9-27.2 ms); a page drawn before its crop is ready falls back to a canvas copy
-      prepare: function (img) {
-        if (typeof createImageBitmap !== 'function' || !(img instanceof HTMLImageElement) || !img.naturalWidth) return;
-        const w = img.naturalWidth, h = img.naturalHeight;
-        if (w <= PAGE && h <= PAGE) return;
-        let d = img.__glx;
-        if (d === undefined || d.w !== w || d.h !== h) { if (d !== undefined) dropDesc(d); d = img.__glx = makeDesc(img, w, h); }
-        for (let i = 0; i < d.pages.length; i++) {
-          const p = d.pages[i];
-          createImageBitmap(img, p.x, p.y, p.w, p.h, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(function (bm) { if (d.v < 0) p.bm = bm; else bm.close(); }, noop);
-        }
-      },
-      // the source's texture holds its current pixels (the warm-up skips it)
-      uploaded: function (img) { const d = img.__glx, w = img.naturalWidth || img.width; return d !== undefined && d.up && d.w === w && d.v === (img.__glxV | 0); },
-      resetMax: function () { stats.maxCalls = 0; stats.maxQuads = 0; stats.maxRuns = 0; stats.maxTris = 0; },
-      requestCapture: function () { capReq = true; capOut = null; },
-      takeCapture: function () { const o = capOut; capOut = null; return o; },
-      mirrorOn: mirrorOn
-    };
-    function capture() {
-      const gl = renderer.getContext(), w = canvas.width, h = canvas.height, buf = new Uint8Array(w * h * 4);
-      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
-      const glImg = new ImageData(w, h);
-      for (let y = 0; y < h; y++) glImg.data.set(buf.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
-      const out = { w: w, h: h, glColours: 0, refColours: 0, diff: 0, diff2: 0, maxD: 0, box: null, gl: null, ref: null, quads: n, runs: runs, calls: renderer.info.render.calls };
-      const sGl = new Set(), sRef = new Set();
-      let ref = null;
-      if (mx0) ref = mx0.getImageData(0, 0, w, h).data;
-      let bx0 = w, by0 = h, bx1 = -1, by1 = -1;
-      const gd = glImg.data;
-      for (let i = 0, p = 0; i < gd.length; i += 4, p++) {
-        sGl.add((gd[i] << 16) | (gd[i + 1] << 8) | gd[i + 2]);
-        if (!ref) continue;
-        sRef.add((ref[i] << 16) | (ref[i + 1] << 8) | ref[i + 2]);
-        const d = Math.max(Math.abs(gd[i] - ref[i]), Math.abs(gd[i + 1] - ref[i + 1]), Math.abs(gd[i + 2] - ref[i + 2]));
-        if (d > 0) {
-          out.diff++; if (d > 2) out.diff2++; if (d > out.maxD) out.maxD = d;
-          const x = p % w, y = (p / w) | 0; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
-        }
-      }
-      out.glColours = sGl.size; out.refColours = sRef.size;
-      if (bx1 >= 0) out.box = [bx0, by0, bx1, by1];
-      const oc = document.createElement('canvas'); oc.width = w; oc.height = h; oc.getContext('2d').putImageData(glImg, 0, 0);
-      out.gl = oc.toDataURL('image/png');
-      if (mirror) out.ref = mirror.toDataURL('image/png');
-      return out;
-    }
-    canvas.addEventListener('webglcontextlost', function () { stats.lost++; });
-    // tests only (window.__GLX_PRESERVE, tests/gl_harness.js): the drawing buffer is kept, and the main canvas's getContext('2d') hands
-    // checks a reader whose getImageData reads the last GL frame (same rows and values a Canvas2D readback gives), so pixel checks run unchanged
-    if (window.__GLX_PRESERVE) {
-      const getCtx = canvas.getContext.bind(canvas), gl = renderer.getContext();
-      const reader = { canvas: canvas, getImageData: function (x, y, w, h) {
-        const buf = new Uint8Array(w * h * 4), out = new ImageData(w, h);
-        gl.readPixels(x, canvas.height - y - h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
-        for (let r = 0; r < h; r++) out.data.set(buf.subarray((h - 1 - r) * w * 4, (h - r) * w * 4), r * w * 4);
-        return out;
-      } };
-      canvas.getContext = function (t, o) { return t === '2d' ? reader : getCtx(t, o); };
-    }
-    return api;
-  }
-  return { create: create };
-})();
-// ---- end of the 3js0 block ----
-
 (function shell() {
   const cfg = CONFIG, W = cfg.W, H = cfg.H, T = cfg.TILE, OY = cfg.HUD, C = cfg.COL;
   const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d', { alpha: false });
   // E4c0b: 1x1 scratch canvas for rasterNow
   const rasterC = document.createElement('canvas');
   rasterC.width = 1; rasterC.height = 1;
@@ -4439,9 +4024,7 @@ const GLX = (function () {
     warmAsk = false;
     while (warmI >= 0 && warmScreen() && dl.timeRemaining() >= UI.WARM_IDLE_MS) warmRun();
   }
-  const core = createGame(cfg, TEXT, window.__gameSeed >>> 0);
-  // 3js0: the main canvas context is the three.js batch (GLX above); plain Canvas2D without WebGL2
-  const ctx = GLX.create(canvas, cfg);
+  const core = createGame(cfg, TEXT, 0);
   const G = core.G, input = core.input, room = core.room, player = core.player, hero = core.hero;
   const F = core.F;
   const off = document.createElement('canvas');
@@ -4479,7 +4062,7 @@ const GLX = (function () {
   const capMs = new Float32Array(64), capAt = new Float64Array(64), capTmp = new Float32Array(64);
   let capI = 0;
   // E4c0 warm-up into the canvas that draws: pending after a load finishes; per source, the loop frame of its first main-canvas draw
-  let warmPending = false, warmRan = false;
+  let warmPending = false;
   const warmLog = [];
   // E4c0 cached main-canvas state (set only when it changes; reset where canvas.width resets the context)
   let lastFill = '', lastAlign = '';
@@ -4627,8 +4210,6 @@ const GLX = (function () {
   }
   function onArtLoad() {
     if (art.state !== 'loading') return;
-    // 3js1: big atlases cropped into GL pages off the main thread now (a no-op on Canvas2D)
-    if (ctx.prepare) ctx.prepare(this);
     art.got++;
     if (art.got === art.want) artReady();
   }
@@ -5385,7 +4966,7 @@ const GLX = (function () {
   // into it, and the frame then paints its screen over it. warmLog keeps each source's first main-canvas draw (loop frame, state)
   const warmSeen = new Set();
   function warmMain() {
-    warmPending = false; warmRan = true;
+    warmPending = false;
     const src = [off], names = ['room layer'];
     if (!uiS.on) { src.push(boff); names.push('old build layer'); }
     if (art.on) for (let i = 0; i < artImg.length; i++) { src.push(artImg[i]); names.push(ART_INDEX.files[i]); }
@@ -5401,14 +4982,11 @@ const GLX = (function () {
       for (let i = 0; i < feImg.length; i++) if (feImg[i].naturalWidth) { src.push(feImg[i]); names.push(FE.FILES[i]); }
       src.push(feCan, roomCan, boxE, boxF, fe.tapCan); names.push('menu screen', 'throne room', 'dialog empty', 'dialog full', 'tap line');
     }
-    const t0 = performance.now();
     for (let i = 0; i < src.length; i++) {
-      // 3js1: on GL a first draw uploads the texture; uploads are spread over title frames, UI.WARM_SLICE_MS each (cause: all 31 in one
-      // title frame took 102.9 ms and that time held build-screen taps 3 frames through drawEst); already uploaded sources are skipped
-      const fresh = !ctx.isGL || !ctx.uploaded(src[i]);
-      if (fresh) ctx.drawImage(src[i], 0, 0, 1, 1);
-      if (!warmSeen.has(src[i])) { warmSeen.add(src[i]); warmLog.push({ name: names[i], frame: st.frames, state: G.state }); }
-      if (fresh && ctx.isGL && i + 1 < src.length && performance.now() - t0 > UI.WARM_SLICE_MS) { warmPending = true; dirty = true; return; }
+      ctx.drawImage(src[i], 0, 0, 1, 1);
+      if (warmSeen.has(src[i])) continue;
+      warmSeen.add(src[i]);
+      warmLog.push({ name: names[i], frame: st.frames, state: G.state });
     }
   }
   // E4c0 context restored: font rows, discs, bands and the touch strip painted again, every cached layer marked stale, warmed again
@@ -5489,7 +5067,7 @@ const GLX = (function () {
     cssScale = Math.min(iw / W, ih / H);
     // E4c0: 2x with the pixel font on (owner 2026-12-02), the old cap of 4 while system-font text draws (UI off or its font failed)
     k = Math.max(1, Math.min(uiS.on ? cfg.K_MAX : cfg.K_MAX_TEXT, Math.ceil(cssScale * dpr)));
-    ctx.resize(W * k, H * k);
+    canvas.width = W * k; canvas.height = H * k;
     canvas.style.width = (W * cssScale) + 'px'; canvas.style.height = (H * cssScale) + 'px';
     ox = (iw - W * cssScale) / 2; oy = (ih - H * cssScale) / 2;
     canvas.style.left = ox + 'px'; canvas.style.top = oy + 'px';
@@ -5576,7 +5154,6 @@ const GLX = (function () {
   }
   function feGot(im) {
     if (fe.state !== 'loading') return;
-    if (ctx.prepare) ctx.prepare(im);
     if (im.feSlot === 0) fe.logo = true;
     fe.got++;
     if (fe.got === fe.want) fe.state = 'images';
@@ -6293,8 +5870,6 @@ const GLX = (function () {
   });
   // E4c0: 2D context lost and restored (phones in the background): every cached layer is redrawn, then the screen
   canvas.addEventListener('contextrestored', ctxRestored);
-  // 3js0: three.js restores its GL state itself; the shell repaints every cached layer as for a 2D restore
-  canvas.addEventListener('webglcontextrestored', ctxRestored);
 
   // ---------- static room layer (built once per room change) ----------
   // gate1 (owner 2026-12-04 01:54 "find, probe for cause, then solve"): the room layer took 2.4-5.2 ms in one frame (drawing 1.0-2.3 ms +
@@ -6513,14 +6088,7 @@ const GLX = (function () {
   function fillCol(col) { if (col !== lastFill) { ctx.fillStyle = col; lastFill = col; } }
   function R(x, y, w, h, col) { fillCol(col); ctx.fillRect(x, y, w, h); drawCount++; }
   function txt(s, x, y, col, align) { fillCol(col); if (align !== lastAlign) { ctx.textAlign = align; lastAlign = align; } ctx.fillText(s, x, y); drawCount++; }
-  // 3js0: one GL batch per drawn frame (begin, the shell's draw calls, flush = one three.js render)
   function render(alpha) {
-    ctx.begin();
-    // 3js1: art or UI off (or failed): the fallback screens are drawn flat on Canvas2D (system-font text)
-    if (ctx.setFlat) ctx.setFlat(!(art.on && uiS.on));
-    renderBody(alpha); ctx.flush();
-  }
-  function renderBody(alpha) {
     drawCount = 0; sprCount = 0; figCount = 0;
     ctx.setTransform(k, 0, 0, k, 0, 0);
     if (warmPending) warmMain();
@@ -7909,9 +7477,7 @@ const GLX = (function () {
         rkv.set(rkn); dirty = false;
         const d0 = performance.now();
         render(acc / cfg.STEP);
-        // 3js1: a frame that ran the warm-up (one-off texture uploads) does not set the draw estimate: it says nothing about the next draw
-        if (after && !warmRan) drawAfter(performance.now() - d0);
-        warmRan = false;
+        if (after) drawAfter(performance.now() - d0);
         capS.prevDrew = true; capS.work = performance.now() - t0;
       }
       // E4c0b: the throwaway game's warm-up runs on title / card screens: in idle time between frames where the browser has it, else one
@@ -7931,8 +7497,6 @@ const GLX = (function () {
   }
   /*END-FRAME*/
   window.__game = {
-    // 3js0: the GL batch (stats, renderer, requestCapture / takeCapture for the same-frame diff); a Canvas2D context when GL is off
-    glx: ctx,
     core: core,
     stats: st,
     setTimeScale: function (s) { timeScale = s; },
