@@ -69,3 +69,14 @@ Placeable spike tiles of 897 empty ones (tools/probe_spike_taps.js): strict 170,
 
 ## Not run
 Perf gate with content on (phase 3 at Red), phone checks of the new drawing, a human play of corridor spikes.
+
+## Follow-up after the owner's picks (2026-12-06 10:xx, build 86b015cd)
+Owner picked: message + 3x3 outline; phase 3 on (HP 12) and the softer pass. Softer pass measured (switches on):
+
+| cycle | today (phase 3 on) good / mid | softer content on good / mid |
+|---|---|---|
+| 2 | 4.4 / 1.3 | 4.4 / 1.3 |
+| 3 | 3.9 / 1.5 | 2.7 / 1.0 |
+| 4 | 5.1 / 2.0 | 4.1 / 1.6 |
+
+- Designer: cycle 3 still gets two new things at once (Smite and Corruption both from 3). Next step if wanted: Smite from 4, measure.

@@ -563,3 +563,21 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   (/tmp/run_tune1.log), balance identical. Scene line 1 "My throne. Still warm. Still mine." -> "Pesky Rangers." (owner 07:38).
   browser.js not yet run on f3f5e080 (the 07:4x run on 04fdcded + new line was stopped for the panel measurements).
 - Panel and all numbers: docs/panel/PANEL_TUNE_2026-12-06.md (tools/tune_runs.js, tools/probe_spike_taps.js).
+
+## tune2 (lead, 2026-12-06 09:xx-10:xx, owner picks: "Message + 3x3 outline", "Phase 3 on now, soften rest"): build 86b015cd3dcb
+- Spikes: patchWalls stays off. A refused 3x3 tap (spike / tar / glyph) returns msgNoFitSpike / Tar / Glyph ("A Spike Grid needs 3x3 open
+  floor. Cruelty needs elbows.") and flashes a grey UI.NOFIT frame for NOFIT_FLASH 0.6 s, clipped to the shown rows 1..ROWS-2 (the first
+  wording, "...Even cruelty needs elbow room.", ran past the strip's 2 lines on the sample shot; shortened). UI path only (the old no-UI
+  build layer has no frame).
+- Content: FEATURES.phase3 ON, HERO_HP_P3 12. Softer pass for the held switches (still off): SMITE_FROM 3, SMITE_GAP 7, FAN_FROM 99 (Red
+  only), CORRUPT_HP 1.2, CORRUPT_SPEED 1.15. run.js c2 check and tests/c2_checks.js now take the cycles from CONFIG.
+- perf gate (tests/perf_gate_checks.js) now also runs the throne fight in phase 3 (startPhase3, his survive timer held): 24/24 standalone;
+  phase 3 desktop drawImage 21.2 / frame, alloc 0.08 KB/s, heap +4.4 KB, 57 holes; phone 21.2, 0.16 KB/s, +6.4 KB, 58 holes.
+- Checks: run.js "tune2" (keys, texts, 0.6 s flash, none on a placing tap) FAILs on f3f5e080; tests/tune2_checks.js desktop + phone (frame
+  px 136, then 0) FAILs on f3f5e080. run.js 84/84 (/tmp/run_tune2c.log); balance with phase 3 on: good 4.1, mid 2.7, weak 0.2.
+- First full browser run (/tmp/br_tune2.log) 136/138: (1) E4e2 sounds missed "victory": cause: its scripted slash now starts phase 3 /
+  removed by: tests/sfx_checks.js slashes him down again when phase 3 started (game changed on purpose) / proof: standalone 6/6;
+  (2) render audit "uiF[i] over" at build frames 2642 / 2685: standalone passes on 86b015cd and on f3f5e080; not reproduced, not proven.
+- Final 86b015cd3dcb: run.js 84/84 (/tmp/run_tune2c.log); browser.js TRACE 138/138 (/tmp/br_tune2b.log).
+- Softer content measured (switches on via MUT, tools/tune_runs.js T*/U*): cycle 2 good 4.4 / mid 1.3 = today's build (nothing new at 2);
+  cycle 3 good 2.7 / mid 1.0 vs today 3.9 / 1.5 (Smite and Corruption both start at 3); cycle 4 4.1 / 1.6 vs 5.1 / 2.0.

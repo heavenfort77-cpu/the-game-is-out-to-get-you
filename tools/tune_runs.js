@@ -29,6 +29,12 @@ const RUNS = [
   ['K10 cycle 3, one new thing per cycle (HP 12, Smite 4, Fan 5)', { FEATURES: F(CON), HERO_HP_P3: 12, SMITE_FROM: 4, FAN_FROM: 5 }, 3],
   ['K11 cycle 4, one new thing per cycle (HP 12, Smite 4, Fan 5)', { FEATURES: F(CON), HERO_HP_P3: 12, SMITE_FROM: 4, FAN_FROM: 5 }, 4],
   ['B2 shipped (cycle 4 reference)', {}, 4],
+  ['T2 soft content on (cycle 2)', { FEATURES: F(CON) }, 2],
+  ['T3 soft content on (cycle 3)', { FEATURES: F(CON) }, 3],
+  ['T4 soft content on (cycle 4)', { FEATURES: F(CON) }, 4],
+  ['U2 shipped now (cycle 2)', {}, 2],
+  ['U3 shipped now (cycle 3)', {}, 3],
+  ['U4 shipped now (cycle 4)', {}, 4],
   ['B0 shipped (cycle 2 reference)', {}, 2]
 ];
 const only = process.argv[3] ? process.argv[3].split(',') : null;

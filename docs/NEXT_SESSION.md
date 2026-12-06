@@ -1,4 +1,9 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 09:0x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 11:xx UTC+8)
+
+## tune2 (2026-12-06 09:xx-11:xx, owner: "Message + 3x3 outline", "Phase 3 on now, soften rest")
+- Build 86b015cd3dcb: refused 3x3 tap names the 3x3 rule + grey 3x3 frame 0.6 s; phase 3 ON (HP 12); Smite 7 s from 3, Fan Red only,
+  corruption x1.2 / x1.15 (those three switches still OFF). Perf gate also runs phase 3. run.js 84/84, browser.js 138/138.
+- Softer content: cycle 3 still good 2.7 vs 3.9 (Smite + Corruption both at 3). Owner to decide next step. Playtest zip (86b015cd) sent.
 
 ## tune1 panel (2026-12-06 07:4x-09:0x): docs/panel/PANEL_TUNE_2026-12-06.md
 - Build f3f5e080a2d3 (knobs, defaults unchanged; scene line "Pesky Rangers."). run.js 83/83. browser.js NOT yet run on it.
@@ -62,8 +67,8 @@
 - Audit report and probe: claude.ai Project claude/PERF_AUDIT_2026-12-05.md, claude/tools/perf_probe.js.
 
 ## Start here
-- Repo main = see git log (pushed). Build builds/e4b/index.html sha 04fdcdedea81 (ret1 on; c1-c3 + patchWalls switches off; da877907 is the upload build,
-  2b1d5fa1 the fx1 playtest). run.js 83/83, browser.js 124/124 on index.html (ret1; run both with NO argument now: they default to index.html and print its sha;
+- Repo main = see git log (pushed). Build builds/e4b/index.html sha 86b015cd3dcb (ret1, phase 3 on; corruption, Hero moves, patchWalls off; da877907 is the upload build,
+  2b1d5fa1 the fx1 playtest). run.js 84/84, browser.js 138/138 on index.html (tune2; run both with NO argument now: they default to index.html and print its sha;
   builds/e4b/thronefall.html is a stale untracked copy, never test it).
 - Local runs: NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright. browser.js takes ~20 min: run it in the
   background and wait for its "exit" line (a 10 min foreground call times out). One heavy job at a time (2 cores).
