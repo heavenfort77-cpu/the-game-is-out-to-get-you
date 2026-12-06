@@ -1,5 +1,11 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-07 09:xx UTC+8)
 
+## 2026-12-07 07:38 ship (owner "ship it"): release = index.html c7431ee0a4fd, nothing in the game changed
+- Zips rebuilt from c7431ee0 (index.html + assets + music + lib/three.min.js + three_LICENSE.txt; OpenGame adds opengame.json):
+  "The Game Is Out To Get You (c7431ee0).zip" 41 files, "... opengame.zip" 42 files, 5.7 MB each. Sent to the owner with shots 01-03 + cover.
+- play_check.js on both served zips (/games/tgiootgy/ and /html/play/): all 8 steps ok, 23 requests 200, 0 page errors.
+- Owner uploads to itch + OpenGame (replaces da877907). After upload: upload build = c7431ee0. gfx1 sample is NOT in it.
+
 ## 2026-12-07 f1 + gfx1 (owner 06:08 picks graphics 1-4 + F1-F3): index.html c7431ee0a4fd (main), upload build still da877907
 - F1 DONE (game change): title warm-up textures. Cause: one split source's pages uploaded together in one title frame (11.6-20.8 ms).
   Removed by: GLX upPage/upLeft (one page per call); warmMain draws a source only once its pages are up; moving screens: one page per
