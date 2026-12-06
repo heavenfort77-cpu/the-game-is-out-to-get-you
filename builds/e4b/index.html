@@ -882,7 +882,7 @@ const TEXT = {
   // E4e2: the second options row; the hint names up / down for the row
   optSfx: 'Effects volume', optHint2: 'Up / down: row. Left / right or drag a bar',
   creditsTitle: 'CREDITS',
-  credits: ['Font: Ark Pixel Font, TakWolf (OFL), digits edited', 'Effects: pixelfx by Patch (MIT), adapting', 'Sprite Fusion by Hugo Duprez (MIT)',
+  credits: ['Font: Ark Pixel Font, TakWolf (OFL), digits edited', 'Effects: pixelfx by Patch (MIT), adapting', 'Sprite Fusion by Hugo Duprez (MIT); three.js r187 (MIT)',
     "Music: 'Smile for the Spikes', 'A Hollow Coronation'", 'made by the developer with Google Gemini (Lyria)', 'Made by heavenfort77'],
   introName: 'Kaymuse',
   intro: ['Another Hero. Another "chosen one". How original.', "Fine. I'll build him a dungeon so cruel he begs to be un-chosen."],
@@ -4038,7 +4038,7 @@ const GLX = (function () {
   function flat2d(canvas) {
     const c = canvas.getContext('2d', { alpha: false });
     if (!c) return c;
-    c.begin = noop; c.flush = noop; c.isGL = false;
+    c.begin = noop; c.flush = noop; c.isGL = false; c.upload = noop;
     c.resize = function (w, h) { canvas.width = w; canvas.height = h; };
     return c;
   }
@@ -4368,6 +4368,11 @@ const GLX = (function () {
         }
       },
       // the source's texture holds its current pixels (the warm-up skips it)
+      // 3js3: a cached layer the shell just finished is uploaded now, inside the refresh slice that built it (the first draw after a
+      // scene change uploaded 3-5 layers: 0.6-1.5 ms of that frame; probe tools/probe_3js3/e4c0b_probe.js, entry.js)
+      // quads in the batch so far this frame (3js3: the room draw warm-up counts what it drew before throwing it away)
+      pending: function () { return n; },
+      upload: function (img) { const d = descOf(img); if (d !== null) for (let i = 0; i < d.pages.length; i++) renderer.initTexture(d.pages[i].t); },
       uploaded: function (img) { const d = img.__glx, w = img.naturalWidth || img.width; return d !== undefined && d.up && d.w === w && d.v === (img.__glxV | 0); },
       resetMax: function () { stats.maxCalls = 0; stats.maxQuads = 0; stats.maxRuns = 0; stats.maxTris = 0; },
       requestCapture: function () { capReq = true; capOut = null; },
@@ -4438,6 +4443,18 @@ const GLX = (function () {
   function warmIdle(dl) {
     warmAsk = false;
     while (warmI >= 0 && warmScreen() && dl.timeRemaining() >= UI.WARM_IDLE_MS) warmRun();
+    if (warmI < 0 && roomWarmDue() && warmScreen() && dl.timeRemaining() >= UI.WARM_IDLE_MS) roomDrawWarm();
+  }
+  // 3js3 (cause: the first room's first drawn frame compiled the room drawing code on first call: V8.CompileCode 2.9-3.5 ms of a 5-7 ms
+  // frame, E4c0b plain 1 at 4.2-8.7 ms; probe tools/probe_3js3/e4c0b_probe.js): after the core warm-up, one idle callback draws the room
+  // art once into the three.js batch and throws the batch away (begin again; nothing is shown), so that code is compiled before any room.
+  // Three.js only (Canvas2D has no batch to throw away), idle time only. roomWarm: 0 = due, else 1 + the quads it drew (tests read it)
+  let roomWarm = 0;
+  function roomWarmDue() { return roomWarm === 0 && art.on && ctx.isGL && hasIdle; }
+  function roomDrawWarm() {
+    const dc = drawCount, spc = sprCount, fgc = figCount;
+    ctx.begin(); drawRoomArt(0); roomWarm = 1 + ctx.pending(); ctx.begin();
+    drawCount = dc; sprCount = spc; figCount = fgc;
   }
   const core = createGame(cfg, TEXT, window.__gameSeed >>> 0);
   // 3js0: the main canvas context is the three.js batch (GLX above); plain Canvas2D without WebGL2
@@ -6306,13 +6323,16 @@ const GLX = (function () {
     if (i === 0) roomPartVer = room.version;
     if (art.on) buildRoomLayerArt(i === 0 ? 0 : cfg.ROWS >> 1, i === 0 ? cfg.ROWS >> 1 : cfg.ROWS);
     else if (i === 0) buildRoomLayerBoxes();
-    rasterNow(off);
+    if (i === 1) layerUp(off); else rasterNow(off);
     roomPart = i + 1;
     if (i === 1) roomVer = roomPartVer;
   }
   // E4c0b: Chrome records a canvas's drawing and rasters it when the canvas is first drawn elsewhere; drawing a just-rebuilt layer 1x1
   // into a 1x1 scratch canvas rasters it now, inside its refresh slice, instead of inside the next frame's draw (no pixel changes)
   function rasterNow(c) { rasterX.drawImage(c, 0, 0, 1, 1); }
+  // 3js3: the last refresh of a layer the screen draws: on three.js its texture upload (which rasters it too) runs in this slice instead
+  // of in the next frame's draw; on Canvas2D the raster as before
+  function layerUp(c) { if (ctx.isGL) ctx.upload(c); else rasterNow(c); }
   function buildRoomLayerBoxes() {
     const map = core.map;
     octx.fillStyle = C.floor; octx.fillRect(0, 0, off.width, off.height);
@@ -6418,7 +6438,7 @@ const GLX = (function () {
     hud.right = TEXT.cruelty + ' ' + G.cruelty;
     hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : G.banner === 'crumble' ? TEXT.crumbleBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? TEXT.remix + ': ' + TEXT.names[G.banner] : '')));
     if (G.state === 'test') { hud.mid = TEXT.testHud + ': ' + G.testHits; hud.left = TEXT.shapes[core.layouts[G.buildRoom].shape]; }
-    if (uiS.on) { refreshHudUi(); rasterNow(uiH); }
+    if (uiS.on) { refreshHudUi(); layerUp(uiH); ctx.upload(uiBan); }
   }
   function BR(x, y, w, h, col) { bctx.fillStyle = col; bctx.fillRect(x, y, w, h); }
   function BX(str, x, y, col, align) { bctx.fillStyle = col; bctx.textAlign = align; bctx.fillText(str, x, y); }
@@ -7110,7 +7130,7 @@ const GLX = (function () {
     }
     if (!uiS.on) return false;
     // gate1: her line's box is rendered in its own slice before the draw (it was rendered inside the first draw: 0.29-0.48 ms of it)
-    if ((s === 'room' || s === 'build') && G.tut >= 0 && sc.tutLine !== G.tut && tutCan) { if (sliceOut()) return true; tutRender(G.tut); refreshed = true; }
+    if ((s === 'room' || s === 'build') && G.tut >= 0 && sc.tutLine !== G.tut && tutCan) { if (sliceOut()) return true; tutRender(G.tut); ctx.upload(tutCan); refreshed = true; }
     if (s === 'build') {
       if (core.ui.cats[0].w !== UI.CAT_W[0]) uiCatRects();
       // E4c0b: the build screen in its three parts, each its own slice (a done set or a newer uiVersion starts again at part 0)
@@ -7118,8 +7138,8 @@ const GLX = (function () {
         if (uiS.bPart >= 3 || uiS.bVer !== G.uiVersion) uiS.bPart = 0;
         while (uiS.bPart < 3) { if (sliceOut()) return true; refreshBuildUi(uiS.bPart++); refreshed = true; }
       }
-      if (uiPreviewStale()) { if (sliceOut()) return true; refreshPreviewUi(); refreshed = true; }
-    } else if ((rotateNeeded || s === 'title' || s === 'card' || s === 'over') && cardStale() && !scCardWait(s)) { if (sliceOut()) return true; refreshCardUi(); refreshed = true; }
+      if (uiPreviewStale()) { if (sliceOut()) return true; refreshPreviewUi(); ctx.upload(uiF[uiS.beat < UI.BEAT * UI.BEAT_ON ? 0 : 1]); refreshed = true; }
+    } else if ((rotateNeeded || s === 'title' || s === 'card' || s === 'over') && cardStale() && !scCardWait(s)) { if (sliceOut()) return true; refreshCardUi(); ctx.upload(uiCard); refreshed = true; }
     return false;
   }
   // a refresh may start (UI.SLICE_START_MS) / the draw may follow it (UI.SLICE_MS) only while the frame is under that; at most UI.HOLD_MAX holds in a row
@@ -7916,7 +7936,7 @@ const GLX = (function () {
       }
       // E4c0b: the throwaway game's warm-up runs on title / card screens: in idle time between frames where the browser has it, else one
       // step on a frame that drew nothing and is under UI.SLICE_START_MS
-      if (warmI >= 0 && warmScreen()) {
+      if ((warmI >= 0 || roomWarmDue()) && warmScreen()) {
         if (hasIdle) { if (!warmAsk) { warmAsk = true; window.requestIdleCallback(warmIdle); } }
         else if (!capS.prevDrew && performance.now() - t0 < UI.SLICE_START_MS) warmRun();
       }
@@ -7966,7 +7986,8 @@ const GLX = (function () {
     tut: function () { const i = G.tut, has = i >= 0 && uiS.on ? tutRect(i) : 0; return { line: i, t: G.tutT, done: G.tutDone, on: G.tutOn, rect: has ? Array.from(tutR) : null, boxY: sc.tutBoxY, touch: touchUsed, a: tutA.slice(), b: tutB.slice(),
       w: uiS.on ? tutA.map(function (s, j) { return Math.max(uiTw(s), uiTw(tutB[j])); }) : [] }; },
     // E4c0b read-only: the next JIT warm-up step of the throwaway game (-1 = done); the expected draw time after a refresh (0 room, 1 other)
-    coreWarm: function () { return warmI; },
+    coreWarm: function () { return warmI >= 0 ? warmI : (roomWarmDue() ? -3 : -1); },
+    roomWarm: function () { return roomWarm; },
     drawEst: function (i) { return drawEst[i]; },
     // E4c0 read-only: the cached layers as PNG data URLs (both composed build phases, HUD, card, room layer) for the stale-cache check
     layers: function () { const o = { room: off.toDataURL() }; if (uiS.on) { o.build0 = uiF[0].toDataURL(); o.build1 = uiF[1].toDataURL(); o.hud = uiH.toDataURL(); o.card = uiCard.toDataURL(); } return o; }
