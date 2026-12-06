@@ -279,6 +279,9 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
     };
     const pg = await open(GAME, PHONE, [INST]);
     await pg.waitForTimeout(400);
+    // F1 (game changed on purpose: on this title without the front end's loading screen the textures go up one page per idle period, ~40
+    // frames): the journey starts once the warm-up is done (hook texWarm; builds without it start as before). Assertion unchanged.
+    await pg.waitForFunction(() => !window.__game.texWarm || window.__game.texWarm() === 0, null, { timeout: 10000 }).catch(() => {});
     const b = await pg.locator('canvas').boundingBox(), tap = async (x, y) => { await pg.touchscreen.tap(b.x + x * b.width / 416, b.y + y * b.height / 208); await pg.waitForTimeout(120); };
     // 3js1 (rule "cards ignore input until CARD_MIN: tests wait on G.cardT, not a timer"): each card is tapped once it takes input, until
     // the wanted state (the fixed 500 / 600 ms waits left the betrayal cards up by 0.1 s luck on either build; then SLASH / DASH hit a card)
