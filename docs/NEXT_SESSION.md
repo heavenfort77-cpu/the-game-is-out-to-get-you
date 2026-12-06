@@ -1,4 +1,8 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 11:xx UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 11:0x UTC+8)
+
+## NEXT: Three.js port (owner 2026-12-06 10:54 "open new session convert to Three.js")
+- Brief: docs/THREEJS_PORT.md (Project: claude/THREEJS_PORT.md). First batch = ONE scene sample (throne fight), owner approves before
+  any wider port. Reason: OpenGame's Engine filter has no Canvas / Custom option; Three.js is 76% of jam entries.
 
 ## tune2 (2026-12-06 09:xx-11:xx, owner: "Message + 3x3 outline", "Phase 3 on now, soften rest")
 - Build 86b015cd3dcb: refused 3x3 tap names the 3x3 rule + grey 3x3 frame 0.6 s; phase 3 ON (HP 12); Smite 7 s from 3, Fan Red only,
