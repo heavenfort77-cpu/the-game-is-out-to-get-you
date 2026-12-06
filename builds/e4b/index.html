@@ -633,6 +633,8 @@ const CONFIG = {
     CORNER: 2,
     // gate corners, route dots (only while the room has a red piece), red-piece frame, ghost corners ok / bad
     GATE: '#f0b848', ROUTE: '#a898b4', BAD: '#ff3355', OK: '#5ee08a', NOFIT: '#b8b2c4',
+    // teach1 fitShow: tint on every tile the picked piece fits on (a 3x3 piece: its centre tiles)
+    FIT: 'rgba(94, 224, 138, 0.18)',
     // category colours (Kaymuse crimson, Myst violet, Tech teal); the strip names Kaymuse pieces in the lighter crimson
     CAT_COL: ['#c0283a', '#8a4dff', '#3ad1c4'],
     CAT_NAME: ['#ff7a5c', '#8a4dff', '#3ad1c4'],
@@ -734,7 +736,10 @@ const CONFIG = {
   // Spike Grid / Tar Pit / Curse Glyph may overlap walls (only its floor tiles are hazard); its centre on floor; doorways, pillars and other pieces still refuse
   // fx1 (owner 2026-12-05 20:5x): hitStop = the room holds HITSTOP_HIT / HITSTOP_HURT s on a landed slash / her hurt; trapFlash = spikes and laser beams bright for TRAP_FLASH s from the strike
   // it1 (owner 2026-12-04 08:51): rayPreview = an aimed piece's preview line in its own colour (off = the category's pattern tiles)
-  FEATURES: { throneReturn: true, patchWalls: false, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // teach1 (owner 2026-12-06 18:05-18:15 "ensure player know how to build and not press lock and arm"): lockGuard = on a run's first build
+  // (cycle 1, tutorial on) LOCK & ARM stays grey until room 1 has a piece, a tap on it says msgLockEmpty; fitShow = the picked piece's
+  // fitting tiles light up (UI.FIT); removeHint = the first piece placed where it hurts nobody names Remove (msgRemoveHint)
+  FEATURES: { lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: false, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -916,7 +921,7 @@ const TEXT = {
   taunt: 'Make the Hero hurt. He earned every spike.',
   tools: { spike: 'Spikes 3', turret: 'Turret 3', skeleton: 'Skeleton 2', tar: 'Tar Pit 1',
     lantern: 'Lantern 3', glyph: 'Curse Glyph 1', wraith: 'Wraith 2', summoner: 'Summoner 3',
-    laser: 'Laser 2', tesla: 'Tesla Coil 2', saw: 'Saw Rail 3', drone: 'Drone 3', pillar: 'Pillar', erase: 'Erase' },
+    laser: 'Laser 2', tesla: 'Tesla Coil 2', saw: 'Saw Rail 3', drone: 'Drone 3', pillar: 'Pillar', erase: 'Remove' },
   // category tabs (owner 2026-12-02 10:20: 'Base' -> 'Kaymuse')
   cats: ['Kaymuse', 'Myst', 'Tech'],
   // E4b build screen: attack-pattern strip, one line per piece (E3 draft, owner kept 2026-12-02 12:40); pillar and erase lines are E4b drafts for the owner
@@ -944,7 +949,7 @@ const TEXT = {
   msgNoFitTar: 'A Tar Pit needs 3x3 open floor. Cruelty needs elbows.',
   msgNoFitGlyph: 'A Curse Glyph needs 3x3 open floor. Cruelty needs elbows.',
   // audit1 (owner 23:27): the turning rule on the shipped build screen, shown (not red) when a turret / laser / saw is placed
-  msgTurnHint: 'Tap the piece again to turn the aim. Any tool but Erase.',
+  msgTurnHint: 'Tap the piece again to turn the aim.',
   msgPillars: 'No pillars left in this room.',
   // jam bots 2026-12-03: said 4 (MAX_PIECES is 8) and gave no way on; an impatient tapper hit it 33 times in Room 1
   msgFull: 'Full! 8 pieces max. Tap another Room up top.',
@@ -952,7 +957,10 @@ const TEXT = {
   msgBlocks: 'That would wall off the exit.',
   // E4e3 (owner 2026-12-03 01:12, "cannot build wall to wall"): a pillar that walls in a pocket or runs wall to wall across a corridor
   msgWallIn: 'Pillars, not prison walls. Leave a gap.',
-  msgEmpty: 'Nothing to erase there.',
+  // teach1 (owner 2026-12-06 18:15: Erase is Remove; "Nothing to erase there." removed: an empty tile with Remove buzzes, no line)
+  // teach1 drafts (owner to approve): LOCK & ARM refused on an empty room 1; the first piece placed where it hurts nobody
+  msgLockEmpty: "Room 1 is empty. He'd thank me. Place a piece first.",
+  msgRemoveHint: 'That one hurts nobody. Remove gives a full refund.',
   // jam1: a full room moved you on; every room full
   msgNextRoom: 'That room is full. Here is the next one.',
   msgAllFull: 'Every room is full. Time to LOCK & ARM.',
@@ -1352,7 +1360,7 @@ function createGame(cfg, text, seed) {
     // E4d: the cutscene playing on the card (script index, -1 none), its game time, taps that finished a typed line (first view),
     // tutorial line up (-1 none), its time, the value its action changes, switched on by the shell, parts done (1 build, 2 chamber)
     sfx: null,
-    seenMask: 0, seenKey: '', cardQ: [], scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutRef: 0, tutOn: false, tutDone: 0, tutGo: false, bannerN: 0, hitStop: 0, hsBuf: 0,
+    seenMask: 0, seenKey: '', cardQ: [], scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutRef: 0, tutOn: false, removeHinted: false, tutDone: 0, tutGo: false, bannerN: 0, hitStop: 0, hsBuf: 0,
     stats: { moved: 0, damage: 0, rooms: 0, cycles: 0, bossDeaths: 0, kills: 0, deaths: 0, hazHits: 0, hazKills: 0, grabs: 0, herds: 0, wallPushes: 0, wallBreaks: 0, rips: 0, charms: 0 }
   };
 
@@ -1585,7 +1593,7 @@ function createGame(cfg, text, seed) {
     let c = 0;
     for (let i = 0; i < G.nRooms; i++) { const L = layouts[i]; for (let j = 0; j < L.np; j++) if (!L.pieces[j].hero) c += cfg.CRUELTY[L.pieces[j].type]; }
     G.cruelty = c;
-    G.lockOk = allBuildOk();
+    G.lockOk = allBuildOk() && !lockGuarded();
     // E4b3 (panel 2026-12-02, m1): Test on Hero is live exactly when its room (the one shown) has no red piece; greyed like Lock & Arm
     G.testOk = buildOk(layouts[G.buildRoom]);
     // jam2 (owner 2026-12-03 16:5x): nothing left to place (cruelty spent below the cheapest piece, or every room full): LOCK & ARM pulses
@@ -1598,7 +1606,8 @@ function createGame(cfg, text, seed) {
     const L = layouts[ri];
     if (tool === 'erase') {
       const o = occupiedBy(L, c, r);
-      if (o >= 0) removePiece(L, o); else if (o === -2) removePillar(L, c, r); else return 'msgEmpty';
+      // teach1: nothing there to remove: '-' = refused without a line (the tap buzzes)
+      if (o >= 0) removePiece(L, o); else if (o === -2) removePillar(L, c, r); else return '-';
       evalLayout(L); recalcCruelty(); return '';
     }
     if (!buildable(L, c, r)) return wallAt(L, c, r) ? 'msgWall' : 'msgArea';
@@ -1631,6 +1640,19 @@ function createGame(cfg, text, seed) {
     recalcCruelty(); return '';
   }
   function allFull() { for (let i = 0; i < G.nRooms; i++) if (layouts[i].np < cfg.MAX_PIECES) return false; return true; }
+  // teach1 fitShow: out[k] = 1 where a tap with this tool would place it (floor, nothing there, its patch fits, room and budget allow);
+  // a piece that would wall off the route is still refused there (its ghost shows red). Returns the count
+  function fitMap(L, tool, out) {
+    out.fill(0);
+    if (tool === 'erase') return 0;
+    if (tool === 'pillar' ? L.npl >= cfg.PILLARS : L.np >= cfg.MAX_PIECES || G.cruelty + cfg.CRUELTY[tool] > G.budget) return 0;
+    let n = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (!buildable(L, c, r) || occupiedBy(L, c, r) !== -1 || (tool !== 'pillar' && !fits(L, tool, c, r))) continue;
+      out[r * COLS + c] = 1; n++;
+    }
+    return n;
+  }
   // a tile of the piece's patch is not buildable floor (wall, doorway, outside the grid)
   function patchOff(L, type, c, r) {
     const k = radius(type);
@@ -1716,7 +1738,10 @@ function createGame(cfg, text, seed) {
       }
       const c = Math.floor((x - ui.grid.ox) / cfg.BUILD_TILE), r = Math.floor((y - ui.grid.oy) / cfg.BUILD_TILE);
       const L = layouts[G.buildRoom], np0 = L.np, npl0 = L.npl, tool = TOOLS[G.tool], m = placeAt(G.buildRoom, tool, c, r);
-      if (m) buildMsg(m); else if (L.np > np0 && DIRECTED[tool]) buildHint('msgTurnHint'); else G.uiVersion++;
+      if (m === '-') G.uiVersion++; else if (m) buildMsg(m); else if (L.np > np0 && DIRECTED[tool]) buildHint('msgTurnHint');
+      // teach1: the first piece placed where it threatens nothing names Remove (aimed pieces get the turn line: turning may fix them)
+      else if (L.np > np0 && !L.pieces[L.np - 1].ok && cfg.FEATURES.removeHint && !G.removeHinted) { G.removeHinted = true; buildHint('msgRemoveHint'); }
+      else G.uiVersion++;
       // E4e2: a refused or red piece buzzes; a new piece or pillar thunks; an aimed piece clicked again turns; erase is the back click
       sfx(m || (L.np > np0 && !L.pieces[L.np - 1].ok && !cfg.LEGAL_ANY) ? X_INVALID : tool === 'erase' ? X_UI_BACK : L.np > np0 || L.npl > npl0 ? X_PLACE : X_TURN);
       hover(x, y);
@@ -1780,7 +1805,10 @@ function createGame(cfg, text, seed) {
   let lockI = 0;
   // ask1 (owner 2026-12-03 14:28): players pressed the flashing LOCK & ARM at once and climbed with 1 turret; both buttons ask first.
   // Lock shows what is spent and which rooms the Hero will fill, and starts on KEEP BUILDING (a masher stays in the build); test starts on START.
+  // teach1: a run's first build with the tutorial on: LOCK & ARM waits for a piece in room 1
+  function lockGuarded() { return cfg.FEATURES.lockGuard && G.tutOn && G.cycle === 1 && layouts[0].np === 0; }
   function askLock() {
+    if (lockGuarded()) { buildMsg('msgLockEmpty'); sfx(X_INVALID); return; }
     if (!cfg.FEATURES.ask) { lockBuild(); return; }
     if (!allBuildOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
     const left = G.budget - G.cruelty, few = [];
@@ -3492,7 +3520,7 @@ function createGame(cfg, text, seed) {
     F: { WALL: F_WALL, EXIT: F_EXIT, SPA: F_SPA, SPB: F_SPB, TAR: F_TAR, PAD: F_PAD, RING: F_RING, GLYPH: F_GLYPH, SIDE: F_SIDE, JET: F_JET, RIP: F_RIP, ROD: F_ROD, VINE: F_VINE },
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
     crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
-    heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY,
+    heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
     scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TUT_ALL, SFX_EVENTS
@@ -4704,6 +4732,9 @@ const GLX = (function () {
   const pfxDrawn = new Uint32Array(3);
   // preview: the tiles the piece under the ghost can hurt (port of core markThreat), its facing, the ghost tile
   const uiThreat = new Uint8Array(cfg.COLS * cfg.ROWS);
+  // teach1 fitShow: tiles the picked piece fits on (core.fitMap) and how many
+  const fitTiles = new Uint8Array(cfg.COLS * cfg.ROWS);
+  let fitTilesN = 0;
   const uiPv = { type: '', c: -1, r: -1, dir: 0, ok: false, on: false, gt: '' };
   let uiWrapW = 0;
   let fontTint = null, fontTx = null, uiB = null, uiBx = null, uiH = null, uiHx = null, uiBan = null, uiPau = null;
@@ -5182,6 +5213,8 @@ const GLX = (function () {
     const L = core.layouts[G.buildRoom], t = core.TOOLS[G.tool], cat = uiCatOf(t), BTL = cfg.BUILD_TILE, gx = core.ui.grid.ox, gy = core.ui.grid.oy;
     const full = uiS.pVer !== G.uiVersion || uiS.pTool !== G.tool || uiS.pRoom !== G.buildRoom;
     uiS.pVer = G.uiVersion; uiS.pTool = G.tool; uiS.pRoom = G.buildRoom;
+    // teach1: where the picked piece fits, worked out again only when the grid, tool, room or budget changed (all bump uiVersion)
+    if (full) fitTilesN = cfg.FEATURES.fitShow ? core.fitMap(L, t, fitTiles) : 0;
     uiPv.type = ''; uiPv.c = G.hc; uiPv.r = G.hr; uiPv.ok = G.ghostOk; uiPv.on = G.ghostOn; uiPv.gt = G.ghostT;
     const gt = G.ghostT || t, gcat = uiCatOf(gt);
     if (G.hc >= 0 && G.ghostOn && gcat >= 0) {
@@ -5227,6 +5260,13 @@ const GLX = (function () {
     if (ph === 0 && ry0 < 26 && cfg.FEATURES.roomNudge && G.roomSeen !== (1 << G.nRooms) - 1) {
       const tb = core.ui.tabs;
       for (let i = 0; i < G.nRooms; i++) if (!(G.roomSeen & (1 << i))) { const b = tb[i]; uiR(g, b.x, b.y, b.w, 2, UI.GOLD[1]); uiR(g, b.x, b.y + b.h - 2, b.w, 2, UI.GOLD[1]); uiR(g, b.x, b.y, 2, b.h, UI.GOLD[1]); uiR(g, b.x + b.w - 2, b.y, 2, b.h, UI.GOLD[1]); }
+    }
+    // teach1: fitting tiles first (under the threat pattern and the ghost), only inside the rect being repainted
+    if (fitTilesN) for (let k = 0; k < fitTiles.length; k++) {
+      if (!fitTiles[k]) continue;
+      const tc = k % cfg.COLS, tr = (k / cfg.COLS) | 0, x = gx + tc * BTL, y = gy + tr * BTL;
+      if (!uiInWin(tc, tr) || x + BTL <= rx0 || x >= rx1 || y + BTL <= ry0 || y >= ry1) continue;
+      uiR(g, x, y, BTL, BTL, UI.FIT);
     }
     if (uiPv.type) for (let k = 0; k < uiThreat.length; k++) {
       const tc = k % cfg.COLS, tr = (k / cfg.COLS) | 0;
