@@ -212,10 +212,12 @@ const CONFIG = {
   HOLY_LOCK: 0.4,
   // Fire front: seconds after entering before column 0 ignites (owner decision 2026-12-01: fire chases you)
   // owner 2026-12-03 option A (hearts 3, budget 15; 72 seeds good bot 2.3 clears per 12, target 4-8 missed and accepted): was 10 (02:30 retune, void), originally 3
-  FIRE_DELAY: 30,
+  // fire1 (owner 2026-12-06 18:08 "the fire start too slow", queue 18:15 "go"; balance.js full build 12 seeds: good 7 clears at 10 / 5 = as at 30 / 8): was 30
+  FIRE_DELAY: 10,
   // Fire front: seconds per column (2026-12-02 cruelty 60 retune, 216 seeds: good bot burned in denser rooms; was 1.5)
   // owner 2026-12-03 option A (hearts 3, budget 15; 72 seeds good bot 2.3 clears per 12, target 4-8 missed and accepted): was 3.4 (02:30 retune, void), originally 1.7
-  FIRE_COL_TIME: 8,
+  // fire1 (owner 2026-12-06 18:08, as FIRE_DELAY): was 8
+  FIRE_COL_TIME: 5,
   // Fire front: flicker warning before a column ignites, seconds
   FIRE_WARN: 0.5,
   // Throne phase 2: seconds between new sabotage rings
@@ -584,6 +586,8 @@ const CONFIG = {
     MARK_Y: 24,
     // bonfire, pincer and flame-jet texture frames per second (4 fire frames, 2 jet frames)
     FIRE_FPS: 8,
+    // fire1: the bonfire's smoulder height at the room's start, fraction of the room's height (rises to 1 at ignition)
+    FIRE_SMOULDER: 0.25,
     // muzzle flash after a turret shot, seconds (2 frames, half each)
     MUZZLE_T: 0.08,
     // saw blade frames per second (2 frames; the old box blinked at 10 Hz)
@@ -741,7 +745,9 @@ const CONFIG = {
   // fitting tiles light up (UI.FIT); removeHint = the first piece placed where it hurts nobody names Remove (msgRemoveHint)
   // teach1 (owner 2026-12-06 20:0x: "3 x 3 allow to cover hero path"; retune asked, owner: "No retune"; bots 24 seeds full build: good 5 -> 2,
   // mid 2 -> 1 clears per 12): patchWalls on
-  FEATURES: { lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // fire1 (owner 2026-12-06 18:08 "yellow dotted line lame, have actual fire"): fireRise = the bonfire smoulders at the left edge from
+  // the room's start, rising to full height at ignition, and the next column's warning is real flames rising (was the blinking ember strip)
+  FEATURES: { fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -6925,7 +6931,22 @@ const GLX = (function () {
       if (sb === 2) { S(A_FIRE[ff * 4 + 2], f2 * T, OY); fireFill(A_FIRE[ff * 4], (f2 + 1) * T, (cfg.COLS - 2 - f2) * T); }
       else if (sb === 1 && blink) for (let c = f2; c < cfg.COLS - 1; c++) S(A_FIRE[ff * 4 + 3], c * T, OY);
     }
-    if (room.fire && t >= cfg.FIRE_DELAY - cfg.FIRE_WARN && (fc < 0 ? t >= cfg.FIRE_DELAY - cfg.FIRE_WARN : (t - cfg.FIRE_DELAY) % cfg.FIRE_COL_TIME >= cfg.FIRE_COL_TIME - cfg.FIRE_WARN) && blink) S(A_FIRE[ff * 4 + 3], (fc + 1) * T, OY);
+    if (!room.fire) return;
+    if (cfg.FEATURES.fireRise) {
+      // fire1: before ignition the bonfire smoulders in column 0 (ART.FIRE_SMOULDER of its height, rising to full at ignition); in the
+      // last FIRE_WARN s before a column catches, flames rise in that column from the floor (the tell; the damage waits for the column)
+      if (fc < 0) fireRise(A_FIRE[ff * 4 + 1], 0, cfg.ART.FIRE_SMOULDER + (1 - cfg.ART.FIRE_SMOULDER) * Math.min(1, t / cfg.FIRE_DELAY));
+      const into = fc < 0 ? t - (cfg.FIRE_DELAY - cfg.FIRE_WARN) : (t - cfg.FIRE_DELAY) % cfg.FIRE_COL_TIME - (cfg.FIRE_COL_TIME - cfg.FIRE_WARN);
+      if (into >= 0 && fc + 1 < cfg.COLS) fireRise(A_FIRE[ff * 4 + 1], (fc + 1) * T, Math.min(1, into / cfg.FIRE_WARN));
+      return;
+    }
+    if (t >= cfg.FIRE_DELAY - cfg.FIRE_WARN && (fc < 0 ? t >= cfg.FIRE_DELAY - cfg.FIRE_WARN : (t - cfg.FIRE_DELAY) % cfg.FIRE_COL_TIME >= cfg.FIRE_COL_TIME - cfg.FIRE_WARN) && blink) S(A_FIRE[ff * 4 + 3], (fc + 1) * T, OY);
+  }
+  // fire1: the lower part (fraction k of its height) of fire sprite id at column x, standing on the room's floor line
+  function fireRise(id, x, k) {
+    const h = Math.round(sprH[id] * k);
+    if (h <= 0) return;
+    ctx.drawImage(artImg[sprImg[id]], sprX[id], sprY[id] + sprH[id] - h, sprW[id], h, x, OY + sprH[id] - h, sprW[id], h); drawCount++; sprCount++;
   }
   function fireFill(id, x0, w) {
     const iw = sprW[id];
