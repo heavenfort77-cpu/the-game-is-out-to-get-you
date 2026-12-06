@@ -37,6 +37,15 @@ const CONFIG = {
   HEARTS: 3,
   // Invulnerable time after a hit, seconds
   HIT_IFRAMES: 1.0,
+  // tune1 (panel 2026-12-06): knobs for the owner's retune picks; the defaults keep today's behaviour
+  // fit1: which 3x3 patches may overlap walls when FEATURES.patchWalls is on
+  PATCH_WALL_TYPES: ['spike', 'tar', 'glyph'],
+  // fit1: a wall-overlapping patch needs at least this many floor tiles of its 9 (9 = never on a wall; 6 = one edge row on walls)
+  PATCH_MIN_FLOOR: 1,
+  // fit1: false = only YOUR taps may overlap walls; the Hero's fill and his moves of your pieces keep the 3x3-on-floor rule
+  PATCH_WALL_HERO: true,
+  // c3: first cycle whose throne fight has phase 3
+  P3_FROM: 1,
   // c3 throne phase 3 "Throne crumbles" (owner 2026-12-05 22:0x; docs/design/content1.md): his HP in phase 3 (x the ranger factor)
   HERO_HP_P3: 16,
   // c3: seconds between waves of cracking floor; tiles per wave (one near her, the rest anywhere); crack warning (tell, >= 0.4)
@@ -1505,16 +1514,18 @@ function createGame(cfg, text, seed) {
   function buildable(L, c, r) { return inBuild(c, r) && !shapeMask[L.shape][r * COLS + c]; }
   // E4b3: a wall tile of the build grid (outer wall or the room shape's walls); the other unbuildable tiles are the doorway columns
   function wallAt(L, c, r) { return c <= 0 || r <= 0 || c >= COLS - 1 || r >= ROWS - 1 || shapeMask[L.shape][r * COLS + c] !== 0; }
-  function fits(L, type, c, r) {
-    const k = radius(type);
+  function fits(L, type, c, r, hero) {
+    const k = radius(type), pw = cfg.FEATURES.patchWalls && cfg.PATCH_WALL_TYPES.indexOf(type) >= 0 && (!hero || cfg.PATCH_WALL_HERO);
     if (!buildable(L, c, r)) return false;
+    let fl = 0;
     for (let dr = -k; dr <= k; dr++) for (let dc = -k; dc <= k; dc++) {
       const x = c + dc, y = r + dr;
       // fit1: a patch tile on a wall is fine (it is simply not hazard); a doorway or the space outside the grid is not
-      if (!buildable(L, x, y)) { if (cfg.FEATURES.patchWalls && inBuild(x, y) && wallAt(L, x, y)) continue; return false; }
+      if (!buildable(L, x, y)) { if (pw && inBuild(x, y) && wallAt(L, x, y)) continue; return false; }
       if (occupiedBy(L, x, y) !== -1) return false;
+      fl++;
     }
-    return true;
+    return !k || fl >= cfg.PATCH_MIN_FLOOR;
   }
   function addPiece(L, type, c, r, dir, hero) { const p = L.pieces[L.np++]; p.type = type; p.c = c; p.r = r; p.dir = dir; p.hero = hero; p.ok = true; return p; }
   function removePiece(L, i) {
@@ -1583,15 +1594,16 @@ function createGame(cfg, text, seed) {
   function patchOff(L, type, c, r) {
     const k = radius(type);
     if (!buildable(L, c, r)) return true;
-    for (let dr = -k; dr <= k; dr++) for (let dc = -k; dc <= k; dc++) { const x = c + dc, y = r + dr; if (!buildable(L, x, y) && !(cfg.FEATURES.patchWalls && inBuild(x, y) && wallAt(L, x, y))) return true; }
-    return false;
+    const pw = cfg.FEATURES.patchWalls && cfg.PATCH_WALL_TYPES.indexOf(type) >= 0; let fl = 0;
+    for (let dr = -k; dr <= k; dr++) for (let dc = -k; dc <= k; dc++) { const x = c + dc, y = r + dr; if (buildable(L, x, y)) fl++; else if (!(pw && inBuild(x, y) && wallAt(L, x, y))) return true; }
+    return k > 0 && fl < cfg.PATCH_MIN_FLOOR;
   }
   // the Hero drops a piece on a random spot that keeps the path and threatens the route
   function heroPlace(L, type) {
     const N = COLS * ROWS, start = (rnd() * N) | 0;
     for (let n = 0; n < N; n++) {
       const idx = (start + n) % N, c = idx % COLS, r = (idx / COLS) | 0;
-      if (!fits(L, type, c, r)) continue;
+      if (!fits(L, type, c, r, true)) continue;
       const p = addPiece(L, type, c, r, 1, true);
       if (DIRECTED[type]) aimTurret(L, p); else evalLayout(L);
       if (layoutOk(L)) return true;
@@ -2110,7 +2122,7 @@ function createGame(cfg, text, seed) {
         if (pass === 0 && skip0) continue;
         for (let n = 0; n < N && !placed; n++) {
           const idx = (start + n * 7) % N, c = idx % COLS, r = (idx / COLS) | 0;
-          if (Math.abs(c - sp.c) + Math.abs(r - sp.r) < cfg.MOVE_MIN || !fits(dst, sp.type, c, r)) continue;
+          if (Math.abs(c - sp.c) + Math.abs(r - sp.r) < cfg.MOVE_MIN || !fits(dst, sp.type, c, r, true)) continue;
           placed = relocTry(dst, sp, c, r, pass);
         }
       }
@@ -2566,7 +2578,7 @@ function createGame(cfg, text, seed) {
     // c2: new moves start clear, the first Smite and Fan after their gaps (staggered)
     h.smOn = 0; h.smT = cfg.SMITE_GAP; h.sp = 0; h.fanT = cfg.FAN_GAP * 0.75;
     // c3 checkpoint: a retry of a throne fight that reached phase 3 starts in phase 3
-    if (phase === 2 && cfg.FEATURES.phase3 && G.p3ck) startPhase3();
+    if (phase === 2 && cfg.FEATURES.phase3 && G.cycle >= cfg.P3_FROM && G.p3ck) startPhase3();
   }
   // c3 phase 3 "Throne crumbles": fresh HP, the counter-spike rings go quiet, the floor starts to crack and fall
   function startPhase3() {
@@ -2982,7 +2994,7 @@ function createGame(cfg, text, seed) {
     const h = hero;
     if (h.on && h.hitId !== p.slashId && inArc(h.x, h.y, cfg.SLASH_RANGE + 6)) {
       h.hitId = p.slashId; h.hp -= dmg; h.flash = 0.12; p.cursed = false; burst(h.x, h.y, true, 4); sfx(X_HIT); hitStop(cfg.HITSTOP_HIT);
-      if (h.hp <= 0) { if (cfg.FEATURES.phase3 && h.phase === 2 && room.kind === 'boss2') startPhase3(); else heroDefeated(); }
+      if (h.hp <= 0) { if (cfg.FEATURES.phase3 && G.cycle >= cfg.P3_FROM && h.phase === 2 && room.kind === 'boss2') startPhase3(); else heroDefeated(); }
     }
   }
   // a hazard hits a monster: wraiths are immune while faded; the crusader's shield does not block hazards
