@@ -588,6 +588,8 @@ const CONFIG = {
     FIRE_FPS: 8,
     // fire1: the bonfire's smoulder height at the room's start, fraction of the room's height (rises to 1 at ignition)
     FIRE_SMOULDER: 0.25,
+    // fire2: height of the pincer's warning flames (fraction of the room) while its spikes warn
+    FIRE_PINCER_WARN: 0.3,
     // muzzle flash after a turret shot, seconds (2 frames, half each)
     MUZZLE_T: 0.08,
     // saw blade frames per second (2 frames; the old box blinked at 10 Hz)
@@ -747,7 +749,9 @@ const CONFIG = {
   // mid 2 -> 1 clears per 12): patchWalls on
   // fire1 (owner 2026-12-06 18:08 "yellow dotted line lame, have actual fire"): fireRise = the bonfire smoulders at the left edge from
   // the room's start, rising to full height at ignition, and the next column's warning is real flames rising (was the blinking ember strip)
-  FEATURES: { fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // fire2 (owner 2026-12-06 21:5x "use particles or shader for fire, without affecting frame rate"): fireShader = the fire is a shader on
+  // three.js (Canvas2D keeps the fireRise sprites)
+  FEATURES: { fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -4077,7 +4081,7 @@ const GLX = (function () {
   function flat2d(canvas) {
     const c = canvas.getContext('2d', { alpha: false });
     if (!c) return c;
-    c.begin = noop; c.flush = noop; c.isGL = false; c.upload = noop;
+    c.begin = noop; c.flush = noop; c.isGL = false; c.upload = noop; c.fire = null;
     c.resize = function (w, h) { canvas.width = w; canvas.height = h; };
     return c;
   }
@@ -4098,6 +4102,24 @@ const GLX = (function () {
     'void main() { vec2 p = vec2(gl_FragCoord.x, bufH - gl_FragCoord.y);\n' +
     '  float cx = clamp(min(p.x + 0.5, vRc.z) - max(p.x - 0.5, vRc.x), 0.0, 1.0), cy = clamp(min(p.y + 0.5, vRc.w) - max(p.y - 0.5, vRc.y), 0.0, 1.0);\n' +
     '  vec4 c = texture(map, vUv) * vCol; outColor = vec4(c.rgb, c.a * cx * cy); }\n';
+
+  // fire2 (owner 2026-12-06 21:5x "since on 3js use particles or shader for fire, without affecting frame rate"): the bonfire as a
+  // fragment shader. Each fire quad carries game px in its uv; vCol: r = height reached (0..1 of the room, from the floor), g = 1 on a
+  // leading edge column (flames thin out away from the fire), b = 1 for fire coming from the right. Value noise on the game pixel
+  // grid, scrolled up at uniform time (game time, stepped at FIRE_FPS), cut into the 4 colours of the fire sprites: pixel art, no texture
+  const FS_FIRE = 'precision highp float;\nuniform float time;\nuniform float top;\nuniform float bottom;\nin vec2 vUv;\nin vec4 vCol;\nout vec4 outColor;\n' +
+    'float h21(vec2 q) { q = fract(q * vec2(0.1031, 0.1030)); q += dot(q, q.yx + 33.33); return fract((q.x + q.y) * q.x); }\n' +
+    'float vn(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);\n' +
+    '  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }\n' +
+    'void main() { vec2 p = floor(vUv) + 0.5; float hy = (bottom - p.y) / (bottom - top);\n' +
+    '  float n = 0.6 * vn(vec2(p.x * 0.34, (p.y + time * 52.0) * 0.075)) + 0.4 * vn(vec2(p.x * 0.8 + 7.0, (p.y + time * 80.0) * 0.2));\n' +
+    '  float reach = max(vCol.r, 0.001), base = clamp(1.0 - hy / reach, 0.0, 1.0);\n' +
+    '  if (vCol.r > 0.99) base = max(base, 0.5);\n' +
+    '  float lx = fract(p.x / 16.0); lx = vCol.b > 0.5 ? 1.0 - lx : lx;\n' +
+    '  float f = n * 0.95 + base * 0.62 - 0.32 - vCol.g * lx * 0.45;\n' +
+    '  if (f < 0.5) discard;\n' +
+    '  vec3 c = f < 0.6 ? vec3(0.659, 0.157, 0.102) : f < 0.72 ? vec3(0.886, 0.325, 0.165) : f < 0.86 ? vec3(1.0, 0.604, 0.235) : vec3(1.0, 0.835, 0.416);\n' +
+    '  outColor = vec4(c, 1.0); }\n';
 
   function create(canvas, cfg) {
     const GC = cfg.GL, mirrorOn = !!(GC.MIRROR || window.__GLX_MIRROR);
@@ -4168,6 +4190,13 @@ const GLX = (function () {
     glxWhite.width = 1; glxWhite.height = 1;
     { const g = glxWhite.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1, 1); }
     const white = descOf(glxWhite).pages[0].t;
+    // fire2: a 1 x 1 page that only marks fire quads (never sampled: their runs draw with the fire material)
+    const glxFire = document.createElement('canvas');
+    glxFire.width = 1; glxFire.height = 1;
+    const fireTex = descOf(glxFire).pages[0].t;
+    const fireMat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS_FIRE,
+      uniforms: { time: { value: 0 }, top: { value: 0 }, bottom: { value: H } },
+      transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending });
 
     // ---- the batch: quads (x, y, u, v per corner + rgba), runs of quads sharing one texture, one pooled mesh per run ----
     // drawing buffer height in device px (the shader flips gl_FragCoord.y with it)
@@ -4196,6 +4225,7 @@ const GLX = (function () {
       const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { map: { value: white }, bufH: { value: bufHv } },
         transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending });
       const me = new THREE.Mesh(g, m);
+      me.userData.bm = m;
       me.matrixAutoUpdate = false; me.updateMatrix(); me.updateMatrixWorld(true);
       me.renderOrder = meshes.length; me.visible = false;
       scene.add(me); meshes.push(me); runT.push(null);
@@ -4203,6 +4233,8 @@ const GLX = (function () {
     grow(GC.QUADS);
     for (let j = 0; j < GC.RUNS; j++) addMesh();
     renderer.compile(scene, cam);
+    // fire2: the fire program compiled while loading too (one mesh borrows the fire material for the compile)
+    { const me = meshes[0]; me.material = fireMat; me.visible = true; renderer.compile(scene, cam); me.material = me.userData.bm; me.visible = false; }
 
     // rx0..ry1: the rect for edge coverage in device px (BIG = none)
     const BIG = 1e7;
@@ -4378,7 +4410,8 @@ const GLX = (function () {
           const me = meshes[j];
           if (j < runs) {
             const end = j + 1 < runs ? runS[j + 1] : n;
-            me.visible = true; me.material.uniforms.map.value = runT[j];
+            me.visible = true;
+            if (runT[j] === fireTex) me.material = fireMat; else { me.material = me.userData.bm; me.material.uniforms.map.value = runT[j]; }
             me.geometry.setDrawRange(runS[j] * 6, (end - runS[j]) * 6);
           } else me.visible = false;
         }
@@ -4416,7 +4449,11 @@ const GLX = (function () {
       resetMax: function () { stats.maxCalls = 0; stats.maxQuads = 0; stats.maxRuns = 0; stats.maxTris = 0; },
       requestCapture: function () { capReq = true; capOut = null; },
       takeCapture: function () { const o = capOut; capOut = null; return o; },
-      mirrorOn: mirrorOn
+      mirrorOn: mirrorOn,
+      // fire2: fire quad in game px: k = height reached (0..1 of top..bottom from the floor), edge = 1 on a leading edge column,
+      // fromRight = 1 for fire coming from the right; fireTime sets the shader's clock and the room's top / bottom (game px)
+      fire: function (x, y, w, h, k, edge, fromRight) { if (flat || !(w > 0 && h > 0)) return; quad(fireTex, 1, 1, x, y, w, h, x, y, w, h, Math.round(k * 255), edge ? 255 : 0, fromRight ? 255 : 0, 255); },
+      fireTime: function (t, top, bottom) { fireMat.uniforms.time.value = t; fireMat.uniforms.top.value = top; fireMat.uniforms.bottom.value = bottom; }
     };
     function capture() {
       const gl = renderer.getContext(), w = canvas.width, h = canvas.height, buf = new Uint8Array(w * h * 4);
@@ -6924,14 +6961,27 @@ const GLX = (function () {
   }
   // bonfire (fills from the left, leading edge fireR), pincer (from the right, leading edge fireL), ember columns as the warning
   function artFire(t, sb) {
-    const fc = core.fireCol(t), ff = ((t * cfg.ART.FIRE_FPS) | 0) % 4, blink = ((t * 12) | 0) % 2 === 0;
-    if (fc >= 0) { fireFill(A_FIRE[ff * 4], 0, fc * T); S(A_FIRE[ff * 4 + 1], fc * T, OY); }
+    const fc = core.fireCol(t), ff = ((t * cfg.ART.FIRE_FPS) | 0) % 4, blink = ((t * 12) | 0) % 2 === 0, gl = fireGL();
+    if (gl) ctx.fireTime(Math.floor(t * cfg.ART.FIRE_FPS) / cfg.ART.FIRE_FPS, OY, H);
+    if (fc >= 0 && !gl) { fireFill(A_FIRE[ff * 4], 0, fc * T); S(A_FIRE[ff * 4 + 1], fc * T, OY); }
     const f2 = core.fire2Col(t);
-    if (f2 < cfg.COLS - 1) {
+    // fire2: the pincer from the right in the shader too (burning: fill + left-facing edge; its warning: low flames over its columns)
+    if (gl && f2 < cfg.COLS - 1) {
+      if (sb === 2) { ctx.fire(f2 * T, OY, T, H - OY, 1, 1, 1); ctx.fire((f2 + 1) * T, OY, (cfg.COLS - 2 - f2) * T, H - OY, 1, 0, 1); }
+      else if (sb === 1) ctx.fire(f2 * T, OY, (cfg.COLS - 1 - f2) * T, H - OY, cfg.ART.FIRE_PINCER_WARN, 0, 1);
+    } else if (f2 < cfg.COLS - 1) {
       if (sb === 2) { S(A_FIRE[ff * 4 + 2], f2 * T, OY); fireFill(A_FIRE[ff * 4], (f2 + 1) * T, (cfg.COLS - 2 - f2) * T); }
       else if (sb === 1 && blink) for (let c = f2; c < cfg.COLS - 1; c++) S(A_FIRE[ff * 4 + 3], c * T, OY);
     }
     if (!room.fire) return;
+    if (fireGL()) {
+      // fire2: the same states as fireRise, drawn by the fire shader: burnt columns, the leading edge, the smoulder, the rising warning
+      if (fc >= 0) { if (fc > 0) ctx.fire(0, OY, fc * T, H - OY, 1, 0, 0); ctx.fire(fc * T, OY, T, H - OY, 1, 1, 0); }
+      else ctx.fire(0, OY, T, H - OY, cfg.ART.FIRE_SMOULDER + (1 - cfg.ART.FIRE_SMOULDER) * Math.min(1, t / cfg.FIRE_DELAY), 0, 0);
+      const into2 = fc < 0 ? t - (cfg.FIRE_DELAY - cfg.FIRE_WARN) : (t - cfg.FIRE_DELAY) % cfg.FIRE_COL_TIME - (cfg.FIRE_COL_TIME - cfg.FIRE_WARN);
+      if (into2 >= 0 && fc + 1 < cfg.COLS) ctx.fire((fc + 1) * T, OY, T, H - OY, Math.min(1, into2 / cfg.FIRE_WARN), 0, 0);
+      return;
+    }
     if (cfg.FEATURES.fireRise) {
       // fire1: before ignition the bonfire smoulders in column 0 (ART.FIRE_SMOULDER of its height, rising to full at ignition); in the
       // last FIRE_WARN s before a column catches, flames rise in that column from the floor (the tell; the damage waits for the column)
@@ -6942,6 +6992,8 @@ const GLX = (function () {
     }
     if (t >= cfg.FIRE_DELAY - cfg.FIRE_WARN && (fc < 0 ? t >= cfg.FIRE_DELAY - cfg.FIRE_WARN : (t - cfg.FIRE_DELAY) % cfg.FIRE_COL_TIME >= cfg.FIRE_COL_TIME - cfg.FIRE_WARN) && blink) S(A_FIRE[ff * 4 + 3], (fc + 1) * T, OY);
   }
+  // fire2: the shader fire on three.js (fireShader on; never on a mirrored test frame, whose Canvas2D copy has no shader); else sprites
+  function fireGL() { return cfg.FEATURES.fireShader && ctx.isGL && ctx.fire !== null && !ctx.mirrorOn; }
   // fire1: the lower part (fraction k of its height) of fire sprite id at column x, standing on the room's floor line
   function fireRise(id, x, k) {
     const h = Math.round(sprH[id] * k);
