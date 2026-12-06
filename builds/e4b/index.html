@@ -4116,7 +4116,7 @@ const GLX = (function () {
     '  float reach = max(vCol.r, 0.001), base = clamp(1.0 - hy / reach, 0.0, 1.0);\n' +
     '  if (vCol.r > 0.99) base = max(base, 0.5);\n' +
     '  float lx = fract(p.x / 16.0); lx = vCol.b > 0.5 ? 1.0 - lx : lx;\n' +
-    '  float f = n * 0.95 + base * 0.62 - 0.32 - vCol.g * lx * 0.45;\n' +
+    '  float f = n * 0.95 + base * 0.62 - 0.32 - vCol.g * lx * 0.45 - step(reach + 0.04, hy);\n' +
     '  if (f < 0.5) discard;\n' +
     '  vec3 c = f < 0.6 ? vec3(0.659, 0.157, 0.102) : f < 0.72 ? vec3(0.886, 0.325, 0.165) : f < 0.86 ? vec3(1.0, 0.604, 0.235) : vec3(1.0, 0.835, 0.416);\n' +
     '  outColor = vec4(c, 1.0); }\n';
@@ -4335,7 +4335,8 @@ const GLX = (function () {
       resize: function (w, h) {
         renderer.setSize(w, h, false);
         bufHv = h;
-        for (let j = 0; j < meshes.length; j++) meshes[j].material.uniforms.bufH.value = h;
+        // fire2: a mesh may hold the fire material between frames; the batch material keeps bufH
+        for (let j = 0; j < meshes.length; j++) meshes[j].userData.bm.uniforms.bufH.value = h;
         if (mirror) { mirror.width = w; mirror.height = h; }
         if (glxFlat) { glxFlat.width = w; glxFlat.height = h; syncFlat(); }
         if (mx && !mirror) mx.imageSmoothingEnabled = smooth;
@@ -5506,6 +5507,9 @@ const GLX = (function () {
       for (let i = 0; i < feImg.length; i++) if (feImg[i].naturalWidth) { src.push(feImg[i]); names.push(FE.FILES[i]); }
       src.push(feCan, roomCan, boxE, boxF, fe.tapCan); names.push('menu screen', 'throne room', 'dialog empty', 'dialog full', 'tap line');
     }
+    // fire2 (cause: the first room's first frame used the fire program for the first time: E4c2 room entry 3.6-6.3 ms with the program
+    // compiled at load, 8-10 ms without; switch off 1.7-2.9): one 1 x 1 fire quad here, drawn under the title (all its pixels discard)
+    if (cfg.FEATURES.fireShader && ctx.isGL && ctx.fire !== null) ctx.fire(0, 0, 1, 1, 1, 0, 0);
     const t0 = performance.now();
     for (let i = 0; i < src.length; i++) {
       // 3js1: on GL a first draw uploads the texture; uploads are spread over title frames, UI.WARM_SLICE_MS each (cause: all 31 in one
