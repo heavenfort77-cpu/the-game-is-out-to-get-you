@@ -13,7 +13,8 @@ const LIMIT = 4;
 const TUT = ['Four rooms. Four chances for the Hero to trip on something I paid for.',
   'Spikes, minions, machines. Pick one. Choice is an illusion, but go on.',
   'He walks this line. Put the pain there. Anywhere else is interior decorating.',
-  'Red frame: that piece threatens nothing. Like my last three Heroes.',
+  // teach1 (owner 2026-12-06 20:0x "change" -> the rewrite): red is a piece that walls off his path
+  'Red ghost: that piece walls off his path. No path, no pain.',
   "Cruelty has a budget. I'm evil, not made of money.",
   'The tiles flash where the pain lands. Memorise them. Someone will need to.',
   "Test the room on a dummy Hero. He won't complain. The real one never shuts up.",
@@ -380,7 +381,8 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     const cdp = await ctx.newCDPSession(pg); await cdp.send('Performance.enable');
     const task = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value;
     // ask1: this gate times the ambush that Lock & Arm starts, so Enter locks straight away here (switch off); the window has its own checks
-    await ev(pg, () => { const c = window.__game.core; c.cfg.FEATURES.ask = false; c.goNext('build'); for (let i = 0; i < 6; i++) c.setShape(i, 0); });
+    // teach1: and the lock guard off (an empty first build would refuse the lock; the guard has its own checks in run.js)
+    await ev(pg, () => { const c = window.__game.core; c.cfg.FEATURES.ask = false; c.cfg.FEATURES.lockGuard = false; c.goNext('build'); for (let i = 0; i < 6; i++) c.setShape(i, 0); });
     await pg.waitForTimeout(1500);
     const n0 = await ev(pg, () => window.__sR.n), k0 = await task(), w0 = Date.now(), p0 = (await scn(pg)).puts;
     await key(pg, 'Enter', 50);

@@ -1384,8 +1384,9 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (bad.length) fails.push('riptide: ' + bad.join(', '));
   }
   // 6. Vine Snare: walking in vines is far slower than tar (owner: "slow you far more than tar"); hits there are credited to it; a dash is not slowed
+  // teach1 (patchWalls on, game changed on purpose): a vine patch may now end at a wall, which cut the free walk short; the run measured has open floor after it
   { const ri = SIG.indexOf('vine'), core = enter(ri, 180), p = core.player, bad = [];
-    let k0 = -1; for (let k = 0; k < 312 && k0 < 0; k++) { const c = k % 26, r = (k / 26) | 0; if ([0, 1, 2].every(d => core.map[r * 26 + c + d] & core.F.VINE)) k0 = k; }
+    let k0 = -1; for (let k = 0; k < 312 && k0 < 0; k++) { const c = k % 26, r = (k / 26) | 0; if (c + 4 < 26 && [0, 1, 2].every(d => core.map[r * 26 + c + d] & core.F.VINE) && [3, 4].every(d => !(core.map[r * 26 + c + d] & core.F.WALL))) k0 = k; }
     const q = tileXY(k0);
     function walk() { p.x = q[0] - 4; p.y = q[1]; p.inv = 99; const x0 = p.x; for (let t = 0; t < 0.3; t += S) { core.input.mx = 1; core.input.my = 0; core.update(S); } core.input.mx = 0; return p.x - x0; }
     const inVine = walk(); const credit = p.creditKey === 'vine' && p.creditT > 0;

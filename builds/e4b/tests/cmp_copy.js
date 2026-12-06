@@ -37,6 +37,11 @@ const IT1_TEXT = [
   ["'it flashes before the throw. Sidestep, or slash the bone.'", "'a skeleton flashes before the throw. Sidestep, or slash the bone.'"],
   ["'dodge the grab wind-up; slash only while it is solid.'", "'dodge the grab wind-up; slash only while the wraith is solid.'"],
   ["'the Prism fires your own shots back. Leave its line or slash the shard.'", "'the Prism fires your own shots back. Leave the shard\\'s line or slash the shard.'"]];
+// teach1 (owner 2026-12-06 18:15, 20:0x, game changed on purpose): Erase is Remove, the turn line drops its Erase clause, tutorial line 4
+const TEACH1_TEXT = [
+  ["'Tap the piece again to turn the aim. Any tool but Erase.'", "'Tap the piece again to turn the aim.'"],
+  ["pillar: 'Pillar', erase: 'Erase' }", "pillar: 'Pillar', erase: 'Remove' }"],
+  ["'Red frame: that piece threatens nothing. Like my last three Heroes.'", "'Red ghost: that piece walls off his path. No path, no pain.'"]];
 function oldWithNew(oldSrc, newSrc) {
   let s = oldSrc;
   const sh = /  const SHAPES = \[[\s\S]*?\]\];\n/;
@@ -45,6 +50,7 @@ function oldWithNew(oldSrc, newSrc) {
   s = s.replace(nm, newSrc.match(nm)[0]);
   for (const k of KEYS) { const re = new RegExp('^  ' + k + ': [^\\n]+,$', 'm'); const v = newSrc.match(re); if (v) s = s.replace(re, v[0]); }
   for (const [o, n] of IT1_TEXT) s = s.split(o).join(n);
+  for (const [o, n] of TEACH1_TEXT) s = s.split(o).join(n);
   for (const k of UI_KEYS) { const re = new RegExp('\\b' + k + ': [0-9]+,'); const v = newSrc.match(re); if (v && re.test(s)) s = s.replace(re, v[0]); }
   return s;
 }
@@ -52,7 +58,8 @@ function oldWithNew(oldSrc, newSrc) {
 // the new build with its on-purpose look changes switched off, for pixel comparisons with older builds: SPAWN_SAFE, and from 2026-12-03 (owner 14:42-16:05)
 // the route always shown, no gate marks, (owner 23:27, audit1) the ghost only where a tap acts, (23:32, audit2) trap-aware minions and the slash shove, the open-route legality (no red pieces), the arrow over Kaymuse, the room tab counts and pulse
 function spawnOff(src) {
-  return src.replace('rayPreview: true,', 'rayPreview: false,').replace('SPAWN_SAFE: true,', 'SPAWN_SAFE: false,').replace('BUILD_ROUTE_ONLY_RED: false,', 'BUILD_ROUTE_ONLY_RED: true,').replace('BUILD_GATES: false,', 'BUILD_GATES: true,').replace('BUILD_GATES_ONLY_RED: true,', 'BUILD_GATES_ONLY_RED: false,')
+  // teach1: lock guard, fitting tiles, Remove hint and the 3x3 over walls off
+  return src.replace('lockGuard: true, fitShow: true, removeHint: true,', 'lockGuard: false, fitShow: false, removeHint: false,').replace('patchWalls: true,', 'patchWalls: false,').replace('rayPreview: true,', 'rayPreview: false,').replace('SPAWN_SAFE: true,', 'SPAWN_SAFE: false,').replace('BUILD_ROUTE_ONLY_RED: false,', 'BUILD_ROUTE_ONLY_RED: true,').replace('BUILD_GATES: false,', 'BUILD_GATES: true,').replace('BUILD_GATES_ONLY_RED: true,', 'BUILD_GATES_ONLY_RED: false,')
     .replace('monAvoid: true, slashKb: true,', 'monAvoid: false, slashKb: false,').replace('ghostRule: true,', 'ghostRule: false,').replace('LEGAL_ANY: true,', 'LEGAL_ANY: false,').replace('youMark: true,', 'youMark: false,').replace('roomNudge: true,', 'roomNudge: false,')
     .replace('safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true,', 'safeStart: false, sideTag: false, seenBanner: false, splitCards: false, plainDeath: false, keepBuild: false,');
 }
