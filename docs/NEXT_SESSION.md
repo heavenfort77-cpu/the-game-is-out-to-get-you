@@ -1,6 +1,6 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 19:4x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 22:3x UTC+8)
 
-## QUEUE (owner 2026-12-06 18:15 "ok. go"): 1. 3js3 (DONE) 2. teach1 (DONE) 3. fire1 (next), one after another (all change index.html)
+## QUEUE (owner 2026-12-06 18:15 "ok. go"): 1. 3js3 (DONE) 2. teach1 (DONE) 3. fire1 + fire2 (DONE). Queue empty, one after another (all change index.html)
 - teach1 (owner 18:05-18:15): new players lock an empty build (tutorial lines move on with any tap, tutBuild ~line 2851; LOCK & ARM is live
   with 0 pieces; one more tap on SEND HIM IN locks). Build: switch lockGuard (first build, tutorial on: LOCK & ARM grey until room 1 has a
   piece; a tap on it shows one new Kaymuse line, draft "An empty room. He'd send me a thank-you card. Pick a piece."), switch fitShow
@@ -11,6 +11,22 @@
   fire starts 30 s in, 8 s per column (26 columns). Pick: FIRE_DELAY 10, FIRE_COL_TIME 5 (balance.js full build 12 seeds: good 7 clears
   = same as now; 5/3 -> 5, 3/1.7 -> 2). Look: real flames rising in the warning column + a bonfire at the left edge from second 0;
   sample at play size first (replaces the ember strip art: tell the owner).
+
+## fire1 + fire2 DONE (2026-12-06 21:3x-22:3x): index.html bd041feca2ca (main), upload build still da877907
+- fire1 (owner 18:08, look approved 21:5x): FIRE_DELAY 30 -> 10, FIRE_COL_TIME 8 -> 5 (bots: same clears both ways, fire share 0-4%);
+  fireRise: the bonfire smoulders in column 0 from the start (ART.FIRE_SMOULDER 0.25 of the height, full at ignition), the warning is
+  flames rising in the next column over FIRE_WARN (was the blinking ember strip). Canvas2D (no WebGL2) draws this with the sprites.
+- fire2 (owner 21:5x "since on 3js use particles or shader for fire, without affecting frame rate"): fireShader on three.js: FS_FIRE
+  (value noise on the game pixel grid, scrolled at game time stepped at FIRE_FPS, the fire sprites' 4 colours, discard below), one fire
+  material compiled at load and used once under the title (warmMain 1x1 quad), fire quads marked by a 1x1 page (ctx.fire / fireTime);
+  burnt columns full height, leading edge thins, smoulder / warning cut at the reached height; the pincer too. Mirrored test frames keep
+  the sprites. Owner has the shader sample sheet; no word-for-word approval of the shader look yet (it is on).
+- Causes fixed on the way: fire program first used in the first room (E4c2 room entry 3.6-6.3 ms; 8-10 without the load compile) ->
+  used once under the title (2.7-3.2 ms, 4 of 4); resize wrote bufH on a mesh holding the fire material (TypeError) -> batch material.
+- Final on bd041fec: run.js 87/88 (the owner-accepted balance targets: good 2.7, mid 1.1), browser.js 140/140 (docs/fire1/), incl. new
+  fire2 check (FAILs on 03cba0b2), E4c2 entry worst 2.10 ms, E4c0b worst 2.56 ms. Zips (itch + opengame) from bd041fec, play_check all ok,
+  0 errors; served zip: three.js desktop + phone, three.min.js blocked -> Canvas2D, 0 errors; screenshots 01-07 retaken. NOT uploaded.
+- Not measured: real GPU fps of the shader (no real GPU here; rule 25), real phone. Draw calls with the shader fire = sprite fire's.
 
 ## teach1 DONE (2026-12-06 19:4x-21:xx): index.html 03cba0b2996d (main), switches lockGuard, fitShow, removeHint, patchWalls all ON
 - lockGuard: a run's first build with the tutorial on: LOCK & ARM grey until room 1 has a piece; a tap / Enter says msgLockEmpty (draft
