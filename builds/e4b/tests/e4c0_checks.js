@@ -9,6 +9,8 @@ const PINNED = () => { let s = 12345; Math.random = function () { s = (s * 16807
 const PHONE = { viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
 const raf = (pg, n) => pg.evaluate((n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n || 3);
 const shot = (pg) => pg.locator('canvas').screenshot();
+// 3js2 (owner 2026-12-06 pick (a)): the drawn canvas pixels as a PNG (a GL build under tests/gl_harness.js reads its kept GL frame)
+const cvShot = (pg) => pg.evaluate(() => { const cv = document.querySelector('canvas'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; t.getContext('2d').putImageData(d, 0, 0); return t.toDataURL('image/png').slice(22); }).then((b) => Buffer.from(b, 'base64'));
 const ready = (pg) => pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5 && (!window.__game.art || window.__game.art().state !== 'loading') && (!window.__game.ui || window.__game.ui().state !== 'loading'), null, { timeout: 15000 });
 
 module.exports = async function e4c0Checks(o, stage, tmp) {
@@ -70,9 +72,21 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
   // ---- 2. same pixels as game_before_E4c0.html (item 1-3, 5: no look change): build idle, hover and placement path, plain, paused,
   // dash refilling, 1 heart, boss1 with the Hero bar at 60 %; phone: touch strip at rest and with the stick held. Then a context
   // restore (full rebuild of every cache) must give the same pixels as the fresh page ----
+  // 3js2: the same 832 x 416 pixels on a 2D and a WebGL canvas, no game: screenshot diff per viewport (reported with the phone scenes)
+  async function compositorControl() {
+    const f = path.join(__dirname, 'compositor_control.html'), r = [];
+    for (const [n, opts] of [['desktop', { viewport: { width: 1248, height: 624 } }], ['phone', PHONE]]) {
+      const ctx = await browser.newContext(opts), pg = await ctx.newPage();
+      await pg.goto('file://' + f); await pg.waitForFunction(() => window.ready, null, { timeout: 10000 });
+      await pg.evaluate(() => { document.getElementById('b').style.visibility = 'hidden'; }); const A = await pg.locator('#a').screenshot();
+      await pg.evaluate(() => { document.getElementById('b').style.visibility = 'visible'; document.getElementById('a').style.visibility = 'hidden'; }); const B = await pg.locator('#b').screenshot();
+      r.push(n + ' ' + await diff(A, B) + ' px'); await ctx.close();
+    }
+    return r.join(', ');
+  }
   async function scenes(file, phone) {
     const pg = await open(file, phone ? PHONE : { viewport: { width: 1248, height: 624 } }, [PINNED]);
-    const out = [];
+    const out = [], cvo = [];
     await pg.evaluate((pieces) => {
       const c = window.__game.core; window.__game.setTimeScale(0);
       c.G.state = 'build'; c.startBuild(); for (let i = 0; i < 6; i++) c.setShape(i, 0);
@@ -102,11 +116,11 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
     if (phone) {
       const b = await pg.locator('canvas').boundingBox(), css = (x, y) => ({ x: b.x + x * b.width / 416, y: b.y + y * b.height / 208 });
       const p = css(150, 100); await pg.touchscreen.tap(p.x, p.y);
-      await raf(pg); out.push(await shot(pg));
+      await raf(pg); out.push(await shot(pg)); cvo.push(await cvShot(pg));
       const cdp = await pg.context().newCDPSession(pg), s0 = css(60, 150), s1 = css(80, 138);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: s0.x, y: s0.y, id: 1 }] });
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: s1.x, y: s1.y, id: 1 }] });
-      await raf(pg); out.push(await shot(pg));
+      await raf(pg); out.push(await shot(pg)); cvo.push(await cvShot(pg));
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await raf(pg);
     } else {
@@ -122,17 +136,19 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
       });
       await raf(pg); out.push(await shot(pg));
     }
-    let restored = null;
+    let restored = null, cvr = null;
+    const isGL = await pg.evaluate(() => !!(window.__game.glx && window.__game.glx.isGL));
     // the page under test (E4e1: or its compared copy), not the old build
-    if (!/_e4c0_before_cmp|game_before_E4c0/.test(file)) { await pg.evaluate(() => document.getElementById('c').dispatchEvent(new Event('contextrestored'))); await raf(pg); restored = await shot(pg); }
+    if (!/_e4c0_before_cmp|game_before_E4c0/.test(file)) { await pg.evaluate(() => document.getElementById('c').dispatchEvent(new Event('contextrestored'))); await raf(pg); restored = await shot(pg); if (phone) cvr = await cvShot(pg); }
     await pg.context().close();
-    return { out, restored };
+    return { out, restored, cvo, cvr, isGL };
   }
   {
     const names = ['build idle', 'hover 10,4', 'hover 11,4', 'hover 16,7', 'hover 10,10', 'turret placed', 'turned + spikes hover 9,10', 'plain', 'paused', 'dash refilling', '1 heart', 'boss1 bar 60%'];
     const pnames = ['phone touch at rest', 'phone stick held'];
     const res = [];
-    let ctrl = 0, rest = [];
+    let ctrl = 0, rest = [], pExp = pnames.length, ctlRep = '', backOk = true;
+    const gscr = [];
     // E4e1 fix 5 (panel 3, game changed on purpose): the pause bar now names Esc; the compared copy shows the old pause text so the paused
     // scene still proves no other look change (the new text's fit is checked in tests/e4e1_checks.js)
     // E4e3: the new side with SPAWN_SAFE off; the old build with the new shapes and retuned values (tests/cmp_copy.js)
@@ -147,15 +163,28 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
       for (let i = 0; i < names.length; i++) res.push(names[i] + ' ' + (a.out[i] && b.out[i] ? await diff(a.out[i], b.out[i]) : 'missing'));
       ctrl = b.out[0] && b.out[1] ? await diff(b.out[0], b.out[1]) : 0;
       rest.push(a.restored ? await diff(a.restored, b.out[b.out.length - 1]) : 'missing');
-      const pa = await scenes(cmpFile, true), pb = await scenes(befCmp, true);
-      for (let i = 0; i < pnames.length; i++) res.push(pnames[i] + ' ' + (pa.out[i] && pb.out[i] ? await diff(pa.out[i], pb.out[i]) : 'missing'));
-      // the phone restore is taken after the stick is released: compare with the at-rest scene
-      rest.push(pa.restored ? await diff(pa.restored, pb.out[0]) : 'missing');
+      // 3js2 (owner 2026-12-06 pick (a), docs/NEXT_SESSION.md "3js1"): at the phone's 2.81 screen px per canvas px Chrome composites a
+      // WebGL canvas with another pixel phase than a 2D canvas (control page, no game: tests/compositor_control.html). A GL build's phone
+      // scenes are proven as a chain: its drawn canvas pixels equal the Canvas2D path of the same file (CONFIG.GL.ON false, same buffer
+      // size), and that Canvas2D screen equals the old build's screen (the assertion as before). GL screen vs old screen is reported.
+      // A Canvas2D build has no GL block: the chain is the old assertion alone.
+      const c2dSrc = cmpSrc.replace(/(  GL: \{\n[^\n]*\n\s*ON: )true,/, '$1false,');
+      const c2dFile = c2dSrc === cmpSrc ? cmpFile : path.join(path.dirname(GAME), '_e4c0_cmp2d.html');
+      if (c2dFile !== cmpFile) fs.writeFileSync(c2dFile, c2dSrc);
+      const pa = await scenes(cmpFile, true), pc = c2dFile === cmpFile ? pa : await scenes(c2dFile, true), pb = await scenes(befCmp, true);
+      if (c2dFile !== cmpFile) fs.unlinkSync(c2dFile);
+      pExp = pa === pc ? pnames.length : 2 * pnames.length;
+      for (let i = 0; i < pnames.length; i++) res.push(pnames[i] + (pa === pc ? ' ' : ' (Canvas2D screen) ') + (pc.out[i] && pb.out[i] ? await diff(pc.out[i], pb.out[i]) : 'missing'));
+      if (pa !== pc) for (let i = 0; i < pnames.length; i++) res.push(pnames[i] + ' (GL vs Canvas2D drawn canvas px) ' + (pa.cvo[i] && pc.cvo[i] ? await diff(pa.cvo[i], pc.cvo[i]) : 'missing'));
+      if (pa !== pc) for (let i = 0; i < pnames.length; i++) gscr.push(pnames[i] + ' ' + (pa.out[i] && pb.out[i] ? await diff(pa.out[i], pb.out[i]) : 'missing'));
+      // the phone restore is taken after the stick is released: compare with the at-rest scene (GL build: its drawn canvas pixels)
+      rest.push(pa === pc ? (pa.restored ? await diff(pa.restored, pb.out[0]) : 'missing') : (pa.cvr && pc.cvo[0] ? await diff(pa.cvr, pc.cvo[0]) : 'missing'));
+      if (pa !== pc) { ctlRep = await compositorControl(); backOk = pa.isGL && !pc.isGL; }
     }
     if (cmpFile !== GAME) fs.unlinkSync(cmpFile);
     if (fs.existsSync(befCmp)) fs.unlinkSync(befCmp);
-    const ok = res.length === names.length + pnames.length && res.every((s) => / 0$/.test(s)) && ctrl > 100 && rest.every((x) => x === 0);
-    check('E4c0 same pixels as game_before_E4c0.html at play size (desktop 1248x624, phone 844x390 dpr 3: ' + res.length + ' scenes; after a context restore ' + rest.join(', ') + ' px; control: hover changes ' + ctrl + ' px)', ok, res.join(' | ') + ' restore ' + rest.join(','));
+    const ok = res.length === names.length + pExp && res.every((s) => / 0$/.test(s)) && ctrl > 100 && rest.every((x) => x === 0) && backOk;
+    check('E4c0 same pixels as game_before_E4c0.html at play size (desktop 1248x624, phone 844x390 dpr 3: ' + res.length + ' scenes; after a context restore ' + rest.join(', ') + ' px; control: hover changes ' + ctrl + ' px' + (gscr.length ? '; reported, not gated: GL phone screen vs old ' + gscr.join(', ') + ' px, compositor control ' + ctlRep : '') + ')', ok, res.join(' | ') + ' restore ' + rest.join(',') + (backOk ? '' : ' | phone backends not GL vs Canvas2D'));
   }
 
   // ---- 3. cached layers never show an old frame: after each invalidating event (N build edits and room visits, rotate, hover, resize,
@@ -321,7 +350,7 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
         if (st[0] && st[0] !== 'loading' && st[1] !== 'loading') break;
         await pg.waitForTimeout(25);
       }
-      const out = await pg.evaluate(([cap, N, ts0]) => {
+      let out = await pg.evaluate(([cap, N, ts0]) => {
         const g = window.__game, c = g.core;
         if (!g.setFrameCap) return { err: 'no setFrameCap hook' };
         g.setFrameCap(cap);
@@ -337,9 +366,17 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
           }
         };
         let ts = ts0, f = 0; const f0 = g.stats.frames, d0 = g.stats.draws;
-        while (!snap && f < N * 2) { ts += 16.667; window.__pump(ts); f++; }
-        return { snap, frames: g.stats.frames - f0, draws: g.stats.draws - d0, steps: n, err: g.getError() };
+        // 3js2: pumped in slices with a yield between them (same frame times, same steps). Up to 14400 GL frames in one task killed the
+        // GPU process on this 2-core session machine (25 "WebGL context could not be created" page errors in every later page: Chrome then
+        // blocks WebGL for file: pages, so later checks ran the Canvas2D fallback). Players' frames always yield (real rAF).
+        window.__fcRun = function (k) {
+          const f1 = f + k;
+          while (!snap && f < N * 2 && f < f1) { ts += 16.667; window.__pump(ts); f++; }
+          return snap || f >= N * 2 ? { snap, frames: g.stats.frames - f0, draws: g.stats.draws - d0, steps: n, err: g.getError() } : null;
+        };
+        return null;
       }, [cap, N, ts]);
+      while (!out) out = await pg.evaluate(() => window.__fcRun(300));
       snaps.push(out);
       await pg.context().close();
     }

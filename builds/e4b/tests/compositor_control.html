@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>html,body{margin:0;background:#000;height:100%;overflow:hidden}canvas{position:absolute;left:0;top:0;image-rendering:pixelated}</style></head><body>
+<canvas id="a" width="832" height="416"></canvas><canvas id="b" width="832" height="416"></canvas>
+<script>
+const im = new Image(); im.src = '../assets/ui_atlas.png';
+im.onload = () => {
+  const sc = Math.min(innerWidth / 416, innerHeight / 208);
+  for (const c of [a, b]) { c.style.width = 416 * sc + 'px'; c.style.height = 208 * sc + 'px'; c.style.left = (innerWidth - 416 * sc) / 2 + 'px'; c.style.top = (innerHeight - 208 * sc) / 2 + 'px'; }
+  const s = document.createElement('canvas'); s.width = 832; s.height = 416; const g = s.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#0d0b12'; g.fillRect(0, 0, 832, 416); g.drawImage(im, 0, 0, 256, 132, 0, 0, 512, 264); g.drawImage(im, 0, 0, 160, 76, 520, 10, 320, 152);
+  const ga = a.getContext('2d', { alpha: false }); ga.drawImage(s, 0, 0);
+  const gl = b.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true });
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s);
+  const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null); gl.blitFramebuffer(0, 416, 832, 0, 0, 0, 832, 416, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  window.ready = true;
+};
+</script></body></html>
