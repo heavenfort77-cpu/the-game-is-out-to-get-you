@@ -2786,6 +2786,95 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
 })();
 // ---------- report ----------
+// teach1 (owner 2026-12-06 18:05-18:15): lock guard, fitting tiles, Remove (was Erase), the Remove hint. On an older build each part FAILs
+// (no lockGuarded / fitMap hooks, Erase strings): never throws
+try {
+  const S = 1 / 60, C0 = BASE.CONFIG, T0 = BASE.TEXT, BT = C0.BUILD_TILE;
+  const mk = (seed, tut) => { const c = BASE.createGame(freshCfg(), T0, seed); c.G.tutOn = tut; c.startBuild(); pin(c, 0); return c; };
+  const tapAt = (c, cc, r) => { c.queueTap(c.ui.grid.ox + (cc + 0.5) * BT, c.ui.grid.oy + (r + 0.5) * BT); c.update(S); };
+  const tapRect = (c, b) => { c.queueTap(b.x + b.w / 2, b.y + b.h / 2); c.update(S); };
+  // 1. lock guard: tutorial on, cycle 1, room 1 empty: LOCK & ARM grey and a tap says msgLockEmpty; one piece in room 1 opens it; tutorial
+  // off: open as before; switch off: open as before
+  {
+    const e = [];
+    const a = mk(31, true);
+    const g0 = a.G.lockOk, has = typeof a.lockGuarded === 'function';
+    tapRect(a, a.ui.lock);
+    const r0 = a.G.state + ' ' + a.G.choiceKind + ' ' + a.G.buildMsg;
+    if (!has || g0 || a.G.cycle !== 1 || a.G.state !== 'build' || a.G.buildMsg !== 'msgLockEmpty') e.push('empty room 1: hook ' + has + ', lockOk ' + g0 + ', cycle ' + a.G.cycle + ', tap -> ' + r0);
+    near(a, 1, 'skeleton', 7, 5);
+    if (a.G.lockOk) e.push('a piece in room 2 only opened the lock');
+    near(a, 0, 'skeleton', 7, 5);
+    a.G.buildMsg = '';
+    const g1 = a.G.lockOk; tapRect(a, a.ui.lock);
+    if (!g1 || a.G.choiceKind !== 'lock') e.push('one piece in room 1: lockOk ' + g1 + ', tap -> ' + a.G.state + ' ' + a.G.choiceKind + ' ' + a.G.buildMsg);
+    const b = mk(32, false);
+    if (!b.G.lockOk) e.push('tutorial off: lock closed on an empty build');
+    const d = BASE.createGame(freshCfg((c) => { c.FEATURES.lockGuard = false; }), T0, 33); d.G.tutOn = true; d.startBuild(); pin(d, 0);
+    if (!d.G.lockOk) e.push('switch off: lock closed on an empty build');
+    check('teach1 lock guard: a run\'s first build with the tutorial on keeps LOCK & ARM grey until room 1 has a piece (a tap says msgLockEmpty); tutorial off or switch off as before', e.length === 0, e.join('; '));
+  }
+  // 2. fitting tiles: for every tool, a lit tile places on a tap (or is refused only for walling off the route); every unlit empty floor
+  // tile refuses; nothing lit with Remove, in a full room or with the budget spent
+  {
+    const e = [], counts = [];
+    const c = mk(34, false), L = c.layouts[0], out = new Uint8Array(C0.COLS * C0.ROWS);
+    near(c, 0, 'turret', 9, 4); near(c, 0, 'tar', 14, 7);
+    if (typeof c.fitMap !== 'function') e.push('no fitMap hook');
+    else {
+      for (const t of ['spike', 'tar', 'glyph', 'turret', 'skeleton', 'lantern', 'laser', 'saw', 'tesla', 'drone', 'wraith', 'summoner', 'pillar']) {
+        const n = c.fitMap(L, t, out); let bad = 0, blocks = 0;
+        for (let r = 0; r < C0.ROWS; r++) for (let x = 0; x < C0.COLS; x++) {
+          if (!c.buildable(L, x, r) || c.occupiedBy(L, x, r) !== -1) { if (out[r * C0.COLS + x]) bad++; continue; }
+          const np = L.np, npl = L.npl, m = c.placeAt(0, t, x, r), placed = L.np > np || L.npl > npl;
+          if (placed) c.placeAt(0, 'erase', x, r);
+          if (out[r * C0.COLS + x] ? !(placed || m === 'msgBlocks') : placed) bad++;
+          if (m === 'msgBlocks') blocks++;
+        }
+        counts.push(t + ' ' + n + (blocks ? '/' + blocks + 'b' : ''));
+        if (bad || n === 0) e.push(t + ': ' + bad + ' tiles disagree with a tap, ' + n + ' lit');
+      }
+      if (c.fitMap(L, 'erase', out) !== 0) e.push('Remove lights tiles');
+      c.G.cruelty = c.G.budget; if (c.fitMap(L, 'skeleton', out) !== 0) e.push('budget spent, still lit');
+    }
+    check('teach1 fitting tiles: every tool lights exactly the empty floor tiles a tap would place it on (route-blocking ones lit, their ghost red); none for Remove or a spent budget (' + counts.join(', ') + ')', e.length === 0, e.join('; '));
+  }
+  // 3. Remove: the tool is named Remove, no player text says "erase"; Remove on an empty tile buzzes with no line
+  {
+    const e = [];
+    if (T0.tools.erase !== 'Remove') e.push('tool name ' + T0.tools.erase);
+    const words = []; (function walk(o, k) { if (typeof o === 'string') { if (/erase/i.test(o)) words.push(k); } else if (o && typeof o === 'object') for (const q in o) walk(o[q], k + '.' + q); })(T0, 'TEXT');
+    if (words.length) e.push('"erase" in ' + words.join(', '));
+    const c = mk(35, false); let fl = null;
+    for (let r = 2; r < 10 && !fl; r++) for (let x = 4; x < 22 && !fl; x++) if (c.buildable(c.layouts[0], x, r) && c.occupiedBy(c.layouts[0], x, r) === -1) fl = [x, r];
+    c.G.tool = c.TOOLS.indexOf('erase'); c.G.buildMsg = ''; tapAt(c, fl[0], fl[1]);
+    if (c.G.buildMsg !== '') e.push('empty tile with Remove says ' + c.G.buildMsg);
+    check('teach1 Remove: the tool is named Remove, no player text says "erase", Remove on an empty tile shows no line', e.length === 0, e.join('; '));
+  }
+  // 4. the first piece placed where it threatens nothing names Remove, once; an aimed piece keeps the turn line
+  {
+    const e = [];
+    const c = mk(36, false), L = c.layouts[0];
+    let spot = null, ty = '';
+    for (const t of ['lantern', 'tesla', 'tar', 'spike', 'glyph', 'drone', 'wraith', 'summoner', 'skeleton']) {
+      if (c.DIRECTED[t]) continue;
+      for (let r = 1; r < 11 && !spot; r++) for (let x = 3; x < 23 && !spot; x++) {
+        if (!c.fits(L, t, x, r) || c.placeAt(0, t, x, r) !== '') continue;
+        const ok = L.pieces[L.np - 1].ok; c.placeAt(0, 'erase', x, r); if (!ok) { spot = [x, r]; ty = t; }
+      }
+      if (spot) break;
+    }
+    if (!spot) e.push('no tile where an unaimed piece threatens nothing');
+    else {
+      c.G.tool = c.TOOLS.indexOf(ty); tapAt(c, spot[0], spot[1]);
+      const m1 = c.G.buildMsg + ' ' + c.G.buildMsgOk;
+      c.placeAt(0, 'erase', spot[0], spot[1]); c.G.buildMsg = ''; tapAt(c, spot[0], spot[1]);
+      if (m1 !== 'msgRemoveHint true' || c.G.buildMsg !== '') e.push('first ' + m1 + ', second ' + c.G.buildMsg);
+    }
+    check('teach1 Remove hint: the first piece placed where it hurts nobody names Remove (a hint, not red), once', e.length === 0, e.join('; '));
+  }
+} catch (err) { check('teach1 checks', false, 'threw: ' + err.message + ' ' + (err.stack || '').split('\n')[1]); }
+
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
 console.log('\nSWEEP (finish rate to cycle 2 build): ' + ['good', 'mid', 'weak'].map(s => s + ' ' + sweep[s].filter(r => r.finished).length + '/6').join(', '));
