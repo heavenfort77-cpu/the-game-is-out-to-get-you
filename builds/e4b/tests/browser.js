@@ -284,6 +284,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./it1_checks.js')({ errors, check, GAME: GAME_REAL });
   // fix2 (owner 2026-12-05): strip mini grid line colour; a held stick through a 0 x 0 window (tests/fix2_checks.js)
   await require('./fix2_checks.js')({ errors, check, GAME: GAME_REAL });
+  // fire2 (owner 2026-12-06 21:5x): the shader fire on three.js (tests/fire2_checks.js)
+  await require('./fire2_checks.js')({ errors, check, GAME: GAME_REAL });
   // fx1 (owner 2026-12-05 20:5x): trap fire flash drawn on the strike frame only (tests/fx1_checks.js)
   await require('./fx1_checks.js')({ errors, check, GAME: GAME_REAL });
   // c1 (owner 2026-12-05 22:0x): Mana Corruption drawn (a corrupted laser on his beat) (tests/c1_checks.js)
