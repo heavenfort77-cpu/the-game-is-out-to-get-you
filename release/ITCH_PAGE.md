@@ -35,5 +35,6 @@ Made for the jam theme "The game is out to get you". Inspired by Dazai's No Long
 **Credits**
 - Font: Ark Pixel Font by TakWolf (SIL OFL 1.1); digits 0, 6 and 9 edited for legibility
 - Effects: pixelfx by Patch (MIT), adapting Sprite Fusion by Hugo Duprez (MIT)
+- Engine: three.js r187 by the three.js authors (MIT), https://github.com/mrdoob/three.js
 - Music: "Smile for the Spikes" and "A Hollow Coronation", made by the developer with Google Gemini (Lyria)
 - Made by heavenfort77

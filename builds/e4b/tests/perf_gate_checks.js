@@ -41,6 +41,9 @@ module.exports = async function perfGateChecks({ errors, check, GAME }) {
     let ctx = null;
     try {
       ctx = await browser.newContext(v.opts);
+      // 3js2: the page's dice are pinned (as PINNED in the other checks), so every run plays the same fight: with free dice the phase 3
+      // floor once fell so that the bot never reached him in the 20 s window (0 slashes; 7-19 in the other runs)
+      await ctx.addInitScript(() => { let s = 12345; Math.random = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; });
       for (const s of [CAP60, FT, CC]) await ctx.addInitScript({ content: s });
       const pg = await ctx.newPage(), errs = [];
       pg.on('pageerror', (e) => errs.push(String(e)));

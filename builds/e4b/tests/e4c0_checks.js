@@ -387,7 +387,14 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
     let auto = { err: 'no hook' };
     if (await pg.evaluate(() => !!window.__game.setFrameCap)) {
       await pg.evaluate(() => { const c = window.__game.core; window.__game.setFrameCap('auto'); c.G.state = 'build'; c.startBuild(); c.lockBuild(); c.goNext('climb'); c.player.inv = 99; });
+      // 3js2: the slowdown starts once the cap itself reports a fast game (its last-second p95 under CAP_SLOW_MS, so its slow timer is
+      // at 0), not after a fixed 1.5 s: in the full suite the first second in the room already had slow frames, the slow timer was
+      // running before the slowdown began and the switch came "early" (1.04 s, 1.65 s). The wait and the p95 before are reported.
       await pg.waitForTimeout(1500);
+      const tw = Date.now();
+      await pg.waitForFunction(() => { const f = window.__game.frameCap(); return !f.half && f.p95 > 0 && f.p95 < window.__game.core.cfg.CAP_SLOW_MS; }, null, { timeout: 15000, polling: 50 }).catch(() => {});
+      const pre = await pg.evaluate(() => window.__game.frameCap());
+      const tPre = (Date.now() - tw) / 1000;
       const t0 = Date.now(); await pg.evaluate(() => { window.__slow = 26; });
       await pg.waitForFunction(() => window.__game.frameCap().half, null, { timeout: 7000 }).catch(() => {});
       const tSlow = (Date.now() - t0) / 1000, s1 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws, window.__game.frameCap()]);
@@ -400,10 +407,10 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
       const s4 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws]);
       auto = { tSlow, tFast, halfRatio: +((s2[1] - s1[1]) / Math.max(1, s2[0] - s1[0])).toFixed(2), fullRatio: +((s4[1] - s3[1]) / Math.max(1, s4[0] - s3[0])).toFixed(2), p95slow: +s1[2].p95.toFixed(1), half: s1[2].half, back: !s3[2].half,
         // 3js2 diagnostic (reported only): p95 and vsync estimate when the wait for full speed ended (3js2 suite: still half after 9.1 s)
-        p95fast: +s3[2].p95.toFixed(1), vsFast: +s3[2].vs.toFixed(1) };
+        p95fast: +s3[2].p95.toFixed(1), vsFast: +s3[2].vs.toFixed(1), p95pre: +pre.p95.toFixed(1), halfPre: pre.half, tPre };
     }
     await pg.context().close();
-    const okB = auto.half && auto.back && auto.tSlow >= 2 && auto.tSlow <= 4 && auto.tFast >= 4 && auto.tFast <= 7 && auto.halfRatio <= 0.6 && auto.fullRatio >= 0.9;
+    const okB = auto.half && auto.back && !auto.halfPre && auto.p95pre < 20 && auto.tSlow >= 2 && auto.tSlow <= 4 && auto.tFast >= 4 && auto.tFast <= 7 && auto.halfRatio <= 0.6 && auto.fullRatio >= 0.9;
     check('E4c0 frame cap: state after ' + N + ' steps identical at FRAMECAP 60 / 30 / 60 (draws ' + snaps.map((s) => s.draws).join(' / ') + ' over ' + snaps.map((s) => s.frames).join(' / ') + ' frames); auto: slow -> every 2nd vsync after ' + auto.tSlow + ' s (draws/frames ' + auto.halfRatio + ', p95 ' + auto.p95slow + ' ms), fast -> every vsync after ' + auto.tFast + ' s (' + auto.fullRatio + ')',
       okA && okB, JSON.stringify({ snaps: snaps.map((s) => ({ err: s.err, steps: s.steps, snap: s.snap && s.snap.slice(0, 160) })), auto }));
   }
