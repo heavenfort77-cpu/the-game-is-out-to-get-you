@@ -17,7 +17,9 @@ canvas{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:non
      while it loads, so a pinned test sequence rolled other rooms: E4c0 plain / boss1) -->
 <script>window.__gameSeed = (Math.random() * 4294967296) >>> 0;</script>
 <script src="lib/three.min.js"></script>
-<script>
+<script>//# allFunctionsCalledOnLoad
+// 3js3: the line above is Chrome's compile hint: every function of this script is compiled while the page loads, not on its first call
+// (cause: first calls compiled in the first room's draw frame, V8.CompileCode 2.9-3.5 ms; with it 0, E4c0b plain 1 2.0-2.6 ms in 8 of 8)
 /*CORE-START*/
 const CONFIG = {
   // Logical screen width in px (room plus HUD), landscape
