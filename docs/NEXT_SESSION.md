@@ -1,16 +1,26 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 15:xx UTC+8)
 
-## 3js2 IN PROGRESS (2026-12-06 14:0x-15:1x, owner pick (a) for the phone compositor, 14:1x): main a210646 pushed
-- index.html = three.js build 7d85b3d33e28 (was index_3js0.html); canvas build kept as game_before_3js2.html (86b015cd). Upload build still da877907.
-- Tests (no assertion loosened): E4c0 phone scenes = chain GL drawn px == Canvas2D path of the same file (gated, backends gated), Canvas2D
-  screen == old screen (as before); GL screen vs old + tests/compositor_control.html reported. Mutation (GL rgb*0.97): FAIL 283508 px.
-  Frame cap pumps in 300-frame slices (14400 GL frames in one task killed the GPU process: 25 WebGL page errors, later pages on Canvas2D).
-  E4e2 strike plays and edges counted in one window (was 7.0 s vs ~8 s: plays 4 / edges 3).
-- Results: run.js 84/84; browser.js run 1 (2f66439) 135/138, 0 page errors: E4e2 strikes (fixed in a210646, standalone 6/6), E4c0 frame cap
-  (b) auto stayed half 9.1 s after the slow phase (cause not named; diagnostic p95fast/vsFast added), E4c0b entry 4.16 ms (known intermittent).
-  Run 2 on a210646 stalled at 30 s and was stopped: no full run on a210646 yet.
-- Next: one full browser.js on a210646; name the frame cap (b) cause from its diagnostic; then release (OpenGame, itch zip, screenshots).
-  Upload waits for the owner to approve the unplayed 86b015cd content (fx1, ret1, tune2).
+## 3js2 (2026-12-06 14:0x-17:xx, owner pick (a) phone compositor 14:1x; "push it", "complete it" 15:0x): three.js build is index.html
+- index.html = three.js build 7d85b3d33e28 (bytes of index_3js0.html, no game change in 3js2); canvas build kept as game_before_3js2.html
+  (86b015cd). Upload build on itch / OpenGame still da877907 until the owner uploads.
+- Final run on one commit (test code as pushed): run.js 84/84; browser.js 136/138, 0 page errors (docs/3js2/browser_gl_7d85b3d3_run5.txt).
+  The 2 fails = OPEN, entry-time gates on the GL build, limit 4 ms: E4c2 build entry 6.10 ms (failed 3 of 4 suite runs: 5.9-7.3 ms; canvas
+  build about 6 of 70) and E4c0b first plain room entry CPU 5.7 ms on frame 5 (4.16 / pass / 5.7 over the runs). Cause not profiled. Suspect
+  (a guess): layer textures uploaded on the entry frames. Fix = game change (new sha, full rerun, new zips): profile first (rule 28).
+- Test changes (no assertion loosened; each cause / removed by / proof in the commit messages 66e0f2d, a210646, 97f0bce, next):
+  E4c0 phone scenes = GL drawn px == Canvas2D path of the same file (gated) + Canvas2D screen == old (as before); mutation FAILs.
+  Frame cap (a) pumps in 300-frame slices (one 14400-frame task killed the GPU process; later pages silently ran Canvas2D in 3js1).
+  Frame cap (b) auto runs in its own browser after the suite browser closes (ladder docs/3js2/crowd_live.js: 7 other live pages = WebGL
+  presented at 20-30 Hz on this software GPU, cap p95 33-50 ms; alone 0.7 ms). E4e2 strike edges and plays in one window. perf1 dice pinned.
+- Release pieces from the exact build (7d85b3d3), made, NOT uploaded: itch zip + OpenGame zip (index.html, lib/three.min.js + licence,
+  assets, music; OpenGame also opengame.json; 46 files, 5.7 MB); play_check.js from a nested path: all steps ok, 23 requests all 200,
+  0 errors; served zip draws with three.js on desktop and phone viewport, three.min.js blocked -> Canvas2D fallback, 0 errors;
+  release/screenshots 01-07 retaken from the served zip (0 errors). ITCH_PAGE.md credits name three.js r187 (MIT).
+- NOT done: in-game credits line for three.js (game change); real phone, real GPU, Firefox / WebKit; owner has not played the
+  86b015cd content (fx1, ret1, tune2) that this build contains.
+- Rules that bit (3js2): a suite check that pumps thousands of GL frames in one task can kill the GPU process, and the game then falls
+  back to Canvas2D without an error: assert the backend (glx.isGL) wherever GL is the thing under test. Real-time frame measurements run
+  with no other live page open. Requiring a test file that runs on load starts it: use node --check.
 
 ## 3js1 DONE (2026-12-06 11:3x-15:xx, owner "three.js" = approach approved; ring-dot edges left soft = default): checks ported to GL
 - Build builds/e4b/index_3js0.html sha 7d85b3d33e28 (upload build still da877907; index.html 86b015cd unchanged).
