@@ -592,3 +592,7 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
   in idle time (roomWarm). Test: E4c0b 3js3 proof check (FAILs on 7d85b3d3 with roomWarm 0).
 - Final: run.js 84/84, browser.js 139/139 on 23360094 (docs/3js3/). Zips + play_check + served-zip GL/fallback check + screenshots 01-07.
 - Open: E4c0b warm-up part about 1 in 3 standalone (title texture uploads overlap the core warm-up; NEXT_SESSION.md 3js3 OPEN).
+
+## teach1 (2026-12-06 19:4x-21:xx, owner 18:05-20:31): lock guard, fitting tiles, Remove, Remove hint, patchWalls on: 03cba0b2996d
+- See NEXT_SESSION.md teach1. Bots with patchWalls on (24 seeds, full build, per 12): good 5 -> 2, mid 2 -> 1; retunes measured
+  (warn 0.8 + up 0.4: 4 / 2; up 0.4: 4 / 1; cost 4: 3 / 0); owner: no retune, his play is manageable. run.js 87/88, browser.js 138/139.

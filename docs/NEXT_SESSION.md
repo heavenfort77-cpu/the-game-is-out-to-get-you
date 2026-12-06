@@ -1,6 +1,6 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 19:4x UTC+8)
 
-## QUEUE (owner 2026-12-06 18:15 "ok. go"): 1. 3js3 (DONE below) 2. teach1 3. fire1, one after another (all change index.html)
+## QUEUE (owner 2026-12-06 18:15 "ok. go"): 1. 3js3 (DONE) 2. teach1 (DONE) 3. fire1 (next), one after another (all change index.html)
 - teach1 (owner 18:05-18:15): new players lock an empty build (tutorial lines move on with any tap, tutBuild ~line 2851; LOCK & ARM is live
   with 0 pieces; one more tap on SEND HIM IN locks). Build: switch lockGuard (first build, tutorial on: LOCK & ARM grey until room 1 has a
   piece; a tap on it shows one new Kaymuse line, draft "An empty room. He'd send me a thank-you card. Pick a piece."), switch fitShow
@@ -11,6 +11,23 @@
   fire starts 30 s in, 8 s per column (26 columns). Pick: FIRE_DELAY 10, FIRE_COL_TIME 5 (balance.js full build 12 seeds: good 7 clears
   = same as now; 5/3 -> 5, 3/1.7 -> 2). Look: real flames rising in the warning column + a bonfire at the left edge from second 0;
   sample at play size first (replaces the ember strip art: tell the owner).
+
+## teach1 DONE (2026-12-06 19:4x-21:xx): index.html 03cba0b2996d (main), switches lockGuard, fitShow, removeHint, patchWalls all ON
+- lockGuard: a run's first build with the tutorial on: LOCK & ARM grey until room 1 has a piece; a tap / Enter says msgLockEmpty (draft
+  "Room 1 is empty. He'd thank me. Place a piece first."). fitShow: core.fitMap, tint UI.FIT on every tile the picked piece would place
+  on (worked out when grid / tool / room / budget change). Erase -> Remove; "Any tool but Erase." and "Nothing to erase there." gone (an
+  empty Remove tap buzzes, '-' code). removeHint: first unaimed piece placed where it threatens nothing: msgRemoveHint (draft "That one
+  hurts nobody. Remove gives a full refund."). Owner has the sample sheet; drafts not yet approved word for word.
+- Owner 20:0x: "3 x 3 allow to cover hero path" -> patchWalls on; asked for a retune: "No retune"; 20:31 "you kept saying it is hard but i
+  play it is manageable". Tutorial line 4 rewritten (owner "change"): "Red ghost: that piece walls off his path. No path, no pain."
+- Final on 03cba0b2: run.js 87/88 (docs/teach1/run_03cba0b2.txt): the 1 = balance targets (216 seeds good 2.8, mid 1.1 clears per 12 vs
+  4-8 / 2-6), ACCEPTED by the owner after his own play (20:31), check left unchanged. browser.js 138/139 (docs/teach1/browser_03cba0b2.txt):
+  the 1 = E4c0b warm-up part (worst callback 11.7 ms at warm step 2: the open title-upload item below); every entry passed (worst 3.02 ms).
+- Test changes (game changed on purpose; no assertion loosened): comparisons swap the teach1 copy and switch teach1 + patchWalls off
+  (cmp_copy.js); E4d tut4 line and lock guard off for the ambush gate (as ask is); vine check: free walk on plain floor (vine now on tar).
+- Release pieces from 03cba0b2, NOT uploaded: zips (itch + opengame), play_check all ok 0 errors, screenshots 01-07 retaken.
+- Rule that bit: run.js loads only the core, so a shell syntax error (uiFit declared twice) passed run.js 88/88; load the page once
+  (or node --check the extracted script) before the browser suite.
 
 ## 3js3 DONE (2026-12-06 18:15-19:4x): entry gates on the three.js build: index.html 23360094b87b
 - Final run on one commit (23360094): run.js 84/84 (docs/3js3/run_23360094.txt), browser.js 139/139, 0 page errors
