@@ -54,6 +54,7 @@ async function gate(browser, GAME, errors) {
   if (!hasHook) await pg.waitForTimeout(2500);
   else await pg.waitForFunction(() => window.__game.coreWarm() === -1, null, { timeout: 20000 }).catch(() => {});
   const warmAt = await pg.evaluate(() => performance.now());
+  const gl = await pg.evaluate(() => !!(window.__game.glx && window.__game.glx.isGL));
   // the title as a player sees it for a moment (its own title-time layer jobs finish too), then the tap
   await pg.waitForTimeout(TITLE_MS);
   const warm = await pg.evaluate((ROWS) => {
@@ -71,6 +72,8 @@ async function gate(browser, GAME, errors) {
     return { steps: n, worst: worst, gap: gap, frames: done - first, top: top.slice(0, 4), at: 0, step: window.__game.coreWarm ? window.__game.coreWarm() : -2 };
   }, ROWS);
   warm.at = Math.round(warmAt);
+  // 3js3: proof the room draw warm-up ran on the title (1 + the quads it drew; 0 = not run, undefined hook = an older build)
+  warm.roomWarm = await pg.evaluate(() => (window.__game.roomWarm ? window.__game.roomWarm() : 0));
   // scene changes run inside the logic step (window.__act), as the exit / card / lock taps do in play
   await pg.evaluate(() => { const c = window.__game.core, ou = c.update; c.update = function (dt) { if (window.__act) { const a = window.__act; window.__act = null; a(c); } ou(dt); }; });
   const act = async (f, arg) => { await pg.evaluate(([src, a]) => { const fn = new Function('c', 'a', src); window.__act = (c) => fn(c, a); }, [f, arg]); await pg.waitForTimeout(700); };
@@ -122,7 +125,7 @@ async function gate(browser, GAME, errors) {
     e.worst = e.cpu.length ? Math.max(...e.cpu.map((x) => (x === x ? x : 99))) : 99;
   }
   await ctx.close();
-  return { warm, entries, others };
+  return { warm, entries, others, gl };
 }
 
 // the gate runs in a browser of its own: pages other checks left open keep running their loops on this 2-core runner (control,
@@ -142,6 +145,7 @@ async function run(o) {
     'other open pages ' + r.others + '; JIT warm-up done ' + r.warm.at + ' ms after page start, over ' + r.warm.frames + ' title frames: worst callback ' + r.warm.worst.toFixed(2) + ' ms, worst frame gap ' + r.warm.gap.toFixed(1) + ' ms',
   bad.length === 0 && r.warm.step === -1 && r.warm.worst < LIMIT && r.warm.gap < 25 && errors.length === e0,
   bad.map((e) => e.name + ' ' + e.state + ' frames ' + e.frames + ' cpu ' + JSON.stringify(e.cpu) + ' wall ' + JSON.stringify(e.ms)).join('; ') + ' warm ' + JSON.stringify(r.warm) + ' errors ' + errors.slice(e0).join(' | '));
+  check('E4c0b 3js3 room draw warm-up ran on the title before the first room (roomWarm ' + r.warm.roomWarm + ', three.js ' + r.gl + ')', r.warm.roomWarm > 0 || r.gl === false, 'roomWarm ' + r.warm.roomWarm);
   return r;
 }
 module.exports = run;
