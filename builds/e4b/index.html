@@ -714,6 +714,9 @@ const CONFIG = {
     HOLD_MAX: 5,
     // 3js1: GL texture uploads in the title warm-up per frame, ms (the rest go on the next title frames)
     WARM_SLICE_MS: 4,
+    // F1: the title warm-up uploads one texture page per browser idle period, only while at least this much of the period is left, ms
+    // (one 1024 page took 3.4-5.9 ms on the 2-core VM, docs/a1/title_probe)
+    UP_IDLE_MS: 8,
     // E4c0b: the JIT warm-up runs a step in browser idle time only while at least this much of the idle period is left, ms
     WARM_IDLE_MS: 8,
     // E4c0b: expected draw time after a layer refresh before any was measured, ms
@@ -4155,7 +4158,8 @@ const GLX = (function () {
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         const x = c * PAGE, y = r * PAGE, pw = Math.min(PAGE, w - x), ph = Math.min(PAGE, h - y);
         // a split source's page gets its pixels at refresh: an ImageBitmap crop (prepare, off the main thread) or a canvas copy
-        pages.push({ t: newTex(split ? null : img), can: null, bm: null, x: x, y: y, w: pw, h: ph });
+        // v: the source version this page holds (-1 = never filled); cut: 1 while its ImageBitmap crop is being made
+        pages.push({ t: newTex(split ? null : img), can: null, bm: null, x: x, y: y, w: pw, h: ph, v: -1, cut: 0 });
         texN++;
       }
       return { w: w, h: h, cols: cols, rows: rows, split: split, pages: pages, v: -1, up: false };
@@ -4172,18 +4176,53 @@ const GLX = (function () {
         d.v = v;
         for (let i = 0; i < d.pages.length; i++) {
           const p = d.pages[i];
-          if (d.split && p.bm !== null) p.t.image = p.bm;
-          else if (d.split) {
-            if (p.can === null) { const glxPage = document.createElement('canvas'); glxPage.width = p.w; glxPage.height = p.h; p.can = glxPage; }
-            const g = p.can.getContext('2d'); g.clearRect(0, 0, p.w, p.h); g.drawImage(img, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h); p.t.image = p.can;
-          }
-          p.t.needsUpdate = true;
-          // first use uploads now (the warm-up draws under the loading card do this), later changes upload at the next render
+          // F1: a page the idle warm-up already uploaded at this version is left as it is
+          if (p.v === v) continue;
+          pageFill(img, d, p, v);
+          // first use uploads now, later changes upload at the next render
           if (!d.up) renderer.initTexture(p.t);
         }
         d.up = true;
       }
       return d;
+    }
+    // a page takes its source's current pixels: its ImageBitmap crop (prepare), a canvas copy (split source) or the source itself
+    function pageFill(img, d, p, v) {
+      if (d.split && p.bm !== null) p.t.image = p.bm;
+      else if (d.split) {
+        if (p.can === null) { const glxPage = document.createElement('canvas'); glxPage.width = p.w; glxPage.height = p.h; p.can = glxPage; }
+        const g = p.can.getContext('2d'); g.clearRect(0, 0, p.w, p.h); g.drawImage(img, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h); p.t.image = p.can;
+      }
+      p.t.needsUpdate = true; p.v = v;
+    }
+    // F1 (cause: one split source's 4 pages uploaded together in one title frame, 11.6-20.8 ms of it; docs/a1/title_probe,
+    // tools/probe_3js3/title.js): the warm-up uploads ONE page per call. 1 = a page went up; 2 = the next page's crop is not ready yet
+    // (it would be a canvas copy); 0 = nothing left (all pages hold the current pixels, or the image has not loaded)
+    function upPage(img) {
+      if (upLeft(img) === 0) return 0;
+      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, v = img.__glxV | 0;
+      let d = img.__glx;
+      if (d === undefined || d.w !== w || d.h !== h) { if (d !== undefined) dropDesc(d); d = img.__glx = makeDesc(img, w, h); }
+      let left = 0, done = 0;
+      for (let i = 0; i < d.pages.length; i++) {
+        const p = d.pages[i];
+        if (p.v === v) continue;
+        if (done === 0 && !(d.split && p.bm === null && p.cut === 1)) { pageFill(img, d, p, v); renderer.initTexture(p.t); done = 1; } else left++;
+      }
+      if (left === 0) { d.v = v; d.up = true; }
+      return done === 1 ? 1 : 2;
+    }
+    // pages of a source still to upload before it can be drawn without an upload (0 = none, or the image has not loaded)
+    function upLeft(img) {
+      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if (!w || !h) return 0;
+      const d = img.__glx;
+      if (d === undefined || d.w !== w || d.h !== h) return Math.ceil(w / PAGE) * Math.ceil(h / PAGE);
+      const v = img.__glxV | 0;
+      if (d.v === v && d.up) return 0;
+      let n = 0;
+      for (let i = 0; i < d.pages.length; i++) if (d.pages[i].v !== v) n++;
+      return n;
     }
     // a 1 x 1 white texel: every filled rect is a quad on it, tinted by the vertex colour (painted once, never blitted)
     const glxWhite = document.createElement('canvas');
@@ -4437,7 +4476,8 @@ const GLX = (function () {
         if (d === undefined || d.w !== w || d.h !== h) { if (d !== undefined) dropDesc(d); d = img.__glx = makeDesc(img, w, h); }
         for (let i = 0; i < d.pages.length; i++) {
           const p = d.pages[i];
-          createImageBitmap(img, p.x, p.y, p.w, p.h, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(function (bm) { if (d.v < 0) p.bm = bm; else bm.close(); }, noop);
+          p.cut = 1;
+          createImageBitmap(img, p.x, p.y, p.w, p.h, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(function (bm) { p.cut = 0; if (p.v < 0) p.bm = bm; else bm.close(); }, function () { p.cut = 0; });
         }
       },
       // the source's texture holds its current pixels (the warm-up skips it)
@@ -4446,6 +4486,9 @@ const GLX = (function () {
       // quads in the batch so far this frame (3js3: the room draw warm-up counts what it drew before throwing it away)
       pending: function () { return n; },
       upload: function (img) { const d = descOf(img); if (d !== null) for (let i = 0; i < d.pages.length; i++) renderer.initTexture(d.pages[i].t); },
+      // F1: one page of a source uploaded per call (see upPage); pages still to upload
+      upPage: upPage,
+      upLeft: upLeft,
       uploaded: function (img) { const d = img.__glx, w = img.naturalWidth || img.width; return d !== undefined && d.up && d.w === w && d.v === (img.__glxV | 0); },
       resetMax: function () { stats.maxCalls = 0; stats.maxQuads = 0; stats.maxRuns = 0; stats.maxTris = 0; },
       requestCapture: function () { capReq = true; capOut = null; },
@@ -5490,9 +5533,12 @@ const GLX = (function () {
   // E4c0 first use under the title (proof: __game.warm()): every image and cached canvas the main canvas draws is drawn once at 1 x 1
   // into it, and the frame then paints its screen over it. warmLog keeps each source's first main-canvas draw (loop frame, state)
   const warmSeen = new Set();
+  // F1: the sources of the last warm-up pass (the idle uploader walks them)
+  let warmSrc = null, upAsk = false;
   function warmMain() {
     warmPending = false; warmRan = true;
     const src = [off], names = ['room layer'];
+    warmSrc = src;
     if (!uiS.on) { src.push(boff); names.push('old build layer'); }
     if (art.on) for (let i = 0; i < artImg.length; i++) { src.push(artImg[i]); names.push(ART_INDEX.files[i]); }
     if (art.on && boneCan) { src.push(boneCan); names.push('thrown bone'); }
@@ -5511,14 +5557,38 @@ const GLX = (function () {
     // compiled at load, 8-10 ms without; switch off 1.7-2.9): one 1 x 1 fire quad here, drawn under the title (all its pixels discard)
     if (cfg.FEATURES.fireShader && ctx.isGL && ctx.fire !== null) ctx.fire(0, 0, 1, 1, 1, 0, 0);
     const t0 = performance.now();
+    let wait = false;
+    // F1 (cause: one split source's pages uploaded together in one title frame, 11.6-20.8 ms; docs/a1/title_probe): on a screen that moves
+    // (the title, a menu) a drawn frame never uploads a warm-up texture: its pages go up one per browser idle period (upIdle). Under the
+    // front end's dark, still loading screen (and without requestIdleCallback) the frame uploads single pages until UI.WARM_SLICE_MS, so
+    // the splash is not held back (one page per idle period there: splash at 1.3-1.5 s instead of 0.5-0.6 s, docs/f1/NOTES.md)
+    const idleUp = hasIdle && !(fe.on && fe.state === 'painted');
     for (let i = 0; i < src.length; i++) {
-      // 3js1: on GL a first draw uploads the texture; uploads are spread over title frames, UI.WARM_SLICE_MS each (cause: all 31 in one
-      // title frame took 102.9 ms and that time held build-screen taps 3 frames through drawEst); already uploaded sources are skipped
-      const fresh = !ctx.isGL || !ctx.uploaded(src[i]);
-      if (fresh) ctx.drawImage(src[i], 0, 0, 1, 1);
-      if (!warmSeen.has(src[i])) { warmSeen.add(src[i]); warmLog.push({ name: names[i], frame: st.frames, state: G.state }); }
-      if (fresh && ctx.isGL && i + 1 < src.length && performance.now() - t0 > UI.WARM_SLICE_MS) { warmPending = true; dirty = true; return; }
+      const s = src[i];
+      // a source is drawn once its pages are all up (3js1 sliced whole sources: a 4-page source still took 11.6-20.8 ms of one frame)
+      if (ctx.isGL && ctx.upLeft(s) > 0) {
+        if (!idleUp) while (ctx.upLeft(s) > 0 && performance.now() - t0 <= UI.WARM_SLICE_MS && ctx.upPage(s) === 1) { /* one page */ }
+        if (ctx.upLeft(s) > 0) { wait = true; continue; }
+      }
+      // E4c0: every source drawn once on the main canvas on the title (GL: already uploaded, so this is a quad only)
+      const fresh = !ctx.isGL || !warmSeen.has(s);
+      if (fresh) ctx.drawImage(s, 0, 0, 1, 1);
+      if (!warmSeen.has(s)) { warmSeen.add(s); warmLog.push({ name: names[i], frame: st.frames, state: G.state }); }
     }
+    if (wait) { warmPending = true; if (idleUp) upKick(); else dirty = true; }
+  }
+  function upKick() { if (!upAsk) { upAsk = true; window.requestIdleCallback(upIdle); } }
+  // F1 idle callback: ONE warm-up page uploaded while at least UI.UP_IDLE_MS of the idle period is left; when no page is left a frame is
+  // asked for (it draws the sources); pages whose crop is not ready yet are tried on a later idle period. More than one page per period
+  // delayed the next frame (E4c0b warm gap 33 ms in 6 of 8 runs filling the period, 3 of 8 with a 1 Mpx budget; one page: 0 of 7)
+  function upIdle(dl) {
+    upAsk = false;
+    if (!warmPending || warmSrc === null || !ctx.isGL) return;
+    if (fe.on && fe.state === 'painted') { dirty = true; return; }
+    if (dl.timeRemaining() < UI.UP_IDLE_MS) { upKick(); return; }
+    let r = 0;
+    for (let i = 0; i < warmSrc.length && r !== 1; i++) if (ctx.upLeft(warmSrc[i]) > 0) r = ctx.upPage(warmSrc[i]) === 1 ? 1 : 2;
+    if (r === 0) dirty = true; else upKick();
   }
   // E4c0 context restored: font rows, discs, bands and the touch strip painted again, every cached layer marked stale, warmed again
   function ctxRestored() {
@@ -8089,6 +8159,8 @@ const GLX = (function () {
     setFrameCap: function (v) { capS.mode = v; capS.half = false; capS.slowAt = 0; capS.fastAt = 0; dirty = true; },
     frameCap: function () { return { mode: capS.mode, half: capS.half, p95: capS.p95, vs: capS.vs }; },
     warm: function () { return warmLog.slice(); },
+    // F1 (read-only): 1 while the title warm-up still has textures to upload or draw, else 0
+    texWarm: function () { return warmPending ? 1 : 0; },
     cardFit: function (lines, next, state) { return uiS.on ? cardFit(lines, next, state || 'card') : null; },
     // E4c2 read-only: front end (mode 0 off, 1 loading, 2 splash, 3 menu, 4 options, 5 credits, 6 intro) and music state
     fe: function () { return { state: fe.state, on: fe.on, failed: fe.failed || '', mode: fe.mode, idx: fe.idx, sel: fe.sel, vol: fe.vol, introSeen: fe.introSeen, logo: fe.logo, game: G.state }; },
