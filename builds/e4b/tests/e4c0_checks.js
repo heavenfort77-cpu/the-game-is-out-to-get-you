@@ -381,38 +381,9 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
       await pg.context().close();
     }
     const okA = snaps.every((s) => s.snap && !s.err) && snaps[0].snap === snaps[1].snap && snaps[0].snap === snaps[2].snap && snaps[1].draws < snaps[0].draws * 0.75;
-    // (b) auto, real time: a 26 ms busy wait inside every main-canvas draw (setTransform runs once per drawn frame)
-    const SLOW = () => { const C2 = CanvasRenderingContext2D.prototype, o = C2.setTransform; window.__slow = 0; C2.setTransform = function () { if (this.canvas && this.canvas.id === 'c' && window.__slow) { const t = performance.now(); while (performance.now() - t < window.__slow); } return o.apply(this, arguments); }; };
-    const pg = await open(GAME, null, [SLOW]);
-    let auto = { err: 'no hook' };
-    if (await pg.evaluate(() => !!window.__game.setFrameCap)) {
-      await pg.evaluate(() => { const c = window.__game.core; window.__game.setFrameCap('auto'); c.G.state = 'build'; c.startBuild(); c.lockBuild(); c.goNext('climb'); c.player.inv = 99; });
-      // 3js2: the slowdown starts once the cap itself reports a fast game (its last-second p95 under CAP_SLOW_MS, so its slow timer is
-      // at 0), not after a fixed 1.5 s: in the full suite the first second in the room already had slow frames, the slow timer was
-      // running before the slowdown began and the switch came "early" (1.04 s, 1.65 s). The wait and the p95 before are reported.
-      await pg.waitForTimeout(1500);
-      const tw = Date.now();
-      await pg.waitForFunction(() => { const f = window.__game.frameCap(); return !f.half && f.p95 > 0 && f.p95 < window.__game.core.cfg.CAP_SLOW_MS; }, null, { timeout: 15000, polling: 50 }).catch(() => {});
-      const pre = await pg.evaluate(() => window.__game.frameCap());
-      const tPre = (Date.now() - tw) / 1000;
-      const t0 = Date.now(); await pg.evaluate(() => { window.__slow = 26; });
-      await pg.waitForFunction(() => window.__game.frameCap().half, null, { timeout: 7000 }).catch(() => {});
-      const tSlow = (Date.now() - t0) / 1000, s1 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws, window.__game.frameCap()]);
-      await pg.waitForTimeout(1000);
-      const s2 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws]);
-      const t1 = Date.now(); await pg.evaluate(() => { window.__slow = 0; });
-      await pg.waitForFunction(() => !window.__game.frameCap().half, null, { timeout: 9000 }).catch(() => {});
-      const tFast = (Date.now() - t1) / 1000, s3 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws, window.__game.frameCap()]);
-      await pg.waitForTimeout(1000);
-      const s4 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws]);
-      auto = { tSlow, tFast, halfRatio: +((s2[1] - s1[1]) / Math.max(1, s2[0] - s1[0])).toFixed(2), fullRatio: +((s4[1] - s3[1]) / Math.max(1, s4[0] - s3[0])).toFixed(2), p95slow: +s1[2].p95.toFixed(1), half: s1[2].half, back: !s3[2].half,
-        // 3js2 diagnostic (reported only): p95 and vsync estimate when the wait for full speed ended (3js2 suite: still half after 9.1 s)
-        p95fast: +s3[2].p95.toFixed(1), vsFast: +s3[2].vs.toFixed(1), p95pre: +pre.p95.toFixed(1), halfPre: pre.half, tPre };
-    }
-    await pg.context().close();
-    const okB = auto.half && auto.back && !auto.halfPre && auto.p95pre < 20 && auto.tSlow >= 2 && auto.tSlow <= 4 && auto.tFast >= 4 && auto.tFast <= 7 && auto.halfRatio <= 0.6 && auto.fullRatio >= 0.9;
-    check('E4c0 frame cap: state after ' + N + ' steps identical at FRAMECAP 60 / 30 / 60 (draws ' + snaps.map((s) => s.draws).join(' / ') + ' over ' + snaps.map((s) => s.frames).join(' / ') + ' frames); auto: slow -> every 2nd vsync after ' + auto.tSlow + ' s (draws/frames ' + auto.halfRatio + ', p95 ' + auto.p95slow + ' ms), fast -> every vsync after ' + auto.tFast + ' s (' + auto.fullRatio + ')',
-      okA && okB, JSON.stringify({ snaps: snaps.map((s) => ({ err: s.err, steps: s.steps, snap: s.snap && s.snap.slice(0, 160) })), auto }));
+    // (b) auto, real time: measured by module.exports.frameCapAuto below, which browser.js calls after this suite's browser is closed
+    // (3js2). The one check is reported there, from okA here and okB there.
+    module.exports.capA = { okA, N, snaps };
   }
 
   // ---- 6. pixel-font cards fit: every card bots meet (3 skills x 2 seeds, to cycle 7) and the worst cases (cycle 6 betrayal with the
@@ -492,4 +463,63 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
     }
     check('E4c0 font blocked: the old title (system font, backing store k ' + ks[0] + ') draws exactly what game_before_E4c0.html draws (' + d + ' px)', d === 0 && ks[0] === 3, 'diff ' + d + ' k ' + ks[0]);
   }
+};
+
+// 3js2: E4c0 frame cap (b), the auto mode in real time. A frame-time measurement, so (as the E4c0b gate) it runs in its own browser with
+// no other page open. cause: with the suite's other live game pages open, this machine's software GPU presents a WebGL canvas at
+// 20-30 Hz (ladder /tmp/r3js2/crowd_live.js, plain room, no slowdown: p95 seen by the cap 0.7 ms alone, 33-50 ms and half speed with 7
+// other live pages; Canvas2D build 0.4 ms with the same 7), so the cap was half before the test began and could not come back
+// (suite: tPre 14.6 s, p95fast 33.3). Limits unchanged.
+module.exports.frameCapAuto = async function ({ errors, check, GAME }) {
+  const { chromium } = require(process.env.PW || '/opt/npm-tools/node_modules/playwright');
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] });
+  // as browser.js CAP_LOCK: no front end, cap 60 until the check sets 'auto'
+  const LOCK = 'window.__noFrontEnd = true; (function () { var t = setInterval(function () { if (window.__game) { if (window.__game.setFrameCap) window.__game.setFrameCap(60); clearInterval(t); } }, 0); })();';
+  async function open(file, opts, inits) {
+    const ctx = await browser.newContext(opts || { viewport: { width: 1248, height: 624 } });
+    await ctx.addInitScript(LOCK);
+    for (const s of inits || []) await ctx.addInitScript(s);
+    const pg = await ctx.newPage();
+    pg.on('pageerror', (e) => errors.push(String(e)));
+    pg.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await pg.goto('file://' + file);
+    await ready(pg);
+    return pg;
+  }
+  {
+    // (b) auto, real time: a 26 ms busy wait inside every main-canvas draw (setTransform runs once per drawn frame)
+    const SLOW = () => { const C2 = CanvasRenderingContext2D.prototype, o = C2.setTransform; window.__slow = 0; C2.setTransform = function () { if (this.canvas && this.canvas.id === 'c' && window.__slow) { const t = performance.now(); while (performance.now() - t < window.__slow); } return o.apply(this, arguments); }; };
+    const pg = await open(GAME, null, [SLOW]);
+    const { okA, N, snaps } = module.exports.capA || { okA: false, N: 0, snaps: [] };
+    let auto = { err: 'no hook' };
+    if (await pg.evaluate(() => !!window.__game.setFrameCap)) {
+      await pg.evaluate(() => { const c = window.__game.core; window.__game.setFrameCap('auto'); c.G.state = 'build'; c.startBuild(); c.lockBuild(); c.goNext('climb'); c.player.inv = 99; });
+      // 3js2: the slowdown starts once the cap itself reports a fast game (its last-second p95 under CAP_SLOW_MS, so its slow timer is
+      // at 0), not after a fixed 1.5 s: in the full suite the first second in the room already had slow frames, the slow timer was
+      // running before the slowdown began and the switch came "early" (1.04 s, 1.65 s). The wait and the p95 before are reported.
+      await pg.waitForTimeout(1500);
+      const tw = Date.now();
+      await pg.waitForFunction(() => { const f = window.__game.frameCap(); return !f.half && f.p95 > 0 && f.p95 < window.__game.core.cfg.CAP_SLOW_MS; }, null, { timeout: 15000, polling: 50 }).catch(() => {});
+      const pre = await pg.evaluate(() => window.__game.frameCap());
+      const tPre = (Date.now() - tw) / 1000;
+      const t0 = Date.now(); await pg.evaluate(() => { window.__slow = 26; });
+      await pg.waitForFunction(() => window.__game.frameCap().half, null, { timeout: 7000 }).catch(() => {});
+      const tSlow = (Date.now() - t0) / 1000, s1 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws, window.__game.frameCap()]);
+      await pg.waitForTimeout(1000);
+      const s2 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws]);
+      const t1 = Date.now(); await pg.evaluate(() => { window.__slow = 0; });
+      await pg.waitForFunction(() => !window.__game.frameCap().half, null, { timeout: 9000 }).catch(() => {});
+      const tFast = (Date.now() - t1) / 1000, s3 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws, window.__game.frameCap()]);
+      await pg.waitForTimeout(1000);
+      const s4 = await pg.evaluate(() => [window.__game.stats.frames, window.__game.stats.draws]);
+      auto = { tSlow, tFast, halfRatio: +((s2[1] - s1[1]) / Math.max(1, s2[0] - s1[0])).toFixed(2), fullRatio: +((s4[1] - s3[1]) / Math.max(1, s4[0] - s3[0])).toFixed(2), p95slow: +s1[2].p95.toFixed(1), half: s1[2].half, back: !s3[2].half,
+        // 3js2 diagnostic (reported only): p95 and vsync estimate when the wait for full speed ended (3js2 suite: still half after 9.1 s)
+        p95fast: +s3[2].p95.toFixed(1), vsFast: +s3[2].vs.toFixed(1), p95pre: +pre.p95.toFixed(1), halfPre: pre.half, tPre };
+    }
+    await pg.context().close();
+    const okB = auto.half && auto.back && !auto.halfPre && auto.p95pre < 20 && auto.tSlow >= 2 && auto.tSlow <= 4 && auto.tFast >= 4 && auto.tFast <= 7 && auto.halfRatio <= 0.6 && auto.fullRatio >= 0.9;
+    check('E4c0 frame cap: state after ' + N + ' steps identical at FRAMECAP 60 / 30 / 60 (draws ' + snaps.map((s) => s.draws).join(' / ') + ' over ' + snaps.map((s) => s.frames).join(' / ') + ' frames); auto: slow -> every 2nd vsync after ' + auto.tSlow + ' s (draws/frames ' + auto.halfRatio + ', p95 ' + auto.p95slow + ' ms), fast -> every vsync after ' + auto.tFast + ' s (' + auto.fullRatio + ')',
+      okA && okB, JSON.stringify({ snaps: snaps.map((s) => ({ err: s.err, steps: s.steps, snap: s.snap && s.snap.slice(0, 160) })), auto }));
+  }
+  await browser.close();
 };
