@@ -37,6 +37,8 @@ const CONFIG = {
   HEARTS: 3,
   // Invulnerable time after a hit, seconds
   HIT_IFRAMES: 1.0,
+  // tune2 (owner 2026-12-06 09:xx): a refused 3x3 tap flashes a grey 3x3 outline where the patch would sit, seconds
+  NOFIT_FLASH: 0.6,
   // tune1 (panel 2026-12-06): knobs for the owner's retune picks; the defaults keep today's behaviour
   // fit1: which 3x3 patches may overlap walls when FEATURES.patchWalls is on
   PATCH_WALL_TYPES: ['spike', 'tar', 'glyph'],
@@ -47,18 +49,22 @@ const CONFIG = {
   // c3: first cycle whose throne fight has phase 3
   P3_FROM: 1,
   // c3 throne phase 3 "Throne crumbles" (owner 2026-12-05 22:0x; docs/design/content1.md): his HP in phase 3 (x the ranger factor)
-  HERO_HP_P3: 16,
+  // (owner 2026-12-06 09:xx, panel tune1: 16 -> 12; cycle 1 good 4.1 / mid 2.7 / weak 0.2 clears)
+  HERO_HP_P3: 12,
   // c3: seconds between waves of cracking floor; tiles per wave (one near her, the rest anywhere); crack warning (tell, >= 0.4)
   CRUMBLE_EVERY: 0.8, CRUMBLE_N: 2, CRUMBLE_WARN: 0.8,
   // c3: survive this long in phase 3 and he gives up (or take his last HP); at most this share of the floor falls
   CRUMBLE_SURVIVE: 20, CRUMBLE_MAX: 0.3,
   // c2 Hero new moves (owner 2026-12-05 22:0x "Smite + Fan throw"; docs/design/content1.md), both boss fights; Red gets both from his first fight.
   // first cycle of the Smite (a 3x3 square marked under her, then it strikes)
-  SMITE_FROM: 2,
+  // (owner 2026-12-06 09:xx, panel: 2 -> 3, softer pass; switch off)
+  SMITE_FROM: 3,
   // c2: first cycle of the Fan throw (3 bolts in a fan at her)
-  FAN_FROM: 3,
+  // (owner 2026-12-06 09:xx, panel: Fan for Red only, softer pass; switch off)
+  FAN_FROM: 99,
   // c2: seconds between Smites; its marked warning (tell, >= 0.4); how long the square burns
-  SMITE_GAP: 4.0, SMITE_WARN: 0.6, SMITE_TIME: 0.25,
+  // (owner 2026-12-06 09:xx, panel: SMITE_GAP 4 -> 7)
+  SMITE_GAP: 7.0, SMITE_WARN: 0.6, SMITE_TIME: 0.25,
   // c2: seconds between Fan throws; his glow before it (tell, >= 0.4; aim locked when it starts); bolts; radians between bolts
   FAN_GAP: 5.0, FAN_WARN: 0.5, FAN_N: 3, FAN_SPREAD: 0.26,
   // c1 Mana Corruption (owner 2026-12-05 22:0x: picks your most-spent type; docs/design/content1.md): first cycle it happens
@@ -67,9 +73,11 @@ const CONFIG = {
   // hp = CORRUPT_HP x monster HP; area = patch radius +1 (3x3 -> 5x5), lantern ring and tesla reach +1 tile
   CORRUPT_KIND: { spike: 'beat', laser: 'beat', turret: 'speed', saw: 'speed', skeleton: 'hp', wraith: 'hp', summoner: 'hp', drone: 'hp', tar: 'area', glyph: 'area', lantern: 'area', tesla: 'area' },
   // c1: shot and saw speed factor of a corrupted Turret / Saw Rail (escalation cap 1.4)
-  CORRUPT_SPEED: 1.25,
+  // (owner 2026-12-06 09:xx, panel: 1.25 -> 1.15, softer pass; switch off)
+  CORRUPT_SPEED: 1.15,
   // c1: HP factor of a corrupted Skeleton / Wraith / Summoner / Drone (cap 1.4)
-  CORRUPT_HP: 1.4,
+  // (owner 2026-12-06 09:xx, panel: 1.4 -> 1.2, softer pass; switch off)
+  CORRUPT_HP: 1.2,
   // fx1 (owner 2026-12-05 20:5x "hit-stop"): the whole room holds still this long when her slash lands, seconds
   HITSTOP_HIT: 0.05,
   // fx1: the hold when she is hit, seconds (longer: her own hurt should land)
@@ -603,7 +611,7 @@ const CONFIG = {
     BG: '#0b0910',
     CORNER: 2,
     // gate corners, route dots (only while the room has a red piece), red-piece frame, ghost corners ok / bad
-    GATE: '#f0b848', ROUTE: '#a898b4', BAD: '#ff3355', OK: '#5ee08a',
+    GATE: '#f0b848', ROUTE: '#a898b4', BAD: '#ff3355', OK: '#5ee08a', NOFIT: '#b8b2c4',
     // category colours (Kaymuse crimson, Myst violet, Tech teal); the strip names Kaymuse pieces in the lighter crimson
     CAT_COL: ['#c0283a', '#8a4dff', '#3ad1c4'],
     CAT_NAME: ['#ff7a5c', '#8a4dff', '#3ad1c4'],
@@ -703,7 +711,7 @@ const CONFIG = {
   // Spike Grid / Tar Pit / Curse Glyph may overlap walls (only its floor tiles are hazard); its centre on floor; doorways, pillars and other pieces still refuse
   // fx1 (owner 2026-12-05 20:5x): hitStop = the room holds HITSTOP_HIT / HITSTOP_HURT s on a landed slash / her hurt; trapFlash = spikes and laser beams bright for TRAP_FLASH s from the strike
   // it1 (owner 2026-12-04 08:51): rayPreview = an aimed piece's preview line in its own colour (off = the category's pattern tiles)
-  FEATURES: { throneReturn: true, patchWalls: false, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: false, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { throneReturn: true, patchWalls: false, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -908,6 +916,10 @@ const TEXT = {
   msgOccupied: 'Something is already there.',
   // audit1 (owner 23:27): a 3x3 piece whose patch would touch a wall or doorway
   msgNoFit: "Doesn't fit. Even cruelty needs elbow room.",
+  // tune2 (owner 2026-12-06 09:xx, panel: player report "wouldn't place even with enough space"): the 3x3 rule, said per piece
+  msgNoFitSpike: 'A Spike Grid needs 3x3 open floor. Cruelty needs elbows.',
+  msgNoFitTar: 'A Tar Pit needs 3x3 open floor. Cruelty needs elbows.',
+  msgNoFitGlyph: 'A Curse Glyph needs 3x3 open floor. Cruelty needs elbows.',
   // audit1 (owner 23:27): the turning rule on the shipped build screen, shown (not red) when a turret / laser / saw is placed
   msgTurnHint: 'Tap the piece again to turn the aim. Any tool but Erase.',
   msgPillars: 'No pillars left in this room.',
@@ -1302,7 +1314,7 @@ function createGame(cfg, text, seed) {
   const room = { flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
-    buildMsg: '', buildMsgOk: false, buildMsgT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, ghostOn: false, ghostT: '', ghostDir: 0, ghostTool: -1, ghostVer: -1, ghostRoom: -1, lockOk: true, testOk: true,
+    buildMsg: '', buildMsgOk: false, buildMsgT: 0, nfC: 0, nfR: 0, nfT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, ghostOn: false, ghostT: '', ghostDir: 0, ghostTool: -1, ghostVer: -1, ghostRoom: -1, lockOk: true, testOk: true,
     choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0, corrupt: '', p3ck: false,
     // E4f continue: what the choice card picks between ('' ending, 'cont' continue), paid continues this run, banked cruelty points,
     // a counter the shell watches to save the continue point when it changes
@@ -1558,6 +1570,7 @@ function createGame(cfg, text, seed) {
     for (let i = 0; i < G.nRooms; i++) if (layouts[i].np < cfg.MAX_PIECES) full = false;
     G.lockNudge = cfg.FEATURES.roomNudge && G.lockOk && (G.budget - G.cruelty < CHEAPEST || full);
   }
+  const NOFIT_KEY = { spike: 'msgNoFitSpike', tar: 'msgNoFitTar', glyph: 'msgNoFitGlyph' };
   function placeAt(ri, tool, c, r) {
     const L = layouts[ri];
     if (tool === 'erase') {
@@ -1583,7 +1596,12 @@ function createGame(cfg, text, seed) {
     if (L.np >= cfg.MAX_PIECES) return cfg.FEATURES.roomNudge && allFull() ? 'msgAllFull' : 'msgFull';
     if (G.cruelty + cfg.CRUELTY[tool] > G.budget) return cfg.FEATURES.roomNudge && G.budget - G.cruelty < CHEAPEST ? 'msgSpent' : 'msgBudget';
     // audit1 (owner 23:27): a 3x3 patch touching a wall or doorway does not fit (msgNoFit); a piece in the way is msgOccupied
-    if (!fits(L, tool, c, r)) return patchOff(L, tool, c, r) ? 'msgNoFit' : 'msgOccupied';
+    if (!fits(L, tool, c, r)) {
+      if (!patchOff(L, tool, c, r)) return 'msgOccupied';
+      // tune2: say the 3x3 rule for this piece and show where the 3x3 would sit
+      G.nfC = c; G.nfR = r; G.nfT = cfg.NOFIT_FLASH; G.uiVersion++;
+      return NOFIT_KEY[tool] || 'msgNoFit';
+    }
     const p = addPiece(L, tool, c, r, 1, false);
     if (DIRECTED[tool]) aimTurret(L, p); else evalLayout(L);
     if (!L.pathOk) { L.np--; evalLayout(L); return 'msgBlocks'; }
@@ -1646,7 +1664,7 @@ function createGame(cfg, text, seed) {
     setRanger();
     shapeBag.i = shapeBag.items.length;
     for (let i = 0; i < MAX_ROOMS; i++) { layouts[i].np = 0; layouts[i].npl = 0; layouts[i].shape = bagDraw(shapeBag); evalLayout(layouts[i]); }
-    G.tool = 0; G.cat = 0; G.buildRoom = 0; G.buildMsg = ''; G.buildMsgT = 0; G.hc = -1; G.hr = -1; G.roomSeen = 1;
+    G.tool = 0; G.cat = 0; G.buildRoom = 0; G.buildMsg = ''; G.buildMsgT = 0; G.nfT = 0; G.hc = -1; G.hr = -1; G.roomSeen = 1;
     layoutBuild();
     recalcCruelty();
     // E4d tutorial, build part: the first build screen of a new player (the shell sets tutOn and the parts done from storage)
@@ -2784,6 +2802,7 @@ function createGame(cfg, text, seed) {
       const tapTut = G.tut >= 0 && (input.tap || input.confirm);
       if (G.tut >= 0) input.confirm = false;
       if (G.buildMsgT > 0) { G.buildMsgT -= dt; if (G.buildMsgT <= 0) { G.buildMsg = ''; G.uiVersion++; } }
+      if (G.nfT > 0) { G.nfT -= dt; if (G.nfT <= 0) G.uiVersion++; }
       if (input.sel >= 0 && input.sel < 4) { G.tool = G.cat * 4 + input.sel; G.uiVersion++; }
       else if (input.sel === 4 || input.sel === 5) { G.tool = 8 + input.sel; G.uiVersion++; }
       else if (input.sel >= 6 && input.sel <= 8) { G.cat = input.sel - 6; G.tool = G.cat * 4; G.uiVersion++; }
@@ -4779,6 +4798,7 @@ var SFX = (function () {
     }
     // audit1: no ghost where a tap does not place, turn or erase (red only for a piece that would wall off the route)
     if (G.hc >= 0 && G.ghostOn) uiGhost(g, G.ghostT || t);
+    if (G.nfT > 0) uiNoFit(g);
     if (pvMini[ph]) { pvMini[ph] = 0; uiMiniGridC(g, t, cat, ph, mx, my); }
   }
   // it1 (owner 2026-12-04 08:51): the preview line of a turret, laser or saw is dotted hollow boxes in the piece's own line colour
@@ -4788,6 +4808,13 @@ var SFX = (function () {
     for (let k = 1; k < s - 1; k += step) { uiR(g, x + k, y + 1, 1, 1, col); uiR(g, x + k, y + s - 2, 1, 1, col); uiR(g, x + 1, y + k, 1, 1, col); uiR(g, x + s - 2, y + k, 1, 1, col); }
   }
   function uiPillarAt(L, c, r) { for (let i = 0; i < L.npl; i++) if (L.pillars[i].c === c && L.pillars[i].r === r) return true; return false; }
+  // tune2: the 3x3 a refused patch tap would cover, a grey frame (walls and doorways show through)
+  function uiNoFit(g) {
+    // clipped to the shown rows (1 .. ROWS - 2): row 0 sits under the room tabs
+    const BTL = cfg.BUILD_TILE, r0 = Math.max(1, G.nfR - 1), r1 = Math.min(cfg.ROWS - 2, G.nfR + 1);
+    const x = core.ui.grid.ox + (G.nfC - 1) * BTL, y = core.ui.grid.oy + r0 * BTL, w = 3 * BTL, h = (r1 - r0 + 1) * BTL;
+    uiR(g, x, y, w, 1, UI.NOFIT); uiR(g, x, y + h - 1, w, 1, UI.NOFIT); uiR(g, x, y + 1, 1, h - 2, UI.NOFIT); uiR(g, x + w - 1, y + 1, 1, h - 2, UI.NOFIT);
+  }
   function uiGhost(g, t) {
     const rad = t === 'spike' || t === 'tar' || t === 'glyph' ? 1 : 0, BTL = cfg.BUILD_TILE;
     const x = core.ui.grid.ox + (G.hc - rad) * BTL, y = core.ui.grid.oy + (G.hr - rad) * BTL, w = (2 * rad + 1) * BTL, col = G.ghostOk ? UI.OK : UI.BAD;
