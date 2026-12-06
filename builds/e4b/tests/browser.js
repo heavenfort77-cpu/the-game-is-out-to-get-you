@@ -293,6 +293,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./c3_checks.js')({ errors, check, GAME: GAME_REAL });
   // ret1 (owner 2026-12-06 00:56): Kaymuse back on her throne after each ranger, before the next build (tests/ret1_checks.js)
   await require('./ret1_checks.js')({ errors, check, GAME: GAME_REAL });
+  // tune2 (owner 2026-12-06): a refused 3x3 tap says the rule and flashes the 3x3 frame (tests/tune2_checks.js)
+  await require('./tune2_checks.js')({ errors, check, GAME: GAME_REAL });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));

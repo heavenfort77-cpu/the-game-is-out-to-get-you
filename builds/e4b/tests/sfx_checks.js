@@ -98,6 +98,12 @@ module.exports = async function sfxChecks({ errors, check, GAME }) {
     await ev(pg, () => { window.__game.core.G.cardT = 9; }); await pg.keyboard.press('Enter'); await pg.waitForTimeout(300);
     await ev(pg, () => { const c = window.__game.core, h = c.hero, p = c.player; h.hp = 0.01; p.x = h.x - 10; p.y = h.y; p.fx = 1; p.fy = 0; p.slashCd = 0; });
     await pg.keyboard.press('KeyE'); await pg.waitForTimeout(500);
+    // tune2 (owner 2026-12-06: phase 3 on): that slash starts phase 3 (the throne crumbles); slash him down again for the victory
+    if (await ev(pg, () => window.__game.core.hero.phase === 3 && window.__game.core.hero.on)) {
+      await pg.waitForTimeout(400);
+      await ev(pg, () => { const c = window.__game.core, h = c.hero, p = c.player; h.hp = 0.01; p.x = h.x - 10; p.y = h.y; p.fx = 1; p.fy = 0; p.slashCd = 0; p.inv = 9; });
+      await pg.keyboard.press('KeyE'); await pg.waitForTimeout(500);
+    }
     const s = await info(pg);
     const missing = ALL.filter((n) => !(count(s, n) > 0));
     errors.push(...errs); await ctx.close();

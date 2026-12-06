@@ -2294,7 +2294,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const b = mk(), L = b.layouts[0];
     let wallSpot = null, pieceSpot = null;
     for (let r = 1; r < 11 && !wallSpot; r++) for (let x = 3; x < 23 && !wallSpot; x++) if (b.buildable(L, x, r) && !b.fits(L, 'spike', x, r)) wallSpot = [x, r];
-    if (!wallSpot || b.placeAt(0, 'spike', wallSpot[0], wallSpot[1]) !== 'msgNoFit') errs.push('3x3 by a wall: ' + (wallSpot ? b.placeAt(0, 'spike', wallSpot[0], wallSpot[1]) : 'no spot'));
+    if (!wallSpot || !/^msgNoFit/.test(b.placeAt(0, 'spike', wallSpot[0], wallSpot[1]))) errs.push('3x3 by a wall: ' + (wallSpot ? b.placeAt(0, 'spike', wallSpot[0], wallSpot[1]) : 'no spot'));
     for (let r = 2; r < 10 && !pieceSpot; r++) for (let x = 4; x < 22 && !pieceSpot; x++) if (b.fits(L, 'spike', x, r)) pieceSpot = [x, r];
     if (pieceSpot) { b.placeAt(0, 'skeleton', pieceSpot[0] + 1, pieceSpot[1]); const m = b.placeAt(0, 'spike', pieceSpot[0], pieceSpot[1]); if (m !== 'msgOccupied') errs.push('3x3 over a piece: ' + m); } else errs.push('no free 3x3 spot');
     // F1 + Q6: the ghost is read-only; own aimed piece of another type: green, shows that piece's next facing; one tap turns it once
@@ -2600,13 +2600,15 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
         if (h.smOn === 1 && lastSm === 0) sm++; if (h.sp === 2 && lastSp === 0) fan++; if (h.sp === 2 && h.st !== 0) dashInGlow++; lastSm = h.smOn; lastSp = h.sp;
         for (const s of core.shots) if (s.on && s.name === 'holybolt') bolts = Math.max(bolts, core.shots.filter((x) => x.on && x.name === 'holybolt').length); }
       return { sm, fan, dashInGlow, bolts, state: G.state }; };
-    const c1 = watch(mk(1, true, false)), c2 = watch(mk(2, true, false)), c3 = watch(mk(3, true, false)), red = watch(mk(1, true, true)), off = watch(mk(3, false, false));
+    // cycles from CONFIG (owner 2026-12-06: Smite from SMITE_FROM, Fan Red only when FAN_FROM is past the loop)
+    const c1 = watch(mk(C.SMITE_FROM - 1, true, false)), c2 = watch(mk(C.SMITE_FROM, true, false)), c3 = watch(mk(Math.min(C.FAN_FROM, 9), true, false)), red = watch(mk(1, true, true)), off = watch(mk(Math.max(C.SMITE_FROM, Math.min(C.FAN_FROM, 9)), false, false));
+    const fanByCycle = C.FAN_FROM <= 9;
     rows.push('smites c1/c2/c3/red/off ' + [c1, c2, c3, red, off].map((r) => r.sm).join('/') + ', fans ' + [c1, c2, c3, red, off].map((r) => r.fan).join('/'));
-    if (c1.sm || c1.fan || c2.sm < 2 || c2.fan || c3.sm < 2 || c3.fan < 2 || red.sm < 2 || red.fan < 2 || off.sm || off.fan) bad.push(rows[0]);
+    if (c1.sm || c1.fan || c2.sm < 2 || (c2.fan && C.FAN_FROM > C.SMITE_FROM) || c3.sm < 2 || (fanByCycle && c3.fan < 2) || red.sm < 2 || red.fan < 2 || off.sm || off.fan) bad.push(rows[0]);
     if (c3.dashInGlow || red.dashInGlow) bad.push('Holy Dash started in the Fan glow (' + c3.dashInGlow + ', ' + red.dashInGlow + ' steps)');
-    if (c3.bolts < C.FAN_N) bad.push('Fan bolts on at once ' + c3.bolts + ' (want ' + C.FAN_N + ')');
+    if ((fanByCycle ? c3 : red).bolts < C.FAN_N) bad.push('Fan bolts on at once ' + (fanByCycle ? c3 : red).bolts + ' (want ' + C.FAN_N + ')');
     // the Smite: tell and hit inside; nothing outside; a monster inside is hurt
-    const smiteHit = (stay) => { const core = mk(2, true, false), h = core.hero, p = core.player, G = core.G; const tells = []; G.onDamage = (o, n, tell) => { if (n === 'smite') tells.push(tell); };
+    const smiteHit = (stay) => { const core = mk(C.SMITE_FROM, true, false), h = core.hero, p = core.player, G = core.G; const tells = []; G.onDamage = (o, n, tell) => { if (n === 'smite') tells.push(tell); };
       let warnSteps = 0, mon = null;
       for (let i = 0; i < 12 * 60 && G.state === 'room'; i++) {
         h.hp = h.maxhp; G.hearts = C.HEARTS; p.dashInv = 0; h.gap = 99; h.st = 0;
@@ -2706,7 +2708,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
           const m0 = core.placeAt(0, 'spike', x, r); if (!m0) { core.placeAt(0, 'erase', x, r); }
           if (!core.buildable(L, x, r)) { if (!m0) wallC++; continue; }
           if (core.occupiedBy(L, x, r) !== -1) continue;
-          n++; if (!m0) placed++; else if (m0 === 'msgNoFit') noFit++;
+          n++; if (!m0) placed++; else if (/^msgNoFit/.test(m0)) noFit++;
           if (!m0 && (x - 1 < 3 || x + 1 > 22)) door++;
         }
       }
@@ -2756,6 +2758,30 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     { const core = mk(true), G = core.G; let j = 0; while (core.chambers[j].kind !== 'boss1') j++; G.ci = j - 1; core.goNext('next'); passCard(core, S);
       const h = core.hero, p = core.player; for (let n = 0; n < 600 && G.state === 'room'; n++) { if (h.on) { h.hp = Math.min(h.hp, 0.001); p.x = h.x - 10; p.y = h.y; p.fx = 1; p.fy = 0; } p.inv = 99; if (p.slashCd <= 0) core.input.slash = true; core.update(S); holdOut(core); }
       if (G.scene !== -1) bad.push('midway boss flee played the scene'); }
+    check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
+  } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
+})();
+// tune2 (owner 2026-12-06 09:xx, panel PANEL_TUNE_2026-12-06): a refused 3x3 tap (Spike Grid, Tar Pit, Curse Glyph by a wall) says the
+// rule for that piece (msgNoFitSpike / Tar / Glyph, text names the piece and "3x3") and starts a NOFIT_FLASH s outline at that tile,
+// which runs out in build time; a tap that places shows none. Fails on f3f5e080 (one plain msgNoFit, no outline).
+(function tune2NoFit() {
+  const NAME = 'tune2: a refused 3x3 tap names the piece and the 3x3 rule and flashes the 3x3 outline for NOFIT_FLASH s; a placing tap does not';
+  const S = 1 / 60, C = BASE.CONFIG, T = BASE.TEXT, bad = [], rows = [];
+  try {
+    const want = { spike: 'msgNoFitSpike', tar: 'msgNoFitTar', glyph: 'msgNoFitGlyph' }, word = { spike: 'Spike Grid', tar: 'Tar Pit', glyph: 'Curse Glyph' };
+    for (const t of Object.keys(want)) {
+      const core = BASE.createGame(freshCfg(), T, 3), G = core.G; core.startBuild(); pinFix(core); const L = core.layouts[0];
+      let spot = null; for (let r = 1; r < 12 && !spot; r++) for (let x = 3; x < 23 && !spot; x++) if (core.buildable(L, x, r) && !core.buildable(L, x, r - 1) && core.occupiedBy(L, x, r) === -1) spot = [x, r];
+      const m = core.placeAt(0, t, spot[0], spot[1]);
+      const text = T[m] || '', flash = G.nfT, at = G.nfC + ',' + G.nfR;
+      let n = 0; G.state = 'build'; while (G.nfT > 0 && n < 120) { core.update(S); n++; }
+      rows.push(t + ' ' + m);
+      if (m !== want[t] || text.indexOf(word[t]) < 0 || text.indexOf('3x3') < 0 || Math.abs(flash - C.NOFIT_FLASH) > 1e-9 || at !== spot.join(',') || Math.abs(n * S - C.NOFIT_FLASH) > 2 * S)
+        bad.push(t + ': ' + m + ' "' + text + '" flash ' + flash + ' at ' + at + ' (tap ' + spot + ') ran ' + n + ' steps');
+      // a placing tap leaves no outline
+      G.nfT = 0; let ok = null; for (let r = 1; r < 12 && !ok; r++) for (let x = 3; x < 23 && !ok; x++) if (core.fits(L, t, x, r) && core.placeAt(0, t, x, r) === '') ok = [x, r];
+      if (!ok || G.nfT !== 0) bad.push(t + ': placing tap outline ' + G.nfT);
+    }
     check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
   } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
 })();

@@ -1,5 +1,5 @@
 // c2 Hero new moves (owner 2026-12-05 22:0x "Smite + Fan throw"), the drawing side. Desktop, art on, served over http (getImageData).
-// Throne fight, cycle 2, switch on vs off, time frozen and stepped by hand, her parked away from the square:
+// Throne fight, cycle SMITE_FROM, switch on vs off, time frozen and stepped by hand, her parked away from the square:
 //   while the Smite warns, its 3x3 frame blinks in C.hero (some frame of the warning has >= 60 game px of it in the square's border);
 //   while it burns, the square is filled C.heroWarn (>= 50 % of its 48 x 48 game px). Switch off: no Smite, none of those pixels.
 // Fails on game_before_c2.html. Called from tests/browser.js; standalone: node tests/c2_checks.js [game.html]
@@ -26,7 +26,7 @@ module.exports = async function c2Checks({ errors, check, GAME }) {
     await pg.waitForFunction(() => window.__game.art().state !== 'loading', null, { timeout: 20000 });
     await pg.evaluate((on) => {
       const c = window.__game.core, G = c.G; window.__game.setTimeScale(0);
-      c.cfg.FEATURES.heroNewMoves = on; G.tutOn = false; G.tut = -1; G.cycle = 2;
+      c.cfg.FEATURES.heroNewMoves = on; G.tutOn = false; G.tut = -1; G.cycle = c.cfg.SMITE_FROM;
       c.startBuild(); for (let i = 0; i < 6; i++) c.setShape(i, 0);
       c.lockBuild(); while (G.state === 'card') { G.cardT = c.cfg.CARD_MIN; c.input.confirm = true; c.update(1 / 60); }
       let j = 0; while (c.chambers[j].kind !== 'boss2') j++; G.ci = j - 1; c.goNext('next');
