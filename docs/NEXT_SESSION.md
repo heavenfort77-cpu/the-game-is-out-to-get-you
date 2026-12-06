@@ -1,5 +1,14 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 15:xx UTC+8)
 
+## NEXT SESSION, DO FIRST (owner 2026-12-06 16:54 "put into next session to do it")
+1. 3js3: fix the two entry-time gates on the three.js build (E4c2 build entry 5.9-7.3 ms, E4c0b first plain room entry 5.7 ms; limit 4).
+   Profile first (rule 28): what runs on those entry frames (suspect, a guess: layer texture uploads). Fix the cause, spread or shrink
+   the work, never move it. Same batch: three.js line in the in-game credits. Then run.js + ONE full browser.js, new zips, play_check,
+   screenshots from the exact build. No tutorial text edits (owner 16:54).
+2. Open design question (owner 16:54): teach trap placement better WITHOUT editing the tutorial. Options given to the owner in chat
+   (none built): show the tiles where the picked piece fits; show each piece's reach before placing; per-trap hit counts after Test on
+   Hero; Kaymuse one-liners on first mistakes. Wait for the owner's pick; then design note -> sample -> gate.
+
 ## 3js2 (2026-12-06 14:0x-17:xx, owner pick (a) phone compositor 14:1x; "push it", "complete it" 15:0x): three.js build is index.html
 - index.html = three.js build 7d85b3d33e28 (bytes of index_3js0.html, no game change in 3js2); canvas build kept as game_before_3js2.html
   (86b015cd). Upload build on itch / OpenGame still da877907 until the owner uploads.
