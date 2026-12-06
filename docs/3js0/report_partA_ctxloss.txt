@@ -1,0 +1,12 @@
+     sample index_3js0.html sha 4c00afea190d, canvas build index.html sha 86b015cd3dcb
+PASS A phase 2: the sample draws with three.js (WebGL2), not the Canvas2D fallback
+     A build screen 832x416: differ 0 px (0.000%), > 2 levels 0 (0.000%), max 0, colours GL 48 / Canvas2D 48, quads 6, runs 3, draw calls 3
+PASS A phase 2: 5 same-frame captures taken, no page errors  [5 captures, 0 errors ]
+PASS A phase 2: context lost + restored: drawing resumes, frame matches its mirror (> 2 levels under 2%), no errors  [after restore 832x416: differ 3320 px (0.959%), > 2 levels 1800 (0.520%), max 23, colours GL 180 / Canvas2D 298, quads 334, runs 10, draw calls 10, diff box 110,78,465,369]
+     A phase 2 mean differ 0.286%, mean > 2 levels 0.155%
+     A phase 2 worst frame 832x416: differ 4775 px (1.380%), > 2 levels 2679 (0.774%), max 27, colours GL 209 / Canvas2D 322, quads 277, runs 10, draw calls 10, diff box 105,73,470,374
+PASS A phase 3: the sample draws with three.js (WebGL2), not the Canvas2D fallback
+PASS A phase 3: 5 same-frame captures taken, no page errors  [5 captures, 0 errors ]
+     A phase 3 mean differ 0.143%, mean > 2 levels 0.054%
+     A phase 3 worst frame 832x416: differ 2173 px (0.628%), > 2 levels 937 (0.271%), max 21, colours GL 167 / Canvas2D 181, quads 228, runs 10, draw calls 10, diff box 56,64,775,391
+3js0 sample: 5/5 passed

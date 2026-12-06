@@ -27,6 +27,9 @@ Read this, then docs/NEXT_SESSION.md "Start here" and "Rules that bit". Do not r
 - Browser checks that read canvas pixels (16 of 40 test files use getImageData): they must read the WebGL canvas
   (preserveDrawingBuffer only in tests, or readRenderTargetPixels) and keep the same assertions. Never loosen a check.
 
+## Status
+- 3js0 sample built and measured 2026-12-06, awaiting owner approval: docs/NEXT_SESSION.md "3js0", evidence docs/3js0/.
+
 ## Plan (owner rules: one sample first, prove before porting)
 1. Batch 3js0 (ONE SCENE SAMPLE, owner approval gate): the throne fight (boss2) in three.js: orthographic camera at 416 x 208 logical
    px, NearestFilter textures from the existing atlases, one batched sprite system (InstancedMesh or a single dynamic BufferGeometry

@@ -1,4 +1,22 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 11:0x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 11:5x UTC+8)
+
+## 3js0 DONE, awaiting owner approval (2026-12-06 11:0x-11:5x): one-scene sample, the throne fight in three.js
+- Sample builds/e4b/index_3js0.html sha 4c00afea190d (= 86b015cd + lib/three.min.js + GLX block + 5 shell edits); upload build still da877907.
+- How: the shell already draws everything through one ctx (drawImage, fillRect, rect+fill, globalAlpha, one setTransform). GLX (block after
+  the SFX block) takes that ctx's place: quads in one dynamic buffer, one three.js mesh + draw call per run of quads sharing a texture page,
+  RawShaderMaterial (one program), OrthographicCamera 416 x 208 y-down, NearestFilter, NoColorSpace. Cached layer canvases re-upload only
+  when drawn into (Canvas2D prototype calls bump canvas.__glxV). Sources > 1024 px split into 1024 pages (figures_baked, sprites, fx), never
+  shrunk. CONFIG.GL: ON, PAGE 1024, QUADS 1024, RUNS 32, RECT_AA true, MIRROR false. Falls back to Canvas2D without THREE / WebGL2 and on file:
+  (WebGL refuses file: PNGs as cross-origin; itch / OpenGame serve http). three.js r187 tree-shaken (lib/three_entry.js), 539 KB, 134 KB gz, MIT.
+- Measured (tests/3js0_sample.js, http server inside; docs/3js0/): 32/32 + 5/5 (context lost/restored mid-fight), run.js 84/84.
+  Same-frame diff vs a Canvas2D mirror of the same calls: build screen 0 px; throne fight mean 0.22-0.32% px differ, > 2 levels 0.09-0.15%,
+  worst frame 0.5%, max 57 levels: all on lantern / tesla ring-dot edges (fractional rects; Canvas2D anti-aliases them; RECT_AA shades
+  coverage in the shader; with it off: max 164, 0.6% px). Draw calls max 14 / frame (budget 500), quads <= 392, triangles <= 784.
+  Frame JS med 0.6 / p95 1.1-1.3 / worst 3.3-9.8 ms vs canvas 0.4-0.5 / 1.1-2.9 / 2.5-5.0 (software GPU, CPU side only: rule 25).
+  Alloc game file 0.05-0.27 KB/s (gate 1), three.min.js 0-0.19 KB/s; GL memory 47/45/1 flat; heap growth 10.6-15.3 KB / 30 s (gate 32).
+- NOT run: real GPU fps (Actions billing), real phone, Firefox / WebKit, browser.js on the sample (16 pixel-reading files read a 2D canvas:
+  port per screen group, never loosened), cutscenes / front end / cards measured (they draw through the same ctx; only build + throne diffed).
+- Owner decides: approve the approach; ring-dot edges RECT_AA (closest to canvas, default) or hard pixel edges; then batches per screen group.
 
 ## NEXT: Three.js port (owner 2026-12-06 10:54 "open new session convert to Three.js")
 - Brief: docs/THREEJS_PORT.md (Project: claude/THREEJS_PORT.md). First batch = ONE scene sample (throne fight), owner approves before
