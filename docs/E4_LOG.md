@@ -557,3 +557,9 @@ Built by the lead in-session. thronefall.html = index.html (sha below). Backup g
 - Checks: run.js "ret1" (scene 13 for 6.32 s, then the victory card, then build cycle 2; Red; switch off; boss1 flee none) FAILs on
   3d330ec2; tests/ret1_checks.js (real page through the front end, scene index 13 running at 4.2 s, then card, then cycle-2 build) FAILs on
   3d330ec2. run.js 83/83 (/tmp/run_ret1.log); browser.js TRACE 124/124 (/tmp/br_ret1.log). Shot: Kaymuse on her throne with line 2.
+
+## tune1 panel (lead, 2026-12-06 07:4x-09:0x, owner "run panel on it"): build f3f5e080a2d3 (knobs only; defaults = before)
+- Knobs: PATCH_WALL_TYPES, PATCH_MIN_FLOOR, PATCH_WALL_HERO (fits(..., hero) from heroPlace and relocate), P3_FROM. run.js 83/83
+  (/tmp/run_tune1.log), balance identical. Scene line 1 "My throne. Still warm. Still mine." -> "Pesky Rangers." (owner 07:38).
+  browser.js not yet run on f3f5e080 (the 07:4x run on 04fdcded + new line was stopped for the panel measurements).
+- Panel and all numbers: docs/panel/PANEL_TUNE_2026-12-06.md (tools/tune_runs.js, tools/probe_spike_taps.js).

@@ -1,4 +1,9 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 02:5x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-06 09:0x UTC+8)
+
+## tune1 panel (2026-12-06 07:4x-09:0x): docs/panel/PANEL_TUNE_2026-12-06.md
+- Build f3f5e080a2d3 (knobs, defaults unchanged; scene line "Pesky Rangers."). run.js 83/83. browser.js NOT yet run on it.
+- Panel verdicts (owner to pick): spikes = no walls; clear message + grey 3x3 outline on a refused tap. Content = phase 3 on with HP 12;
+  Smite / Fan / Corruption held for a softer pass (Smite 7 s from cycle 3, Fan Red only, corruption x1.2 / x1.15), then measure.
 
 ## ret1 (2026-12-06 00:56-02:xx, owner: Kaymuse back on her throne after each ranger, before the next build)
 - Build 04fdcdedea81: 'return' scene (her throne, two lines, 6.3 s) over the victory card. run.js 83/83, browser.js 124/124.
