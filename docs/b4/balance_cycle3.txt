@@ -1,0 +1,8 @@
+== cycle 3 game_before_b4.html
+good clears/12 1 reachedBoss1 6 boss restarts 0.25 yours 65% counter 35%
+mid clears/12 0 reachedBoss1 4 boss restarts 0 yours 61% counter 39%
+weak clears/12 0 reachedBoss1 4 boss restarts 0 yours 75% counter 25%
+== cycle 3 index.html
+good clears/12 1 reachedBoss1 10 boss restarts 0.42 yours 61% counter 39%
+mid clears/12 0 reachedBoss1 1 boss restarts 0 yours 44% counter 56%
+weak clears/12 0 reachedBoss1 1 boss restarts 0 yours 46% counter 54%
