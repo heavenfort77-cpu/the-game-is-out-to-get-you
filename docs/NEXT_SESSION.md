@@ -1,5 +1,10 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-07 09:xx UTC+8)
 
+## 2026-12-07 15:xx gameplay1 (owner 14:54 gameplay video for Shorts / TikTok / YouTube): release/gameplay1/README.md
+- Vertical 36.5 s + YouTube 2:22 sent. Footage = owner's phone recording + build montage captured from c7431ee0.
+- OPEN: the owner's 14:53 recording is an OLDER build (Erase, "Nothing to erase there."): the page he played does not serve c7431ee0.
+  Told him to check which zip is the playable upload on itch / OpenGame. Not confirmed yet.
+
 ## 2026-12-07 07:38 ship (owner "ship it"): release = index.html c7431ee0a4fd, nothing in the game changed
 - Zips rebuilt from c7431ee0 (index.html + assets + music + lib/three.min.js + three_LICENSE.txt; OpenGame adds opengame.json):
   "The Game Is Out To Get You (c7431ee0).zip" 41 files, "... opengame.zip" 42 files, 5.7 MB each. Sent to the owner with shots 01-03 + cover.
