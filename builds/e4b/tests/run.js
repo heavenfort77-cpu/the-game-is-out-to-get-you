@@ -43,7 +43,8 @@ function legacyCfg(C0) { const c = JSON.parse(JSON.stringify(C0)); if ('LEGAL_AN
 // the rule the owner removed at 14:42 (threat rule, red pieces) or the pre-kid1 cards asks for it by name with oldRuleCfg
 function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.STEP = 1 / 60; if (mut) mut(c); return c; }
 // audit1: confirm the card up (CARD_MIN passed); with the shipped split betrayal cards (kid1), on through the whole chain to the climb
-function passCard(core, dt) { for (let i = 0; i < 8; i++) { const was = core.G.cardNext; core.G.cardT = 1; core.input.confirm = true; core.update(dt || 1 / 60); if (was !== 'cardq' || core.G.state !== 'card') break; } }
+// b1: past the guard of the card on show (the death card's OVER_MIN is longer than the 1 s this used)
+function passCard(core, dt) { for (let i = 0; i < 8; i++) { const was = core.G.cardNext; core.G.cardT = Math.max(1, core.G.state === 'over' ? core.cfg.OVER_MIN || 0 : 0); core.input.confirm = true; core.update(dt || 1 / 60); if (was !== 'cardq' || core.G.state !== 'card') break; } }
 // the betrayal and death lines as one card (kid1 splitCards / plainDeath off): for checks that read a card's lines; the kid1 check
 // proves the split cards carry exactly these lines, and the shipped full death card is the one from cycle 2 on
 function oneCardCfg(mut) { return freshCfg((c) => { c.FEATURES.splitCards = false; c.FEATURES.plainDeath = false; if (mut) mut(c); }); }
@@ -883,7 +884,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     for (let n = 0; n < 1200 && G.state === 'room'; n++) { p.inv = 0; p.x = 1.5 * 16; p.y = 6.5 * 16; core.update(S); }
     const over = G.state === 'over';
     // E4f (game changed on purpose): past a retaken throne the death card offers CONTINUE / NEW RUN; this check wants the new run
-    G.cardT = 1; core.input.sel = 1; core.input.confirm = true; core.update(S);
+    // b1: the death card's guard is OVER_MIN (game changed on purpose)
+    G.cardT = Math.max(1, core.cfg.OVER_MIN); core.input.sel = 1; core.input.confirm = true; core.update(S);
     out.reset = over + ' ' + G.state + ' c' + G.cycle + ' ranger ' + core.ranger.i + ' ' + JSON.stringify(core.learnBag) + ' ' + JSON.stringify(core.learnHits);
     return out;
   }
@@ -1023,7 +1025,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const dieN = Math.ceil((core.cfg.FIRE_DELAY + 2 * core.cfg.FIRE_COL_TIME + 5) / S);
     for (let n = 0; n < dieN && G.state === 'room'; n++) { core.player.inv = 0; core.player.x = 1.5 * 16; core.player.y = 6.5 * 16; core.update(S); }
     // E4f (game changed on purpose): past a retaken throne the death card offers CONTINUE / NEW RUN; this check wants the new run
-    G.cardT = 1; core.input.sel = 1; core.input.confirm = true; core.update(S);
+    // b1: the death card's guard is OVER_MIN (game changed on purpose)
+    G.cardT = Math.max(1, core.cfg.OVER_MIN); core.input.sel = 1; core.input.confirm = true; core.update(S);
     const back = core.cfg;
     if (!(G.state === 'build' && G.cycle === 1 && !G.brutal && back.HEARTS === normal.HEARTS && back.SKEL_HP === normal.SKEL_HP && back.HOLY_GAP === normal.HOLY_GAP && back.FIRE_COL_TIME === normal.FIRE_COL_TIME))
       bf.push('new run: ' + G.state + ' c' + G.cycle + ' brutal ' + G.brutal + ' hearts ' + back.HEARTS + ' skel ' + back.SKEL_HP);
@@ -2876,6 +2879,31 @@ try {
     check('teach1 Remove hint: the first piece placed where it hurts nobody names Remove (a hint, not red), once', e.length === 0, e.join('; '));
   }
 } catch (err) { check('teach1 checks', false, 'threw: ' + err.message + ' ' + (err.stack || '').split('\n')[1]); }
+
+// b1 (owner 2026-12-07 22:03 "glyph 3 x 3 don't cut, aesthetic it look bad when not 3x3"): on the shipped settings (patchWalls on) a
+// Curse Glyph places only where all 9 tiles are open build floor, on every room shape; a Spike Grid still overlaps walls (the owner named
+// only the glyph). Fails on c7431ee0 (glyph in PATCH_WALL_TYPES: placed overlapping walls).
+(function b1Glyph() {
+  const NAME = 'b1: a Curse Glyph is never cut by walls (all 9 tiles open floor, every room shape); a Spike Grid still may overlap walls';
+  const bad = []; let gPlaced = 0, gCut = 0, sCut = 0;
+  try {
+    for (let sh = 0; sh < 7; sh++) {
+      const core = BASE.createGame(freshCfg(), BASE.TEXT, 3); core.startBuild(); core.setShape(0, sh);
+      const L = core.layouts[0];
+      const full = (x, r) => { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (!core.buildable(L, x + dc, r + dr)) return false; return true; };
+      for (let r = 0; r < 13; r++) for (let x = 0; x < 26; x++) {
+        if (!core.placeAt(0, 'glyph', x, r)) { gPlaced++; if (!full(x, r)) gCut++; core.placeAt(0, 'erase', x, r); }
+        if (!core.placeAt(0, 'spike', x, r)) { if (!full(x, r)) sCut++; core.placeAt(0, 'erase', x, r); }
+      }
+    }
+    if (!core0ok()) bad.push('shipped patchWalls is off');
+    if (gCut) bad.push(gCut + ' glyphs placed cut by walls');
+    if (!gPlaced) bad.push('no glyph placed at all');
+    if (!sCut) bad.push('no Spike Grid overlaps a wall (patchWalls lost for spikes)');
+  } catch (e) { bad.push('threw: ' + e.message); }
+  function core0ok() { return freshCfg().FEATURES.patchWalls === true; }
+  check(NAME + ' (glyph placed ' + gPlaced + ', cut ' + gCut + '; spike over walls ' + sCut + ')', bad.length === 0, bad.join('; '));
+})();
 
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
