@@ -605,7 +605,28 @@ const CONFIG = {
     // floor variant shares by the fixed tile hash, same numbers as art9/tiles/floor.py (tally scratches, cracks, worn stones)
     FLOOR_TALLY: 0.006,
     FLOOR_CRACK: 0.06,
-    FLOOR_WORN: 0.15
+    FLOOR_WORN: 0.15,
+    // gfx1 (owner 2026-12-07 picks 1 + 2, approved 22:01 "do point 5", docs/design/similar_games_2026-12-07.md): the room's light pool, switch lightPool
+    LIGHT: {
+      // darkness over the room outside every light (alpha 0..1, colour)
+      DARK_A: 0.38,
+      DARK: '8,6,16',
+      // light radius, px: lantern, tesla, Kaymuse's aura, the bonfire's front
+      R_LAN: 44,
+      R_TES: 30,
+      R_YOU: 30,
+      R_FIRE: 48,
+      // light bands from the centre out (pixel steps, no smooth fade): share of the darkness removed in each band
+      BANDS: [1, 0.8, 0.55, 0.3],
+      // warm tint over the fire's and the lanterns' light (alpha, colour)
+      WARM_A: 0.16,
+      WARM: '255,150,60',
+      // flicker: radius steps per second and the step size (fraction of the radius)
+      STEP_HZ: 8,
+      FLICK: 0.06
+    },
+    // gfx1: soft shadow under every figure's feet (switch footShadow): width, height px, alpha
+    FOOT: [16, 5, 0.6]
   },
   // Kaymuse's hit reaction (owner 2026-12-02 07:54 "bounce and flash red"), driven by game time since the hit (HIT_IFRAMES - player.inv)
   HIT_FX: {
@@ -758,7 +779,8 @@ const CONFIG = {
   // the room's start, rising to full height at ignition, and the next column's warning is real flames rising (was the blinking ember strip)
   // fire2 (owner 2026-12-06 21:5x "use particles or shader for fire, without affecting frame rate"): fireShader = the fire is a shader on
   // three.js (Canvas2D keeps the fireRise sprites)
-  FEATURES: { fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // gfx1 (owner 2026-12-07 22:01 "do point 5"): lightPool = the room's light pool, footShadow = a shadow under grounded figures
+  FEATURES: { lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: false, heroNewMoves: false, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -4685,6 +4707,27 @@ const GLX = (function () {
   let boneCan = null;
   // fx1: the two raised-spike sprites (yours A_SPK[1], his A_SPK[3]) with TRAP_FLASH_MIX white laid over, side by side; built once at load
   let spkFl = null, spkW = 0, spkH = 0;
+  // gfx1: the light pool and foot shadow canvases, made once (title warm-up, warmMain); the per-frame draws only use them
+  function litBake(rgb, aMul) {
+    const L = cfg.ART.LIGHT, c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    const g = c.getContext('2d'), im = g.createImageData(64, 64), B = L.BANDS, col = rgb.split(',').map(Number);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+      const d = Math.hypot(x + 0.5 - 32, y + 0.5 - 32) / 32, b = Math.floor(d * B.length);
+      if (b >= B.length) continue;
+      const o = (y * 64 + x) * 4; im.data[o] = col[0]; im.data[o + 1] = col[1]; im.data[o + 2] = col[2]; im.data[o + 3] = Math.round(255 * B[b] * aMul);
+    }
+    g.putImageData(im, 0, 0);
+    return c;
+  }
+  function litInit() {
+    const L = cfg.ART.LIGHT;
+    litCan = document.createElement('canvas'); litCan.width = W; litCan.height = H - OY;
+    litX = litCan.getContext('2d'); litX.imageSmoothingEnabled = false;
+    litBlob = litBake('255,255,255', 1); litWarm = litBake(L.WARM, L.WARM_A); litDark = 'rgba(' + L.DARK + ',' + L.DARK_A + ')';
+    const FT = cfg.ART.FOOT; footCan = document.createElement('canvas'); footCan.width = FT[0]; footCan.height = FT[1];
+    const g = footCan.getContext('2d'); g.fillStyle = 'rgba(0,0,0,' + FT[2] + ')';
+    for (let y = 0; y < FT[1]; y++) { const q = (y + 0.5 - FT[1] / 2) / (FT[1] / 2), w = Math.round(FT[0] * Math.sqrt(1 - q * q)); g.fillRect((FT[0] - w) >> 1, y, w, 1); }
+  }
   const A_SLASH = idTable(16), A_BUL = idTable(48), A_FLASH = idTable(4), A_SPARK = idTable(2), A_CAGE = idTable(5);
   // A_MISC slots
   const M_AO = 0, M_SHW = 1, M_SOCKET = 2, M_JET = 3, M_ROD = 4, M_PAD = 5, M_VINES = 6, M_VINES1 = 7, M_EXIT_OPEN = 8, M_EXIT_SHUT = 9, M_DRAIN = 10;
@@ -5571,6 +5614,12 @@ const GLX = (function () {
     if (art.on) for (let i = 0; i < artImg.length; i++) { src.push(artImg[i]); names.push(ART_INDEX.files[i]); }
     if (art.on && boneCan) { src.push(boneCan); names.push('thrown bone'); }
     if (art.on && spkFl) { src.push(spkFl); names.push('spike flash'); }
+    // gfx1: the light pool's darkness canvas and the foot shadow are made and first drawn here, not in the first room frame
+    if (art.on && (cfg.FEATURES.lightPool || cfg.FEATURES.footShadow)) {
+      if (litCan === null) litInit();
+      if (cfg.FEATURES.lightPool) { src.push(litCan); names.push('light pool'); }
+      if (cfg.FEATURES.footShadow) { src.push(footCan); names.push('foot shadow'); }
+    }
     if (uiS.on) {
       for (let i = 0; i < uiImg.length; i++) { src.push(uiImg[i]); names.push(UIX.files[i]); }
       src.push(fontTint, uiF[0], uiF[1], uiH, uiBan, uiPau, uiBtn[0], uiBtn[1], uiTch, uiCard);
@@ -7010,7 +7059,7 @@ const GLX = (function () {
   function S(id, x, y) { ctx.drawImage(artImg[sprImg[id]], sprX[id], sprY[id], sprW[id], sprH[id], Math.round(x), Math.round(y), sprW[id], sprH[id]); drawCount++; sprCount++; }
   function blit(img, sx, sy, w, h, x, y) { ctx.drawImage(artImg[img], sx, sy, w, h, Math.round(x), Math.round(y), w, h); drawCount++; sprCount++; }
   // 32 px character cell: 8 dirs x 7 frames per row, centred on cx, ground row on feetY
-  function charSpr(img, row, d8, fi, cx, feetY, ground) { blit(img, (d8 * 7 + fi) * 32, row * 32, 32, 32, cx - 16, feetY - ground); }
+  function charSpr(img, row, d8, fi, cx, feetY, ground) { if (cfg.FEATURES.footShadow && art.on) footShadow(cx, feetY); blit(img, (d8 * 7 + fi) * 32, row * 32, 32, 32, cx - 16, feetY - ground); }
   function dir8(x, y) { const d = Math.round(Math.atan2(y, x) / QUARTER_PI) % 8; return d < 0 ? d + 8 : d; }
   function walkFrame(dx, dy, t, i) { return Math.abs(dx) + Math.abs(dy) > cfg.ART.WALK_EPS ? 1 + (((t * cfg.ART.WALK_FPS) | 0) + i) % 6 : 0; }
   function drawRoomArt(alpha) {
@@ -7041,6 +7090,41 @@ const GLX = (function () {
     artCages(alpha);
     const sp = core.sparks;
     for (let i = 0; i < sp.length; i++) { const s = sp[i]; if (s.on) S(A_SPARK[s.hero ? 0 : 1], s.x - 2, OY + s.y - 2); }
+    if (cfg.FEATURES.lightPool) litDraw(t);
+  }
+  // gfx1 (owner 2026-12-07 picks 1 + 2 of docs/design/similar_games_2026-12-07.md). Light pool: one cached W x (H - OY) canvas of
+  // darkness with banded holes cut where the lanterns, the teslas, the fire and Kaymuse are; repainted only when a light moves a pixel or
+  // the flicker steps (LIGHT.STEP_HZ), drawn over the room as one quad (Canvas2D the same picture). Foot shadow: one baked pixel ellipse.
+  let litCan = null, litX = null, litBlob = null, litWarm = null, litKey = -1, footCan = null, litDark = '';
+  function footShadow(cx, feetY) {
+    if (footCan === null) return;
+    ctx.drawImage(footCan, Math.round(cx - footCan.width / 2), Math.round(feetY - footCan.height / 2) - 1); drawCount++;
+  }
+  function litHole(blob, x, y, r) { litX.drawImage(blob, Math.round(x - r), Math.round(y - r), Math.round(2 * r), Math.round(2 * r)); }
+  function litDraw(t) {
+    if (litCan === null) return;
+    const L = cfg.ART.LIGHT, stp = (t * L.STEP_HZ) | 0, fc = core.fireCol(t), px = Math.round(player.x), py = Math.round(player.y);
+    const key = ((stp * 512 + px) * 256 + py) * 64 + fc + 2 + (room.fire ? 0 : 32);
+    if (key !== litKey) {
+      litKey = key;
+      const lan = core.lanterns, tes = core.teslas, Hr = H - OY;
+      litX.globalCompositeOperation = 'source-over'; litX.clearRect(0, 0, W, Hr);
+      litX.fillStyle = litDark; litX.fillRect(0, 0, W, Hr);
+      litX.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < lan.length; i++) if (lan[i].on) litHole(litBlob, lan[i].x, lan[i].y, L.R_LAN * (1 + L.FLICK * (((stp + i * 5) % 3) - 1)));
+      for (let i = 0; i < tes.length; i++) if (tes[i].on) litHole(litBlob, tes[i].x, tes[i].y, L.R_TES);
+      litHole(litBlob, px, py, L.R_YOU);
+      const fr = L.R_FIRE * (1 + L.FLICK * ((stp % 3) - 1));
+      if (room.fire) {
+        const fx = fc >= 0 ? (fc + 1) * T : T / 2;
+        if (fc >= 0) { litX.fillStyle = '#000'; litX.fillRect(0, 0, fx, Hr); }
+        litX.drawImage(litBlob, Math.round(fx - fr), -Math.round(fr), Math.round(2 * fr), Hr + Math.round(2 * fr));
+      }
+      litX.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < lan.length; i++) if (lan[i].on) litHole(litWarm, lan[i].x, lan[i].y, L.R_LAN);
+      if (room.fire) { const fx = fc >= 0 ? (fc + 1) * T : T / 2; litX.drawImage(litWarm, Math.round(fx - fr), -Math.round(fr), Math.round(2 * fr), Hr + Math.round(2 * fr)); }
+    }
+    ctx.drawImage(litCan, 0, OY); drawCount++;
   }
   // fx1: in the flash window from a strike (room time; a stale strike from an earlier room never counts)
   function flashOn(t, at) { const d = t - at; return cfg.FEATURES.trapFlash && spkFl !== null && d >= 0 && d < cfg.TRAP_FLASH; }
@@ -7217,6 +7301,8 @@ const GLX = (function () {
     let row = figRow[m * 7 + figVariant(e, m, t)];
     if (row < 0) row = figRow[m * 7];
     const cw = figCw[m], ch = figCh[m];
+    // gfx1: foot shadow under every grounded figure (wraiths float: none)
+    if (cfg.FEATURES.footShadow && m !== 1 && m !== 11) footShadow(x, feet);
     if (m === 1 || m === 11) { const flick = e.tm < cfg.WRAITH_FLICKER && ((e.tm * 12) | 0) % 2 === 0; ctx.globalAlpha = e.st === 1 ? (flick ? 0.6 : 0.22) : (flick ? 0.5 : 0.95); }
     blit(IMG_FIG, (FIG_DIR[d8] * 7 + walkFrame(dx, dy, t, i)) * cw, figY0[m] + row * ch, cw, ch, x - cw / 2, feet - figGround[m]);
     figCount++;
