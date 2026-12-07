@@ -47,7 +47,8 @@ const CONFIG = {
   NOFIT_FLASH: 0.6,
   // tune1 (panel 2026-12-06): knobs for the owner's retune picks; the defaults keep today's behaviour
   // fit1: which 3x3 patches may overlap walls when FEATURES.patchWalls is on
-  PATCH_WALL_TYPES: ['spike', 'tar', 'glyph'],
+  // b1 (owner 2026-12-07 22:03 "glyph 3 x 3 don't cut, aesthetic it look bad when not 3x3"): the Curse Glyph needs 3x3 open floor
+  PATCH_WALL_TYPES: ['spike', 'tar'],
   // fit1: a wall-overlapping patch needs at least this many floor tiles of its 9 (9 = never on a wall; 6 = one edge row on walls)
   PATCH_MIN_FLOOR: 1,
   // fit1: false = only YOUR taps may overlap walls; the Hero's fill and his moves of your pieces keep the 3x3-on-floor rule
@@ -521,6 +522,9 @@ const CONFIG = {
   SCORE_BOSS_DEATH: 500,
   // Card: time before a tap can skip it, seconds
   CARD_MIN: 0.4,
+  // b1 (owner 2026-12-07 22:01): the death card ignores taps and keys this long, so SLASH / E still being pressed at the moment of
+  // death cannot skip it (owner's recording: gone after 0.45 s); seconds
+  OVER_MIN: 1.2,
   // Remix banner time, seconds
   BANNER_TIME: 2.2,
   // Virtual stick radius, logical px
@@ -1959,6 +1963,8 @@ function createGame(cfg, text, seed) {
   // ---------- cards ----------
   // E4d: a new card ends any cutscene that was up (scene-owned state cleared where the scene changes); a tutorial line on the build
   // screen stays through Test on Hero and its card (lockBuild and startBuild / setupRoom end or start the tutorial's parts)
+  // b1: the input guard of the card on show (the death card waits longer)
+  function cardMin() { return G.state === 'over' ? cfg.OVER_MIN : cfg.CARD_MIN; }
   function showCard(lines, next) { G.state = 'card'; G.cardLines = lines; G.cardNext = next; G.cardT = 0; G.scene = -1; G.sceneT = 0; G.uiVersion++; }
   function goNext(id) {
     while (G.lockPend) lockStep();
@@ -2883,7 +2889,7 @@ function createGame(cfg, text, seed) {
       G.cardT += dt;
       if (G.cardNext === 'choice') updateChoice();
       else if (G.cardNext === 'pact') updatePact();
-      else if ((input.tap || input.confirm) && G.cardT >= cfg.CARD_MIN) { sfx(X_UI_OK); goNext(G.cardNext); }
+      else if ((input.tap || input.confirm) && G.cardT >= cardMin()) { sfx(X_UI_OK); goNext(G.cardNext); }
     } else if (G.state === 'room') { if (G.tut >= 0) tutRoom(dt); else roomStep(dt); }
     else if (G.state === 'test') updateTest(dt);
     clearEdges();
@@ -2932,7 +2938,7 @@ function createGame(cfg, text, seed) {
     if (input.sel === 0 || input.sel === 1) { if (G.choice !== input.sel) { G.choice = input.sel; G.uiVersion++; sfx(X_UI_MOVE); } }
     else if (input.mx < -0.5 && G.choice !== 0) { G.choice = 0; G.uiVersion++; sfx(X_UI_MOVE); }
     else if (input.mx > 0.5 && G.choice !== 1) { G.choice = 1; G.uiVersion++; sfx(X_UI_MOVE); }
-    if (G.cardT < cfg.CARD_MIN) return;
+    if (G.cardT < cardMin()) return;
     const k = G.choiceKind, ask = k === 'lock' || k === 'test';
     const on = k === 'cont' ? 'cont' : (k === 'lock' ? 'lockGo' : (k === 'test' ? 'testGo' : (cfg.FEATURES.pact ? 'pact' : 'cycle'))), off = k === 'cont' ? 'restart' : (ask ? 'backToBuild' : 'end');
     if (ask && input.pause) { input.pause = false; sfx(X_UI_OK); goNext(off); return; }
@@ -4271,9 +4277,23 @@ const GLX = (function () {
     }
     grow(GC.QUADS);
     for (let j = 0; j < GC.RUNS; j++) addMesh();
-    renderer.compile(scene, cam);
-    // fire2: the fire program compiled while loading too (one mesh borrows the fire material for the compile)
-    { const me = meshes[0]; me.material = fireMat; me.visible = true; renderer.compile(scene, cam); me.material = me.userData.bm; me.visible = false; }
+    // b1 (owner 2026-12-07 22:01 "do point 4"): the batch and fire programs are compiled while loading and their link is awaited off the
+    // main thread (compileAsync: KHR_parallel_shader_compile). Cause: renderer.compile only issued the compile, so the first drawn frame
+    // (the dark loading screen) blocked in GetProgramiv until the link finished (7.3-8.6 ms of its 26-41 ms, tools/b1/load_trace.js).
+    // Until both are linked (progReady) a frame that is one opaque full-screen solid rect is drawn as a plain clear (no program).
+    let progReady = false;
+    {
+      // the programs' first use (three's link / shader checks and uniform lookups: sync GPU round trips) runs here, in the timer task where
+      // the link is seen done, not in the first frame that draws with them (there it waited 4.4-6.9 ms behind the queued title uploads)
+      const done = () => {
+        try { for (const mt of [meshes[0].userData.bm, fireMat]) { const pr = renderer.properties.get(mt).currentProgram; if (pr) { pr.getUniforms(); pr.getAttributes(); } } } catch (e) { }
+        progReady = true;
+      };
+      const p1 = renderer.compileAsync(scene, cam);
+      // fire2: the fire program compiled while loading too (one mesh borrows the fire material for the compile)
+      const me = meshes[0]; me.material = fireMat; me.visible = true; const p2 = renderer.compileAsync(scene, cam); me.material = me.userData.bm; me.visible = false;
+      Promise.all([p1, p2]).then(done, done);
+    }
 
     // rx0..ry1: the rect for edge coverage in device px (BIG = none)
     const BIG = 1e7;
@@ -4357,7 +4377,7 @@ const GLX = (function () {
     // 6486 px, font-blocked title 16970 px); fx gets every state set, and the draw calls while flat
     let flat = false, glxFlat = null, fx = null;
     function syncFlat() { fx.setTransform(sc, 0, 0, sc, 0, 0); fx.fillStyle = fs || '#000000'; fx.globalAlpha = ga; fx.font = font; fx.textAlign = align; fx.textBaseline = base; fx.imageSmoothingEnabled = smooth; }
-    const stats = { quads: 0, runs: 0, calls: 0, tris: 0, frames: 0, textures: 0, geometries: 0, programs: 0, lost: 0, maxCalls: 0, maxQuads: 0, maxRuns: 0, maxTris: 0 };
+    const stats = { quads: 0, runs: 0, calls: 0, tris: 0, frames: 0, clears: 0, textures: 0, geometries: 0, programs: 0, lost: 0, maxCalls: 0, maxQuads: 0, maxRuns: 0, maxTris: 0 };
     let capReq = false, capOut = null;
 
     const api = {
@@ -4446,6 +4466,14 @@ const GLX = (function () {
       },
       flush: function () {
         if (flat) { const D = descOf(glxFlat); n = 0; runs = 0; curT = null; if (D !== null) { const s0 = sc, g0 = ga; ga = 1; api.drawImageFlat(D); ga = g0; sc = s0; } }
+        // b1: before the programs are linked, one opaque full-screen solid rect (the dark loading screen) is a clear: the same pixels
+        // (linear output, colour / 255 as the shader writes it), no program used; three's cached clear colour (black) is restored
+        if (!progReady && n === 1 && runT[0] === white && Cc[3] === 255 && P[0] <= 0 && P[1] <= 0 && P[8] >= W && P[9] >= H && renderer.getRenderTarget() === null) {
+          const gl = renderer.getContext(); gl.clearColor(Cc[0] / 255, Cc[1] / 255, Cc[2] / 255, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 1);
+          stats.quads = 1; stats.runs = 0; stats.calls = 0; stats.tris = 0; stats.frames++; stats.clears++;
+          if (capReq) { capReq = false; capOut = capture(); }
+          n = 0; runs = 0; curT = null; return;
+        }
         for (let j = 0; j < meshes.length; j++) {
           const me = meshes[j];
           if (j < runs) {
@@ -6699,7 +6727,10 @@ const GLX = (function () {
   function render(alpha) {
     ctx.begin();
     // 3js1: art or UI off (or failed): the fallback screens are drawn flat on Canvas2D (system-font text)
-    if (ctx.setFlat) ctx.setFlat(!(art.on && uiS.on));
+    // b1: not the dark loading screen (one solid rect while art and UI load): flat it painted and uploaded a 1664 x 832 canvas in the
+    // page's first frame (syncFlat + two 1024 px pages, tools/b1/load_trace.js); GL draws a solid rect with Canvas2D's own pixels
+    const loadOnly = G.state === 'title' && fe.mode === FE_LOAD && !rotateNeeded && !fatal;
+    if (ctx.setFlat) ctx.setFlat(!(art.on && uiS.on) && !loadOnly);
     renderBody(alpha); ctx.flush();
   }
   function renderBody(alpha) {
