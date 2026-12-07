@@ -28,6 +28,13 @@ showed an OLDER build live: Erase / "Nothing to erase there." -> owner to check 
 - OPEN: fire2 "draw calls <= sprite fire + 1" intermittent, pre-existing (b1 build too): the shader fire splits the sprite batch, +2
   when a sprite follows it. Owner: accept +2, or GLX merges non-overlapping sprite quads into the earlier run.
 - Fire look (owner 22:02 asked my view): reply sent with stills from c7431ee0; "do 7" NOT taken as approval of the current look.
+- FINAL on b4 1643d738 (one run, docs/b4/run_final_1643d738.txt, browser_final_1643d738.txt): run.js 88/89 (the accepted balance
+  target), browser.js 146/147: E4c2 entry gate worst 4.00 ms (splash frame 5: wall 4.00, task CPU 2.46). Standalone E4c2 x4: b2 build
+  2.2-3.5 ms (0 of 4 over), b4 2.1-2.6 + one 7.7 (1 of 4); older log: about 6 of 70 over. NOT PROVEN either way whether b4 (content on)
+  adds to it; tools/b1/load_trace.js (MINMS=1.5 MAXF=40, desktop) shows the same early-frame shape on both builds. Next: 20+ standalone
+  runs per build to separate it, then profile the over-4 ms entries (rule 28) before any change.
+- Loading screen worst early frame (E4C2 CPU, reported): c7431ee0 50.2 ms JS -> b1..b4 10.4-19.6 ms.
+- Not made tonight: zips / release (upload build still c7431ee0; live page showed an older build). Real phone, real GPU: not run.
 
 ## 2026-12-07 15:xx gameplay1 (owner 14:54 gameplay video for Shorts / TikTok / YouTube): release/gameplay1/README.md
 - Vertical 36.5 s + YouTube 2:22 sent. Footage = owner's phone recording + build montage captured from c7431ee0.

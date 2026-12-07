@@ -25,7 +25,7 @@ function analyse(ev, maxFrames) {
   const out = []; let shown = 0;
   raf.forEach((a, i) => {
     const wall = a.dur / 1000, cpu = (a.tdur || 0) / 1000;
-    if (shown >= maxFrames || wall < 4) return; shown++;
+    if (shown >= maxFrames || wall < +(process.env.MINMS || 4)) return; shown++;
     const kids = {};
     for (const e of ev) if (e.ph === 'X' && e.pid === a.pid && e.tid === a.tid && e !== a && e.ts >= a.ts && e.ts < a.ts + a.dur && e.dur > 200) kids[e.name] = (kids[e.name] || 0) + e.dur / 1000;
     const fn = {}; let ns = 0;
@@ -57,7 +57,7 @@ function analyse(ev, maxFrames) {
     const buf = await browser.stopTracing();
     const ev = JSON.parse(buf.toString()); const E = ev.traceEvents || ev;
     console.log('run ' + r + (DESK ? ' desktop' : ' phone') + ':');
-    for (const l of analyse(E, 4)) console.log('  ' + l);
+    for (const l of analyse(E, +(process.env.MAXF || 4))) console.log('  ' + l);
     await ctx.close();
   }
   await browser.close(); srv.close();
