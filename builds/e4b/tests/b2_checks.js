@@ -64,7 +64,9 @@ module.exports = async function b2Checks({ errors, check, GAME }) {
     await park(22.5 * 16, 2.5 * 16);
     // far: the floor tile farthest from every light (picked in setup)
     const far = setup.far, lit = [L0[0] + 6, L0[1] - 6, 6, 6];
-    await sw('lightPool', false); await sw('footShadow', false); await frame();
+    // a few drawn frames to settle first (in the full suite the first reading after the room setup came early: 10.4, then 25.4 on the
+    // same switch state)
+    await sw('lightPool', false); await sw('footShadow', false); for (let i = 0; i < 5; i++) await frame();
     const farOff = await lum(...far), litOff = await lum(...lit);
     await sw('lightPool', true); await frame();
     const farOn = await lum(...far), litOn = await lum(...lit);

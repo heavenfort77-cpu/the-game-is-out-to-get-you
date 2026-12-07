@@ -1,5 +1,34 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-07 09:xx UTC+8)
 
+## 2026-12-07 22:01 -> 12-08 01:xx owner "do point2 point4. point 5-8" (+ 22:03 glyph, 22:04 "7" = fire look rework)
+Builds: b1 b7d9ebe9 -> b2 9b17e9dc (+ litVersion hook) -> b4 1643d738 (index.html, main). Upload build still c7431ee0 (owner's 14:53 recording
+showed an OLDER build live: Erase / "Nothing to erase there." -> owner to check which zip is the playable upload). No new zips made.
+- b1 DONE: death card guard OVER_MIN 1.2 s (cause: a death switches to the card and touches / E still coming become its tap after
+  CARD_MIN 0.4; owner recording 0.45 s; tests/b1_checks.js FAILs on c7431ee0 at 0.42 s). Curse Glyph not in PATCH_WALL_TYPES (owner
+  22:03; run.js b1 check: old 503 of 673 cut, new 0 of 170). Loading screen first frame 24-30 -> 0.5-0.6 ms CPU: compileAsync + first
+  use in the link-done timer task (GetProgramiv 7-9 ms gone from frames), FE_LOAD solid rect not flat (1664x832 paint + upload gone);
+  tools/b1/load_trace.js. Test fixes (game changed on purpose): passCard / two death-card dismissals wait OVER_MIN; kid1 waits on the
+  guard (was 600 ms wall clock).
+- b2 DONE: gfx1 light pool + foot shadow in the game (owner approved 22:01). Setup outside per-frame code, canvases in the title
+  warm-up, no string per repaint. tests/b2_checks.js (FAILs on b1 build 0/3). Colour checks fire2 fx1 c1 c2 c3 + spawnOff comparisons
+  run with lightPool / footShadow off. Foot shadow is hidden under Kaymuse's robe (16 px, as approved); shows under Hero / imps.
+  Frame cost walking (tools/b2/light_cost.js): median 0.2 -> 0.5-0.6 ms, p95 0.4-0.5 -> 1.1-1.2 ms. docs/b2/NOTES.md.
+- b3 SAMPLE sent 00:0x, NOT in index.html: builds/e4b/sample_b3.html (tools/b3/make_sample.py, capture.js, assemble.sh; docs/b3 sheet +
+  clips). Seven switches: placePop corruptGlitch wallFace killPunch motes chamberGrade fireLook. Owner picks pending. My notes sent:
+  punch-in shimmers on pixel art (suggest a white kill flash instead); fire tongues weaker than wanted. The sample's pop runs on
+  performance.now (port: game time) and its GLX view zoom is sample-only.
+- b4: manaCorruption + heroNewMoves ON by default (owner "do point 8"). Cycle 3 balance (docs/b4/balance_cycle3.txt): clears same
+  (good 1/12), reached boss1 good 6 -> 10, mid 4 -> 1, weak 4 -> 1.
+- OPEN (perf, owner decision): cycle 3 throne perf gate (tools/probe_a1/perf_cycle3_probe.js) game-code allocation is near the 1 KB/s
+  gate with the light pool: desktop 1.06 (FAIL) once, 0.42 next run on the same code; noise band 0.3-1.1. b1 build (no light pool)
+  0.14-0.50. Sites: three's texture upload path (R / Lf / a) and the version-bump wrapper (f.apply(arguments)): the darkness canvas is
+  repainted + re-uploaded whenever she moves (her light hole is in it). A direct texSubImage2D re-upload + arguments-free wrapper was
+  tried and REVERTED (no gain beyond noise: 0.26-1.26). Real fix candidates (look change -> owner): her light hole on a 4 px grid
+  (fewer repaints) or her light not cut into the pool.
+- OPEN: fire2 "draw calls <= sprite fire + 1" intermittent, pre-existing (b1 build too): the shader fire splits the sprite batch, +2
+  when a sprite follows it. Owner: accept +2, or GLX merges non-overlapping sprite quads into the earlier run.
+- Fire look (owner 22:02 asked my view): reply sent with stills from c7431ee0; "do 7" NOT taken as approval of the current look.
+
 ## 2026-12-07 15:xx gameplay1 (owner 14:54 gameplay video for Shorts / TikTok / YouTube): release/gameplay1/README.md
 - Vertical 36.5 s + YouTube 2:22 sent. Footage = owner's phone recording + build montage captured from c7431ee0.
 - OPEN: the owner's 14:53 recording is an OLDER build (Erase, "Nothing to erase there."): the page he played does not serve c7431ee0.
