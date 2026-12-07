@@ -4,7 +4,12 @@
 - Zips rebuilt from c7431ee0 (index.html + assets + music + lib/three.min.js + three_LICENSE.txt; OpenGame adds opengame.json):
   "The Game Is Out To Get You (c7431ee0).zip" 41 files, "... opengame.zip" 42 files, 5.7 MB each. Sent to the owner with shots 01-03 + cover.
 - play_check.js on both served zips (/games/tgiootgy/ and /html/play/): all 8 steps ok, 23 requests 200, 0 page errors.
-- Owner uploads to itch + OpenGame (replaces da877907). After upload: upload build = c7431ee0. gfx1 sample is NOT in it.
+- Owner uploaded (08:1x) to itch + OpenGame (replaces da877907). After upload: upload build = c7431ee0. gfx1 sample is NOT in it.
+- 08:17 owner: no tutorial / betrayal scene in his play. Cause found: his saved progress from earlier uploads (tgiootgy.tut / .scenes on
+  the same site) = returning player: tutorial skipped by design, seen scene skips to caption on one tap. Owner 08:32 "ok. it fine" = keep as is.
+  Proof on the served zip (release/opengame/journey_probe.js): new player tut 0-7, scene 0 12.7 s, tut 8-12; returning: no tut, scene 0; 0 errors.
+- Rule that bit: play_check.js switches the tutorial off and stops at chamber 1. Before handing over a release zip, also run
+  journey_probe.js (new + returning) on the served zip: tutorial lines and the betrayal scene must show.
 
 ## 2026-12-07 f1 + gfx1 (owner 06:08 picks graphics 1-4 + F1-F3): index.html c7431ee0a4fd (main), upload build still da877907
 - F1 DONE (game change): title warm-up textures. Cause: one split source's pages uploaded together in one title frame (11.6-20.8 ms).
