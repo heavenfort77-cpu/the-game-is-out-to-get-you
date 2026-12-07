@@ -7095,7 +7095,7 @@ const GLX = (function () {
   // gfx1 (owner 2026-12-07 picks 1 + 2 of docs/design/similar_games_2026-12-07.md). Light pool: one cached W x (H - OY) canvas of
   // darkness with banded holes cut where the lanterns, the teslas, the fire and Kaymuse are; repainted only when a light moves a pixel or
   // the flicker steps (LIGHT.STEP_HZ), drawn over the room as one quad (Canvas2D the same picture). Foot shadow: one baked pixel ellipse.
-  let litCan = null, litX = null, litBlob = null, litWarm = null, litKey = -1, footCan = null, litDark = '';
+  let litCan = null, litX = null, litBlob = null, litWarm = null, litKey = -1, footCan = null, litDark = '', litReps = 0;
   function footShadow(cx, feetY) {
     if (footCan === null) return;
     ctx.drawImage(footCan, Math.round(cx - footCan.width / 2), Math.round(feetY - footCan.height / 2) - 1); drawCount++;
@@ -7106,7 +7106,7 @@ const GLX = (function () {
     const L = cfg.ART.LIGHT, stp = (t * L.STEP_HZ) | 0, fc = core.fireCol(t), px = Math.round(player.x), py = Math.round(player.y);
     const key = ((stp * 512 + px) * 256 + py) * 64 + fc + 2 + (room.fire ? 0 : 32);
     if (key !== litKey) {
-      litKey = key;
+      litKey = key; litReps++;
       const lan = core.lanterns, tes = core.teslas, Hr = H - OY;
       litX.globalCompositeOperation = 'source-over'; litX.clearRect(0, 0, W, Hr);
       litX.fillStyle = litDark; litX.fillRect(0, 0, W, Hr);
@@ -8265,6 +8265,8 @@ const GLX = (function () {
     core: core,
     stats: st,
     setTimeScale: function (s) { timeScale = s; },
+    // b2 (read-only): how many times the light pool's darkness canvas was repainted
+    litVersion: function () { return litReps; },
     getError: function () { return fatal ? String(fatal && fatal.stack || fatal) : ''; },
     // E4a read-only: art state ('off' switch off, 'loading', 'loaded', 'fallback' with the reason), figure models with cells
     art: function () { return { state: art.state, on: art.on, failed: art.failed, files: ART_INDEX.files.length, figs: art.figs }; },
