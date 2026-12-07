@@ -15,6 +15,9 @@ module.exports = async function fire2Checks({ errors, check, GAME }) {
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   const ctx = await browser.newContext({ viewport: { width: 1248, height: 624 } });
   await ctx.addInitScript({ content: 'window.__noFrontEnd = true;' });
+  // gfx1 (owner 2026-12-07 22:01, game changed on purpose): the light pool's darkness / warm tint and the foot shadows change the colours
+  // this check reads; they are off here (the light pool is checked in tests/b2_checks.js)
+  await ctx.addInitScript({ content: '(function () { var t = setInterval(function () { if (window.__game && window.__game.core) { var f = window.__game.core.cfg.FEATURES; f.lightPool = false; f.footShadow = false; clearInterval(t); } }, 0); })();' });
   const pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', (e) => errs.push(String(e)));
   let detail = '';

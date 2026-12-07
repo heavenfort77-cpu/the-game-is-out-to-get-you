@@ -21,6 +21,9 @@ module.exports = async function c1Checks({ errors, check, GAME }) {
   const one = async (on) => {
     const ctx = await browser.newContext(DESK);
     await ctx.addInitScript({ content: 'window.__noFrontEnd = true;' });
+    // gfx1 (owner 2026-12-07 22:01, game changed on purpose): the light pool's darkness / warm tint and the foot shadows change the colours
+    // this check reads; they are off here (the light pool is checked in tests/b2_checks.js)
+    await ctx.addInitScript({ content: '(function () { var t = setInterval(function () { if (window.__game && window.__game.core) { var f = window.__game.core.cfg.FEATURES; f.lightPool = false; f.footShadow = false; clearInterval(t); } }, 0); })();' });
     const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errors.push('c1: ' + String(e)));
     await pg.goto(url);

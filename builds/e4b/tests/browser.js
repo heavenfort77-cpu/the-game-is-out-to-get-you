@@ -290,6 +290,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./fx1_checks.js')({ errors, check, GAME: GAME_REAL });
   // b1 (owner 2026-12-07 22:01): the death card survives SLASH / E pressed through the death; other cards keep CARD_MIN (tests/b1_checks.js)
   await require('./b1_checks.js')({ errors, check, GAME: GAME_REAL });
+  // b2 (owner 2026-12-07 22:01): the light pool darkens the room away from lights, the foot shadow, repaint only on change (tests/b2_checks.js)
+  await require('./b2_checks.js')({ errors, check, GAME: GAME_REAL });
   // c1 (owner 2026-12-05 22:0x): Mana Corruption drawn (a corrupted laser on his beat) (tests/c1_checks.js)
   await require('./c1_checks.js')({ errors, check, GAME: GAME_REAL });
   // c2 (owner 2026-12-05 22:0x): the Hero's Smite square drawn while it warns and burns (tests/c2_checks.js)
