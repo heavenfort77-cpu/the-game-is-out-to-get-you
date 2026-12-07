@@ -43,7 +43,7 @@ module.exports = async function b2Checks({ errors, check, GAME }) {
       const lights = lan.concat([[22.5 * 16, 2.5 * 16]]); let far = null, best = -1;
       for (let r = 1; r < c.cfg.ROWS - 1; r++) for (let x = 2; x < c.cfg.COLS - 1; x++) {
         if (c.map[r * c.cfg.COLS + x] & (c.F.WALL | c.F.EXIT)) continue;
-        const cx = x * 16 + 8, cy = r * 16 + 8; let d = cx - 16 - c.cfg.ART.LIGHT.R_FIRE;
+        const cx = x * 16 + 8, cy = r * 16 + 8; let d = cx - 16 - (c.cfg.ART.LIGHT ? c.cfg.ART.LIGHT.R_FIRE : 48);
         for (const [lx, ly] of lights) d = Math.min(d, Math.hypot(cx - lx, cy - ly));
         if (d > best) { best = d; far = [x * 16 + 2, r * 16 + 2, 12, 12]; }
       }
