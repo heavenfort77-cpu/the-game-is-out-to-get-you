@@ -40,7 +40,8 @@ module.exports = async function kidChecks({ errors, check, GAME }) {
     r.banner = await ev(() => window.__game.core.G.banner + ':' + window.__game.core.G.seenKey + ':' + (window.__game.core.text.seen[window.__game.core.G.seenKey] || ''));
     await ev(() => { window.__game.setTimeScale(1); const c = window.__game.core; c.room.t = Math.max(c.room.t, 5); c.player.inv = 0; c.player.dashInv = 0; c.G.hearts = 1; c.G.lastVia = 'grabber'; c.hurt('yours', 'skeleton', 0.5); });
     r.death = await ev(() => window.__game.core.G.state + ' | ' + window.__game.core.G.cardLines.join(' | '));
-    await pg.waitForTimeout(600); await tap(208, 104);
+    // b1 (game changed on purpose: the death card ignores input for OVER_MIN): wait on the card's own guard (game time), not 600 ms wall clock
+    await pg.waitForFunction(() => { const c = window.__game.core; return c.G.state !== 'over' || c.G.cardT >= (c.cfg.OVER_MIN || c.cfg.CARD_MIN); }, null, { timeout: 8000 }).catch(() => {}); await tap(208, 104);
     r.rebuild = await ev(() => { const c = window.__game.core; return c.G.state + ' ' + c.layouts.slice(0, 2).map((L) => L.pieces.slice(0, L.np).map((p) => p.type + p.c + ',' + p.r).join(' ')).join(' | '); });
     r.err = await ev(() => window.__game.getError());
     const t = await ev(() => window.__game.core.text);
