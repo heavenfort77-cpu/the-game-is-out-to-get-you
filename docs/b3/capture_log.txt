@@ -1,0 +1,6 @@
+GL true, room: room plain ci 0
+room 7: room remix ci 6
+fire room: room plain ci 0
+fire room 2: room plain ci 0
+pop frames 45 (virtual clock, 30 fps)
+page errors 0
