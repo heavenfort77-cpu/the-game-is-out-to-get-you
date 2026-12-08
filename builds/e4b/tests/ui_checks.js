@@ -248,7 +248,9 @@ async function e4b2Checks(o, src, tmp, idx) {
     await pg.goto('file://' + file);
     await pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5);
     await pg.waitForFunction(() => !window.__game.ui || (window.__game.ui().state !== 'loading' && (!window.__game.ui().pfx || window.__game.ui().pfx.state !== 'loading')), null, { timeout: 10000 });
-    await pg.evaluate(() => { const c = window.__game.core; c.G.state = 'build'; c.startBuild(); c.lockBuild(); c.goNext('climb'); });
+    // c5 (2026-12-08): tutorial off before the climb. G.tutOn is set when the front end finishes loading; when that came first (4 of 4
+    // standalone, either build) chamber 1's tutorial line held game time and the banner wait below timed out (suite aborts on d9e37ba1)
+    await pg.evaluate(() => { const c = window.__game.core; c.G.tutOn = false; c.G.tut = -1; c.G.state = 'build'; c.startBuild(); c.lockBuild(); c.goNext('climb'); });
     await pg.waitForFunction(() => window.__game.core.G.state === 'room' && window.__game.core.G.bannerT <= 0, null, { timeout: 10000 });
     const b = await pg.locator('canvas').boundingBox(), at = (x, y) => [b.x + x * b.width / 416, b.y + y * b.height / 208];
     const id0 = await pg.evaluate(() => window.__game.core.player.slashId);
