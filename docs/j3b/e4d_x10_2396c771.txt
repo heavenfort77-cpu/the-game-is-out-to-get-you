@@ -1,0 +1,32 @@
+check e4d game 2396c7713e2f runs 10 start 00:59:11
+== run 1 00:59:11
+page errors 0
+14 of 14 E4d checks pass
+== run 2 01:01:07
+page errors 0
+14 of 14 E4d checks pass
+== run 3 01:03:02
+page errors 0
+14 of 14 E4d checks pass
+== run 4 01:04:57
+page errors 0
+14 of 14 E4d checks pass
+== run 5 01:06:51
+page errors 0
+14 of 14 E4d checks pass
+== run 6 01:08:45
+page errors 0
+14 of 14 E4d checks pass
+== run 7 01:10:40
+page errors 0
+14 of 14 E4d checks pass
+== run 8 01:12:34
+page errors 0
+14 of 14 E4d checks pass
+== run 9 01:14:29
+page errors 0
+14 of 14 E4d checks pass
+== run 10 01:16:25
+page errors 0
+14 of 14 E4d checks pass
+exit 01:18:20

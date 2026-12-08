@@ -1,0 +1,41 @@
+run 1 0/0 f3 2.10 ms | sync 2.10 | slices 43:0.30 12:2.00
+run 2 3/0 f1 1.80 ms | fe 0.10, sync 1.30, draw 0.40 | drew body 0.10 flush 0.30 up 0 kpx (last 0x0)
+run 2 0/1 f3 2.10 ms | upd 0.10, sync 2.00 | slices 42:0.40 22:1.90
+run 2 0/1 f4 1.90 ms | upd 0.10, sync 1.80 | slices 24:0.60
+run 2 0/0 f1 2.60 ms | upd 0.10, aud 0.20, sync 2.20, rest 0.10 | slices 30:1.20 10:2.00
+run 2 0/0 f2 2.00 ms | sync 1.90 | slices 31:1.50 11:1.90
+run 2 0/0 f5 1.90 ms | upd 0.10, draw 1.70, warm 0.10 | drew body 1.10 flush 0.60 up 10 kpx (last 163x13)
+run 3 0/0 f1 1.80 ms | aud 0.30, sync 1.30, rest 0.20 | slices 30:0.60 10:1.30
+run 3 0/0 f3 1.80 ms | pre 0.10, sync 1.70 | slices 43:0.30 12:1.60
+run 3 0/0 f5 2.70 ms | draw 2.60 | drew body 1.10 flush 1.50 up 10 kpx (last 163x13)
+run 4 0/0 f1 2.40 ms | aud 0.30, sync 2.00, rest 0.10 | slices 30:1.00 10:1.90
+run 4 0/0 f2 2.00 ms | pre 0.10, sync 1.90 | slices 31:1.50 11:1.90
+run 5 0/1 f3 1.90 ms | sync 1.90 | slices 42:0.30 22:0.90 24:0.20
+run 5 0/0 f1 1.80 ms | upd 0.10, aud 0.20, sync 1.40, rest 0.10 | slices 30:0.70 10:1.30
+run 5 0/0 f5 2.20 ms | draw 2.20 | drew body 0.90 flush 1.20 up 10 kpx (last 163x13)
+run 6 0/0 f1 1.90 ms | aud 0.20, sync 1.50 | slices 30:0.80 10:1.50
+run 7 0/1 f4 3.20 ms | upd 0.10, sync 3.10 | slices 24:0.40
+run 7 0/0 f1 2.40 ms | aud 0.30, sync 1.90, rest 0.20 | slices 30:1.00 10:1.80
+run 8 0/1 f1 2.00 ms | upd 1.80, sync 0.20
+run 8 0/1 f2 1.90 ms | upd 0.20, sync 1.70 | slices 40:0.80 20:1.60
+run 8 0/1 f3 2.50 ms | upd 0.10, sync 2.30 | slices 41:0.60 21:2.30
+run 8 0/1 f4 2.70 ms | upd 0.10, sync 2.60 | slices 42:0.40 22:2.60
+run 8 0/1 f5 2.30 ms | sync 2.20 | slices 24:0.50
+run 8 0/0 f1 2.20 ms | aud 0.20, sync 1.90 | slices 30:1.00 10:1.90
+run 8 0/0 f5 2.10 ms | draw 2.00 | drew body 1.10 flush 0.80 up 10 kpx (last 163x13)
+run 9 0/0 f1 2.20 ms | aud 0.30, sync 1.80, rest 0.10 | slices 30:0.90 10:1.70
+run 9 0/0 f2 2.00 ms | sync 2.00 | slices 31:1.40 11:1.90
+run 9 0/0 f5 1.80 ms | draw 1.70 | drew body 1.00 flush 0.70 up 10 kpx (last 163x13)
+run 10 0/0 f1 2.10 ms | aud 0.10, sync 1.90, rest 0.10 | slices 30:1.10 10:1.90
+run 10 0/0 f2 3.00 ms | sync 2.90 | slices 31:1.40 11:2.90
+run 10 0/0 f4 1.90 ms | draw 1.80 | drew body 1.00 flush 0.80 up 10 kpx (last 163x13)
+entry 0/0: frames 49, median total 1.70 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 1.30, draw 0.00, warm 0.00, rest 0.00
+entry 0/1: frames 51, median total 1.30 | median parts pre 0.00, fe 0.00, upd 0.10, aud 0.00, prep 0.00, sync 1.20, draw 0.00, warm 0.00, rest 0.00
+entry 2/0: frames 30, median total 0.10 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 0.00, draw 0.00, warm 0.00, rest 0.00
+entry 3/0: frames 25, median total 0.10 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 0.00, draw 0.00, warm 0.00, rest 0.00
+entry 6/0: frames 30, median total 0.10 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 0.00, draw 0.00, warm 0.00, rest 0.00
+after entry 0/0: drawn frames 640, median total 0.80 body 0.20 flush 0.50, p95 total 2.50
+after entry 0/1: drawn frames 87, median total 0.50 body 0.10 flush 0.30, p95 total 0.60
+after entry 2/0: drawn frames 40, median total 0.50 body 0.00 flush 0.30, p95 total 1.20
+after entry 6/0: drawn frames 395, median total 0.40 body 0.00 flush 0.30, p95 total 0.70
+entry frames >= 4 ms: 0

@@ -1,0 +1,23 @@
+run 1 0/1 f4 3.00 ms | sync 3.00
+run 3 0/1 f4 3.00 ms | sync 3.00
+run 4 0/0 f5 3.90 ms | upd 0.10, draw 3.80 | drew
+run 5 2/0 f1 6.50 ms | prep 5.80, draw 0.40 | prepJob 45 | drew
+run 5 2/0 f3 8.20 ms | prep 8.00, sync 0.10 | prepJob 47
+run 5 0/0 f2 4.50 ms | sync 4.50
+run 5 0/0 f3 4.80 ms | sync 4.70
+run 7 0/0 f5 4.10 ms | upd 0.10, draw 4.00 | drew
+run 8 0/0 f5 3.80 ms | draw 3.70 | drew
+run 11 0/1 f5 3.10 ms | sync 3.00
+run 15 0/0 f5 3.20 ms | pre 0.10, draw 3.10 | drew
+run 17 0/0 f5 4.20 ms | draw 4.00 | drew
+run 18 0/1 f4 3.00 ms | sync 2.90
+run 19 2/0 f1 3.20 ms | pre 0.10, draw 3.00 | prepJob 39 | drew
+run 20 0/0 f3 3.30 ms | sync 3.20
+run 21 0/1 f5 6.30 ms | sync 6.30
+run 25 0/0 f5 3.90 ms | draw 3.80 | drew
+entry 0/0: frames 115, median total 1.60 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 1.20, draw 0.00, warm 0.00, rest 0.00
+entry 0/1: frames 148, median total 1.30 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 1.20, draw 0.00, warm 0.00, rest 0.00
+entry 2/0: frames 75, median total 0.30 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.10, sync 0.00, draw 0.00, warm 0.00, rest 0.00
+entry 3/0: frames 16, median total 0.30 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 0.00, draw 0.30, warm 0.00, rest 0.00
+entry 6/0: frames 75, median total 0.10 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 0.00, draw 0.00, warm 0.00, rest 0.00
+entry frames >= 4 ms: 7

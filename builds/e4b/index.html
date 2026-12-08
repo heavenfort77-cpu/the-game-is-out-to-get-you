@@ -759,7 +759,12 @@ const CONFIG = {
     // E4c0b: most frames in a row that may hold the screen for layer refresh slices (then the rest runs at once; was 2: the build
     // screen is now 3 slices plus its preview), frames. gate1 (2026-12-04): 5, a room entry is now the logic frame, 2 layer parts, the
     // HUD and her box before its draw (at 3 the HUD and the draw were forced into one frame); the old picture stays up 2 vsyncs longer
-    HOLD_MAX: 5,
+    // J3 option B (owner 2026-12-09 picked "Option B: smaller slices"; first room picture 1-2 vsyncs later): 8, a room entry is now
+    // the logic frame, ROOM_BANDS bands, the room upload, the HUD and her box before its draw
+    HOLD_MAX: 8,
+    // J3 option B (owner 2026-12-09): the room layer is drawn in this many row bands, each drawn and rastered in its own slice, then
+    // uploaded in one more slice (was 2 parts, the second with the upload: 1.2-2.9 ms each, docs/j3b), bands
+    ROOM_BANDS: 4,
     // 3js1: GL texture uploads in the title warm-up per frame, ms (the rest go on the next title frames)
     WARM_SLICE_MS: 4,
     // F1: the title warm-up uploads one texture page per browser idle period, only while at least this much of the period is left, ms
@@ -767,6 +772,13 @@ const CONFIG = {
     UP_IDLE_MS: 8,
     // E4c0b: the JIT warm-up runs a step in browser idle time only while at least this much of the idle period is left, ms
     WARM_IDLE_MS: 8,
+    // J3: a title prep job (build slabs, grid, build screen parts, room layer, HUD) runs in browser idle time only while at least this much
+    // of the idle period is left, one heavy job per period (they ran inside splash frames: 1.4-6.9 ms, docs/j3), ms
+    PREP_IDLE_MS: 8,
+    // J3b textCache: most text strips kept (one small canvas each, about 4 KB; past this new lines draw glyph by glyph as before)
+    TEXT_CACHE_MAX: 600,
+    // J3: room renders into a 1 x 1 target on title screens in idle time, to optimise three.js's per-mesh path before the first room, steps
+    ROOM_RENDER_WARM: 40,
     // E4c0b: expected draw time after a layer refresh before any was measured, ms
     DRAW_EST_MS: 2.5,
     // E4c0b: the expected draw time falls by this factor per measured draw after a refresh (it rises at once to a slower draw)
@@ -809,7 +821,13 @@ const CONFIG = {
   // them) corruptTake (C, tendrils then a flash, once per cycle)
   // owner 2026-12-08 12:39: monWait keep, no retune; friendly fire (her own shots hurt her minions) is kept as is, don't touch
   // inbuf (owner 2026-12-08): inputBuf (slash / dash pressed early fire when ready, CONFIG INPUT_BUF)
-  FEATURES: { inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // J3 (2026-12-08, owner: entry timing jobs): prepIdle = title prep jobs run in browser idle time, not inside title frames (UI.PREP_IDLE_MS);
+  // runWarm = every batch mesh drawn once under the loading screen (three.js first-use setup not in the first room frame); renderWarm =
+  // the room rendered offscreen in title idle time (UI.ROOM_RENDER_WARM). No look change
+  // J3 batch 2 (2026-12-09, owner: entry timing jobs, option A = cheaper entry slices, no look change): textCache = each UI text line
+  // drawn once into a strip cache, then one blit; gridCache = every room shape's build-grid background drawn in title idle time;
+  // tutBoxWarm = her first build line's box drawn and uploaded in title idle time
+  FEATURES: { textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -4387,6 +4405,11 @@ const GLX = (function () {
     glxWhite.width = 1; glxWhite.height = 1;
     { const g = glxWhite.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1, 1); }
     const white = descOf(glxWhite).pages[0].t;
+    // J3: a second 1 x 1 texel, so warmRuns can switch texture per quad (each switch is a new run, i.e. the next mesh)
+    const glxRun2 = document.createElement('canvas');
+    glxRun2.width = 1; glxRun2.height = 1;
+    { const g = glxRun2.getContext('2d'); g.fillStyle = '#000000'; g.fillRect(0, 0, 1, 1); }
+    const run2 = descOf(glxRun2).pages[0].t;
     // b5: the fire's uniforms, one set shared by every batch material (the fire is a branch of the batch shader, FSB)
     // b8: white silhouette mode for the following image draws (kill flash)
     let whiteOn = false;
@@ -4530,6 +4553,24 @@ const GLX = (function () {
       const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(litScene, litCam); renderer.autoClear = ac;
       renderer.setRenderTarget(null);
     }
+
+    // the batch's runs on the meshes (one mesh per run, its texture and draw range); the rest hidden
+    function bindRuns() {
+      for (let j = 0; j < meshes.length; j++) {
+        const me = meshes[j];
+        if (j < runs) {
+          const end = j + 1 < runs ? runS[j + 1] : n;
+          me.visible = true;
+          if (runT[j] === litMark) { me.material = litMatD; litMatD.uniforms.bufH.value = bufHv; } else { me.material = me.userData.bm; me.material.uniforms.map.value = runT[j]; }
+          me.geometry.setDrawRange(runS[j] * 6, (end - runS[j]) * 6);
+        } else me.visible = false;
+      }
+      if (n > 0) { aPu.needsUpdate = true; aCol.needsUpdate = true; aRc.needsUpdate = true; }
+    }
+    // J3: fully transparent 1 x 1 quads at 0, 0 switching texture each time until the batch has GC.RUNS - 2 runs (each run = one mesh)
+    function padRuns() { while (runs < GC.RUNS - 2) quad(curT === white ? run2 : white, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0); }
+    // J3: a 1 x 1 target for warm renders (nothing reaches the screen), made on first use
+    let warmRT = null;
 
     // ---- Canvas2D state the shell sets ----
     let fs = '', fr = 0, fg = 0, fb = 0, fa = 255, ga = 1, sc = 1;
@@ -4692,16 +4733,7 @@ const GLX = (function () {
           n = 0; runs = 0; curT = null; return;
         }
         if (litPend) litPass();
-        for (let j = 0; j < meshes.length; j++) {
-          const me = meshes[j];
-          if (j < runs) {
-            const end = j + 1 < runs ? runS[j + 1] : n;
-            me.visible = true;
-            if (runT[j] === litMark) { me.material = litMatD; litMatD.uniforms.bufH.value = bufHv; } else { me.material = me.userData.bm; me.material.uniforms.map.value = runT[j]; }
-            me.geometry.setDrawRange(runS[j] * 6, (end - runS[j]) * 6);
-          } else me.visible = false;
-        }
-        if (n > 0) { aPu.needsUpdate = true; aCol.needsUpdate = true; aRc.needsUpdate = true; }
+        bindRuns();
         renderer.render(scene, cam);
         const inf = renderer.info;
         stats.quads = n; stats.runs = runs; stats.calls = inf.render.calls; stats.tris = inf.render.triangles; stats.frames++;
@@ -4736,6 +4768,30 @@ const GLX = (function () {
       upPage: upPage,
       upLeft: upLeft,
       uploaded: function (img) { const d = img.__glx, w = img.naturalWidth || img.width; return d !== undefined && d.up && d.w === w && d.v === (img.__glxV | 0); },
+      // J3 (cause: tools/j3 probes on 08645499: the first room frame drew 25-27 runs while every frame before it drew at most 12-13, so
+      // three.js set up meshes 13-27 (material uniforms, vertex array) inside that frame: flush 1.0-3.0 ms against 0.4 ms in later room
+      // frames): fully transparent 1 x 1 quads at 0, 0 switching texture each time, until the batch has GC.RUNS - 2 runs, so every mesh a
+      // screen uses is drawn once here (warm-up under the loading screen; the screen is painted over them). false = programs not linked yet
+      // J3 (cause: tools/j3/optlog.js on c7149fc9: in the first 1.2 s of the first room V8 optimised 77 functions, most of them three.js's
+      // per-mesh render path, called once per run: about 27 runs a room frame against 1-2 on the title and build screens; the room's first
+      // frames over 4 ms held BytecodeBudgetInterrupt 3.2 ms / FlushInstructionCache 3.0 ms, docs/j3/trace4_lite_c7149fc9_x15.txt): the
+      // pending batch (and the light pass) rendered into a 1 x 1 target, no stats, nothing on screen; then the batch is empty again
+      flushWarm: function () {
+        if (progReady && n > 0) {
+          if (warmRT === null) warmRT = new THREE.WebGLRenderTarget(1, 1);
+          if (litPend) litPass();
+          // as many runs as a busy room frame (the title's room has 1-3), so each warm render calls the per-mesh path ~30 times
+          padRuns();
+          bindRuns();
+          renderer.setRenderTarget(warmRT); renderer.render(scene, cam); renderer.setRenderTarget(null);
+        }
+        n = 0; runs = 0; curT = null;
+      },
+      warmRuns: function () {
+        if (!progReady) return false;
+        padRuns();
+        return true;
+      },
       resetMax: function () { stats.maxCalls = 0; stats.maxQuads = 0; stats.maxRuns = 0; stats.maxTris = 0; },
       requestCapture: function () { capReq = true; capOut = null; },
       takeCapture: function () { const o = capOut; capOut = null; return o; },
@@ -4832,6 +4888,7 @@ const GLX = (function () {
     warmAsk = false;
     while (warmI >= 0 && warmScreen() && dl.timeRemaining() >= UI.WARM_IDLE_MS) warmRun();
     if (warmI < 0 && roomWarmDue() && warmScreen() && dl.timeRemaining() >= UI.WARM_IDLE_MS) roomDrawWarm();
+    while (warmI < 0 && roomRenderDue() && warmScreen() && dl.timeRemaining() >= UI.WARM_IDLE_MS) roomRenderWarm();
   }
   // 3js3 (cause: the first room's first drawn frame compiled the room drawing code on first call: V8.CompileCode 2.9-3.5 ms of a 5-7 ms
   // frame, E4c0b plain 1 at 4.2-8.7 ms; probe tools/probe_3js3/e4c0b_probe.js): after the core warm-up, one idle callback draws the room
@@ -4839,6 +4896,15 @@ const GLX = (function () {
   // Three.js only (Canvas2D has no batch to throw away), idle time only. roomWarm: 0 = due, else 1 + the quads it drew (tests read it)
   let roomWarm = 0;
   function roomWarmDue() { return roomWarm === 0 && art.on && ctx.isGL && hasIdle; }
+  // J3: then the room art drawn AND rendered into a 1 x 1 target (GLX flushWarm), UI.ROOM_RENDER_WARM times, one per idle step, so three.js's
+  // per-mesh render path is optimised on the title, not in the first room's frames. roomRW = steps done (tests read it)
+  let roomRW = 0;
+  function roomRenderDue() { return cfg.FEATURES.renderWarm && roomWarm !== 0 && roomRW < UI.ROOM_RENDER_WARM && art.on && ctx.isGL && hasIdle; }
+  function roomRenderWarm() {
+    const dc = drawCount, spc = sprCount, fgc = figCount;
+    ctx.begin(); drawRoomArt(0); ctx.flushWarm(); roomRW++;
+    drawCount = dc; sprCount = spc; figCount = fgc;
+  }
   function roomDrawWarm() {
     const dc = drawCount, spc = sprCount, fgc = figCount;
     ctx.begin(); drawRoomArt(0); roomWarm = 1 + ctx.pending(); ctx.begin();
@@ -5135,6 +5201,12 @@ const GLX = (function () {
   let uiCard = null, uiCx = null, uiTch = null, tchY = 0, tchH = 0;
   // E4c0 one-line scratch canvases of the long-text path (uiTextLine)
   let lnS = null, lnT = null;
+  // J3b textCache: colour -> string -> its strip canvas (see tcCell); how many strips exist (UI.TEXT_CACHE_MAX)
+  const tcMap = new Map();
+  let tcN = 0;
+  // J3b gridCache: per room shape, its grid background canvas and whether it is drawn (cleared by uiPaint)
+  const gbCan = [];
+  let gbOk = null;
   const cardS = { st: '', ver: -1, tap: -1, rot: -1, n: 0, sp: 0, top: 0, bottom: 0, widest: 0 };
   // E4c0 time-sliced warm work during the title: next slab / mini-grid job index
   let prepI = 0;
@@ -5232,6 +5304,7 @@ const GLX = (function () {
     uiCard = uiCanvas(W, H); uiCx = uiCard.getContext('2d');
     uiTch = uiCanvas(W, H); uiAt = uiCanvas(512, 256); uiAtx = uiAt.getContext('2d');
     lnS = uiCanvas(W * 2, 16); lnT = uiCanvas(W * 2, 16);
+    gbOk = new Uint8Array(core.shapeMask.length);
     for (let i = 0; i < 2; i++) uiBtn[i] = uiCanvas(45, 45);
     // touch: the discs and their tap areas follow the E3 layout (the old button objects keep their shape, only move)
     btnSlash.x = UI.SLASH_AT[0]; btnSlash.y = UI.SLASH_AT[1]; btnSlash.r = UI.BTN_R;
@@ -5248,6 +5321,7 @@ const GLX = (function () {
   function uiPaint() {
     uiTxtCols.length = 0;
     fontTx.clearRect(0, 0, fontTint.width, fontTint.height);
+    tcMap.clear(); tcN = 0; gbOk.fill(0);
     const pre = [UI.OUTLINE, UI.TXT_ON, UI.TXT_IDLE, UI.TXT_NUM, UI.TXT_COST, UI.TXT_LOCK, UI.TXT_TEST, UI.TXT_BODY, UI.BAD, UI.BRUTAL_COL, C.you, C.hero, C.text, C.dim, C.ivory].concat(UI.CAT_NAME, UI.NAME_COL);
     for (let i = 0; i < pre.length; i++) uiTxtRow(pre[i]);
     uiBand(uiPau.getContext('2d'), TEXT.paused, 30);
@@ -5290,6 +5364,10 @@ const GLX = (function () {
   function uiText(g, s, x, y, col, align) {
     if (align === 'center') x -= Math.floor(uiTw(s) / 2);
     else if (align === 'right') x -= uiTw(s);
+    // J3b textCache (cause: tools/j3/mkslice.py on 2396c771, docs/j3b: build entry slices 1.7-3.7 ms each, glyph blits about 60% of a
+    // build part): one blit of the line's cached strip; -1 = not cached (cache full or wider than lnS): drawn glyph by glyph as before
+    const tc = cfg.FEATURES.textCache && g !== ctx ? tcCell(s, col) : null;
+    if (tc) { g.drawImage(tc, x, y); return; }
     const row = uiTxtRow(col) * 16, sh = uiTxtRow(UI.OUTLINE) * 16;
     if (s.length > 8) { uiTextLine(g, s, x, y, col, sh); return; }
     for (let i = 0; i < s.length; i++) {
@@ -5312,6 +5390,29 @@ const GLX = (function () {
     Tx.globalCompositeOperation = 'source-in'; Tx.fillStyle = col; Tx.fillRect(0, 0, w, 16);
     Tx.globalCompositeOperation = 'source-over';
     g.drawImage(lnT, 0, 0, w, 16, x, y, w, 16);
+  }
+  // J3b textCache: the strip of (colour, string), its own canvas (text width + 1 by 17), drawn on first use glyph by glyph (each glyph's
+  // shadow at +1, +1, then the glyph); null when it is not cached (wider than lnS, or UI.TEXT_CACHE_MAX strips exist: drawn as before).
+  // Same pixels as the direct draw: glyph alpha is 0 or 255, so the strip blitted source-over gives what the glyph draws gave
+  // (uiTextLine's argument). One canvas per strip, not one atlas: a new cell written into an atlas that a layer still holds a snapshot
+  // of copied the whole atlas (first try, 1024 x 512: the room HUD slice went 1-2 -> 3.7-7.6 ms, docs/j3b)
+  function tcCell(s, col) {
+    let m = tcMap.get(col);
+    if (m === undefined) { m = new Map(); tcMap.set(col, m); }
+    const k = m.get(s);
+    if (k !== undefined) return k;
+    const tw = uiTw(s);
+    if (tw > lnS.width || tcN >= UI.TEXT_CACHE_MAX) return null;
+    const cv = uiCanvas(tw + 1, 17), t = cv.getContext('2d'), row = uiTxtRow(col) * 16, sh = uiTxtRow(UI.OUTLINE) * 16;
+    let x = 0;
+    for (let i = 0; i < s.length; i++) {
+      const gi = glyph(s.charCodeAt(i)), gw = fontW[gi];
+      t.drawImage(fontTint, fontX[gi], sh, gw, 16, x + 1, 1, gw, 16);
+      t.drawImage(fontTint, fontX[gi], row, gw, 16, x, 0, gw, 16);
+      x += gw;
+    }
+    m.set(s, cv); tcN++;
+    return cv;
   }
   function uiTextMid(g, s, cx, cy, col) { uiText(g, s, cx, cy - 8, col, 'center'); }
   function uiR(g, x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
@@ -5381,7 +5482,6 @@ const GLX = (function () {
   // gate marks on this grid draw (set once per grid draw from BUILD_GATES / BUILD_GATES_ONLY_RED)
   let uiGateOn = true;
   function uiTile(g, L, c, r, x, y, showRoute) {
-    const COLS = cfg.COLS, BTL = cfg.BUILD_TILE;
     if (uiSolid(L, c, r)) {
       const m = (uiSolid(L, c, r - 1) ? 1 : 0) | (uiSolid(L, c + 1, r) ? 2 : 0) | (uiSolid(L, c, r + 1) ? 4 : 0) | (uiSolid(L, c - 1, r) ? 8 : 0);
       uiBlit(g, 'w14_' + pad2(m), x, y);
@@ -5391,6 +5491,12 @@ const GLX = (function () {
     const v = h < A2.FLOOR_TALLY ? 'tally' : (h < A2.FLOOR_TALLY + A2.FLOOR_CRACK ? 'crack' : (h < A2.FLOOR_TALLY + A2.FLOOR_CRACK + A2.FLOOR_WORN ? 'worn' : 'plain'));
     uiBlit(g, ((c + r) % 2 ? 'f14_b_' : 'f14_a_') + v, x, y);
     if (!core.inBuild(c, r)) uiBlit(g, 'hatch', x, y);
+    uiTileMarks(g, L, c, r, x, y, showRoute);
+  }
+  // J3b: a floor tile's gate and route marks (uiTile's last part; the gridCache path draws only these over the cached background)
+  function uiTileMarks(g, L, c, r, x, y, showRoute) {
+    const COLS = cfg.COLS, BTL = cfg.BUILD_TILE;
+    if (uiSolid(L, c, r)) return;
     if (uiGateOn && L.gate[r * COLS + c]) {
       const G0 = UI.GATE, e = BTL - 2;
       uiR(g, x + 1, y + 1, 2, 1, G0); uiR(g, x + 1, y + 2, 1, 1, G0); uiR(g, x + e - 1, y + 1, 2, 1, G0); uiR(g, x + e, y + 2, 1, 1, G0);
@@ -5467,13 +5573,37 @@ const GLX = (function () {
     const g = uiGx, ui = core.ui, BTL = cfg.BUILD_TILE, gx = ui.grid.ox, gy = ui.grid.oy;
     const c0 = cfg.BUILD_C0, c1 = c0 + cfg.BUILD_COLS - 1, r0 = cfg.BUILD_R0, r1 = r0 + cfg.BUILD_ROWS - 1;
     g.clearRect(0, 0, W, H);
-    uiR(g, ui.grid.x - 1, ui.grid.y - 1, ui.grid.w + 2, ui.grid.h + 2, UI.OUTLINE);
+    // J3b gridCache: the shape's background (outline + tiles) in one blit when title idle time drew it, then only the marks per tile
+    const bg = cfg.FEATURES.gridCache && gbOk && gbOk[L.shape] ? gbCan[L.shape] : null;
+    if (bg) g.drawImage(bg, ui.grid.x - 1, ui.grid.y - 1);
+    else uiR(g, ui.grid.x - 1, ui.grid.y - 1, ui.grid.w + 2, ui.grid.h + 2, UI.OUTLINE);
     const showRoute = !cfg.BUILD_ROUTE_ONLY_RED || !core.layoutOk(L);
     uiGateOn = cfg.BUILD_GATES && (!cfg.BUILD_GATES_ONLY_RED || !core.layoutOk(L));
-    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) uiTile(g, L, c, r, gx + c * BTL, gy + r * BTL, showRoute);
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      if (bg) uiTileMarks(g, L, c, r, gx + c * BTL, gy + r * BTL, showRoute); else uiTile(g, L, c, r, gx + c * BTL, gy + r * BTL, showRoute);
+    }
     uiBlit(g, 'exit', gx + c1 * BTL, gy + 5 * BTL); uiBlit(g, 'entry', gx + c0 * BTL, gy + 5 * BTL);
     uiPieces(g, L);
   }
+  // J3b gridCache (cause: tools/j3/mkslice.py on 2396c771, docs/j3b: the build entry's grid layer slice 1.8-3.7 ms, about 300 tile
+  // blits drawn and rastered in it): shape s's background, the outline and every tile's wall / floor / hatch as uiTile draws them, into
+  // its own canvas (origin at the outline's corner), drawn once in title idle time. Same pixels: every tile and mark is 14 x 14 inside its
+  // own cell, so drawing the marks after all backgrounds instead of after each one changes nothing
+  function gridBgMake(s) {
+    const ui = core.ui, BTL = cfg.BUILD_TILE, gx = ui.grid.ox, gy = ui.grid.oy, x0 = ui.grid.x - 1, y0 = ui.grid.y - 1;
+    const c0 = cfg.BUILD_C0, c1 = c0 + cfg.BUILD_COLS - 1, r0 = cfg.BUILD_R0, r1 = r0 + cfg.BUILD_ROWS - 1;
+    if (!gbCan[s]) gbCan[s] = uiCanvas(ui.grid.w + 2, ui.grid.h + 2);
+    const g = gbCan[s].getContext('2d'), L = gbL;
+    L.shape = s;
+    g.clearRect(0, 0, gbCan[s].width, gbCan[s].height);
+    uiR(g, 0, 0, ui.grid.w + 2, ui.grid.h + 2, UI.OUTLINE);
+    uiGateOn = false;
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) uiTile(g, L, c, r, gx + c * BTL - x0, gy + r * BTL - y0, false);
+    rasterNow(gbCan[s]);
+    gbOk[s] = 1;
+  }
+  // the stand-in layout gridBgMake draws through uiTile (only its shape is read with marks off)
+  const gbL = { shape: 0, np: 0, npl: 0, gate: null, route: null };
   // E4c0: a slab drawn once into the cache atlas, then blitted (same pixels: the corners stay transparent either way)
   function uiSlabC(g, x0, y0, w, h, rim, face) {
     const r = atSlab(w, h, rim, face);
@@ -5488,7 +5618,28 @@ const GLX = (function () {
   }
   // E4c0 title-time warm work (item 7: spread, the title is static): 3 floor-base rows and up to 3 cache jobs per frame; a heavy job
   // (first run of a whole layer) ends that frame's work
+  // J3 (cause: tools/j3/stamp_run.js on 08645499, docs/j3: every splash entry frame over 2.4 ms was a prep job, 45 grid, 47 / 48 build
+  // screen parts, 1.4-6.9 ms inside the frame; the fair gate tool counted 12 of 16 over-4 entries on the splash): with requestIdleCallback
+  // the prep runs in idle periods: a floor row or a job while at least UI.PREP_IDLE_MS is left, a heavy job ends the period. Without it
+  // (Safari) uiPrep runs in title frames as before. Prep only warms caches and code: each layer is redrawn when its screen comes
+  let prepAsk = false, prepFrames = 0;
+  function prepIdleOn() { return cfg.FEATURES.prepIdle && hasIdle; }
+  function prepLeft() { return (art.on && floorRows < cfg.ROWS) || (uiS.on && prepI >= 0); }
+  function prepKick() { if (!prepAsk && prepLeft()) { prepAsk = true; window.requestIdleCallback(prepIdle); } }
+  function prepIdle(dl) {
+    prepAsk = false;
+    if (G.state !== 'title') return;
+    while (dl.timeRemaining() >= UI.PREP_IDLE_MS) {
+      if (art.on && floorRows < cfg.ROWS) { floorRow(floorRows++); continue; }
+      if (!(uiS.on && prepI >= 0)) return;
+      const r = uiPrepJob(prepI);
+      prepI = r ? prepI + 1 : -1;
+      if (r === 2) break;
+    }
+    prepKick();
+  }
   function uiPrep() {
+    prepFrames++;
     for (let n = 0; n < 3 && art.on && floorRows < cfg.ROWS; n++) floorRow(floorRows++);
     // gate1: a second or third job starts only while the frame is under UI.SLICE_START_MS (three slab jobs ran back to back in one splash frame)
     for (let n = 0; n < 3 && uiS.on && prepI >= 0; n++) {
@@ -5514,12 +5665,19 @@ const GLX = (function () {
     i -= 7;
     if (i < core.TOOLS.length * 2) { const t = core.TOOLS[i >> 1]; atMini(t, uiCatOf(t), i & 1); return 1; }
     i -= core.TOOLS.length * 2;
+    // J3b: each room shape's grid background (gridCache), then her first build line's box (tutBoxWarm: the build entry's first slice was
+    // tutRender + its upload, 1.6-1.8 ms; line 0 is the first line of every new player's first build; the entry skips it when it is in)
+    const ns = cfg.FEATURES.gridCache ? gbOk.length : 0;
+    if (i < ns) { gridBgMake(i); return 2; }
+    i -= ns;
+    if (i === 0) { if (!cfg.FEATURES.tutBoxWarm || !tutCan || !tutA.length || sc.tutLine === 0) return 1; tutRender(0); ctx.upload(tutCan); return 2; }
+    i -= 1;
     if (i === 0) { uiCatRects(); const L = core.layouts[G.buildRoom]; gridKey = uiGridKey(L); uiGridDraw(L); return 2; }
     // gate1 (owner 2026-12-04 01:54): one part per job (the whole build screen in one job took 2.6-4.5 ms of a splash frame; probe entries.js)
     if (i >= 1 && i <= 3) { refreshBuildUi(i - 1); if (i === 3) uiS.bPart = 3; return 2; }
     if (i === 4) { refreshPreviewUi(); return 2; }
-    if (i === 5 || i === 6) { if (roomVer !== room.version) buildRoomPart(i - 5); return 2; }
-    if (i === 7) { refreshHud(); uiBan.getContext('2d').clearRect(0, 0, 1, 1); return 2; }
+    if (i >= 5 && i <= 5 + UI.ROOM_BANDS) { if (roomVer !== room.version) buildRoomPart(i - 5); return 2; }
+    if (i === 6 + UI.ROOM_BANDS) { refreshHud(); uiBan.getContext('2d').clearRect(0, 0, 1, 1); return 2; }
     return 0;
   }
   // a free w x h cell of the cache atlas (shelf packing, 1 px apart); null when it is full (the caller then draws directly)
@@ -5822,6 +5980,8 @@ const GLX = (function () {
   // E4c0 first use under the title (proof: __game.warm()): every image and cached canvas the main canvas draws is drawn once at 1 x 1
   // into it, and the frame then paints its screen over it. warmLog keeps each source's first main-canvas draw (loop frame, state)
   const warmSeen = new Set();
+  // J3: the batch meshes have been drawn once (warmRuns)
+  let runWarmed = false;
   // F1: the sources of the last warm-up pass (the idle uploader walks them)
   let warmSrc = null, upAsk = false;
   function warmMain() {
@@ -5853,6 +6013,8 @@ const GLX = (function () {
     if (cfg.FEATURES.fireShader && ctx.isGL && ctx.fire !== null) ctx.fire(0, 0, 1, 1, 1, 0, 0);
     const t0 = performance.now();
     let wait = false;
+    // J3: every batch mesh drawn once (GLX warmRuns), here and not in the first room frame; again after a context restore
+    if (cfg.FEATURES.runWarm && ctx.isGL && !runWarmed) { if (ctx.warmRuns()) runWarmed = true; else wait = true; }
     // F1 (cause: one split source's pages uploaded together in one title frame, 11.6-20.8 ms; docs/a1/title_probe): on a screen that moves
     // (the title, a menu) a drawn frame never uploads a warm-up texture: its pages go up one per browser idle period (upIdle). Under the
     // front end's dark, still loading screen (and without requestIdleCallback) the frame uploads single pages until UI.WARM_SLICE_MS, so
@@ -5888,7 +6050,7 @@ const GLX = (function () {
   // E4c0 context restored: font rows, discs, bands and the touch strip painted again, every cached layer marked stale, warmed again
   function ctxRestored() {
     ctxReset();
-    roomVer = -1; hud.key = -1; hud.banBaked = ''; bui.ver = -1; floorRows = 0;
+    roomVer = -1; hud.key = -1; hud.banBaked = ''; bui.ver = -1; floorRows = 0; runWarmed = false;
     if (uiS.on) { uiPaint(); uiS.ver = -1; uiS.pVer = -1; }
     if (pfxS.on) pfxPaint();
     if (fe.on) feRepaint();
@@ -6778,15 +6940,21 @@ const GLX = (function () {
   // gate1 (owner 2026-12-04 01:54 "find, probe for cause, then solve"): the room layer took 2.4-5.2 ms in one frame (drawing 1.0-2.3 ms +
   // its flush, rasterNow, 1.2-2.9 ms; probe parts.js, 5 runs), the E4c2 entry gate's 4.4-4.7 ms frames. It is now built in two parts on two
   // frames (rows 0-5, then 6-11, each flushed): the same draws in the same order, so the same pixels. A direct call still builds it all at once
-  let roomPart = 2, roomPartVer = -1;
-  function buildRoomLayer() { buildRoomPart(0); buildRoomPart(1); }
+  // J3 option B (owner 2026-12-09; cause: tools/j3/mkslice.py, docs/j3b: room part 0 1.3 ms = rows 0.5 + raster 0.8, part 1 1.2 ms =
+  // rows 0.2 + raster 0.5 + upload 0.5, every E4c2 fail on 6ccbb4b7 was this entry): parts 0 .. UI.ROOM_BANDS - 1 draw a band of rows
+  // and raster it, part UI.ROOM_BANDS uploads the layer. Same draws in the same order, so the same pixels
+  let roomPart = UI.ROOM_BANDS + 1, roomPartVer = -1;
+  function buildRoomLayer() { for (let i = 0; i <= UI.ROOM_BANDS; i++) buildRoomPart(i); }
   function buildRoomPart(i) {
+    const nb = UI.ROOM_BANDS;
     if (i === 0) roomPartVer = room.version;
-    if (art.on) buildRoomLayerArt(i === 0 ? 0 : cfg.ROWS >> 1, i === 0 ? cfg.ROWS >> 1 : cfg.ROWS);
-    else if (i === 0) buildRoomLayerBoxes();
-    if (i === 1) layerUp(off); else rasterNow(off);
+    if (i < nb) {
+      if (art.on) buildRoomLayerArt(Math.round(i * cfg.ROWS / nb), Math.round((i + 1) * cfg.ROWS / nb));
+      else if (i === 0) buildRoomLayerBoxes();
+      rasterNow(off);
+    } else layerUp(off);
     roomPart = i + 1;
-    if (i === 1) roomVer = roomPartVer;
+    if (i === nb) roomVer = roomPartVer;
   }
   // E4c0b: Chrome records a canvas's drawing and rasters it when the canvas is first drawn elsewhere; drawing a just-rebuilt layer 1x1
   // into a 1x1 scratch canvas rasters it now, inside its refresh slice, instead of inside the next frame's draw (no pixel changes)
@@ -7787,7 +7955,7 @@ const GLX = (function () {
   // true when one has to wait, and the frame then holds the screen for one vsync (at most UI.HOLD_MAX in a row: then the work runs regardless)
   function uiSync(dt) {
     const s = G.state;
-    if (s === 'title') uiPrep();
+    if (s === 'title') { if (prepIdleOn()) prepKick(); else uiPrep(); }
     if (s === 'room' && uiS.on) fxSample();
     if (s === 'build' && uiS.on) uiS.beat = (uiS.beat + dt * timeScale) % UI.BEAT;
     if (uiRefresh(s)) return true;
@@ -7798,10 +7966,11 @@ const GLX = (function () {
   function uiRefresh(s) {
     refreshed = false;
     if (s === 'room' || s === 'test') {
-      // gate1: the room layer in its two parts, one per slice (a newer room version or a finished set starts again at part 0)
+      // gate1: the room layer in parts, one per slice (J3 option B: UI.ROOM_BANDS bands, then its upload; a newer room version or a
+      // finished set starts again at part 0)
       if (roomVer !== room.version) {
-        if (roomPart >= 2 || roomPartVer !== room.version) roomPart = 0;
-        while (roomPart < 2) { if (sliceOut()) return true; buildRoomPart(roomPart); refreshed = true; }
+        if (roomPart > UI.ROOM_BANDS || roomPartVer !== room.version) roomPart = 0;
+        while (roomPart <= UI.ROOM_BANDS) { if (sliceOut()) return true; buildRoomPart(roomPart); refreshed = true; }
       }
       if (hud.key !== hudKey()) { if (sliceOut()) return true; refreshHud(); refreshed = true; }
     }
@@ -8621,7 +8790,7 @@ const GLX = (function () {
       }
       // E4c0b: the throwaway game's warm-up runs on title / card screens: in idle time between frames where the browser has it, else one
       // step on a frame that drew nothing and is under UI.SLICE_START_MS
-      if ((warmI >= 0 || roomWarmDue()) && warmScreen()) {
+      if ((warmI >= 0 || roomWarmDue() || roomRenderDue()) && warmScreen()) {
         if (hasIdle) { if (!warmAsk) { warmAsk = true; window.requestIdleCallback(warmIdle); } }
         else if (!capS.prevDrew && performance.now() - t0 < UI.SLICE_START_MS) warmRun();
       }
@@ -8643,6 +8812,8 @@ const GLX = (function () {
     setTimeScale: function (s) { timeScale = s; },
     // b2 (read-only): how many times the light pool's darkness canvas was repainted
     litVersion: function () { return litReps; },
+    // J3 (read-only, tests): title frames that ran prep inside the frame, prep work left, idle prep on, batch meshes warmed
+    prep: function () { return { inFrame: prepFrames, left: prepLeft() ? 1 : 0, idle: prepIdleOn() ? 1 : 0, runWarm: runWarmed ? 1 : 0 }; },
     // b5 (tests): draw the light pool through the Canvas2D path even on three.js (the same frame both ways)
     litCanvas: function (on) { litCv = !!on; },
     getError: function () { return fatal ? String(fatal && fatal.stack || fatal) : ''; },
@@ -8679,6 +8850,8 @@ const GLX = (function () {
     // E4c0b read-only: the next JIT warm-up step of the throwaway game (-1 = done); the expected draw time after a refresh (0 room, 1 other)
     coreWarm: function () { return warmI >= 0 ? warmI : (roomWarmDue() ? -3 : -1); },
     roomWarm: function () { return roomWarm; },
+    // J3 (read-only): offscreen room render warm steps done
+    roomRenderWarm: function () { return roomRW; },
     drawEst: function (i) { return drawEst[i]; },
     // E4c0 read-only: the cached layers as PNG data URLs (both composed build phases, HUD, card, room layer) for the stale-cache check
     layers: function () { const o = { room: off.toDataURL() }; if (uiS.on) { o.build0 = uiF[0].toDataURL(); o.build1 = uiF[1].toDataURL(); o.hud = uiH.toDataURL(); o.card = uiCard.toDataURL(); } return o; }

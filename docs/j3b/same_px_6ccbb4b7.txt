@@ -1,0 +1,30 @@
+same build tut0 shape4 build0
+same build tut0 shape4 screen
+same build shape 0 build0
+same build shape 1 build0
+same build shape 2 build0
+same build shape 3 build0
+same build shape 3 screen
+same build shape 4 build0
+same build shape 5 build0
+same build shape 6 build0
+same build pieces build0
+same build pieces screen
+same build cat 0 tool 0 build0
+same build cat 0 tool 3 build0
+same build cat 1 tool 0 build0
+same build cat 1 tool 3 build0
+same build cat 2 tool 0 build0
+same build cat 2 tool 3 build0
+same build tool remove build0
+same build message build0
+same build message screen
+same build room 1 build0
+same build room 2 build0
+same build room 3 build0
+same room room
+same room hud
+same card card
+same card screen
+page errors old 0 new 0
+PASS all 28 images equal

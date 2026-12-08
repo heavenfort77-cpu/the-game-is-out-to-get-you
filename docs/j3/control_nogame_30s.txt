@@ -1,0 +1,4 @@
+control cpu only W 1.5 ms: frames 1801, over 4 ms 6 (3.3 per 1000), worst 18.50 ms [6 4.3 18.5 4.3 4.3 6.6]
+control cpu only W 2.5 ms: frames 1801, over 4 ms 45 (25.0 per 1000), worst 17.90 ms [5.3 5.8 5.9 8.7 4.1 4 4 6 4 11.8 4.5 15.3]
+control cpu+webgl W 1.5 ms: frames 1800, over 4 ms 14 (7.8 per 1000), worst 24.00 ms [4 4.2 24 4.5 4.7 4.5 4.5 4.7 5 5.4 4.7 4.8]
+control cpu+webgl W 2.5 ms: frames 1800, over 4 ms 49 (27.2 per 1000), worst 12.00 ms [4.3 4.2 12 4.2 7.2 5.3 4 4.2 4.9 7.1 4.9 4.9]

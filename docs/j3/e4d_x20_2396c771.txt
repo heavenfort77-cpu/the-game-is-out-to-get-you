@@ -1,0 +1,6 @@
+game 2396c7713e2f start 22:31:52
+== run 1
+PASS E4d tutorial: the 13 TEXT keys tut1-tut13 hold the approved lines verbatim and each fits her box (2 lines of 380 px; widest 373 px)
+FAIL E4d ending (1 of 1)
+FAIL E4d entry gate and windows (1 of 1)
+12 of 14 E4d checks pass
