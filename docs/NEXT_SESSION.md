@@ -1,3 +1,23 @@
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 ~21:xx UTC+8, P6 done)
+
+## START HERE
+main = this commit. Game index.html 0864549994c5 (P6 menu upload fix on top of 366c23ea). Writer slot FREE.
+- P6 DONE as far as one cause: the menu entry re-uploaded the whole menu canvas inside its first frame (~2 ms on SwiftShader).
+  Now composed at load (uploaded under the loading screen) and re-uploaded only when what it shows changes (feShowKey). New check
+  tests/p6_checks.js in browser.js (menu entry 0 uploads, 366c23ea: 1; torch / selection still repaint). docs/p6/NOTES.md lists the
+  other over-4 ms entry causes, still open: splash title-prep jobs, room entry layer, main thread off a core, two rare 23-31 ms frames.
+  Gate-level over-4 rate NOT proven better: gate2.js runs builds in sequence and the second build is always worse (order effect);
+  a fair A/B needs builds alternated per run.
+- FINAL on 0864549994c5: run.js 91/92 (balance only). browser.js 160/162 (docs/p6/browser_08645499.txt): E4c2 entry gate 4.40 ms and
+  E4d ending first frames 4.60 ms (E4d standalone 3/3 pass on both builds: same flake class). E4b2 pixelfx passed this time.
+- Zips from 0864549994c5 SENT (replace the 366c23ea ones): FIELD TEST (check.js 15/15) and playtest (play_check 8/8, 23 requests 200,
+  0 errors; journey new: tut + scene 0; returning: no tut, scene 0). WAITING: owner uploads the FIELD TEST zip to a DRAFT itch page and
+  pastes the perf panel's Copy text back (first real-phone data).
+- Rule that bit (P6): a new shell function named feKey silently lost to the keyboard handler feKey declared later (function hoisting):
+  the menu froze, no error. Grep a new function name before adding it (the static check does not catch duplicate declarations).
+- Untracked in this clone: game_before_p6 / c5 / gate1 / it1.html.
+
+## PREVIOUS HANDOFF (P1-P5 session)
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 ~19:xx UTC+8, P-jobs session)
 
 ## START HERE (P1-P6 session done; owner 16:10 "do those that can be pin down")

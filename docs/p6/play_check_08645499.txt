@@ -1,0 +1,14 @@
+ok   loads /games/tgiootgy/index.html
+ok   art loaded (ui state ready)
+ok   splash -> menu -> intro (Enter)
+ok   intro -> build
+     6 pieces, route open true, cruelty 15
+ok   build: pieces placed by real clicks
+     after Esc: card (The Hero took 0 hits in your room.,,Not a scratch. He is laughing at you.)
+ok   Test on Hero runs, Esc ends it
+ok   LOCK & ARM -> confirm -> cards -> chamber
+     you 24,96 -> 53,95; room clock 0.1 -> 2.6 s; state room
+ok   chamber: player moves with keys, game clock runs
+requests 23 (23 files), not 200 or outside /games/tgiootgy/: 0
+page/console errors 0
+music fetched: smile_for_the_spikes.mp3, a_hollow_coronation.mp3
