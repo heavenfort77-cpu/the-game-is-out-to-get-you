@@ -5984,7 +5984,7 @@ const GLX = (function () {
   // ---------- E4c2 front end: V logo splash, start menu, options, credits, intro (title state only; the core never sees it) ----------
   // modes: 0 off (old title), 1 loading (dark), 2 splash, 3 menu, 4 options, 5 credits, 6 intro
   const FE = cfg.FE, FE_OFF = 0, FE_LOAD = 1, FE_SPLASH = 2, FE_MENU = 3, FE_OPT = 4, FE_CRED = 5, FE_INTRO = 6;
-  const fe = { on: false, state: 'off', mode: FE_OFF, t: 0, idx: 0, ver: 0, cver: -1, sel: 0, torch: 0, vol: FE.VOL_STEPS, introSeen: false, skipOk: false,
+  const fe = { on: false, state: 'off', mode: FE_OFF, t: 0, idx: 0, ver: 0, cver: -1, ckey: -1, sel: 0, torch: 0, vol: FE.VOL_STEPS, introSeen: false, skipOk: false,
     sfx: FE.SFX_STEPS0, row: 0, dragRow: 0, go: false, drag: -1, got: 0, want: 0, timer: 0, logo: false, key: 0, total: 0, tapCan: null };
   const feImg = [], feRetry = new Uint8Array(8);
   // cumulative end times of the logo frames and of the intro frames, seconds (built once)
@@ -6078,6 +6078,8 @@ const GLX = (function () {
     feCan = uiCanvas(W, H); feCx = feCan.getContext('2d');
     roomCan = uiCanvas(W, H); boxE = uiCanvas(W, 64); boxF = uiCanvas(W, 64); fe.tapCan = uiCanvas(W, 16);
     feRepaint();
+    // P6: the menu as it first shows, composed here so the warm-up under the dark loading screen uploads it (menu entry uploads nothing)
+    feCompose(FE_MENU);
     // E4d: the tutorial plays with the front end (a new player; the parts done come from storage)
     tutPrep(); G.tutOn = cfg.FEATURES.tutorial; sc.tutSaved = G.tutDone;
     fe.on = true; fe.state = 'painted';
@@ -6110,7 +6112,7 @@ const GLX = (function () {
       lineLen[i] = s.length; fe.total += s.length;
     }
     const tg = fe.tapCan.getContext('2d'); tg.clearRect(0, 0, W, 16); uiText(tg, TEXT.tapOn, W / 2, 0, C.dim, 'center');
-    fe.cver = -1;
+    fe.cver = -1; fe.ckey = -1;
   }
   function feEnter(m) {
     fe.mode = m; fe.t = 0; fe.idx = 0; fe.ver++; fe.drag = -1;
@@ -6129,9 +6131,11 @@ const GLX = (function () {
     fe.ver++; fePrefsSave(); sfxUi(SX_UI_MOVE);
   }
   // the menu, options or credits screen into feCan (only when fe.ver changed: hover, torch frame, volume, mode)
-  function feCompose() {
-    fe.cver = fe.ver;
-    const g = feCx, m = fe.mode, P = FE.PLATE;
+  // P6: what feCan shows, as one number (screen, selection, torch frame, volumes, options row); equal key = nothing to paint or upload
+  function feShowKey(m) { return ((((m * 3 + fe.sel) * 3 + fe.torch % 3) * 11 + fe.vol) * 11 + fe.sfx) * 2 + fe.row; }
+  function feCompose(m) {
+    fe.cver = fe.ver; fe.ckey = feShowKey(m);
+    const g = feCx, P = FE.PLATE;
     g.imageSmoothingEnabled = false;
     g.drawImage(feImg[1], 0, 0);
     if (m === FE_MENU) {
@@ -7801,6 +7805,14 @@ const GLX = (function () {
       }
       if (hud.key !== hudKey()) { if (sliceOut()) return true; refreshHud(); refreshed = true; }
     }
+    // P6 (2026-12-08, cause: tools/probe_gate/slow.js on 366c23ea, docs/p6: the menu's first frame 4.1-10.4 ms in 4 of 12 profiled runs,
+    // about 2 ms of it three.js re-uploading feCan inside render, because feDraw composed the menu into it at entry): the menu is composed
+    // at feStart (uploaded by the warm-up under the loading screen); a change of what feCan shows is composed and uploaded in its own slice
+    // before the draw, as the card layer is; a screen change that shows the same pixels uploads nothing; the draw only blits
+    if (s === 'title' && fe.on && fe.mode >= FE_MENU && fe.mode <= FE_CRED && fe.cver !== fe.ver) {
+      if (feShowKey(fe.mode) === fe.ckey) fe.cver = fe.ver;
+      else { if (sliceOut()) return true; feCompose(fe.mode); ctx.upload(feCan); refreshed = true; }
+    }
     if (!uiS.on) return false;
     // gate1: her line's box is rendered in its own slice before the draw (it was rendered inside the first draw: 0.29-0.48 ms of it)
     if ((s === 'room' || s === 'build') && G.tut >= 0 && sc.tutLine !== G.tut && tutCan) { if (sliceOut()) return true; tutRender(G.tut); ctx.upload(tutCan); refreshed = true; }
@@ -8070,7 +8082,7 @@ const GLX = (function () {
       return;
     }
     if (m === FE_INTRO) { feDrawIntro(); return; }
-    if (fe.cver !== fe.ver) feCompose();
+    if (fe.cver !== fe.ver) { if (feShowKey(m) !== fe.ckey) feCompose(m); else fe.cver = fe.ver; }
     ctx.drawImage(feCan, 0, 0, W, H); drawCount++;
   }
   // intro (intro.json): zoom into the throne window, crimson flash, iris on the room, push-in on the throne, her line types, hold
