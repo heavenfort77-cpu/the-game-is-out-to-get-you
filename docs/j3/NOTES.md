@@ -46,3 +46,32 @@ b. Room entry (0/0) first drawn frame: body 0.8-2.2 + flush 1.0-3.0 ms against 0
   uiTextLine glyph blits ~60% of a build part, rasterNow ~30%; idea: cache static text lines as strips); (B) more, smaller slices = the
   entry's first picture 1-2 vsyncs later (17-33 ms): owner decision (F2 note). Do A first, measure with the fair tool, then ask about B.
 ## d. Rare long frames: not caught yet. Tool ready: tools/probe_gate/trace4.js LIM=15 on a mklite2 copy, 40+ runs.
+
+# J3 batch 2 (2026-12-09): option A, entry slices cheaper, no look change. Game 6ccbb4b7e770 (commit 70dd183, branch j3)
+Logs in docs/j3b. Tools (commit 636273c): tools/j3/mkslice.py (on a mkstamp copy: each uiRefresh slice id + ms per frame, and its
+raster / upload), stamp_run.js NOWAIT=1 (E4c2's flow: the climb starts in the build entry's first frame), tools/j3/same_px.js (old vs new,
+28 images: build layer per shape / pieces / tools / message / rooms, room layer, HUD, card, 6 main-canvas screens), tools/flake/run_check.sh
+(any check x N, keeps the FAIL detail line).
+## Causes / removed by / proof
+- cause: slice_2396c771_x10: the build entry held 5 frames of slices: her box (tutRender + upload) 1.6-1.8 ms, grid layer 1.8-3.7 ms
+  (~300 tile blits + raster 0.8-2.2), tabs / header 0.9-3.6, panel 1.7-2.6 (glyph blits, 2 per glyph).
+- removed by: FEATURES.textCache (each (colour, text) drawn once into its own strip canvas, then one blit; UI.TEXT_CACHE_MAX 600),
+  gridCache (each room shape's grid background drawn in title idle time; the grid layer blits it, then marks / exit / pieces),
+  tutBoxWarm (her first build line rendered + uploaded in title idle time).
+  First try of textCache = one 1024 x 512 atlas: room HUD slice 3.7-7.6 ms (slice_6e23c7b4_atlas_try_x10): writing a new cell into an
+  atlas that a layer still held a snapshot of copied the whole atlas. One canvas per strip removed that (HUD slice median 1.2 = before).
+- proof: slice_6ccbb4b7_x10: build entry frames >= 1.8 ms 30 -> 9 (10 runs each), median 1.8 -> 1.3 ms, entry frames >= 4 ms 2 -> 0;
+  slice_6ccbb4b7_x30_min3: build entry never >= 3 ms in 30 runs. same_px_6ccbb4b7: 28 of 28 images equal vs 2396c771; control mutant
+  (strip shadow at +2) 27 of 28 differ (same_px_mutant_shadow.txt).
+## Gate results on 6ccbb4b7
+- fair x30 vs 2396c771 (fair_2396c771_vs_6ccbb4b7_x30): build entry median worst 2.50 -> 1.80 ms (Mann-Whitney p < 0.001); runs with an
+  entry >= 4 ms 2 of 30 -> 5 of 30 (Fisher p 0.42 = within noise). New's five: room 4.3, 4.9; build 5.2, 12.1; splash 5.5.
+- E4c2 x20 (e4c2_x20_6ccbb4b7): 16 of 20. All 4 fails are the ROOM entry (0/0: 4.50, 4.40, 11.60, 4.00 ms, 5 frames); E4c2 enters the room
+  one frame after the build (its 0/1 entry is 1 frame), so the room entry is what E4c2 gates last. 2396c771 x20 was 19 of 20 (entry not logged).
+- Room entry slices are unchanged by batch 2 (NOWAIT x12 each, medians old / new: room part 0 1.5 / 1.4, part 1 1.4 / 1.4, HUD 1.2 / 1.2,
+  her box 0.9 / 0.9 ms); first drawn room frame body ~1.0 + flush 0.8-3.0 ms (steady room frames 0.2 + 0.5).
+## What 20 of 20 needs on this VM (control c, docs/j3/control_nogame_30s.txt)
+- A no-game page fails 4 ms on 3-8 per 1000 frames of 1.5 ms CPU and 25 per 1000 of 2.5 ms. The room entry gates ~5 frames of 1-3 ms:
+  about 2-10 % of runs fail with no fault of ours, so 20 of 20 comes 13-60 % of the time even if every gated frame were 1.5 ms.
+  Remaining options: (B) room layer in more, smaller slices (first room picture 1-2 vsyncs later: owner decision); first-draw room
+  frame cause (body 1.0 vs 0.2 steady, not traced); cause d (rare 11-12 ms frames: build 12.1 in fair, room 11.6 in E4c2) untraced.

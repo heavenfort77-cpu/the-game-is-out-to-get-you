@@ -1,0 +1,30 @@
+DIFF build tut0 shape4 build0 2124 px
+DIFF build tut0 shape4 screen 11160 px
+DIFF build shape 0 build0 2124 px
+DIFF build shape 1 build0 2124 px
+DIFF build shape 2 build0 2124 px
+DIFF build shape 3 build0 2124 px
+DIFF build shape 3 screen 11160 px
+DIFF build shape 4 build0 2124 px
+DIFF build shape 5 build0 2124 px
+DIFF build shape 6 build0 2124 px
+DIFF build pieces build0 2106 px
+DIFF build pieces screen 11088 px
+DIFF build cat 0 tool 0 build0 2106 px
+DIFF build cat 0 tool 3 build0 2106 px
+DIFF build cat 1 tool 0 build0 2218 px
+DIFF build cat 1 tool 3 build0 2224 px
+DIFF build cat 2 tool 0 build0 2105 px
+DIFF build cat 2 tool 3 build0 2117 px
+DIFF build tool remove build0 2137 px
+DIFF build message build0 2264 px
+DIFF build message screen 11724 px
+DIFF build room 1 build0 2137 px
+DIFF build room 2 build0 2137 px
+DIFF build room 3 build0 2137 px
+same room room
+DIFF room hud 346 px
+DIFF card card 865 px
+DIFF card screen 3460 px
+page errors old 0 new 0
+FAIL 27 of 28 images differ
