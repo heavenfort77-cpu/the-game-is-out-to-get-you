@@ -13,7 +13,7 @@ Build before: 0864549994c5 (game_before_j3.html, untracked). Batch 1 game: 2396c
 a. Splash entry (2/0). cause: stamp_08645499_x25 + stamp3: every splash entry frame over 2.4 ms was a title prep job inside the frame
    (job 45 build grid, 47 / 48 build screen parts), 1.4-6.9 ms; fair control: 12 of 16 over-4 entries were the splash.
    removed by: FEATURES.prepIdle: with requestIdleCallback the prep (floor rows, jobs) runs in idle periods while UI.PREP_IDLE_MS (8) is
-   left, a heavy job ends the period; Safari keeps the in-frame path. proof: stamp_2396c771 / c7149fc9: splash entry median 0.1 ms, no
+   left, a heavy job ends the period; Safari keeps the in-frame path. proof: stamp_c7149fc9 (prepIdle + runWarm build; the commit message also names 2396c771, no stamp run was made on it): splash entry median 0.1 ms, no
    splash entry frame over 2.5 ms in 25 runs; fair A/B splash median worst 2.40 -> 0.60 ms, Mann-Whitney p < 0.001.
 b. Room entry (0/0) first drawn frame: body 0.8-2.2 + flush 1.0-3.0 ms against 0.2 + 0.4 in later room frames (stamp2_08645499).
    1st guess, tested and NOT the cause alone: meshes 13-27 drawn by three.js for the first time there (title / build drew <= 13 runs).
