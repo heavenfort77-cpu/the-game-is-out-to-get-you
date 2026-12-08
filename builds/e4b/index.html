@@ -4130,28 +4130,32 @@ const GLX = (function () {
   // anti-aliasing of rects at fractional positions); sprites carry a huge rect (coverage 1)
   const VS = 'precision highp float;\nuniform mat4 projectionMatrix;\nuniform mat4 modelViewMatrix;\nin vec4 pu;\nin vec4 col;\nin vec4 rc;\nout vec2 vUv;\nout vec4 vCol;\nout vec4 vRc;\n' +
     'void main() { vUv = pu.zw; vCol = col; vRc = rc; gl_Position = projectionMatrix * modelViewMatrix * vec4(pu.xy, 0.0, 1.0); }\n';
-  const FS = 'precision highp float;\nuniform sampler2D map;\nuniform float bufH;\nin vec2 vUv;\nin vec4 vCol;\nin vec4 vRc;\nout vec4 outColor;\n' +
-    'void main() { vec2 p = vec2(gl_FragCoord.x, bufH - gl_FragCoord.y);\n' +
-    '  float cx = clamp(min(p.x + 0.5, vRc.z) - max(p.x - 0.5, vRc.x), 0.0, 1.0), cy = clamp(min(p.y + 0.5, vRc.w) - max(p.y - 0.5, vRc.y), 0.0, 1.0);\n' +
-    '  vec4 c = texture(map, vUv) * vCol; outColor = vec4(c.rgb, c.a * cx * cy); }\n';
 
   // fire2 (owner 2026-12-06 21:5x "since on 3js use particles or shader for fire, without affecting frame rate"): the bonfire as a
   // fragment shader. Each fire quad carries game px in its uv; vCol: r = height reached (0..1 of the room, from the floor), g = 1 on a
   // leading edge column (flames thin out away from the fire), b = 1 for fire coming from the right. Value noise on the game pixel
   // grid, scrolled up at uniform time (game time, stepped at FIRE_FPS), cut into the 4 colours of the fire sprites: pixel art, no texture
-  const FS_FIRE = 'precision highp float;\nuniform float time;\nuniform float top;\nuniform float bottom;\nin vec2 vUv;\nin vec4 vCol;\nout vec4 outColor;\n' +
+
+  // b5: one fragment shader for the batch: quads whose rect starts at FIRE_RC take the fire branch (the old FS_FIRE's code), all others
+  // the textured path (the old FS)
+  const FIRE_RC = -3e7;
+  const FSB = 'precision highp float;\nuniform sampler2D map;\nuniform float bufH;\nuniform float time;\nuniform float top;\nuniform float bottom;\nin vec2 vUv;\nin vec4 vCol;\nin vec4 vRc;\nout vec4 outColor;\n' +
     'float h21(vec2 q) { q = fract(q * vec2(0.1031, 0.1030)); q += dot(q, q.yx + 33.33); return fract((q.x + q.y) * q.x); }\n' +
     'float vn(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);\n' +
     '  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }\n' +
-    'void main() { vec2 p = floor(vUv) + 0.5; float hy = (bottom - p.y) / (bottom - top);\n' +
-    '  float n = 0.6 * vn(vec2(p.x * 0.34, (p.y + time * 52.0) * 0.075)) + 0.4 * vn(vec2(p.x * 0.8 + 7.0, (p.y + time * 80.0) * 0.2));\n' +
-    '  float reach = max(vCol.r, 0.001), base = clamp(1.0 - hy / reach, 0.0, 1.0);\n' +
-    '  if (vCol.r > 0.99) base = max(base, 0.5);\n' +
-    '  float lx = fract(p.x / 16.0); lx = vCol.b > 0.5 ? 1.0 - lx : lx;\n' +
-    '  float f = n * 0.95 + base * 0.62 - 0.32 - vCol.g * lx * 0.45 - step(reach + 0.04, hy);\n' +
-    '  if (f < 0.5) discard;\n' +
-    '  vec3 c = f < 0.6 ? vec3(0.659, 0.157, 0.102) : f < 0.72 ? vec3(0.886, 0.325, 0.165) : f < 0.86 ? vec3(1.0, 0.604, 0.235) : vec3(1.0, 0.835, 0.416);\n' +
-    '  outColor = vec4(c, 1.0); }\n';
+    'void main() {\n' +
+    '  if (vRc.x < -2e7) { vec2 p = floor(vUv) + 0.5; float hy = (bottom - p.y) / (bottom - top);\n' +
+    '    float n = 0.6 * vn(vec2(p.x * 0.34, (p.y + time * 52.0) * 0.075)) + 0.4 * vn(vec2(p.x * 0.8 + 7.0, (p.y + time * 80.0) * 0.2));\n' +
+    '    float reach = max(vCol.r, 0.001), base = clamp(1.0 - hy / reach, 0.0, 1.0);\n' +
+    '    if (vCol.r > 0.99) base = max(base, 0.5);\n' +
+    '    float lx = fract(p.x / 16.0); lx = vCol.b > 0.5 ? 1.0 - lx : lx;\n' +
+    '    float f = n * 0.95 + base * 0.62 - 0.32 - vCol.g * lx * 0.45 - step(reach + 0.04, hy);\n' +
+    '    if (f < 0.5) discard;\n' +
+    '    vec3 c = f < 0.6 ? vec3(0.659, 0.157, 0.102) : f < 0.72 ? vec3(0.886, 0.325, 0.165) : f < 0.86 ? vec3(1.0, 0.604, 0.235) : vec3(1.0, 0.835, 0.416);\n' +
+    '    outColor = vec4(c, 1.0); return; }\n' +
+    '  vec2 p = vec2(gl_FragCoord.x, bufH - gl_FragCoord.y);\n' +
+    '  float cx = clamp(min(p.x + 0.5, vRc.z) - max(p.x - 0.5, vRc.x), 0.0, 1.0), cy = clamp(min(p.y + 0.5, vRc.w) - max(p.y - 0.5, vRc.y), 0.0, 1.0);\n' +
+    '  vec4 c = texture(map, vUv) * vCol; outColor = vec4(c.rgb, c.a * cx * cy); }\n';
 
   function create(canvas, cfg) {
     const GC = cfg.GL, mirrorOn = !!(GC.MIRROR || window.__GLX_MIRROR);
@@ -4258,13 +4262,8 @@ const GLX = (function () {
     glxWhite.width = 1; glxWhite.height = 1;
     { const g = glxWhite.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1, 1); }
     const white = descOf(glxWhite).pages[0].t;
-    // fire2: a 1 x 1 page that only marks fire quads (never sampled: their runs draw with the fire material)
-    const glxFire = document.createElement('canvas');
-    glxFire.width = 1; glxFire.height = 1;
-    const fireTex = descOf(glxFire).pages[0].t;
-    const fireMat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS_FIRE,
-      uniforms: { time: { value: 0 }, top: { value: 0 }, bottom: { value: H } },
-      transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending });
+    // b5: the fire's uniforms, one set shared by every batch material (the fire is a branch of the batch shader, FSB)
+    const fireU = { time: { value: 0 }, top: { value: 0 }, bottom: { value: H } };
 
     // ---- the batch: quads (x, y, u, v per corner + rgba), runs of quads sharing one texture, one pooled mesh per run ----
     // drawing buffer height in device px (the shader flips gl_FragCoord.y with it)
@@ -4290,7 +4289,7 @@ const GLX = (function () {
       const g = new THREE.BufferGeometry();
       attach(g);
       g.boundingSphere = new THREE.Sphere(new THREE.Vector3(W / 2, H / 2, 0), W + H);
-      const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { map: { value: white }, bufH: { value: bufHv } },
+      const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FSB, uniforms: { map: { value: white }, bufH: { value: bufHv }, time: fireU.time, top: fireU.top, bottom: fireU.bottom },
         transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending });
       const me = new THREE.Mesh(g, m);
       me.userData.bm = m;
@@ -4309,13 +4308,11 @@ const GLX = (function () {
       // the programs' first use (three's link / shader checks and uniform lookups: sync GPU round trips) runs here, in the timer task where
       // the link is seen done, not in the first frame that draws with them (there it waited 4.4-6.9 ms behind the queued title uploads)
       const done = () => {
-        try { for (const mt of [meshes[0].userData.bm, fireMat]) { const pr = renderer.properties.get(mt).currentProgram; if (pr) { pr.getUniforms(); pr.getAttributes(); } } } catch (e) { }
+        try { for (const mt of [meshes[0].userData.bm]) { const pr = renderer.properties.get(mt).currentProgram; if (pr) { pr.getUniforms(); pr.getAttributes(); } } } catch (e) { }
         progReady = true;
       };
-      const p1 = renderer.compileAsync(scene, cam);
-      // fire2: the fire program compiled while loading too (one mesh borrows the fire material for the compile)
-      const me = meshes[0]; me.material = fireMat; me.visible = true; const p2 = renderer.compileAsync(scene, cam); me.material = me.userData.bm; me.visible = false;
-      Promise.all([p1, p2]).then(done, done);
+      // b5: one program (FSB: the fire is its branch)
+      renderer.compileAsync(scene, cam).then(done, done);
     }
 
     // rx0..ry1: the rect for edge coverage in device px (BIG = none)
@@ -4335,6 +4332,73 @@ const GLX = (function () {
       P[o + 12] = dx; P[o + 13] = y1; P[o + 14] = u0; P[o + 15] = v1;
       for (let i = 0; i < 16; i += 4) { Cc[o + i] = r; Cc[o + i + 1] = g; Cc[o + i + 2] = b; Cc[o + i + 3] = a; Rc[o + i] = rx0; Rc[o + i + 1] = ry0; Rc[o + i + 2] = rx1; Rc[o + i + 3] = ry1; }
       n++;
+    }
+
+    // ---- b5 (owner 2026-12-08 07:47 "constant rebuild is a waste of resources"): the light pool's map made on the GPU ----
+    // Cause removed: the darkness canvas was repainted with Canvas2D and re-uploaded whenever Kaymuse moved or a light flickered (her
+    // light hole is in it), up to every frame (docs/b4: the cycle 3 allocation gate at 1.06 KB/s, sites in the upload path). Now each
+    // frame with the light pool on draws a small light map into a render target: cleared to the darkness (premultiplied), then each
+    // light's banded blob and the burnt fire area multiply the darkness out (blend ZERO, ONE_MINUS_SRC_ALPHA = Canvas2D's
+    // destination-out); the map is laid over the room as one quad (premultiplied over). No canvas, no texture upload, same program.
+    const glxLit = document.createElement('canvas'); glxLit.width = 1; glxLit.height = 1;
+    const litMark = descOf(glxLit).pages[0].t;
+    // quads: cut rects [0, LQ/3), light blobs [LQ/3, 2 LQ/3), warm tint blobs [2 LQ/3, LQ)
+    const LQ = 96, lP = new Float32Array(LQ * 16), lC = new Uint8Array(LQ * 16).fill(255), lR = new Float32Array(LQ * 16);
+    for (let i = 0; i < LQ * 4; i++) { lR[i * 4] = -BIG; lR[i * 4 + 1] = -BIG; lR[i * 4 + 2] = BIG; lR[i * 4 + 3] = BIG; }
+    let litRT = null, litScene = null, litCam = null, litGC = null, litGH = null, litGW = null, litMatD = null, litAP = null;
+    let litPend = false, litW = 0, litH = 0, nCut = 0, nHole = 0, nWarm = 0, litHoleT = null, litWarmT = null;
+    const LQ3 = LQ / 3;
+    const litDark = new Float32Array(4);
+    // blend src factors (colour, alpha); dst is ONE_MINUS_SRC_ALPHA for both: ZERO = destination-out (holes), SRC_ALPHA / ONE = source-over
+    // into the premultiplied map (warm tint), ONE / ONE = the premultiplied map over the room
+    function litMat(map, src, srcA) {
+      return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FSB, uniforms: { map: { value: map }, bufH: { value: 1 }, time: fireU.time, top: fireU.top, bottom: fireU.bottom },
+        transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+        blendSrc: src, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: srcA, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
+    }
+    // the render target, its scene (cut rects with the white page, light blobs with the blob's page) and the two materials: made once
+    function litSetup(w, h) {
+      if (litRT !== null && litW === w && litH === h) return;
+      if (litRT !== null) litRT.dispose();
+      litW = w; litH = h;
+      litRT = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false, stencilBuffer: false, generateMipmaps: false });
+      litRT.texture.colorSpace = THREE.NoColorSpace;
+      if (litScene === null) {
+        litScene = new THREE.Scene();
+        const ix = new Uint16Array(LQ * 6);
+        for (let q = 0; q < LQ; q++) { const v = q * 4, i = q * 6; ix[i] = v; ix[i + 1] = v + 1; ix[i + 2] = v + 2; ix[i + 3] = v; ix[i + 4] = v + 2; ix[i + 5] = v + 3; }
+        litAP = new THREE.BufferAttribute(lP, 4); litAP.setUsage(THREE.DynamicDrawUsage);
+        const aC = new THREE.BufferAttribute(lC, 4, true), aR = new THREE.BufferAttribute(lR, 4), aI = new THREE.BufferAttribute(ix, 1);
+        const mk = (mat, order) => { const g = new THREE.BufferGeometry(); g.setAttribute('pu', litAP); g.setAttribute('col', aC); g.setAttribute('rc', aR); g.setIndex(aI);
+          g.boundingSphere = new THREE.Sphere(new THREE.Vector3(W / 2, H / 2, 0), W + H);
+          const me = new THREE.Mesh(g, mat); me.matrixAutoUpdate = false; me.updateMatrix(); me.updateMatrixWorld(true); me.renderOrder = order; litScene.add(me); return me; };
+        litGC = mk(litMat(white, THREE.ZeroFactor, THREE.ZeroFactor), 0); litGH = mk(litMat(white, THREE.ZeroFactor, THREE.ZeroFactor), 1);
+        litGW = mk(litMat(white, THREE.SrcAlphaFactor, THREE.OneFactor), 2);
+        litMatD = litMat(white, THREE.OneFactor, THREE.OneFactor);
+      }
+      litCam = new THREE.OrthographicCamera(0, w, 0, h, -1, 1);
+      litGC.material.uniforms.bufH.value = h; litGH.material.uniforms.bufH.value = h; litGW.material.uniforms.bufH.value = h;
+      litMatD.uniforms.map.value = litRT.texture;
+    }
+    function litQuad(q, x, y, w, h) {
+      const o = q * 16, x1 = x + w, y1 = y + h;
+      lP[o] = x; lP[o + 1] = y; lP[o + 2] = 0; lP[o + 3] = 0; lP[o + 4] = x1; lP[o + 5] = y; lP[o + 6] = 1; lP[o + 7] = 0;
+      lP[o + 8] = x1; lP[o + 9] = y1; lP[o + 10] = 1; lP[o + 11] = 1; lP[o + 12] = x; lP[o + 13] = y1; lP[o + 14] = 0; lP[o + 15] = 1;
+    }
+    // the light map pass (in flush, before the frame): darkness, then the cuts and holes multiplied out
+    function litPass() {
+      litPend = false;
+      renderer.setRenderTarget(litRT);
+      const gl = renderer.getContext(), a = litDark[3];
+      gl.clearColor(litDark[0] * a, litDark[1] * a, litDark[2] * a, a); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 1);
+      litGC.visible = nCut > 0; litGC.geometry.setDrawRange(0, nCut * 6);
+      litGH.visible = nHole > 0; litGH.geometry.setDrawRange(LQ3 * 6, nHole * 6);
+      litGW.visible = nWarm > 0; litGW.geometry.setDrawRange(2 * LQ3 * 6, nWarm * 6);
+      if (litHoleT !== null) litGH.material.uniforms.map.value = litHoleT;
+      if (litWarmT !== null) litGW.material.uniforms.map.value = litWarmT;
+      litAP.needsUpdate = true;
+      const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(litScene, litCam); renderer.autoClear = ac;
+      renderer.setRenderTarget(null);
     }
 
     // ---- Canvas2D state the shell sets ----
@@ -4497,12 +4561,13 @@ const GLX = (function () {
           if (capReq) { capReq = false; capOut = capture(); }
           n = 0; runs = 0; curT = null; return;
         }
+        if (litPend) litPass();
         for (let j = 0; j < meshes.length; j++) {
           const me = meshes[j];
           if (j < runs) {
             const end = j + 1 < runs ? runS[j + 1] : n;
             me.visible = true;
-            if (runT[j] === fireTex) me.material = fireMat; else { me.material = me.userData.bm; me.material.uniforms.map.value = runT[j]; }
+            if (runT[j] === litMark) { me.material = litMatD; litMatD.uniforms.bufH.value = bufHv; } else { me.material = me.userData.bm; me.material.uniforms.map.value = runT[j]; }
             me.geometry.setDrawRange(runS[j] * 6, (end - runS[j]) * 6);
           } else me.visible = false;
         }
@@ -4547,8 +4612,25 @@ const GLX = (function () {
       mirrorOn: mirrorOn,
       // fire2: fire quad in game px: k = height reached (0..1 of top..bottom from the floor), edge = 1 on a leading edge column,
       // fromRight = 1 for fire coming from the right; fireTime sets the shader's clock and the room's top / bottom (game px)
-      fire: function (x, y, w, h, k, edge, fromRight) { if (flat || !(w > 0 && h > 0)) return; quad(fireTex, 1, 1, x, y, w, h, x, y, w, h, Math.round(k * 255), edge ? 255 : 0, fromRight ? 255 : 0, 255); },
-      fireTime: function (t, top, bottom) { fireMat.uniforms.time.value = t; fireMat.uniforms.top.value = top; fireMat.uniforms.bottom.value = bottom; }
+      // b5: the light map (logical px, w x h, darkness rgb 0..255 and alpha 0..1): begin, cut rects and light blobs, then lay it at (dx, dy)
+      lightMap: function (w, h, r, g, b, a) { litSetup(w, h); litDark[0] = r / 255; litDark[1] = g / 255; litDark[2] = b / 255; litDark[3] = a; nCut = 0; nHole = 0; nWarm = 0; },
+      lightCut: function (x, y, w, h) { if (nCut < LQ3) litQuad(nCut++, x, y, w, h); },
+      lightHole: function (img, x, y, w, h) { const D = descOf(img); if (D === null || nHole >= LQ3) return; litHoleT = D.pages[0].t; litQuad(LQ3 + nHole++, x, y, w, h); },
+      // b5: a tint blob drawn over the map (source-over, after every hole: the Canvas2D path's order)
+      lightTint: function (img, x, y, w, h) { const D = descOf(img); if (D === null || nWarm >= LQ3) return; litWarmT = D.pages[0].t; litQuad(2 * LQ3 + nWarm++, x, y, w, h); },
+      lightDraw: function (dx, dy) { if (flat) return; litPend = true; rx0 = -BIG; ry0 = -BIG; rx1 = BIG; ry1 = BIG; quad(litMark, 1, 1, 0, 1, 1, -1, dx, dy, litW, litH, 255, 255, 255, 255); },
+      // b5: made and used once while loading (title warm-up): the target, both passes, an invisible draw of the map
+      lightWarm: function (w, h, img, tint) { litSetup(w, h); litDark[3] = 0; nCut = 0; nHole = 0; nWarm = 0; const D = descOf(img), D2 = descOf(tint); if (D !== null) { litHoleT = D.pages[0].t; litQuad(LQ3, 0, 0, 1, 1); nHole = 1; } if (D2 !== null) { litWarmT = D2.pages[0].t; litQuad(2 * LQ3, 0, 0, 1, 1); nWarm = 1; } litPend = true; rx0 = -BIG; ry0 = -BIG; rx1 = BIG; ry1 = BIG; quad(litMark, 1, 1, 0, 1, 1, -1, 0, 0, 1, 1, 0, 0, 0, 0); },
+      // b5 (owner 2026-12-08 07:47 "keep it at 1 with the same pixels"): a fire quad is a batch quad in the current run, marked for the
+      // shader's fire branch by its rect (FIRE_RC); uv = its game px (the fire shading reads them). No run of its own: the fire adds no
+      // draw call (cause removed: its own material split the sprite run, +2 calls when a sprite followed it, fire2)
+      fire: function (x, y, w, h, k, edge, fromRight) {
+        if (flat || !(w > 0 && h > 0)) return;
+        rx0 = FIRE_RC; ry0 = -BIG; rx1 = BIG; ry1 = BIG;
+        quad(curT === null ? white : curT, 1, 1, x, y, w, h, x, y, w, h, Math.round(k * 255), edge ? 255 : 0, fromRight ? 255 : 0, 255);
+        rx0 = -BIG;
+      },
+      fireTime: function (t, top, bottom) { fireU.time.value = t; fireU.top.value = top; fireU.bottom.value = bottom; }
     };
     function capture() {
       const gl = renderer.getContext(), w = canvas.width, h = canvas.height, buf = new Uint8Array(w * h * 4);
@@ -4724,7 +4806,7 @@ const GLX = (function () {
     const L = cfg.ART.LIGHT;
     litCan = document.createElement('canvas'); litCan.width = W; litCan.height = H - OY;
     litX = litCan.getContext('2d'); litX.imageSmoothingEnabled = false;
-    litBlob = litBake('255,255,255', 1); litWarm = litBake(L.WARM, L.WARM_A); litDark = 'rgba(' + L.DARK + ',' + L.DARK_A + ')';
+    litBlob = litBake('255,255,255', 1); litWarm = litBake(L.WARM, L.WARM_A); litDark = 'rgba(' + L.DARK + ',' + L.DARK_A + ')'; litDarkC = L.DARK.split(',').map(Number);
     const FT = cfg.ART.FOOT; footCan = document.createElement('canvas'); footCan.width = FT[0]; footCan.height = FT[1];
     const g = footCan.getContext('2d'); g.fillStyle = 'rgba(0,0,0,' + FT[2] + ')';
     for (let y = 0; y < FT[1]; y++) { const q = (y + 0.5 - FT[1] / 2) / (FT[1] / 2), w = Math.round(FT[0] * Math.sqrt(1 - q * q)); g.fillRect((FT[0] - w) >> 1, y, w, 1); }
@@ -5618,7 +5700,7 @@ const GLX = (function () {
     // gfx1: the light pool's darkness canvas and the foot shadow are made and first drawn here, not in the first room frame
     if (art.on && (cfg.FEATURES.lightPool || cfg.FEATURES.footShadow)) {
       if (litCan === null) litInit();
-      if (cfg.FEATURES.lightPool) { src.push(litCan); names.push('light pool'); }
+      if (cfg.FEATURES.lightPool) { src.push(litCan); names.push('light pool'); if (ctx.lightWarm) ctx.lightWarm(W, H - OY, litBlob, litWarm); }
       if (cfg.FEATURES.footShadow) { src.push(footCan); names.push('foot shadow'); }
     }
     if (uiS.on) {
@@ -7096,15 +7178,34 @@ const GLX = (function () {
   // gfx1 (owner 2026-12-07 picks 1 + 2 of docs/design/similar_games_2026-12-07.md). Light pool: one cached W x (H - OY) canvas of
   // darkness with banded holes cut where the lanterns, the teslas, the fire and Kaymuse are; repainted only when a light moves a pixel or
   // the flicker steps (LIGHT.STEP_HZ), drawn over the room as one quad (Canvas2D the same picture). Foot shadow: one baked pixel ellipse.
-  let litCan = null, litX = null, litBlob = null, litWarm = null, litKey = -1, footCan = null, litDark = '', litReps = 0;
+  let litCan = null, litX = null, litBlob = null, litWarm = null, litKey = -1, footCan = null, litDark = '', litReps = 0, litDarkC = null, litCv = false;
   function footShadow(cx, feetY) {
     if (footCan === null) return;
     ctx.drawImage(footCan, Math.round(cx - footCan.width / 2), Math.round(feetY - footCan.height / 2) - 1); drawCount++;
   }
+  function litGpuHole(x, y, r) { ctx.lightHole(litBlob, Math.round(x - r), Math.round(y - r), Math.round(2 * r), Math.round(2 * r)); }
   function litHole(blob, x, y, r) { litX.drawImage(blob, Math.round(x - r), Math.round(y - r), Math.round(2 * r), Math.round(2 * r)); }
   function litDraw(t) {
     if (litCan === null) return;
     const L = cfg.ART.LIGHT, stp = (t * L.STEP_HZ) | 0, fc = core.fireCol(t), px = Math.round(player.x), py = Math.round(player.y);
+    // b5: on three.js the map is made on the GPU each frame (GLX lightMap): nothing repainted or uploaded. The Canvas2D path below stays
+    // for the Canvas2D build, the test mirror and litCv (tests: the same frame both ways)
+    if (ctx.lightMap && !ctx.mirrorOn && !litCv) {
+      const lan = core.lanterns, tes = core.teslas, Hr = H - OY;
+      ctx.lightMap(W, Hr, litDarkC[0], litDarkC[1], litDarkC[2], L.DARK_A);
+      for (let i = 0; i < lan.length; i++) if (lan[i].on) litGpuHole(lan[i].x, lan[i].y, L.R_LAN * (1 + L.FLICK * (((stp + i * 5) % 3) - 1)));
+      for (let i = 0; i < tes.length; i++) if (tes[i].on) litGpuHole(tes[i].x, tes[i].y, L.R_TES);
+      litGpuHole(px, py, L.R_YOU);
+      const fr = L.R_FIRE * (1 + L.FLICK * ((stp % 3) - 1)), fx = fc >= 0 ? (fc + 1) * T : T / 2;
+      if (room.fire) {
+        if (fc >= 0) ctx.lightCut(0, 0, fx, Hr);
+        ctx.lightHole(litBlob, Math.round(fx - fr), -Math.round(fr), Math.round(2 * fr), Hr + Math.round(2 * fr));
+      }
+      for (let i = 0; i < lan.length; i++) if (lan[i].on) { const r = L.R_LAN; ctx.lightTint(litWarm, Math.round(lan[i].x - r), Math.round(lan[i].y - r), Math.round(2 * r), Math.round(2 * r)); }
+      if (room.fire) ctx.lightTint(litWarm, Math.round(fx - fr), -Math.round(fr), Math.round(2 * fr), Hr + Math.round(2 * fr));
+      ctx.lightDraw(0, OY); drawCount++;
+      return;
+    }
     const key = ((stp * 512 + px) * 256 + py) * 64 + fc + 2 + (room.fire ? 0 : 32);
     if (key !== litKey) {
       litKey = key; litReps++;
@@ -8268,6 +8369,8 @@ const GLX = (function () {
     setTimeScale: function (s) { timeScale = s; },
     // b2 (read-only): how many times the light pool's darkness canvas was repainted
     litVersion: function () { return litReps; },
+    // b5 (tests): draw the light pool through the Canvas2D path even on three.js (the same frame both ways)
+    litCanvas: function (on) { litCv = !!on; },
     getError: function () { return fatal ? String(fatal && fatal.stack || fatal) : ''; },
     // E4a read-only: art state ('off' switch off, 'loading', 'loaded', 'fallback' with the reason), figure models with cells
     art: function () { return { state: art.state, on: art.on, failed: art.failed, files: ART_INDEX.files.length, figs: art.figs }; },
