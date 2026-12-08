@@ -294,6 +294,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./b2_checks.js')({ errors, check, GAME: GAME_REAL });
   // b5 (owner 2026-12-08 07:47): the light map on the GPU = the Canvas2D light pool's pixels; no repaint while she walks (tests/b5_checks.js)
   await require('./b5_checks.js')({ errors, check, GAME: GAME_REAL });
+  // b8 (owner 2026-12-08 10:08): the approved looks: placement pop, kill flash, wall face, chamber grade, fire look + embers (tests/b8_checks.js)
+  await require('./b8_checks.js')({ errors, check, GAME: GAME_REAL });
   // c1 (owner 2026-12-05 22:0x): Mana Corruption drawn (a corrupted laser on his beat) (tests/c1_checks.js)
   await require('./c1_checks.js')({ errors, check, GAME: GAME_REAL });
   // c2 (owner 2026-12-05 22:0x): the Hero's Smite square drawn while it warns and burns (tests/c2_checks.js)

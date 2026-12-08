@@ -22,7 +22,9 @@ module.exports = async function fx1Checks({ errors, check, GAME }) {
     await ctx.addInitScript({ content: 'window.__noFrontEnd = true;' });
     // gfx1 (owner 2026-12-07 22:01, game changed on purpose): the light pool's darkness / warm tint and the foot shadows change the colours
     // this check reads; they are off here (the light pool is checked in tests/b2_checks.js)
-    await ctx.addInitScript({ content: '(function () { var t = setInterval(function () { if (window.__game && window.__game.core) { var f = window.__game.core.cfg.FEATURES; f.lightPool = false; f.footShadow = false; clearInterval(t); } }, 0); })();' });
+    // b8 (owner 2026-12-08 10:08, game changed on purpose): the chamber grade tint, fire look, embers and wall faces change the colours this
+    // check reads; they are off here too (the looks are checked in tests/b8_checks.js)
+    await ctx.addInitScript({ content: '(function () { var t = setInterval(function () { if (window.__game && window.__game.core) { var f = window.__game.core.cfg.FEATURES; f.lightPool = false; f.footShadow = false; f.chamberGrade = false; f.fireLook = false; f.embers = false; f.wallFace = false; clearInterval(t); } }, 0); })();' });
     const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errors.push('fx1: ' + String(e)));
     await pg.goto(url);
