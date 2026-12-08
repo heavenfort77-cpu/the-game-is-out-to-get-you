@@ -1,0 +1,3 @@
+run 1: FAIL E4b2 pixelfx: slash burst / SLASH press / DASH pre | {"pfx":true,"pst":{"w":1638,"h":202,"semi":0,"opaque":4593,"hit":0},"on":{"pfx":{"state":"loaded","failed":"","drawn":[0,23,3]},"ui":"loaded","slashes":0,"err":
+run 2: FAIL E4b2 pixelfx: slash burst / SLASH press / DASH pre | {"pfx":true,"pst":{"w":1638,"h":202,"semi":0,"opaque":4593,"hit":0},"on":{"pfx":{"state":"loaded","failed":"","drawn":[0,23,4]},"ui":"loaded","slashes":0,"err":
+E4b2 0/2 on mut_j1_noslash.html

@@ -254,10 +254,20 @@ async function e4b2Checks(o, src, tmp, idx) {
     await pg.waitForFunction(() => window.__game.core.G.state === 'room' && window.__game.core.G.bannerT <= 0, null, { timeout: 10000 });
     const b = await pg.locator('canvas').boundingBox(), at = (x, y) => [b.x + x * b.width / 416, b.y + y * b.height / 208];
     const id0 = await pg.evaluate(() => window.__game.core.player.slashId);
+    // J1 (2026-12-08): waits on game conditions, not a fixed 250 ms (blocked-atlas run counted 0 slashes on wall clock). After each tap:
+    // the move happened (slashId > id0 / dashCd > 0) and, with the atlas loaded, its rows drawn; then 2 more drawn frames so a draw
+    // that would follow the state change is counted in either build. A timeout only ends the wait: the assertion below decides.
+    const after = async (cond) => {
+      await pg.waitForFunction(cond, id0, { timeout: 5000, polling: 'raf' }).catch(() => {});
+      const f0 = await pg.evaluate(() => window.__game.stats.frames);
+      await pg.waitForFunction(f => window.__game.stats.frames >= f + 2, f0, { timeout: 5000, polling: 'raf' }).catch(() => {});
+    };
     let q = at(382, 176); await pg.touchscreen.tap(q[0], q[1]);
-    await pg.waitForTimeout(250);
+    await after(i => { const g = window.__game, u = g.ui && g.ui(), d = u && u.pfx && u.pfx.state === 'loaded' ? u.pfx.drawn : null;
+      return g.core.player.slashId > i && (!d || (d[0] >= 1 && d[1] >= 1)); });
     q = at(332, 176); await pg.touchscreen.tap(q[0], q[1]);
-    await pg.waitForTimeout(250);
+    await after(() => { const g = window.__game, u = g.ui && g.ui(), d = u && u.pfx && u.pfx.state === 'loaded' ? u.pfx.drawn : null;
+      return g.core.player.dashCd > 0 && (!d || d[2] >= 1); });
     const r = await pg.evaluate(() => ({ ui: window.__game.ui ? window.__game.ui() : null, id: window.__game.core.player.slashId, err: window.__game.getError() }));
     await ctx.close();
     return { pfx: r.ui && r.ui.pfx, ui: r.ui && r.ui.state, slashes: r.id - id0, err: r.err, perr: perr.slice(0, 2) };
@@ -427,6 +437,14 @@ async function e4b3Checks(o) {
 // slashes and dashes (press flashes, bursts, after-images on screen)
 // P4: E4b3 alone for standalone runs (tools/p4/e4b3_x.js)
 module.exports.e4b3 = e4b3Checks;
+// J1: E4b2 alone (tools/j1/e4b2_x10.js); same function the suite calls, with the same index block and temp folder
+module.exports.e4b2 = async function e4b2Alone(o) {
+  GAME_REF.file = o.GAME;
+  const src = fs.readFileSync(o.GAME, 'utf8');
+  const i = src.indexOf('"ui": {');
+  const idx = i < 0 ? null : JSON.parse(src.slice(i + 6, src.indexOf('\n', i)).replace(/,\s*$/, ''));
+  await e4b2Checks(o, src, fs.mkdtempSync(path.join(os.tmpdir(), 'e4b2-')), idx);
+};
 module.exports.heavy = async function uiHeavy(d, check, perf) {
   const ui0 = await d.evaluate(() => window.__game.ui ? window.__game.ui() : null);
   let fxMax = 0;
