@@ -298,6 +298,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./b8_checks.js')({ errors, check, GAME: GAME_REAL });
   // c5 (owner 2026-12-08 12:39 "mixed"): the corruption look A swap + B creep + C takeover on every corrupted kind (tests/c5_checks.js)
   await require('./c5_checks.js')({ errors, check, GAME: GAME_REAL });
+  // P6 (2026-12-08): the menu entry uploads no texture; a menu change still repaints (tests/p6_checks.js)
+  await require('./p6_checks.js')({ errors, check, GAME: GAME_REAL });
   // c1 (owner 2026-12-05 22:0x): Mana Corruption drawn (a corrupted laser on his beat) (tests/c1_checks.js)
   await require('./c1_checks.js')({ errors, check, GAME: GAME_REAL });
   // c2 (owner 2026-12-05 22:0x): the Hero's Smite square drawn while it warns and burns (tests/c2_checks.js)

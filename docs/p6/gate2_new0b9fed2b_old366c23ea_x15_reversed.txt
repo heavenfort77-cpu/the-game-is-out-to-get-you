@@ -1,0 +1,2 @@
+index.html throttle 1x: room entry worst ms/frames per run: 4.20/5f 2.60/5f 2.10/5f 2.70/5f 2.40/5f 3.60/5f 2.10/4f 2.10/5f 3.20/4f 2.40/4f 2.10/5f 1.80/5f 1.90/5f 2.60/4f 2.90/5f | runs over 4 ms (any entry): 1 of 15 [0/0:4.20]
+game_before_p6.html throttle 1x: room entry worst ms/frames per run: 2.90/5f 7.60/5f 2.30/5f 2.10/5f 2.20/5f 1.60/5f 3.80/5f 1.80/5f 1.90/5f 2.50/4f 3.00/5f 2.50/4f 1.60/5f 2.30/5f 2.70/5f | runs over 4 ms (any entry): 4 of 15 [0/0:7.60; 2/0:5.20 6/0:4.10; 3/0:5.20; 3/0:4.60]

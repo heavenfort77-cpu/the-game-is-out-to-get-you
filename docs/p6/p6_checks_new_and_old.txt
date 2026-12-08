@@ -1,0 +1,8 @@
+testing /home/claude/the-game-is-out-to-get-you/builds/e4b/index.html sha256 0b9fed2b450f
+PASS P6 menu entry: 0 texture uploads from the splash -> menu change to its first drawn frame + 2 (3 frames, drawn in frame 1, uploads 0)
+FAIL P6 menu repaints on a change: ArrowDown -> selection 1, 0 upload(s), drawn, 0 page errors (WebGL true) | {"b":{"frames":8,"sel":1,"ups":0,"drawn":true},"errs":[]}
+p6: 1/2
+testing /home/claude/the-game-is-out-to-get-you/builds/e4b/game_before_p6.html sha256 366c23ea4499
+FAIL P6 menu entry: 0 texture uploads from the splash -> menu change to its first drawn frame + 2 (3 frames, drawn in frame 1, uploads 1) | {"frames":3,"drawn":1,"ups":1,"from":38}
+PASS P6 menu repaints on a change: ArrowDown -> selection 1, 2 upload(s), drawn, 0 page errors (WebGL true)
+p6: 1/2
