@@ -334,8 +334,13 @@ async function e4b3Checks(o) {
       await pg.evaluate((k) => {
         const c = window.__game.core;
         window.__game.setTimeScale(0);
+        window.__banD0 = window.__game.stats.draws;
         if (k === 0) { c.G.state = 'build'; c.startBuild(); c.lockBuild(); c.goNext('climb'); } else { c.G.ci = 0; c.goNext('next'); }
       }, k);
+      // P4 (2026-12-08, game changed on purpose: E4c0 / gate1 entry slicing holds the screen up to UI.HOLD_MAX frames while the room layer
+      // and HUD refresh; tools/p4/banner_probe.js: first DRAWN frame after entry is frame 3-5 and always has the banner text, 0 of 10 empty;
+      // the frames before it are held, the hook not yet refreshed): read the first frame drawn after the entry, not a fixed 3 frames
+      await pg.waitForFunction(() => window.__game.stats.draws > window.__banD0, null, { timeout: 5000 });
       await raf3(pg);
       const r = await pg.evaluate(() => {
         const g = window.__game, c = g.core, u = g.ui ? g.ui() : null;
@@ -420,6 +425,8 @@ async function e4b3Checks(o) {
 
 // 7. heaviest scene with the UI on: run from browser.js on its timed throne page (draws and UI state), plus 3 s of touch controls,
 // slashes and dashes (press flashes, bursts, after-images on screen)
+// P4: E4b3 alone for standalone runs (tools/p4/e4b3_x.js)
+module.exports.e4b3 = e4b3Checks;
 module.exports.heavy = async function uiHeavy(d, check, perf) {
   const ui0 = await d.evaluate(() => window.__game.ui ? window.__game.ui() : null);
   let fxMax = 0;

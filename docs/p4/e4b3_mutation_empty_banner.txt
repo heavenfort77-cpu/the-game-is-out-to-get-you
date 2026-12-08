@@ -1,0 +1,4 @@
+testing /home/claude/the-game-is-out-to-get-you/builds/e4b/__p4_mut_empty_banner.html sha256 7d1f03f1bbbb
+run 1 banner FAIL [{"tag":"desktop","hook":true,"kind":"plain","ci":0,"shown":true,"text":"","rect":[0,16,416,16],"you":[8,89.38,32,32],"floor":0,"doors":4,"doorHit":0,"youHit":false,"hud":true,"err":"","gold":1242,"textPx":0,"goldNeed":1123,"inScreen":true,"textCss":30},{"tag":"desktop","hook":true,"kind":"remix","c; E4b3 1 of 2, page errors 0
+E4b3 banner PASS 0 of 1
+exit

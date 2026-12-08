@@ -1,0 +1,13 @@
+testing /home/claude/the-game-is-out-to-get-you/builds/e4b/index.html sha256 366c23ea4499 phone
+run 1 entry 1 1:hs[] 2:hs[] 3:hs[The Hero rearr] 4:hs[The Hero rearr] 5:Ds[The Hero rearr] 6:Ds[The Hero rearr]
+run 1 entry 2 1:hs[The Hero rearr] 2:hs[REMIX: Zealot ] 3:hs[REMIX: Zealot ] 4:Ds[REMIX: Zealot ] 5:Ds[REMIX: Zealot ] 6:Ds[REMIX: Zealot ]
+run 2 entry 1 1:hs[] 2:hs[] 3:hs[The Hero rearr] 4:hs[The Hero rearr] 5:Ds[The Hero rearr] 6:Ds[The Hero rearr]
+run 2 entry 2 1:hs[The Hero rearr] 2:hs[The Hero rearr] 3:hs[REMIX: Inverte] 4:hs[REMIX: Inverte] 5:Ds[REMIX: Inverte] 6:Ds[REMIX: Inverte]
+run 3 entry 1 1:hs[] 2:hs[] 3:hs[The Hero rearr] 4:hs[The Hero rearr] 5:Ds[The Hero rearr] 6:Ds[The Hero rearr]
+run 3 entry 2 1:hs[The Hero rearr] 2:hs[The Hero rearr] 3:hs[REMIX: Gust Re] 4:Ds[REMIX: Gust Re] 5:Ds[REMIX: Gust Re] 6:Ds[REMIX: Gust Re]
+run 4 entry 1 1:hs[] 2:hs[The Hero rearr] 3:hs[The Hero rearr] 4:Ds[The Hero rearr] 5:Ds[The Hero rearr] 6:Ds[The Hero rearr]
+run 4 entry 2 1:hs[The Hero rearr] 2:hs[REMIX: Prism M] 3:Ds[REMIX: Prism M] 4:Ds[REMIX: Prism M] 5:Ds[REMIX: Prism M] 6:Ds[REMIX: Prism M]
+run 5 entry 1 1:hs[] 2:hs[] 3:hs[The Hero rearr] 4:hs[The Hero rearr] 5:Ds[The Hero rearr] 6:Ds[The Hero rearr]
+run 5 entry 2 1:hs[The Hero rearr] 2:hs[The Hero rearr] 3:hs[REMIX: Zealot ] 4:hs[REMIX: Zealot ] 5:Ds[REMIX: Zealot ] 6:Ds[REMIX: Zealot ]
+entries 10: hook text empty on the first frame 5, first DRAWN frame shows an empty banner 0
+exit
