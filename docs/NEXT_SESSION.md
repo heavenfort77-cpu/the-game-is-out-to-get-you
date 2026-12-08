@@ -1,3 +1,27 @@
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 ~19:xx UTC+8, P-jobs session)
+
+## START HERE (P1-P6 session done; owner 16:10 "do those that can be pin down")
+main = this commit. Game index.html 366c23ea4499 (= inbuf merged + CONFIG comments for the 12:39 decisions). Writer slot FREE.
+- P1 DONE: inbuf rebased + merged (5aeccc4 game, 9d0d9f9 tests, 3163f86 comments). run.js 91/92 (balance only) docs/inbuf/run_366c23ea.txt.
+  REPORTED: with the buffer the good bot clears 2.7 per 12 (vs 2.3 on d9e37ba1, 216 seeds). browser.js ONE run on 366c23ea with the
+  P3 + P4 test changes: 158/160 (docs/inbuf/browser_366c23ea.txt). The 2 = known open items: E4c2 entry gate 4.10 ms (P6) and E4b2
+  pixelfx blocked-atlas run "slashes 0" (pre-existing since c4: that check waits 250 ms wall clock = a check fix, not done).
+  perf1 phase 3 and E4b3 banner passed.
+- P2 DONE: "The Game Is Out To Get You FIELD TEST (366c23ea).zip" (tools/field/check.js 15/15) and "... playtest (366c23ea).zip" (45 files;
+  served nested: play_check 8/8, 23 requests 200, 0 errors; journey new: tut lines + scene 0; returning: no tut, scene 0; logs docs/inbuf).
+  Sent to the owner. WAITING: owner uploads the field zip to a DRAFT itch page and pastes the perf panel Copy text (first real-phone data).
+- P3 DONE (6c29a46, tests only): cause = the bot, not the game (a hole-free path existed; holes are not walls). Bot timed cracks as holes and
+  chased by straight line. Fixed in tests/bot.js; gate phase 3 x10: slashes > 0 in 20 of 20; frozen-bot mutation FAILs. run.js balance
+  with the new bot: good 2.7, mid 1.2, weak 0.1; good restarts 1.39. Tools tools/p3 (PERF_PH / PERF_BOT env in perf_gate_checks.js).
+- P4 DONE (3a446e4, tests only): the game never DRAWS an empty banner (probe 0 of 10 drawn frames empty); the entry slicing holds 2-4
+  frames (on purpose) and the check read after a fixed 3 rafs. Check now waits for the first drawn frame; 5/5 standalone; blank-banner
+  mutant FAILs. (The previous handoff called it a game bug; the probe says otherwise: docs/p4.)
+- P5 NOT FIXED: no allocating line exists to remove: bytes come from unoptimized game code (killEnemy 0 B/call once optimized); the
+  sampler charges inlined callees to updateRoom etc. docs/p5/NOTES.md has the next step (Chrome deopt / opt trace in the window).
+- P6 NOT STARTED (time went to P3-P5 + the suite). Recipe unchanged below.
+- Untracked backups restored in this clone: game_before_c5 / gate1 / it1.html (not committed).
+
+## PREVIOUS HANDOFF (side session, 16:1x)
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 16:1x UTC+8, side session; c5 writer handed over 15:01)
 
 ## START HERE: PINNED-DOWN JOBS (owner 16:10 "handover. new session to do those that can be pin down"; 12:52 "out is out ... make what we have correct, polish and improve")
