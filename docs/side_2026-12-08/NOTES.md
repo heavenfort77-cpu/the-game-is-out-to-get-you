@@ -34,3 +34,22 @@ Reviewed build: b646b56873f7 (commit 240e2ea, c4).
 5. Colour-alone check (partial): every build-screen refusal already has a text line (msgBlocks, msgNoFit*, msgFixRed, ...). Not checked: climb
    warnings (tells) for a shape or blink backup. Needs screenshots from the exact build.
 6. Not runnable here: Firefox / WebKit (only Chromium is installed), real GPU (Actions billing), fresh human player.
+
+## 13:0x-14:0x owner "just edit what we have ... correct, polish and improve" (grill round, 4 answers + 2)
+Owner answers: keep the c4 difficulty; input buffer YES 0.12 s; keep friendly fire (her shots hurt her minions, as the glossary says for
+hazards); corruption look = "mixed" A+B+C (his 12:39 pick in the other session stands; my "A only" question was superseded).
+Writer: the other session is still on c5 (pushed 12:59 and 13:58), so the input buffer waits on branch `inbuf`, merged after it hands over.
+
+- Branch `inbuf` (2aa0f2b game, ff6d452 tests) on b671e99: CONFIG INPUT_BUF 0.12 + FEATURES.inputBuf. cause: input.slash / input.dash are
+  one-step edges; a press while slashCd / dashCd > 0 was dropped. removed by: p.slashBuf / p.dashBuf keep the press INPUT_BUF seconds of game
+  time and fire the first step the move is ready (reset with the player). proof: tests/inbuf_checks.js in run.js: slash 0.10 s early fires at
+  0.10 s, switch off never, 0.20 s early never, ready at once; dash 0.10 s early at 0.10 s, off never. PASS on 206f951e, FAIL on eac76567.
+- Suite on 206f951e (branch build): run.js 91/92 (the 1 = balance targets, owner-accepted; good bot 2.7 clears per 12, mid 1.1 -- the c4
+  run had 2.3 / 1.0: NOT PROVEN whether the buffer or c5 moved it; same 216 seeds would need a run.js on eac76567).
+  browser.js 159/160 (docs/side_2026-12-08/browser_inbuf_206f951e.txt): the 1 = perf1 desktop phase 3 "bot slashing 0 times".
+  Not caused by the buffer: standalone perf gate x3 per build (perf_phase3_ab.txt): phase 3 bot slashing 0 in 1 of 6 on 206f951e and
+  2 of 6 on eac76567 (the build without the buffer). Pre-existing, cause not named (bot cannot reach him on some hole layouts).
+- Trial rebase of `inbuf` onto 69a3ede (c5 fix): clean, index.html 2d6cbb98, inbuf check PASS.
+- MERGE RECIPE (next writer, after c5 hands over): git rebase origin/main on `inbuf`; run.js + browser.js once on the rebased commit;
+  push to main; then the field copy: tools/field/make.sh OUT && node tools/field/check.js OUT.
+- Glossary: Project claude/GLOSSARY.md + "Input buffer", "Friendly fire".
