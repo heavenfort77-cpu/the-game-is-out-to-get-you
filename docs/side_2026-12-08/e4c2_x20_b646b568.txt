@@ -1,0 +1,282 @@
+game b646b56873f7 runs 20 start 12:23:21
+== run 1 12:23:21
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (9 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 25 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 1.90 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 2 12:24:27
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (29 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 1.70 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 3 12:25:32
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (7 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+FAIL E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 4.90 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+11 of 12 E4c2 checks pass
+== run 4 12:26:37
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (8 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 1.80 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 5 12:27:43
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (9 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 25 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.50 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 6 12:28:49
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (23 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.50 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 7 12:29:56
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (26 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.20 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 8 12:31:03
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (20 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 25 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.40 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 9 12:32:10
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (19 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.50 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 10 12:33:17
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (17 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.60 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 11 12:34:24
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (7 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.60 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 12 12:35:31
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (7 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.10 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 13 12:36:37
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (16 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.30 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 14 12:37:44
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (10 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 3.00 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 15 12:38:51
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (8 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.20 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 16 12:39:57
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (17 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 1.90 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 17 12:41:02
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (9 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.70 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 18 12:42:07
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (7 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 1.80 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 19 12:43:12
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (10 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 1.80 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+== run 20 12:44:17
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (46 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 25 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.20 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none sta
+12 of 12 E4c2 checks pass
+exit 12:45:22
