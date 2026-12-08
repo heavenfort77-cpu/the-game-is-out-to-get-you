@@ -1,5 +1,17 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-07 09:xx UTC+8)
 
+## 2026-12-08 07:47-08:5x owner: "constant rebuild is a waste", "change the renderer to keep it at 1 with the same pixels", 07:49 fire fixes
+- b5 DONE, index.html 52c8eea3 (main): light pool map on the GPU (GLX lightMap / lightCut / lightHole / lightTint / lightDraw: render
+  target, darkness cleared premultiplied, holes multiplied out = destination-out, warm tint source-over in the map, laid on premultiplied;
+  same program; made + used once in the title warm-up, lightWarm). Canvas2D path kept for the Canvas2D build, the test mirror and the
+  litCanvas test hook. Fire = branch of the batch shader (FSB, FIRE_RC rect marker), own material + compile gone (one program).
+  lib/three.min.js rebuilt r187 + WebGLRenderTarget, ZeroFactor (lib/three_entry.js; esbuild --legal-comments=none; +92 bytes).
+  tests/b5_checks.js: same frame GPU vs canvas 0.13% px > 2 levels; 0 repaints walking (canvas control 10-11); FAILs on 1643d738 0/2.
+  Cycle 3 gate x3: 24/24 each, 0.26-0.97 KB/s (docs/b5). fire2 x3: +0 / +1 / +0 calls. run.js 88/89, browser.js 149/149.
+- b6 SAMPLE sent 08:5x (builds/e4b/sample_b6.html, tools/b6, docs/b6 clip + zoom): fireLook v2 (full-height tongues, 8 px spill with
+  a fade, char + embers behind) + embers. Waiting on the owner's yes, then port with checks.
+- Still waiting: owner picks for the b3 looks (pop, glitch, wall faces, punch-in or white flash, chamber tint). Live upload issue open.
+
 ## 2026-12-07 22:01 -> 12-08 01:xx owner "do point2 point4. point 5-8" (+ 22:03 glyph, 22:04 "7" = fire look rework)
 Builds: b1 b7d9ebe9 -> b2 9b17e9dc (+ litVersion hook) -> b4 1643d738 (index.html, main). Upload build still c7431ee0 (owner's 14:53 recording
 showed an OLDER build live: Erase / "Nothing to erase there." -> owner to check which zip is the playable upload). No new zips made.
