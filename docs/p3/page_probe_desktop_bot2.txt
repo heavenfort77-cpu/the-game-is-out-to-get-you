@@ -1,0 +1,87 @@
+testing /home/claude/the-game-is-out-to-get-you/builds/e4b/index.html sha256 366c23ea4499 desktop bot bot.js
+run 1 seed 414964830 slashes in the last 20 s 23 errs 0
+  {"t":2,"her":"8,4","him":"15,5","hOn":1,"ph":3,"holes":2,"sl":1,"free":true,"inp":"1.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":4,"her":"14,1","him":"16,4","hOn":1,"ph":3,"holes":6,"sl":1,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":5.9,"her":"14,1","him":"18,3","hOn":1,"ph":3,"holes":12,"sl":3,"free":true,"inp":"-0.38,0.92","st":"room","hs":1,"hst":""}
+  {"t":7.6,"her":"19,6","him":"19,2","hOn":1,"ph":3,"holes":16,"sl":5,"free":false,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":9.5,"her":"21,7","him":"21,9","hOn":1,"ph":3,"holes":20,"sl":7,"free":true,"inp":"-0.38,0.92","st":"room","hs":1,"hst":""}
+  {"t":11.4,"her":"21,4","him":"21,6","hOn":1,"ph":3,"holes":26,"sl":8,"free":true,"inp":"1.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":13.2,"her":"22,3","him":"19,1","hOn":1,"ph":3,"holes":30,"sl":12,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":15,"her":"24,1","him":"24,1","hOn":1,"ph":3,"holes":34,"sl":16,"free":true,"inp":"0.23,-0.20","st":"room","hs":1,"hst":""}
+  {"t":16.8,"her":"23,2","him":"24,1","hOn":1,"ph":3,"holes":38,"sl":19,"free":true,"inp":"0.38,-0.92","st":"room","hs":1,"hst":""}
+  {"t":18.5,"her":"20,3","him":"23,2","hOn":1,"ph":3,"holes":44,"sl":23,"free":false,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":20.4,"her":"18,7","him":"17,10","hOn":1,"ph":3,"holes":48,"sl":25,"free":true,"inp":"0.38,-0.92","st":"room","hs":1,"hst":""}
+  {"t":22.4,"her":"15,10","him":"16,3","hOn":1,"ph":3,"holes":52,"sl":26,"free":true,"inp":"0.71,0.71","st":"room","hs":1,"hst":""}
+  {"t":24.4,"her":"16,9","him":"14,3","hOn":1,"ph":3,"holes":58,"sl":26,"free":true,"inp":"-0.38,0.92","st":"room","hs":1,"hst":""}
+run 2 seed 414964830 slashes in the last 20 s 11 errs 0
+  {"t":2,"her":"6,5","him":"15,5","hOn":1,"ph":3,"holes":2,"sl":1,"free":true,"inp":"0.71,-0.71","st":"room","hs":1,"hst":""}
+  {"t":4,"her":"8,6","him":"13,2","hOn":1,"ph":3,"holes":6,"sl":1,"free":true,"inp":"1.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":6,"her":"12,9","him":"5,9","hOn":1,"ph":3,"holes":12,"sl":1,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":7.9,"her":"12,9","him":"7,9","hOn":1,"ph":3,"holes":16,"sl":1,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":10,"her":"12,8","him":"7,10","hOn":1,"ph":3,"holes":22,"sl":1,"free":true,"inp":"0.00,1.00","st":"room","hs":1,"hst":""}
+  {"t":12,"her":"10,5","him":"7,10","hOn":1,"ph":3,"holes":26,"sl":1,"free":true,"inp":"-0.92,-0.38","st":"room","hs":1,"hst":""}
+  {"t":14,"her":"6,6","him":"7,8","hOn":1,"ph":3,"holes":32,"sl":1,"free":true,"inp":"-0.38,0.92","st":"room","hs":1,"hst":""}
+  {"t":15.9,"her":"5,9","him":"8,7","hOn":1,"ph":3,"holes":36,"sl":2,"free":true,"inp":"0.92,-0.38","st":"room","hs":1,"hst":""}
+  {"t":17.9,"her":"4,9","him":"7,4","hOn":1,"ph":3,"holes":42,"sl":3,"free":true,"inp":"-0.71,-0.71","st":"room","hs":1,"hst":""}
+  {"t":19.9,"her":"1,7","him":"4,4","hOn":1,"ph":3,"holes":46,"sl":3,"free":true,"inp":"-0.38,-0.92","st":"room","hs":1,"hst":""}
+  {"t":21.7,"her":"1,9","him":"1,10","hOn":1,"ph":3,"holes":52,"sl":7,"free":true,"inp":"-0.02,0.30","st":"room","hs":1,"hst":""}
+  {"t":23.5,"her":"1,4","him":"1,2","hOn":1,"ph":3,"holes":56,"sl":11,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":25.4,"her":"5,4","him":"2,3","hOn":1,"ph":3,"holes":60,"sl":12,"free":false,"inp":"0.71,0.71","st":"room","hs":1,"hst":""}
+run 3 seed 414964830 slashes in the last 20 s 23 errs 0
+  {"t":2,"her":"8,4","him":"15,5","hOn":1,"ph":3,"holes":2,"sl":1,"free":true,"inp":"1.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":4,"her":"14,1","him":"16,4","hOn":1,"ph":3,"holes":6,"sl":1,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":5.9,"her":"14,1","him":"18,3","hOn":1,"ph":3,"holes":12,"sl":3,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":7.7,"her":"19,6","him":"19,2","hOn":1,"ph":3,"holes":16,"sl":6,"free":false,"inp":"0.92,-0.38","st":"room","hs":1,"hst":""}
+  {"t":9.6,"her":"21,7","him":"21,9","hOn":1,"ph":3,"holes":20,"sl":8,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":11.6,"her":"22,3","him":"21,4","hOn":1,"ph":3,"holes":26,"sl":8,"free":false,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":13.4,"her":"23,1","him":"19,1","hOn":1,"ph":3,"holes":30,"sl":12,"free":true,"inp":"-0.38,0.92","st":"room","hs":1,"hst":""}
+  {"t":15.2,"her":"24,1","him":"24,1","hOn":1,"ph":3,"holes":34,"sl":16,"free":true,"inp":"0.23,-0.20","st":"room","hs":1,"hst":""}
+  {"t":16.9,"her":"23,2","him":"24,1","hOn":1,"ph":3,"holes":40,"sl":20,"free":true,"inp":"0.27,-0.13","st":"room","hs":1,"hst":""}
+  {"t":18.7,"her":"20,2","him":"21,4","hOn":1,"ph":3,"holes":44,"sl":24,"free":false,"inp":"0.26,0.15","st":"room","hs":1,"hst":""}
+  {"t":20.6,"her":"17,8","him":"17,10","hOn":1,"ph":3,"holes":48,"sl":25,"free":true,"inp":"-0.92,-0.38","st":"room","hs":1,"hst":""}
+  {"t":22.5,"her":"15,10","him":"16,3","hOn":1,"ph":3,"holes":54,"sl":26,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":24.5,"her":"15,9","him":"13,3","hOn":1,"ph":3,"holes":58,"sl":26,"free":false,"inp":"-0.71,0.71","st":"room","hs":1,"hst":""}
+run 4 seed 414964830 slashes in the last 20 s 11 errs 0
+  {"t":2,"her":"6,5","him":"15,5","hOn":1,"ph":3,"holes":2,"sl":1,"free":true,"inp":"0.71,-0.71","st":"room","hs":1,"hst":""}
+  {"t":4,"her":"8,6","him":"13,2","hOn":1,"ph":3,"holes":6,"sl":1,"free":true,"inp":"1.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":6,"her":"12,9","him":"5,8","hOn":1,"ph":3,"holes":12,"sl":1,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":7.9,"her":"12,9","him":"7,9","hOn":1,"ph":3,"holes":16,"sl":1,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":9.9,"her":"12,8","him":"7,10","hOn":1,"ph":3,"holes":22,"sl":1,"free":true,"inp":"-0.38,0.92","st":"room","hs":1,"hst":""}
+  {"t":11.9,"her":"10,5","him":"7,10","hOn":1,"ph":3,"holes":26,"sl":1,"free":true,"inp":"-0.92,-0.38","st":"room","hs":1,"hst":""}
+  {"t":14,"her":"6,6","him":"7,8","hOn":1,"ph":3,"holes":32,"sl":1,"free":true,"inp":"-0.38,0.92","st":"room","hs":1,"hst":""}
+  {"t":15.9,"her":"5,9","him":"8,7","hOn":1,"ph":3,"holes":36,"sl":2,"free":true,"inp":"0.92,-0.38","st":"room","hs":1,"hst":""}
+  {"t":17.9,"her":"5,9","him":"7,4","hOn":1,"ph":3,"holes":42,"sl":3,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":19.9,"her":"1,7","him":"4,4","hOn":1,"ph":3,"holes":46,"sl":3,"free":true,"inp":"-0.38,-0.92","st":"room","hs":1,"hst":""}
+  {"t":21.7,"her":"1,9","him":"1,10","hOn":1,"ph":3,"holes":52,"sl":7,"free":true,"inp":"-0.02,0.30","st":"room","hs":1,"hst":""}
+  {"t":23.5,"her":"1,4","him":"1,2","hOn":1,"ph":3,"holes":56,"sl":11,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":25.4,"her":"5,4","him":"2,3","hOn":1,"ph":3,"holes":60,"sl":12,"free":false,"inp":"0.71,0.71","st":"room","hs":1,"hst":""}
+run 5 seed 414964830 slashes in the last 20 s 23 errs 0
+  {"t":2,"her":"8,4","him":"15,5","hOn":1,"ph":3,"holes":2,"sl":1,"free":true,"inp":"1.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":4,"her":"14,1","him":"16,4","hOn":1,"ph":3,"holes":6,"sl":1,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":5.9,"her":"14,1","him":"18,3","hOn":1,"ph":3,"holes":12,"sl":3,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":7.7,"her":"19,6","him":"19,2","hOn":1,"ph":3,"holes":16,"sl":6,"free":false,"inp":"0.92,-0.38","st":"room","hs":1,"hst":""}
+  {"t":9.6,"her":"21,7","him":"21,9","hOn":1,"ph":3,"holes":20,"sl":8,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":11.6,"her":"22,3","him":"21,4","hOn":1,"ph":3,"holes":26,"sl":8,"free":false,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":13.4,"her":"23,1","him":"19,1","hOn":1,"ph":3,"holes":30,"sl":12,"free":true,"inp":"-0.38,0.92","st":"room","hs":1,"hst":""}
+  {"t":15.2,"her":"24,1","him":"24,1","hOn":1,"ph":3,"holes":34,"sl":16,"free":true,"inp":"0.23,-0.20","st":"room","hs":1,"hst":""}
+  {"t":16.9,"her":"23,2","him":"24,1","hOn":1,"ph":3,"holes":40,"sl":20,"free":true,"inp":"0.27,-0.13","st":"room","hs":1,"hst":""}
+  {"t":18.7,"her":"20,2","him":"21,4","hOn":1,"ph":3,"holes":44,"sl":24,"free":false,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":20.6,"her":"17,8","him":"17,10","hOn":1,"ph":3,"holes":48,"sl":25,"free":true,"inp":"-0.92,-0.38","st":"room","hs":1,"hst":""}
+  {"t":22.6,"her":"15,10","him":"16,3","hOn":1,"ph":3,"holes":54,"sl":26,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":24.6,"her":"15,9","him":"13,3","hOn":1,"ph":3,"holes":58,"sl":26,"free":false,"inp":"-0.71,0.71","st":"room","hs":1,"hst":""}
+run 6 seed 414964830 slashes in the last 20 s 23 errs 0
+  {"t":2,"her":"8,4","him":"15,5","hOn":1,"ph":3,"holes":2,"sl":1,"free":true,"inp":"1.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":4,"her":"14,1","him":"16,4","hOn":1,"ph":3,"holes":6,"sl":1,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":5.9,"her":"14,1","him":"18,3","hOn":1,"ph":3,"holes":12,"sl":3,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":7.6,"her":"19,6","him":"19,2","hOn":1,"ph":3,"holes":16,"sl":6,"free":false,"inp":"0.92,-0.38","st":"room","hs":1,"hst":""}
+  {"t":9.6,"her":"21,7","him":"21,9","hOn":1,"ph":3,"holes":20,"sl":8,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":11.6,"her":"22,3","him":"21,4","hOn":1,"ph":3,"holes":26,"sl":8,"free":false,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":13.4,"her":"23,1","him":"19,1","hOn":1,"ph":3,"holes":30,"sl":12,"free":true,"inp":"-0.38,0.92","st":"room","hs":1,"hst":""}
+  {"t":15.2,"her":"24,1","him":"24,1","hOn":1,"ph":3,"holes":34,"sl":16,"free":true,"inp":"0.23,-0.20","st":"room","hs":1,"hst":""}
+  {"t":16.9,"her":"23,2","him":"24,1","hOn":1,"ph":3,"holes":40,"sl":20,"free":true,"inp":"0.27,-0.13","st":"room","hs":1,"hst":""}
+  {"t":18.7,"her":"20,2","him":"21,4","hOn":1,"ph":3,"holes":44,"sl":24,"free":false,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":20.6,"her":"17,8","him":"17,10","hOn":1,"ph":3,"holes":48,"sl":25,"free":true,"inp":"-0.92,-0.38","st":"room","hs":1,"hst":""}
+  {"t":22.6,"her":"15,10","him":"16,3","hOn":1,"ph":3,"holes":54,"sl":26,"free":true,"inp":"0.00,0.00","st":"room","hs":1,"hst":""}
+  {"t":24.6,"her":"15,9","him":"13,3","hOn":1,"ph":3,"holes":58,"sl":26,"free":false,"inp":"-0.71,0.71","st":"room","hs":1,"hst":""}
+slashes 0 in 0 of 6
+exit

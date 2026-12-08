@@ -1,0 +1,33 @@
+testing /home/claude/the-game-is-out-to-get-you/builds/e4b/index.html sha256 366c23ea4499 bot tests/bot.js
+run 1 PASS (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 23 times), no page errors, input / player / shots finite
+run 1 PASS (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 23 times), no page errors, input / player / shots finite
+run 1 12 of 12
+run 2 PASS (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 11 times), no page errors, input / player / shots finite
+run 2 PASS (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 23 times), no page errors, input / player / shots finite
+run 2 12 of 12
+run 3 PASS (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 23 times), no page errors, input / player / shots finite
+run 3 PASS (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 23 times), no page errors, input / player / shots finite
+run 3 12 of 12
+run 4 PASS (boss2, phase 3, 57 holes, 8 lanterns, bot slashing 20 times), no page errors, input / player / shots finite
+run 4 PASS (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 11 times), no page errors, input / player / shots finite
+run 4 12 of 12
+run 5 PASS (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 11 times), no page errors, input / player / shots finite
+run 5 PASS (boss2, phase 3, 57 holes, 8 lanterns, bot slashing 20 times), no page errors, input / player / shots finite
+run 5 12 of 12
+run 6 PASS (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 23 times), no page errors, input / player / shots finite
+run 6 PASS (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 23 times), no page errors, input / player / shots finite
+run 6 12 of 12
+run 7 PASS (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 11 times), no page errors, input / player / shots finite
+run 7 PASS (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 23 times), no page errors, input / player / shots finite
+run 7 12 of 12
+run 8 PASS (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 11 times), no page errors, input / player / shots finite
+run 8 PASS (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 11 times), no page errors, input / player / shots finite
+run 8 12 of 12
+run 9 PASS (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 11 times), no page errors, input / player / shots finite
+run 9 PASS (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 23 times), no page errors, input / player / shots finite
+run 9 11 of 12
+run 10 PASS (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 23 times), no page errors, input / player / shots finite
+run 10 PASS (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 23 times), no page errors, input / player / shots finite
+run 10 12 of 12
+slashes > 0 in 20 of 20 fight checks
+exit

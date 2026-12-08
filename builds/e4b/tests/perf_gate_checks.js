@@ -30,10 +30,11 @@ const VIEWS = [
 
 module.exports = async function perfGateChecks({ errors, check, GAME }) {
   const { chromium } = require(PW);
-  const BOT = path.join(__dirname, 'bot.js'), name = path.basename(GAME);
+  // P3 (2026-12-08): PERF_BOT (a bot file, for the frozen-bot mutation) and PERF_PH (one phase) for standalone runs; unset = as before
+  const BOT = process.env.PERF_BOT || path.join(__dirname, 'bot.js'), name = path.basename(GAME);
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc', '--enable-precise-memory-info'] });
   // tune2 (owner 2026-12-06: phase 3 on): the throne fight is gated twice, in phase 2 (3 rings) and in phase 3 (the floor falling)
-  for (const ph of [2, 3]) for (const v of VIEWS) {
+  for (const ph of (process.env.PERF_PH ? [+process.env.PERF_PH] : [2, 3])) for (const v of VIEWS) {
     const tag = 'perf1 ' + v.label + (ph === 3 ? ' phase 3' : '') + ': ';
     const N = 6;
     let done = 0;

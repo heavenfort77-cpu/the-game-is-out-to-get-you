@@ -1,0 +1,30 @@
+testing /home/claude/the-game-is-out-to-get-you/builds/e4b/index.html sha256 366c23ea4499 bot tests/bot.js
+run 1 PASS perf1 desktop 1920x1080 phase 3: real play in the throne fight (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 20 ti
+run 1 PASS perf1 phone 844x390 dpr3 touch phase 3: real play in the throne fight (boss2, phase 3, 60 holes, 8 lanterns, bot slashin
+run 1 12 of 12
+run 2 PASS perf1 desktop 1920x1080 phase 3: real play in the throne fight (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 19 ti
+run 2 FAIL perf1 phone 844x390 dpr3 touch phase 3: real play in the throne fight (boss2, phase 3, 62 holes, 8 lanterns, bot slashin | {"kind":"boss2","state":"room","rings":3,"phase":3,"holes":62,"lant":8,"err":"","errs":[],"nonFinite":"none"}; frame JS ms median 0.5 p95 1.1 p99 1.6 worst 6.9 
+run 2 11 of 12
+run 3 PASS perf1 desktop 1920x1080 phase 3: real play in the throne fight (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 19 ti
+run 3 PASS perf1 phone 844x390 dpr3 touch phase 3: real play in the throne fight (boss2, phase 3, 60 holes, 8 lanterns, bot slashin
+run 3 12 of 12
+run 4 PASS perf1 desktop 1920x1080 phase 3: real play in the throne fight (boss2, phase 3, 58 holes, 8 lanterns, bot slashing 20 ti
+run 4 FAIL perf1 phone 844x390 dpr3 touch phase 3: real play in the throne fight (boss2, phase 3, 62 holes, 8 lanterns, bot slashin | {"kind":"boss2","state":"room","rings":3,"phase":3,"holes":62,"lant":8,"err":"","errs":[],"nonFinite":"none"}; frame JS ms median 0.6 p95 1.4 p99 2.2 worst 18.4
+run 4 11 of 12
+run 5 FAIL perf1 desktop 1920x1080 phase 3: real play in the throne fight (boss2, phase 3, 62 holes, 8 lanterns, bot slashing 0 tim | {"kind":"boss2","state":"room","rings":3,"phase":3,"holes":62,"lant":8,"err":"","errs":[],"nonFinite":"none"}; frame JS ms median 0.7 p95 1.8 p99 3.2 worst 8 (n
+run 5 PASS perf1 phone 844x390 dpr3 touch phase 3: real play in the throne fight (boss2, phase 3, 60 holes, 8 lanterns, bot slashin
+run 5 11 of 12
+run 6 PASS perf1 desktop 1920x1080 phase 3: real play in the throne fight (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 19 ti
+run 6 PASS perf1 phone 844x390 dpr3 touch phase 3: real play in the throne fight (boss2, phase 3, 60 holes, 8 lanterns, bot slashin
+run 6 12 of 12
+run 7 FAIL perf1 desktop 1920x1080 phase 3: real play in the throne fight (boss2, phase 3, 62 holes, 8 lanterns, bot slashing 0 tim | {"kind":"boss2","state":"room","rings":3,"phase":3,"holes":62,"lant":8,"err":"","errs":[],"nonFinite":"none"}; frame JS ms median 0.6 p95 1.4 p99 3 worst 6.5 (n
+run 7 5 of 12
+run 8 0 of 12
+run 9 PASS perf1 desktop 1920x1080 phase 3: real play in the throne fight (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 19 ti
+run 9 FAIL perf1 phone 844x390 dpr3 touch phase 3: real play in the throne fight (boss2, phase 3, 62 holes, 8 lanterns, bot slashin | {"kind":"boss2","state":"room","rings":3,"phase":3,"holes":62,"lant":8,"err":"","errs":[],"nonFinite":"none"}; frame JS ms median 0.6 p95 2.4 p99 3.9 worst 9.7 
+run 9 11 of 12
+run 10 FAIL perf1 desktop 1920x1080 phase 3: real play in the throne fight (boss2, phase 3, 62 holes, 8 lanterns, bot slashing 0 tim | {"kind":"boss2","state":"room","rings":3,"phase":3,"holes":62,"lant":8,"err":"","errs":[],"nonFinite":"none"}; frame JS ms median 0.6 p95 3.3 p99 5.1 worst 7 (n
+run 10 PASS perf1 phone 844x390 dpr3 touch phase 3: real play in the throne fight (boss2, phase 3, 60 holes, 8 lanterns, bot slashin
+run 10 11 of 12
+slashes > 0 in 11 of 17 fight checks
+exit

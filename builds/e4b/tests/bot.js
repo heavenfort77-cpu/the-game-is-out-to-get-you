@@ -33,7 +33,10 @@
       // c3 / c2 (a player sees these): holes and cracks of the falling throne room; the Smite square while it is marked or burning
       const ck = Math.floor(y / T) * cfg.COLS + Math.floor(x / T), hz = core.hero;
       if (core.crumble && core.crumble[ck] === 2) d += 4 * (1 + look);
-      else if (core.crumble && core.crumble[ck] === 1) d += 3 * (1 + look);
+      // P3 (2026-12-08, cause: tools/p3/phase3_page_probe.js run 2: hole-free path to him for 16 s, she stood 5 tiles off with input 0,0):
+      // every crack cost as much as a hole, and cracks open within 2 tiles of her every 0.8 s, so standing still won. A crack only hurts when
+      // it falls; a player sees it blink and walks over it. Cost only when it falls before this look ends (its age as the bot saw it)
+      else if (core.crumble && core.crumble[ck] === 1 && (crAt[ck] < 0 || cfg.CRUMBLE_WARN - (room.t - crAt[ck]) < look + (t0 || 0) + 0.1)) d += 3 * (1 + look);
       if (hz && hz.on && hz.smOn && Math.abs(Math.floor(x / T) - hz.smC) <= 1 && Math.abs(Math.floor(y / T) - hz.smR) <= 1) d += 3 * (1 + look);
       for (let tau = 0; tau <= look; tau += 0.05) {
         const tt = t + tau, w = 1 + (look - tau);
@@ -172,12 +175,42 @@
       return (v < 0 ? 999 : v) * T + Math.hypot((cfg.COLS + 1) * T - x, 6 * T - y) * 0.05;
     }
     let eOpen = false;
+    // P3 (2026-12-08, cause: tools/p3/phase3_probe.js seed 1: 0 slashes in 20 s with a hole-free path to him; she held column 1 the whole
+    // window): in the fight the bot steered by straight-line distance to him and met holes only as a hazard tax on the next steps, so a
+    // ring of holes between them was a dead end it never walked round. A player sees the holes and walks round them. While the throne
+    // floor is cracking, the distance to him is a path over the floor with holes and cracks costing extra (crossable: a hole hurts, it is not
+    // a wall). Preallocated arrays, rebuilt when his tile or the crumble count changes; no allocation per call
+    const hField = new Int16Array(NT), hDone = new Uint8Array(NT), crAt = new Float32Array(NT).fill(-1);
+    let hTile = -1, hSum = -1;
+    function crumbleSum() { const cr = core.crumble; if (!cr) return 0; let n = 0; for (let k = 0; k < NT; k++) n += cr[k]; return n; }
+    function holeDist(x, y, tx, ty, sum) {
+      const tk = Math.floor(ty / T) * cfg.COLS + Math.floor(tx / T), cr = core.crumble;
+      if (tk !== hTile || sum !== hSum) {
+        hTile = tk; hSum = sum; hField.fill(32767); hDone.fill(0); hField[tk] = 0;
+        for (;;) {
+          let k = -1, best = 32767;
+          for (let i = 0; i < NT; i++) if (!hDone[i] && hField[i] < best) { best = hField[i]; k = i; }
+          if (k < 0) break;
+          hDone[k] = 1;
+          const c = k % cfg.COLS, r = (k / cfg.COLS) | 0;
+          for (let q = 0; q < 4; q++) {
+            const nc = c + core.DX[q], nr = r + core.DY[q];
+            if (nc < 0 || nr < 0 || nc >= cfg.COLS || nr >= cfg.ROWS || core.solid(nc, nr)) continue;
+            const nk = nr * cfg.COLS + nc, nd = best + 1 + (cr[nk] === 2 ? 12 : cr[nk] === 1 ? 6 : 0);
+            if (nd < hField[nk]) hField[nk] = nd;
+          }
+        }
+      }
+      const v = hField[Math.floor(y / T) * cfg.COLS + Math.floor(x / T)];
+      return (v >= 32767 ? 999 : v) * T + Math.hypot(tx - x, ty - y) * 0.3;
+    }
     function decide() {
       const [tx, ty, mode] = target();
       const tf = tileF(p.x, p.y);
       const speed = cfg.PLAYER_SPEED * ((tf & F_VINE) ? cfg.VINE_SLOW : ((tf & F.TAR) ? cfg.TAR_SLOW : 1));
       let best = 1e9, bx = 0, by = 0, pd = 1e9, pdx = 0, pdy = 0;
       const here = hazardAt(p.x, p.y, sk.look);
+      const crSum = hero.on ? crumbleSum() : 0;
       for (let i = 0; i < DIRS.length; i++) {
         const dx = DIRS[i][0], dy = DIRS[i][1];
         const nx = p.x + dx * speed * 0.2, ny = p.y + dy * speed * 0.2;
@@ -188,7 +221,7 @@
         for (let k = 0; k <= 4; k++) { const f = k === 0 ? 1 / 60 : k * 0.05; hz += hazardAt(p.x + dx * speed * f, p.y + dy * speed * f, k === 4 ? lookFar : 0.1, f); }
         // spike floor: only standing still pays (7d1 trace: a per-step tax kept the good bot out of a gate fully ringed by Inverted Spikes until the fire caught it)
         if (dx === 0 && dy === 0 && (tileF(p.x, p.y) & (F.SPA | F_BEAT_B))) hz += 2;
-        const dist = mode === 'exit' ? exitDist(nx, ny) : (hero.on ? Math.hypot(tx - nx, ty - ny) : pathDist(nx, ny, tx, ty));
+        const dist = mode === 'exit' ? exitDist(nx, ny) : (hero.on ? (crSum ? holeDist(nx, ny, tx, ty, crSum) : Math.hypot(tx - nx, ty - ny)) : pathDist(nx, ny, tx, ty));
         const score = hz * 40 + dist + (dx === mx && dy === my ? -2 : 0) + (stuckT > 4 ? rnd() * 40 : 0);
         if ((dx || dy) && dist < pd) { pd = dist; pdx = dx; pdy = dy; }
         if (opts.debug) opts.debug.push([i, +hz.toFixed(2), +dist.toFixed(0), +score.toFixed(0)]);
@@ -332,6 +365,8 @@
       if (G.hitStop > 1e-6) return;
       if (opts.idle) return;
       if (room.version !== lastRoom) { terr = (rnd() * 2 - 1) * sk.jitter; lastRoom = room.version; stuckT = 0; lastProg = 0; think = 0; fTile = -1; bestD = 1e9; boldT = 0; }
+      // P3: the room time each crack was first seen (-1 = not a crack)
+      if (core.crumble) { const cr = core.crumble; for (let k = 0; k < NT; k++) { if (cr[k] === 1) { if (crAt[k] < 0) crAt[k] = room.t; } else crAt[k] = -1; } }
       if (Math.abs(p.x - lastX) > 0.5) { lastProg = 0; } else lastProg += dt;
       lastX = p.x;
       stuckT = lastProg;
