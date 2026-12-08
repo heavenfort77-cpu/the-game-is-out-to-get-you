@@ -1,6 +1,22 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 02:3x UTC+8)
 
-## START HERE: J3 batch 2 done on branch j3 (option A); J3 done-when NOT met; owner asked about the room entry (option B)
+## START HERE: J3 option B done on branch j3; E4c2 19 of 20, E4d 20 of 20; owner asked whether that closes J3
+main = this handoff commit (game index.html 0864549994c5 unchanged on main). Branch `j3`: game 1a3d52cc34ce (commit 65e442e) = batch 1 +
+batch 2 (option A: textCache, gridCache, tutBoxWarm) + option B (owner 2026-12-09 "Option B: smaller slices": room layer in
+UI.ROOM_BANDS 4 bands + its own upload slice, HOLD_MAX 5 -> 8). Notes docs/j3/NOTES.md (batch 2 + option B sections), logs docs/j3b.
+- Entry frames now: build entry median 1.3 ms (was 1.8), room entry frames 1.1-1.6 ms (parts were 1.2-2.9), first room picture still on
+  entry frame 5. same_px 28 of 28 equal vs 2396c771 on both game commits.
+- Gates on 1a3d52cc: E4c2 x20 19 of 20 (the fail: room entry 6.60 ms, a single long frame); E4d x20 20 of 20. Earlier: 6ccbb4b7 E4c2 16/20
+  (all room entry), 2396c771 19/20. stamp x60: room entry over 3 ms twice (HUD slice 4.4 once, first draw flush 2.2).
+- Owner asked (2026-12-09 ~06:2x): close J3 on this (merge j3, run.js + browser.js once, FIELD TEST + playtest zips), or keep tracing
+  the rare long frames (cause d: trace4.js LIM=15 on a mklite2 copy, 40+ runs; HUD slice canvas creation at the room entry is a suspect).
+- Untracked on this VM only: builds/e4b/game_before_j3b.html (= 2396c771), game_before_j3c.html (= 6ccbb4b7), fairA/B, stamp_* / slice_*.
+- Rule that bit (batch 2): a cache atlas written to at run time while a layer still holds a snapshot of it copies the whole atlas
+  (1024 x 512: HUD slice 1.2 -> 3.7-7.6 ms). Run-time caches: one small canvas per entry, or fill only in idle time.
+- Owner decision logged: 2026-12-09 J3 option B (smaller slices; first picture may come 1-2 vsyncs later), CONFIG comment at HOLD_MAX.
+
+## PREVIOUS START HERE (2026-12-09 02:3x, batch 2)
+## (02:3x) J3 batch 2 done on branch j3 (option A); J3 done-when NOT met; owner asked about the room entry (option B)
 main = this handoff commit (game index.html 0864549994c5 unchanged on main). Branch `j3` = batch 1 + batch 2: game 6ccbb4b7e770
 (commit 70dd183), tools 636273c, notes + logs in docs/j3/NOTES.md (batch 2 section) and docs/j3b/. Writer slot FREE.
 - Batch 2 (option A, no look change): FEATURES.textCache (one strip canvas per UI text line, UI.TEXT_CACHE_MAX 600), gridCache (each
