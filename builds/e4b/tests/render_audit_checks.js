@@ -8,7 +8,9 @@ const path = require('path'), fs = require('fs'), os = require('os'), { execFile
 // of an atlas over 1024 px, painted when the atlas is first used, then uploaded as a texture), glxText (system-font text, unused while glxFlat draws the fallback modes):
 // they are drawn as textures, never blitted with drawImage
 // glxFlat: the whole screen drawn on Canvas2D in the fallback modes (art or UI not on, e.g. the title while the art loads), shown as a texture
-const ALLOW = ['rasterC', 'uiAt', 'floorBase', 'capCan', 'capsCan', 'glxWhite', 'glxPage', 'glxText', 'glxFlat'];
+// glxRun2 (J3 batch 1, game changed on purpose: FEATURES.runWarm): a second 1 x 1 texel like glxWhite, painted once at load and only
+// used as a texture so the loading-screen warm-up can switch texture per quad; never blitted
+const ALLOW = ['rasterC', 'uiAt', 'floorBase', 'capCan', 'capsCan', 'glxWhite', 'glxPage', 'glxText', 'glxFlat', 'glxRun2'];
 
 module.exports = async function renderAuditChecks({ errors, check, GAME }) {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'raud-')), 'aud.json');

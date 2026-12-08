@@ -45,13 +45,18 @@ module.exports = async function fx1Checks({ errors, check, GAME }) {
       return G.state === 'room' && window.__game.art().state;
     }, flashOn);
     // step to the strike of your spikes (enemies off, her parked and safe)
+    const draws = () => pg.evaluate(() => window.__game.stats.draws);
+    const dS = await draws();
     const strike = await pg.evaluate(() => {
       const c = window.__game.core, G = c.G, p = c.player;
       let prev = c.spikeState(c.room.t, 0);
       for (let i = 0; i < 600; i++) { for (const e of c.enemies) e.on = false; p.x = 23.5 * 16; p.y = 10.5 * 16; p.inv = 99; c.update(1 / 60); const a = c.spikeState(c.room.t, 0); if (a === 2 && prev !== 2) return { t: c.room.t, ok: G.state === 'room' }; prev = a; }
       return { t: -1, ok: false };
     });
-    const frame = async () => { const f0 = await pg.evaluate(() => window.__game.stats.frames); await pg.waitForFunction((f) => window.__game.stats.frames - f > 2, f0, { timeout: 10000 }); };
+    // J3 (2026-12-09, game changed on purpose: the room entry holds the screen while its layer slices run, up to UI.HOLD_MAX frames,
+    // 8 since the owner's option B): a fixed 3 frames could read the held picture (strike frame lum 52-79 = the card before the room,
+    // 4 of 12 on 1a3d52cc, 2 of 12 on 08645499). Wait for a drawn frame after the steps (game condition), then 2 more frames
+    const frame = async (d0) => { await pg.waitForFunction((d) => window.__game.stats.draws > d, d0, { timeout: 10000 }); const f0 = await pg.evaluate(() => window.__game.stats.frames); await pg.waitForFunction((f) => window.__game.stats.frames - f > 1, f0, { timeout: 10000 }); };
     const read = () => pg.evaluate((fl) => {
       const c = window.__game.core, cv = document.querySelector('canvas'), k = cv.width / 416, g = cv.getContext('2d'), HUD = c.cfg.HUD;
       let sum = 0, n = 0;
@@ -63,9 +68,10 @@ module.exports = async function fx1Checks({ errors, check, GAME }) {
       for (let j = 0; j < all.length; j += 4) if (all[j] === fl[0] && all[j + 1] === fl[1] && all[j + 2] === fl[2]) fp++;
       return { lum: n ? sum / n : 0, tiles: n / (256 * k * k), flashPx: fp, up: c.spikeState(c.room.t, 0) };
     }, FLASH);
-    await frame(); const a = await read();
+    await frame(dS); const a = await read();
+    const d1 = await draws();
     await pg.evaluate(() => { const c = window.__game.core; for (let i = 0; i < 6; i++) { c.player.inv = 99; c.update(1 / 60); } });
-    await frame(); const b = await read();
+    await frame(d1); const b = await read();
     await ctx.close();
     return { ok, strike, a, b };
   };
