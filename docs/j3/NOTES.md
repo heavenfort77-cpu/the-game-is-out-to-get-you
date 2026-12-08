@@ -75,3 +75,17 @@ raster / upload), stamp_run.js NOWAIT=1 (E4c2's flow: the climb starts in the bu
   about 2-10 % of runs fail with no fault of ours, so 20 of 20 comes 13-60 % of the time even if every gated frame were 1.5 ms.
   Remaining options: (B) room layer in more, smaller slices (first room picture 1-2 vsyncs later: owner decision); first-draw room
   frame cause (body 1.0 vs 0.2 steady, not traced); cause d (rare 11-12 ms frames: build 12.1 in fair, room 11.6 in E4c2) untraced.
+
+# J3 option B (owner 2026-12-09 picked "Option B: smaller slices"). Game 1a3d52cc34ce (commit 65e442e, branch j3)
+- cause: mkslice on 6ccbb4b7 (slice2 split, docs/j3b): every E4c2 x20 fail was the room entry; room part 0 1.3 ms = rows 0.5 + raster 0.8,
+  part 1 1.2 ms = rows 0.2 + raster 0.5 + upload 0.5; HUD 1.0 (drawing 0.7, uploads 0.2), her box 0.7.
+- removed by: the room layer in UI.ROOM_BANDS (4) row bands, each drawn + rastered in its own slice, then the upload alone; HOLD_MAX 5 -> 8
+  (room entry now: logic frame, 4 bands, upload, HUD, box). Same draws in the same order.
+- proof: NOWAIT x12 slice medians: band 0 1.1 (floor base + rows), bands 1-3 0.6, upload 0.6 ms; slices pack 2 per frame under
+  UI.SLICE_START_MS, so the room entry frames are 1.1-1.6 ms and the first picture is still on entry frame 5 (no later than before).
+  same_px_1a3d52cc: 28 of 28 equal vs 2396c771.
+- E4c2 x20 (e4c2_x20_1a3d52cc): 19 of 20; the fail: room entry 6.60 ms. stamp NOWAIT x60 (slice_nowait_1a3d52cc_x60_min3): room entry
+  frames median 1.3 ms; over 3 ms twice in 60 runs: HUD slice 4.4 ms once (median 1.3), first room draw flush 2.2; intro flush 4.1 once.
+  These are single long frames in ~1 ms work (cause d family / VM), not a slice's own cost.
+- E4d x20 (e4d_x20_1a3d52cc): 20 of 20. run.js not rerun on 1a3d52cc (6ccbb4b7: 91/92, balance only; option B touches no core code).
+- J3 done-when on 1a3d52cc: fair rate vs 08645499 holds (batch 1: 14 of 30 -> 2 of 30, p 0.001); E4d 20 of 20; E4c2 19 of 20 (NOT 20).

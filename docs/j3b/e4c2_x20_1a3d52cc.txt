@@ -1,0 +1,44 @@
+check e4c2 game 1a3d52cc34ce runs 20 start 05:14:53
+== run 1 05:14:53
+12 of 12 E4c2 checks pass
+== run 2 05:16:01
+12 of 12 E4c2 checks pass
+== run 3 05:17:09
+12 of 12 E4c2 checks pass
+== run 4 05:18:17
+12 of 12 E4c2 checks pass
+== run 5 05:19:24
+12 of 12 E4c2 checks pass
+== run 6 05:20:32
+12 of 12 E4c2 checks pass
+== run 7 05:21:40
+12 of 12 E4c2 checks pass
+== run 8 05:22:47
+12 of 12 E4c2 checks pass
+== run 9 05:23:54
+12 of 12 E4c2 checks pass
+== run 10 05:25:00
+12 of 12 E4c2 checks pass
+== run 11 05:26:07
+12 of 12 E4c2 checks pass
+== run 12 05:27:14
+12 of 12 E4c2 checks pass
+== run 13 05:28:21
+FAIL E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 6.60 ms over 5 entries)
+     2/0:0.60/4f 3/0:0.50/3f 6/0:0.50/6f 0/1:0.70/1f 0/0:6.60/5f
+11 of 12 E4c2 checks pass
+== run 14 05:29:28
+12 of 12 E4c2 checks pass
+== run 15 05:30:36
+12 of 12 E4c2 checks pass
+== run 16 05:31:43
+12 of 12 E4c2 checks pass
+== run 17 05:32:50
+12 of 12 E4c2 checks pass
+== run 18 05:33:58
+12 of 12 E4c2 checks pass
+== run 19 05:35:05
+12 of 12 E4c2 checks pass
+== run 20 05:36:12
+12 of 12 E4c2 checks pass
+exit 05:37:20

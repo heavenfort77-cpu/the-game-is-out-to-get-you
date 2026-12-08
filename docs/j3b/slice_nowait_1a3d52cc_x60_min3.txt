@@ -1,0 +1,12 @@
+run 1 0/0 f3 4.90 ms | sync 4.90 | slices 31:0.40 54:0.50 43:0.20 12:4.40
+run 39 6/0 f1 4.30 ms | draw 4.20 | drew body 0.10 flush 4.10 up 0 kpx (last 0x0)
+run 52 0/0 f5 3.30 ms | draw 3.20 | drew body 1.00 flush 2.20 up 10 kpx (last 163x13)
+entry 0/0: frames 315, median total 1.30 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 1.10, draw 0.00, warm 0.00, rest 0.00
+entry 0/1: frames 60, median total 0.30 | median parts pre 0.00, fe 0.00, upd 0.20, aud 0.00, prep 0.00, sync 0.10, draw 0.00, warm 0.00, rest 0.00
+entry 2/0: frames 180, median total 0.10 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 0.00, draw 0.00, warm 0.00, rest 0.00
+entry 3/0: frames 48, median total 0.20 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 0.00, draw 0.10, warm 0.00, rest 0.00
+entry 6/0: frames 180, median total 0.10 | median parts pre 0.00, fe 0.00, upd 0.00, aud 0.00, prep 0.00, sync 0.00, draw 0.00, warm 0.00, rest 0.00
+after entry 0/0: drawn frames 4003, median total 0.60 body 0.20 flush 0.40, p95 total 2.00
+after entry 2/0: drawn frames 249, median total 0.40 body 0.00 flush 0.30, p95 total 1.30
+after entry 6/0: drawn frames 2371, median total 0.30 body 0.00 flush 0.20, p95 total 0.60
+entry frames >= 4 ms: 2
