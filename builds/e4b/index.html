@@ -1399,6 +1399,9 @@ function createGame(cfg, text, seed) {
   let testPose = 0, testTile = -1, testLen = 0, testIdx = 0, testStep = 1, chaseT = 0, steerX = 0, steerY = 0;
   const chase = new Int16Array(COLS * ROWS);
   // audit2: the weighted chase map's covered tiles and its buckets (made once; a bucket holds at most one entry per edge)
+  // c4: hazSoon's per-tile answers for one room time, and the look-ahead samples' beat states
+  const HZ_MAX = 8, hzT = new Int32Array(COLS * ROWS).fill(-1), hzV = new Uint8Array(COLS * ROWS), hzSa = new Uint8Array(HZ_MAX), hzSb = new Uint8Array(HZ_MAX), hzLp = new Float64Array(HZ_MAX), hzFc = new Int32Array(HZ_MAX), hzF2 = new Int32Array(HZ_MAX), hzTt = new Float64Array(HZ_MAX);
+  let hzAt = -1, hzN = 0, hzTick = 0;
   const chaseAvoid = new Uint8Array(COLS * ROWS), CHASE_NB = (cfg.MON_AVOID | 0) + 2, chaseN = new Int32Array(CHASE_NB), chaseQ = [];
   for (let b = 0; b < CHASE_NB; b++) chaseQ.push(new Int16Array(COLS * ROWS * 4));
   let routeLen = 0;
@@ -2475,14 +2478,26 @@ function createGame(cfg, text, seed) {
     }
   }
   // c4: true when a trap hits tile (c, r) within MON_WAIT_LOOK s from now (samples every 0.15 s). The same rules as monsterHazards (its tile
-  // tests at the tile centre, the saw at its position then) plus the tesla discharge from updateTraps; read only, used only to steer
+  // tests at the tile centre, the saw at its position then) plus the tesla discharge from updateTraps; read only, used only to steer.
+  // Each tile's answer is kept for the current monster step (hzTick, counted in the monster update), the samples' beat states once per step
   function hazSoon(c, r) {
     if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return false;
-    const k = r * COLS + c, f = map[k], x = (c + 0.5) * T, y = (r + 0.5) * T, n = Math.round(cfg.MON_WAIT_LOOK / 0.15);
+    const k = r * COLS + c;
+    if (hzT[k] === hzTick) return hzV[k] === 1;
+    if (hzAt !== hzTick) hzSamples();
+    hzT[k] = hzTick; hzV[k] = hazTile(c, r, k) ? 1 : 0;
+    return hzV[k] === 1;
+  }
+  function hzSamples() {
+    hzAt = hzTick; hzN = Math.min(HZ_MAX, Math.round(cfg.MON_WAIT_LOOK / 0.15) + 1);
+    for (let s = 0; s < hzN; s++) { const t = room.t + s * 0.15; hzSa[s] = spikeState(t, 0) === 2 ? 1 : 0; hzSb[s] = spikeState(t, cfg.COUNTER_OFFSET) === 2 ? 1 : 0; hzLp[s] = beatPh(t, 0); hzFc[s] = fireCol(t); hzF2[s] = fire2Col(t); hzTt[s] = t; }
+  }
+  function hazTile(c, r, k) {
     if (crumble[k] === 2) return true;
-    for (let s = 0; s <= n; s++) {
-      const t = room.t + s * 0.15, sa = spikeState(t, 0) === 2, sb = spikeState(t, cfg.COUNTER_OFFSET) === 2, lp = beatPh(t, 0);
-      if (c <= fireCol(t) || (sb && c >= fire2Col(t))) return true;
+    const f = map[k], x = (c + 0.5) * T, y = (r + 0.5) * T;
+    for (let s = 0; s < hzN; s++) {
+      const sa = hzSa[s] === 1, sb = hzSb[s] === 1, lp = hzLp[s];
+      if (c <= hzFc[s] || (sb && c >= hzF2[s])) return true;
       if ((sa && (f & F_SPA) !== 0) || (sb && (f & (F_SPB | F_JET | F_ROD)) !== 0) || (sa && laserMask[k] !== 0) || (sb && laserMask[k] === 2)) return true;
       if (lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME) {
         for (let j = 0; j < lanterns.length; j++) {
@@ -2498,7 +2513,7 @@ function createGame(cfg, text, seed) {
       for (let j = 0; j < saws.length; j++) {
         const o = saws[j];
         if (!o.on) continue;
-        const q = sawPos(o, t), sx = o.x0 + o.dx * q, sy = o.y0 + o.dy * q;
+        const q = sawPos(o, hzTt[s]), sx = o.x0 + o.dx * q, sy = o.y0 + o.dy * q;
         if (Math.abs(x - sx) < 12 && Math.abs(y - sy) < 12) return true;
       }
     }
@@ -3339,6 +3354,7 @@ function createGame(cfg, text, seed) {
   }
   function updateEnemies(dt) {
     const p = player;
+    hzTick++;
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (!e.on) continue;
