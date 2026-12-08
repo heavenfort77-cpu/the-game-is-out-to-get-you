@@ -1,5 +1,6 @@
 // J3 probe: the gate flow (tools/j2/fair_gate.js) on a stamped copy (tools/j3/mkstamp.py); prints every entry frame (the check's
 // window: 3 frames, longer until a drawn frame, at most 12) at or over MIN ms with its parts, then per entry key the median of each part.
+// slice ids and ms per frame too when the copy is from tools/j3/mkslice.py
 // usage: PW=... node tools/j3/stamp_run.js <stamp.html> [runs=10] [MIN=3]   (file inside builds/e4b)
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require(process.env.PW || '/opt/npm-tools/node_modules/playwright');
@@ -34,6 +35,8 @@ const lab = (k) => (k >> 1) + '/' + (k & 1);
     await pg.evaluate(() => { const c = window.__game.core; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); c.goNext('climb'); });
     await pg.waitForFunction(() => window.__game.core.G.state === 'room', null, { timeout: 8000 }); await pg.waitForTimeout(1200);
     const fs_ = await pg.evaluate((w) => Array.from(window.__FS.subarray(0, window.__FN * w)), W);
+    const sl_ = await pg.evaluate(() => window.__SL ? Array.from(window.__SL.subarray(0, window.__FN * 16)) : []);
+    const slTxt = (f) => { let t = ''; for (let k = 0; k < 16 && sl_.length; k += 2) if (sl_[f * 16 + k]) t += ' ' + sl_[f * 16 + k] + ':' + sl_[f * 16 + k + 1].toFixed(2); return t ? ' | slices' + t : ''; };
     await ctx.close();
     let last = -9, left = 0, n = 0, drew = false;
     for (let f = 0; f * W < fs_.length; f++) {
@@ -47,7 +50,7 @@ const lab = (k) => (k >> 1) + '/' + (k & 1);
       const a = agg[k] = agg[k] || { tot: [], parts: PARTS.map(() => []) };
       a.tot.push(tot); parts.forEach((v, i) => a.parts[i].push(v));
       if (tot >= 4) over++;
-      if (tot >= MIN) console.log('run ' + run + ' ' + lab(k) + ' f' + n + ' ' + tot.toFixed(2) + ' ms | ' + PARTS.map((p, i) => parts[i] >= 0.1 ? p + ' ' + parts[i].toFixed(2) : '').filter(Boolean).join(', ') + (fs_[o + 10] >= 0 ? ' | prepJob ' + fs_[o + 10] : '') + (fs_[o + 11] ? ' | drew body ' + fs_[o + 13].toFixed(2) + ' flush ' + fs_[o + 14].toFixed(2) + ' up ' + fs_[o + 15].toFixed(0) + ' kpx (last ' + fs_[o + 16] + 'x' + fs_[o + 17] + ')' : ''));
+      if (tot >= MIN) console.log('run ' + run + ' ' + lab(k) + ' f' + n + ' ' + tot.toFixed(2) + ' ms | ' + PARTS.map((p, i) => parts[i] >= 0.1 ? p + ' ' + parts[i].toFixed(2) : '').filter(Boolean).join(', ') + (fs_[o + 10] >= 0 ? ' | prepJob ' + fs_[o + 10] : '') + (fs_[o + 11] ? ' | drew body ' + fs_[o + 13].toFixed(2) + ' flush ' + fs_[o + 14].toFixed(2) + ' up ' + fs_[o + 15].toFixed(0) + ' kpx (last ' + fs_[o + 16] + 'x' + fs_[o + 17] + ')' : '') + slTxt(f));
     }
   }
   for (const k of Object.keys(agg).sort((x, y) => x - y)) {
