@@ -1,0 +1,12 @@
+== index.html run 1
+PASS PASS 82 of 88 chars, "ove it. Even t|"), zoom 2.00, then the score card (THE END) PASS ambush 1.10 ms and of the ending 1.30 ms ending 1641 frames p95 0.80 worst 3.60 ms 14 of 14 E4d checks pass 
+== game_before_p6.html run 1
+PASS PASS 82 of 88 chars, "ove it. Even t|"), zoom 2.00, then the score card (THE END) PASS ambush 1.50 ms and of the ending 1.20 ms ending 1644 frames p95 0.80 worst 3.70 ms 14 of 14 E4d checks pass 
+== index.html run 2
+PASS PASS 82 of 88 chars, "ove it. Even t|"), zoom 2.00, then the score card (THE END) PASS ambush 1.40 ms and of the ending 0.70 ms ending 1636 frames p95 0.80 worst 21.10 ms 14 of 14 E4d checks pass 
+== game_before_p6.html run 2
+PASS PASS 82 of 88 chars, "ove it. Even t|"), zoom 2.00, then the score card (THE END) PASS ambush 1.20 ms and of the ending 0.90 ms ending 1644 frames p95 1.10 worst 4.00 ms 14 of 14 E4d checks pass 
+== index.html run 3
+PASS PASS 82 of 88 chars, "ove it. Even t|"), zoom 2.00, then the score card (THE END) PASS ambush 1.40 ms and of the ending 0.90 ms ending 1641 frames p95 0.90 worst 5.30 ms 14 of 14 E4d checks pass 
+== game_before_p6.html run 3
+PASS PASS 82 of 88 chars, "ove it. Even t|"), zoom 2.00, then the score card (THE END) PASS ambush 1.50 ms and of the ending 1.30 ms ending 1644 frames p95 0.80 worst 2.90 ms 14 of 14 E4d checks pass 
