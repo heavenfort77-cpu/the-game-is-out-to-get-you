@@ -626,7 +626,18 @@ const CONFIG = {
       FLICK: 0.06
     },
     // gfx1: soft shadow under every figure's feet (switch footShadow): width, height px, alpha
-    FOOT: [16, 5, 0.6]
+    FOOT: [16, 5, 0.6],
+    // b8 fire look (owner 2026-12-08 07:49 asked, 10:08 ok): spill past the front column px; embers off the front: count, life s
+    FIRE_SPILL: 8,
+    EMBERS: [16, 1.6],
+    // b8 placement pop (owner ok 2026-12-08 10:08): seconds, dust pixels, outline growth px
+    POP: [0.24, 6, 3],
+    // b8 wall face under a wall top (owner ok 2026-12-08 10:08): height px, face colour, mortar colour, contact shadow colour
+    FACE: [4, '#2b2338', '#1d1727', '#110d17'],
+    // b8 kill flash (owner pick 2026-12-08 10:08, white flash, not the zoom): seconds the dying monster shows as a white silhouette
+    KFLASH: 0.1,
+    // b8 chamber grade (owner ok 2026-12-08 10:08): tint alpha, then colours for chambers 1-2, 3-4 (midway boss), 5-6, 7-8 (throne)
+    GRADE: [0.09, '#5a78c8', '#7a6ec8', '#c85a78', '#dc5032'],
   },
   // Kaymuse's hit reaction (owner 2026-12-02 07:54 "bounce and flash red"), driven by game time since the hit (HIT_IFRAMES - player.inv)
   HIT_FX: {
@@ -781,7 +792,8 @@ const CONFIG = {
   // three.js (Canvas2D keeps the fireRise sprites)
   // gfx1 (owner 2026-12-07 22:01 "do point 5"): lightPool = the room's light pool, footShadow = a shadow under grounded figures
   // b4 (owner 2026-12-07 22:01 "do point 8"): manaCorruption and heroNewMoves on by default (both from cycle 3: CORRUPT_FROM, SMITE_FROM)
-  FEATURES: { lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // b8 switches (owner ok 2026-12-08 10:08): fireLook embers placePop wallFace killFlash chamberGrade
+  FEATURES: { fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -1223,6 +1235,7 @@ function createGame(cfg, text, seed) {
 
   function pool(n, make) { const a = []; for (let i = 0; i < n; i++) a.push(make()); return a; }
   const enemies = pool(32, () => ({ on: false, grp: -1, k: -1, guard: false, type: '', x: 0, y: 0, px: 0, py: 0, hp: 0, st: 0, tm: 0, ang: 0, face: 0, owner: '', hitId: -1, flash: 0, aw: 0, parent: -1, kids: 0, blocks: 0, broken: false, hinv: 0, tc: 0, kbT: 0, kbVx: 0, kbVy: 0 }));
+  for (let i = 0; i < enemies.length; i++) enemies[i].slot = i;
   // c1: k / r = lantern ring and tesla reach in tiles, spd = saw speed factor, both = laser also on the counter beat (set per room)
   const lanterns = pool(8, () => ({ on: false, x: 0, y: 0, k: cfg.LANTERN_R }));
   const teslas = pool(8, () => ({ on: false, x: 0, y: 0, arc: 0, r: cfg.TESLA_R }));
@@ -1388,6 +1401,7 @@ function createGame(cfg, text, seed) {
   const room = { flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
+    popT: 9, popC: 0, popR: 0, popRad: 0, kfAt: -9, kfI: -1, kfSeq: 0,
     buildMsg: '', buildMsgOk: false, buildMsgT: 0, nfC: 0, nfR: 0, nfT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, ghostOn: false, ghostT: '', ghostDir: 0, ghostTool: -1, ghostVer: -1, ghostRoom: -1, lockOk: true, testOk: true,
     choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0, corrupt: '', p3ck: false,
     // E4f continue: what the choice card picks between ('' ending, 'cont' continue), paid continues this run, banked cruelty points,
@@ -1680,6 +1694,7 @@ function createGame(cfg, text, seed) {
     const p = addPiece(L, tool, c, r, 1, false);
     if (DIRECTED[tool]) aimTurret(L, p); else evalLayout(L);
     if (!L.pathOk) { L.np--; evalLayout(L); return 'msgBlocks'; }
+    G.popT = 0; G.popC = c; G.popR = r; G.popRad = tool === 'spike' || tool === 'tar' || tool === 'glyph' ? 1 : 0;
     recalcCruelty(); return '';
   }
   function allFull() { for (let i = 0; i < G.nRooms; i++) if (layouts[i].np < cfg.MAX_PIECES) return false; return true; }
@@ -2082,6 +2097,7 @@ function createGame(cfg, text, seed) {
   function chamberNumber(i) { let n = 0; for (let k = 0; k <= i; k++) if (chambers[k].kind === 'plain' || chambers[k].kind === 'remix') n++; return n; }
 
   function clearPools() {
+    G.kfAt = -9; G.kfI = -1;
     for (let i = 0; i < enemies.length; i++) enemies[i].on = false;
     for (let i = 0; i < shots.length; i++) shots[i].on = false;
     for (let i = 0; i < turrets.length; i++) turrets[i].on = false;
@@ -2899,6 +2915,7 @@ function createGame(cfg, text, seed) {
       if (G.tut >= 0) input.confirm = false;
       if (G.buildMsgT > 0) { G.buildMsgT -= dt; if (G.buildMsgT <= 0) { G.buildMsg = ''; G.uiVersion++; } }
       if (G.nfT > 0) { G.nfT -= dt; if (G.nfT <= 0) G.uiVersion++; }
+      if (G.popT < 9) G.popT += dt;
       if (input.sel >= 0 && input.sel < 4) { G.tool = G.cat * 4 + input.sel; G.uiVersion++; }
       else if (input.sel === 4 || input.sel === 5) { G.tool = 8 + input.sel; G.uiVersion++; }
       else if (input.sel >= 6 && input.sel <= 8) { G.cat = input.sel - 6; G.tool = G.cat * 4; G.uiVersion++; }
@@ -3140,6 +3157,7 @@ function createGame(cfg, text, seed) {
   }
   function killEnemy(e) {
     sfx(X_DIE);
+    if (G.state === 'room') { G.kfAt = room.t; G.kfI = e.slot; G.kfSeq++; }
     e.on = false; if (e.guard) room.guards--; G.stats.kills++;
     if (e.type === 'grabber' && e.st === 3) player.held = 0;
     if (e.type === 'wall') {
@@ -3564,7 +3582,7 @@ function createGame(cfg, text, seed) {
     hazList, chambers, layouts, ui, fillBag, counterLog, distField, padDir, TOOLS,
     F: { WALL: F_WALL, EXIT: F_EXIT, SPA: F_SPA, SPB: F_SPB, TAR: F_TAR, PAD: F_PAD, RING: F_RING, GLYPH: F_GLYPH, SIDE: F_SIDE, JET: F_JET, RIP: F_RIP, ROD: F_ROD, VINE: F_VINE },
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
-    crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, placeAt, lockBuild, hover,
+    crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, killEnemy, placeAt, lockBuild, hover,
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
@@ -4139,18 +4157,23 @@ const GLX = (function () {
   // b5: one fragment shader for the batch: quads whose rect starts at FIRE_RC take the fire branch (the old FS_FIRE's code), all others
   // the textured path (the old FS)
   const FIRE_RC = -3e7;
-  const FSB = 'precision highp float;\nuniform sampler2D map;\nuniform float bufH;\nuniform float time;\nuniform float top;\nuniform float bottom;\nin vec2 vUv;\nin vec4 vCol;\nin vec4 vRc;\nout vec4 outColor;\n' +
+  const FSB = 'precision highp float;\nuniform sampler2D map;\nuniform float bufH;\nuniform float time;\nuniform float top;\nuniform float bottom;\nuniform float frontL;\nuniform float frontR;\nuniform float look;\nuniform float spill;\nin vec2 vUv;\nin vec4 vCol;\nin vec4 vRc;\nout vec4 outColor;\n' +
     'float h21(vec2 q) { q = fract(q * vec2(0.1031, 0.1030)); q += dot(q, q.yx + 33.33); return fract((q.x + q.y) * q.x); }\n' +
     'float vn(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);\n' +
     '  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }\n' +
     'void main() {\n' +
+    '  if (vRc.x < -4e7) { outColor = vec4(1.0, 1.0, 1.0, texture(map, vUv).a * vCol.a); return; }\n' +
     '  if (vRc.x < -2e7) { vec2 p = floor(vUv) + 0.5; float hy = (bottom - p.y) / (bottom - top);\n' +
     '    float n = 0.6 * vn(vec2(p.x * 0.34, (p.y + time * 52.0) * 0.075)) + 0.4 * vn(vec2(p.x * 0.8 + 7.0, (p.y + time * 80.0) * 0.2));\n' +
     '    float reach = max(vCol.r, 0.001), base = clamp(1.0 - hy / reach, 0.0, 1.0);\n' +
     '    if (vCol.r > 0.99) base = max(base, 0.5);\n' +
     '    float lx = fract(p.x / 16.0); lx = vCol.b > 0.5 ? 1.0 - lx : lx;\n' +
-    '    float f = n * 0.95 + base * 0.62 - 0.32 - vCol.g * lx * 0.45 - step(reach + 0.04, hy);\n' +
-    '    if (f < 0.5) discard;\n' +
+    '    float dist = vCol.b > 0.5 ? p.x - frontR : frontL - p.x;\n' +
+    '    float front = look * vCol.g * (1.0 - clamp((dist - 12.0) / 10.0, 0.0, 1.0)), age = look * clamp((dist - 16.0) / 48.0, 0.0, 1.0);\n' +
+    '    float tongue = front * 0.55 * (vn(vec2(p.x * 0.28 + 3.0, (p.y + time * 110.0) * 0.032)) - 0.42);\n' +
+    '    float sp = look * clamp((4.0 - dist) / (spill + 2.0), 0.0, 1.0);\n' +
+    '    float f = n * 0.95 + base * 0.62 - 0.32 - vCol.g * lx * 0.45 * (1.0 - 0.6 * look) - step(reach + 0.04, hy) + tongue * (1.0 - sp) - age * 0.4 - sp * 1.6;\n' +
+    '    if (f < 0.5) { if (age > 0.15) { float e = h21(p + floor(time * 6.0) * 17.0); if (e > 0.992) { outColor = vec4(1.0, 0.604, 0.235, 1.0); return; } outColor = vec4(0.07, 0.04, 0.05, 0.55 * age); return; } discard; }\n' +
     '    vec3 c = f < 0.6 ? vec3(0.659, 0.157, 0.102) : f < 0.72 ? vec3(0.886, 0.325, 0.165) : f < 0.86 ? vec3(1.0, 0.604, 0.235) : vec3(1.0, 0.835, 0.416);\n' +
     '    outColor = vec4(c, 1.0); return; }\n' +
     '  vec2 p = vec2(gl_FragCoord.x, bufH - gl_FragCoord.y);\n' +
@@ -4263,7 +4286,9 @@ const GLX = (function () {
     { const g = glxWhite.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1, 1); }
     const white = descOf(glxWhite).pages[0].t;
     // b5: the fire's uniforms, one set shared by every batch material (the fire is a branch of the batch shader, FSB)
-    const fireU = { time: { value: 0 }, top: { value: 0 }, bottom: { value: H } };
+    // b8: white silhouette mode for the following image draws (kill flash)
+    let whiteOn = false;
+    const fireU = { time: { value: 0 }, top: { value: 0 }, bottom: { value: H }, frontL: { value: 0 }, frontR: { value: 0 }, look: { value: 0 }, spill: { value: 8 } };
 
     // ---- the batch: quads (x, y, u, v per corner + rgba), runs of quads sharing one texture, one pooled mesh per run ----
     // drawing buffer height in device px (the shader flips gl_FragCoord.y with it)
@@ -4289,7 +4314,7 @@ const GLX = (function () {
       const g = new THREE.BufferGeometry();
       attach(g);
       g.boundingSphere = new THREE.Sphere(new THREE.Vector3(W / 2, H / 2, 0), W + H);
-      const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FSB, uniforms: { map: { value: white }, bufH: { value: bufHv }, time: fireU.time, top: fireU.top, bottom: fireU.bottom },
+      const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FSB, uniforms: { map: { value: white }, bufH: { value: bufHv }, time: fireU.time, top: fireU.top, bottom: fireU.bottom, frontL: fireU.frontL, frontR: fireU.frontR, look: fireU.look, spill: fireU.spill },
         transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending });
       const me = new THREE.Mesh(g, m);
       me.userData.bm = m;
@@ -4330,7 +4355,7 @@ const GLX = (function () {
       P[o + 4] = x1; P[o + 5] = dy; P[o + 6] = u1; P[o + 7] = v0;
       P[o + 8] = x1; P[o + 9] = y1; P[o + 10] = u1; P[o + 11] = v1;
       P[o + 12] = dx; P[o + 13] = y1; P[o + 14] = u0; P[o + 15] = v1;
-      for (let i = 0; i < 16; i += 4) { Cc[o + i] = r; Cc[o + i + 1] = g; Cc[o + i + 2] = b; Cc[o + i + 3] = a; Rc[o + i] = rx0; Rc[o + i + 1] = ry0; Rc[o + i + 2] = rx1; Rc[o + i + 3] = ry1; }
+      for (let i = 0; i < 16; i += 4) { Cc[o + i] = r; Cc[o + i + 1] = g; Cc[o + i + 2] = b; Cc[o + i + 3] = a; Rc[o + i] = whiteOn ? -5e7 : rx0; Rc[o + i + 1] = ry0; Rc[o + i + 2] = rx1; Rc[o + i + 3] = ry1; }
       n++;
     }
 
@@ -4352,7 +4377,7 @@ const GLX = (function () {
     // blend src factors (colour, alpha); dst is ONE_MINUS_SRC_ALPHA for both: ZERO = destination-out (holes), SRC_ALPHA / ONE = source-over
     // into the premultiplied map (warm tint), ONE / ONE = the premultiplied map over the room
     function litMat(map, src, srcA) {
-      return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FSB, uniforms: { map: { value: map }, bufH: { value: 1 }, time: fireU.time, top: fireU.top, bottom: fireU.bottom },
+      return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FSB, uniforms: { map: { value: map }, bufH: { value: 1 }, time: fireU.time, top: fireU.top, bottom: fireU.bottom, frontL: fireU.frontL, frontR: fireU.frontR, look: fireU.look, spill: fireU.spill },
         transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
         blendSrc: src, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: srcA, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
     }
@@ -4630,7 +4655,8 @@ const GLX = (function () {
         quad(curT === null ? white : curT, 1, 1, x, y, w, h, x, y, w, h, Math.round(k * 255), edge ? 255 : 0, fromRight ? 255 : 0, 255);
         rx0 = -BIG;
       },
-      fireTime: function (t, top, bottom) { fireU.time.value = t; fireU.top.value = top; fireU.bottom.value = bottom; }
+      silhouette: function (on) { whiteOn = on; },
+      fireTime: function (t, top, bottom, fl, fr2, look, spill) { fireU.time.value = t; fireU.top.value = top; fireU.bottom.value = bottom; fireU.frontL.value = fl || 0; fireU.frontR.value = fr2 || 0; fireU.look.value = look ? 1 : 0; fireU.spill.value = spill || 8; }
     };
     function capture() {
       const gl = renderer.getContext(), w = canvas.width, h = canvas.height, buf = new Uint8Array(w * h * 4);
@@ -6688,7 +6714,7 @@ const GLX = (function () {
       const f = map[r * COLS + c], x = c * T, y = r * T;
       if (isWallArt(c, r)) { octx.fillRect(x, y, T, T); layerSpr(A_WALL[(isWallArt(c, r - 1) ? 1 : 0) | (isWallArt(c + 1, r) ? 2 : 0) | (isWallArt(c, r + 1) ? 4 : 0) | (isWallArt(c - 1, r) ? 8 : 0)], x, y); }
       else if (f & F.EXIT) { if (!(core.flagsAt(c, r - 1) & F.EXIT)) { const id = A_MISC[room.exitOpen ? M_EXIT_OPEN : M_EXIT_SHUT]; octx.fillRect(x, y, T, sprH[id]); layerSpr(id, x, y); } }
-      else drawFloorTile(c, r, f, x, y);
+      else { drawFloorTile(c, r, f, x, y); if (cfg.FEATURES.wallFace && isWallArt(c, r - 1)) wallFace(x, y); }
     }
   }
   // one row of the floor base: background, then the floor variant (floor.py hash, fixed per tile)
@@ -6850,6 +6876,9 @@ const GLX = (function () {
   }
 
   // ---------- drawing ----------
+  // b8 kill flash: each enemy slot's last drawn figure frame (sx, sy, w, h, x, y), and the copy taken at the kill
+  const kfLast = new Float32Array(32 * 6), kfK = new Float32Array(6);
+  let kfSeen = 0;
   /*FRAME*/
   // E4c0: fillStyle and textAlign are set only when they change (cached last values; ctxReset forgets them)
   function fillCol(col) { if (col !== lastFill) { ctx.fillStyle = col; lastFill = col; } }
@@ -6932,7 +6961,7 @@ const GLX = (function () {
     } else if (G.state === 'card' && G.cardT >= cfg.CARD_MIN) txt(cardTapText(), W / 2, H - 14, C.dim, 'center');
   }
   function drawBuild() {
-    if (uiS.on) { drawBuildUi(); if (G.tut >= 0) drawTut(); return; }
+    if (uiS.on) { drawBuildUi(); if (cfg.FEATURES.placePop && G.state === 'build') artPop(); if (G.tut >= 0) drawTut(); return; }
     if (bui.ver !== G.uiVersion || buiK !== k) refreshBuildStrings();
     ctx.drawImage(boff, 0, 0, W, H); drawCount++;
     if (G.hc >= 0 && G.ghostOn) {
@@ -6942,6 +6971,25 @@ const GLX = (function () {
     }
   }
   function lerp(a, b, t) { return a + (b - a) * t; }
+  // b8 wall face: the front face of the wall above (3/4 view depth): a darker brick band, mortar joints, a contact shadow line
+  function wallFace(x, y) {
+    const F2 = cfg.ART.FACE, h = F2[0];
+    octx.fillStyle = F2[1]; octx.fillRect(x, y, T, h);
+    octx.fillStyle = F2[2]; octx.fillRect(x + ((x / T) % 2 ? 3 : 11), y, 1, h - 1); octx.fillRect(x, y + (h >> 1), T, 1);
+    octx.fillStyle = F2[3]; octx.fillRect(x, y + h, T, 1);
+    octx.fillStyle = C.bg;
+  }
+  // b8 placement pop on game time (G.popT from the placement): a white flash on the piece, a white outline grows out of its footprint and fades, dust flies out
+  function artPop() {
+    const P = cfg.ART.POP, a = G.popT / P[0], BTL = cfg.BUILD_TILE;
+    if (a >= 1) return;
+    dirty = true;
+    const x = core.ui.grid.ox + (G.popC - G.popRad) * BTL, y = core.ui.grid.oy + (G.popR - G.popRad) * BTL, w = (2 * G.popRad + 1) * BTL, g = Math.round(a * P[2]);
+    ctx.globalAlpha = 0.45 * (1 - a) * (1 - a); R(x, y, w, w, '#ffffff');
+    ctx.globalAlpha = 1 - a; R(x - g, y - g, w + 2 * g, 1, '#ffffff'); R(x - g, y + w + g - 1, w + 2 * g, 1, '#ffffff'); R(x - g, y - g, 1, w + 2 * g, '#ffffff'); R(x + w + g - 1, y - g, 1, w + 2 * g, '#ffffff');
+    for (let i = 0; i < P[1]; i++) { const ang = i * 1.0472 + 0.5, d = w / 2 + 2 + a * 8; R((x + w / 2 + Math.cos(ang) * d) | 0, (y + w / 2 + Math.sin(ang) * d) | 0, 1, 1, '#d8cbb0'); }
+    ctx.globalAlpha = 1;
+  }
   function drawRoom(alpha) {
     if (roomVer !== room.version) buildRoomLayer();
     if (hud.key !== hudKey()) refreshHud();
@@ -7174,6 +7222,20 @@ const GLX = (function () {
     const sp = core.sparks;
     for (let i = 0; i < sp.length; i++) { const s = sp[i]; if (s.on) S(A_SPARK[s.hero ? 0 : 1], s.x - 2, OY + s.y - 2); }
     if (cfg.FEATURES.lightPool) litDraw(t);
+    if (cfg.FEATURES.embers) artEmbers(t);
+    if (cfg.FEATURES.killFlash && ctx.silhouette && G.kfI >= 0 && room.t - G.kfAt >= 0 && room.t - G.kfAt < cfg.ART.KFLASH) { ctx.silhouette(true); blit(IMG_FIG, kfK[0], kfK[1], kfK[2], kfK[3], kfK[4], kfK[5]); ctx.silhouette(false); }
+    if (cfg.FEATURES.chamberGrade) { ctx.globalAlpha = cfg.ART.GRADE[0]; R(0, OY, W, H - OY, cfg.ART.GRADE[1 + Math.min(3, G.ci >> 1)]); ctx.globalAlpha = 1; }
+  }
+  // b8 embers off the bonfire front: position from time and index (no state), bright to dark red as they rise and drift
+  function artEmbers(t) {
+    if (!room.fire) return;
+    const E2 = cfg.ART.EMBERS, fc = core.fireCol(t), fx = fc >= 0 ? (fc + 1) * T : T, span = H - OY;
+    for (let i = 0; i < E2[0]; i++) {
+      const ph = (t / E2[1] + i * 0.618) % 1, by = ((i * 2654435761) >>> 0) % span;
+      const x = fx - 4 + ph * 20 + Math.sin(t * 3 + i) * 3, y = OY + by - ph * 28;
+      if (y < OY || ph > 0.9) continue;
+      R(x | 0, y | 0, 1, 1, ph < 0.3 ? '#ffd56a' : (ph < 0.65 ? '#ff9a3c' : '#a8281a'));
+    }
   }
   // gfx1 (owner 2026-12-07 picks 1 + 2 of docs/design/similar_games_2026-12-07.md). Light pool: one cached W x (H - OY) canvas of
   // darkness with banded holes cut where the lanterns, the teslas, the fire and Kaymuse are; repainted only when a light moves a pixel or
@@ -7253,12 +7315,13 @@ const GLX = (function () {
   // bonfire (fills from the left, leading edge fireR), pincer (from the right, leading edge fireL), ember columns as the warning
   function artFire(t, sb) {
     const fc = core.fireCol(t), ff = ((t * cfg.ART.FIRE_FPS) | 0) % 4, blink = ((t * 12) | 0) % 2 === 0, gl = fireGL();
-    if (gl) ctx.fireTime(Math.floor(t * cfg.ART.FIRE_FPS) / cfg.ART.FIRE_FPS, OY, H);
+    const look = cfg.FEATURES.fireLook, SP = look ? cfg.ART.FIRE_SPILL : 0;
+    if (gl) ctx.fireTime(Math.floor(t * cfg.ART.FIRE_FPS) / cfg.ART.FIRE_FPS, OY, H, fc >= 0 ? (fc + 1) * T : T, core.fire2Col(t) * T, look, cfg.ART.FIRE_SPILL);
     if (fc >= 0 && !gl) { fireFill(A_FIRE[ff * 4], 0, fc * T); S(A_FIRE[ff * 4 + 1], fc * T, OY); }
     const f2 = core.fire2Col(t);
     // fire2: the pincer from the right in the shader too (burning: fill + left-facing edge; its warning: low flames over its columns)
     if (gl && f2 < cfg.COLS - 1) {
-      if (sb === 2) { ctx.fire(f2 * T, OY, T, H - OY, 1, 1, 1); ctx.fire((f2 + 1) * T, OY, (cfg.COLS - 2 - f2) * T, H - OY, 1, 0, 1); }
+      if (sb === 2) { ctx.fire(f2 * T - SP, OY, T + SP, H - OY, 1, 1, 1); ctx.fire((f2 + 1) * T, OY, (cfg.COLS - 2 - f2) * T, H - OY, 1, 0, 1); }
       else if (sb === 1) ctx.fire(f2 * T, OY, (cfg.COLS - 1 - f2) * T, H - OY, cfg.ART.FIRE_PINCER_WARN, 0, 1);
     } else if (f2 < cfg.COLS - 1) {
       if (sb === 2) { S(A_FIRE[ff * 4 + 2], f2 * T, OY); fireFill(A_FIRE[ff * 4], (f2 + 1) * T, (cfg.COLS - 2 - f2) * T); }
@@ -7267,7 +7330,7 @@ const GLX = (function () {
     if (!room.fire) return;
     if (fireGL()) {
       // fire2: the same states as fireRise, drawn by the fire shader: burnt columns, the leading edge, the smoulder, the rising warning
-      if (fc >= 0) { if (fc > 0) ctx.fire(0, OY, fc * T, H - OY, 1, 0, 0); ctx.fire(fc * T, OY, T, H - OY, 1, 1, 0); }
+      if (fc >= 0) { if (fc > 0) ctx.fire(0, OY, fc * T, H - OY, 1, 0, 0); ctx.fire(fc * T, OY, Math.min(T + SP, W - fc * T), H - OY, 1, 1, 0); }
       else ctx.fire(0, OY, T, H - OY, cfg.ART.FIRE_SMOULDER + (1 - cfg.ART.FIRE_SMOULDER) * Math.min(1, t / cfg.FIRE_DELAY), 0, 0);
       const into2 = fc < 0 ? t - (cfg.FIRE_DELAY - cfg.FIRE_WARN) : (t - cfg.FIRE_DELAY) % cfg.FIRE_COL_TIME - (cfg.FIRE_COL_TIME - cfg.FIRE_WARN);
       if (into2 >= 0 && fc + 1 < cfg.COLS) ctx.fire((fc + 1) * T, OY, T, H - OY, Math.min(1, into2 / cfg.FIRE_WARN), 0, 0);
@@ -7360,6 +7423,7 @@ const GLX = (function () {
   // figures from the atlas; a model without cells (atlas missing) keeps its old box
   function artEnemies(alpha, t) {
     const en = core.enemies;
+    if (G.kfSeq !== kfSeen) { kfSeen = G.kfSeq; const o = G.kfI * 6; for (let j = 0; j < 6; j++) kfK[j] = kfLast[o + j]; }
     for (let i = 0; i < en.length; i++) {
       const e = en[i];
       if (!e.on) continue;
@@ -7406,7 +7470,9 @@ const GLX = (function () {
     // gfx1: foot shadow under every grounded figure (wraiths float: none)
     if (cfg.FEATURES.footShadow && m !== 1 && m !== 11) footShadow(x, feet);
     if (m === 1 || m === 11) { const flick = e.tm < cfg.WRAITH_FLICKER && ((e.tm * 12) | 0) % 2 === 0; ctx.globalAlpha = e.st === 1 ? (flick ? 0.6 : 0.22) : (flick ? 0.5 : 0.95); }
-    blit(IMG_FIG, (FIG_DIR[d8] * 7 + walkFrame(dx, dy, t, i)) * cw, figY0[m] + row * ch, cw, ch, x - cw / 2, feet - figGround[m]);
+    const fsx = (FIG_DIR[d8] * 7 + walkFrame(dx, dy, t, i)) * cw, fsy = figY0[m] + row * ch, fx0 = x - cw / 2, fy0 = feet - figGround[m];
+    blit(IMG_FIG, fsx, fsy, cw, ch, fx0, fy0);
+    if (i < 32) { const o = i * 6; kfLast[o] = fsx; kfLast[o + 1] = fsy; kfLast[o + 2] = cw; kfLast[o + 3] = ch; kfLast[o + 4] = fx0; kfLast[o + 5] = fy0; }
     figCount++;
     if (m === 1 || m === 11) { if (e.aw > 0) R(x - 8, y + 6, 16, 3, C.mystic); ctx.globalAlpha = 1; }
     if (m === 0 && e.st === 1) R(x + Math.cos(e.ang) * 14 - 2, y + Math.sin(e.ang) * 14 - 2, 4, 4, C.youWarn);
