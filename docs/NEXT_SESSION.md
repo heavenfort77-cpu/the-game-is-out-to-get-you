@@ -1,8 +1,32 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 19:5x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 23:0x UTC+8)
 
-## START HERE: FOUR JOBS, OWNER ASKED FOR THEM FIXED (19:53 "why do you not fix when i ask for it to be fix")
-main = this commit, game index.html 0864549994c5. Writer slot FREE. Do all four in order, one writer, each ends with
-cause / removed by / proof and a push. Do not stop after one cause: a job is done when its "Done when" holds.
+## START HERE: J1 + J2 DONE, J3 HALF (batch 1 on branch j3), J4 NOT STARTED
+main = this commit, game index.html 0864549994c5 (unchanged on main). Branch `j3` = main's tools + batch 1 game 2396c7713e2f + docs/j3.
+Writer slot FREE. Do not stop after one cause: a job is done when its "Done when" holds (lines below, unchanged).
+- J1 DONE 055b13b: E4b2 waits on slashId / dashCd + 2 drawn frames (assertion unchanged); tools/j1/e4b2_x10.js 10/10 on 08645499,
+  mutant with slashes disabled 0/2 (docs/j1).
+- J2 DONE f80bae5 + 2078f91: tools/j2/fair_gate.js A B N (ABBA, one browser; Fisher p on the over-4 rate, Mann-Whitney p per entry).
+  Same build as A and B: 8 of 25 vs 8 of 25, p 1.000 (docs/j2). Rates swing with machine state between tool runs (same old build 1, 8
+  and 14 of 25-30): compare builds only inside one fair run.
+- J3 batch 1 (branch j3 466e23a, game commit 4d476ed, NOT on main: E4c2 / E4d not 20/20, full suites and zips not run). Causes / proofs in docs/j3/NOTES.md:
+  a. splash: title prep jobs in splash frames -> FEATURES.prepIdle (requestIdleCallback, UI.PREP_IDLE_MS 8). Splash median worst
+     2.40 -> 0.60 ms (p < 0.001).
+  b. room: three.js per-mesh render path optimised in the first room frames (optlog 77 functions) -> FEATURES.runWarm +
+     renderWarm (UI.ROOM_RENDER_WARM 40, offscreen 1 x 1 renders in title idle time). Room phase 77 -> 35 functions.
+  Fair: over-4 runs 14 of 30 -> 2 of 30 (Fisher p 0.001) = J3's first done-when part holds. E4c2 standalone 19 of 20 on 2396c771.
+  c. DONE (measurement): no-game control (tools/j3/control.js): 1.5 ms CPU frames go over 4 ms 3-8 per 1000, 2.5 ms frames 25-27 per
+     1000 on this VM. So gated frames must be near 1.5 ms CPU to pass 20 of 20.
+  NEXT (J3 continues on branch j3): the entry layer slices (build: refreshBuildUi parts 2.3-3.0 ms; room: buildRoomPart + rasterNow,
+  refreshHud). Option A first (no behaviour change): make them cheaper (profile: glyph blits uiPanel / uiText ~60%, rasterNow ~30%; e.g.
+  cache static text lines as strips), measure with fair_gate.js against 2396c771, then E4c2 + E4d x20 (log FAIL detail lines: the
+  flake runner drops them, add `grep -A3 '^FAIL'`). Option B (more, smaller slices: first picture 1-2 vsyncs later) is an owner
+  decision: ask with numbers. d (rare 23-31 ms frames): trace4.js LIM=15, 40+ runs on a tools/p6/mklite2.py copy.
+  When J3's done-when holds: merge j3, run.js + browser.js once on the final commit, FIELD TEST + playtest zips (tools/field,
+  play_check, journey_probe new + returning).
+- J4 not started. tools/j3/optlog.js is the --trace-opt / --trace-deopt tool it asks for (markers per screen; add a cycle-3 flow).
+Untracked on this VM only (not needed): builds/e4b/game_before_j3.html (= 08645499 index.html), fairA/B, stamp_*, lite_* copies.
+
+## THE FOUR JOBS AS PINNED (19:5x handoff)
 J1 E4b2 pixelfx check waits on wall clock (check fix, game unchanged since the check was written)
    tests/ui_checks.js phoneSlash(): two pg.waitForTimeout(250) after the SLASH and DASH taps (lines ~258 / 260); the blocked-atlas run
    sometimes counts 0 slashes. Wait on a game condition instead (player.slashId > id0 after the SLASH tap; dash state after the DASH
