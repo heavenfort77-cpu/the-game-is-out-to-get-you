@@ -1,5 +1,11 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-07 09:xx UTC+8)
 
+## 2026-12-08 11:2x (side session, no game change): owner "ok but glyph should not be cut." + "handover"
+- That side session resent the OLD gfx1 sample (sample_gfx1.html on c7431ee0, before b1-b8) as 3 before/after PNGs + a playable zip.
+  The cut glyph the owner saw there = Curse Glyph cut by walls, already fixed on main in b1 (a73ef1a: needs 3x3 open floor, not in
+  PATCH_WALL_TYPES). Nothing to do unless the owner sees it cut on the current build. Samples: send small per-scene PNGs
+  (top now / bottom new) + a playable zip; one big sheet did not show on the owner's phone.
+
 ## 2026-12-08 07:47-08:5x owner: "constant rebuild is a waste", "change the renderer to keep it at 1 with the same pixels", 07:49 fire fixes
 - b5 DONE, index.html 52c8eea3 (main): light pool map on the GPU (GLX lightMap / lightCut / lightHole / lightTint / lightDraw: render
   target, darkness cleared premultiplied, holes multiplied out = destination-out, warm tint source-over in the map, laid on premultiplied;
