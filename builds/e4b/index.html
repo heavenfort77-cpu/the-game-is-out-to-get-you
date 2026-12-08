@@ -503,6 +503,7 @@ const CONFIG = {
   // c4 (owner 2026-12-08 10:08 "current minion still walk into trap too much"): a monster about to step onto a tile that a trap will hit
   // within this many seconds (spikes up, laser, jets, rods, lantern ring, saw, tesla discharge, fire, crumble) waits at the edge for a safe
   // moment, unless its own tile is about to be hit too. Seconds looked ahead, in 0.15 s samples. Switch FEATURES.monWait
+  // owner 2026-12-08 12:39: keep, no retune (the harder balance it gave is accepted)
   MON_WAIT_LOOK: 0.45,
   // audit2 (owner 23:32 "let kaymuse attack have a knock back effect"): a slash shoves the minions it hits this far, px, over SLASH_KB_T s
   // (not the Hero, not a Shield Wall link, not a Crusader's blocked slash); walls stop it, traps still hurt where it lands. Switch FEATURES.slashKb
@@ -806,6 +807,7 @@ const CONFIG = {
   // b8 switches (owner ok 2026-12-08 10:08): fireLook embers placePop wallFace killFlash chamberGrade
   // c5 (owner 2026-12-08 12:39 picked "mixed"): corruptSwap (A, his colours on corrupted pieces) corruptCreep (B, dithered creep under
   // them) corruptTake (C, tendrils then a flash, once per cycle)
+  // owner 2026-12-08 12:39: monWait keep, no retune; friendly fire (her own shots hurt her minions) is kept as is, don't touch
   // inbuf (owner 2026-12-08): inputBuf (slash / dash pressed early fire when ready, CONFIG INPUT_BUF)
   FEATURES: { inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
