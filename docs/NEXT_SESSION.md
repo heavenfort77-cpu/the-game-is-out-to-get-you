@@ -1,4 +1,49 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 ~15:30 UTC+8, c5 writer)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 16:1x UTC+8, side session; c5 writer handed over 15:01)
+
+## START HERE: PINNED-DOWN JOBS (owner 16:10 "handover. new session to do those that can be pin down"; 12:52 "out is out ... make what we have correct, polish and improve")
+main = e4ce9ed (game index.html d9e37ba10087). Writer slot FREE. Branch `inbuf` = 2 commits on b671e99 (game 2aa0f2b, tests ff6d452).
+Owner decisions today (logged, do not reopen): c4 difficulty kept, no retune; friendly fire kept (her shots hurt her minions); corruption
+look "mixed" A+B+C (in the game); input buffer YES 0.12 s (on `inbuf`); release/upload is not the goal now ("out is out").
+Do these in order, one writer, one scope per batch; each ends with cause / removed by / proof and a push.
+
+P1 Merge `inbuf` (+ the pending CONFIG comments) -- ready, no decision left
+   git checkout inbuf && git rebase origin/main (trial rebase onto 69a3ede was clean: index.html 2d6cbb98, inbuf check PASS).
+   In the same game commit add the PENDING comments for the 12:39 decisions beside MON_WAIT_LOOK / FEATURES.monWait ("keep, no retune",
+   friendly fire "don't touch"). Then run.js + browser.js ONCE on that commit (browser.js in the background, wait for "exit"), push main.
+   Done when: inbuf check PASS, run.js 91/92 (balance only) and browser.js 159/160 or better (only known fails), logs in docs/inbuf/.
+   REPORT to owner (measured, not a decision): with the buffer the good bot cleared 2.7 per 12 (206f951e) vs 2.3 on d9e37ba1 (c5 final,
+   same 216 seeds; d9e37ba1 vs 206f951e differ only by the buffer + c5's dither fix) -> confirm on the merged commit and say it once.
+P2 Field zip + playtest zip from the merged main -- tools exist
+   tools/field/make.sh OUT && node tools/field/check.js OUT (15/15 on b646b568), zip "The Game Is Out To Get You FIELD TEST (<sha8>).zip".
+   Playtest zip as before (play_check 8/8 + journey_probe new + returning on the served zip). Send both; owner uploads the field one to a
+   DRAFT itch page and pastes the perf panel's Copy text back (that is the first real-phone data: rule 30).
+P3 perf1 phase 3 "bot slashing 0 times" -- pre-existing flake, cause not named yet
+   Seen: final suites 240e2ea (phone), 206f951e (desktop), d9e37ba1 (phone); standalone 2 of 6 on eac76567 and 1 of 6 on 206f951e
+   (docs/side_2026-12-08/perf_phase3_ab.txt). Fails come with 60 holes, passes mostly 59 (one 60-hole pass with 15 slashes).
+   Step 1 probe (tools only): 10+ phase-3 runs logging hole tiles, bot path target and her position when slashing stays 0; answer: does
+   the bot plan through holes, or does the hole layout cut every path to him? Step 2: if the bot is blind to holes, teach tests/bot.js
+   (rule: bots must be told) in its own test commit; if a player could also be cut off from him, that is a GAME bug -> owner first.
+   Done when: 10 of 10 standalone with slashes > 0, and the check still FAILs on a mutation (bot frozen).
+P4 Room banner drawn empty for one frame -- game wrong (rule 18: fix the game, not the check)
+   E4b3 banner (M1) phone failed once on b671e99; probe: first frame after entry has an empty banner text on both builds (old 3 of 5,
+   new 4 of 5), text there by frame 2. Find where the banner text is set vs the entry's first draw; set it before that draw.
+   Done when: probe 0 of 10 empty first frames, E4b3 5/5 standalone, a new check that FAILs on d9e37ba1.
+P5 Per-frame allocation in game code at cycle 3 -- rule 24
+   tools/probe_a1/perf_cycle3_probe.js run 1 on d9e37ba1: desktop 3-ring 1.02 KB/s (gate 1), sites updatePlayer / updateRoom / heroMoves;
+   run 2 0.32-0.59; noise band 0.3-1.1 since b4. Use the probe's allocation sampling to name the lines that allocate in those three
+   functions; remove them (no new objects per step). Done when: 5 runs all <= 0.6 KB/s and the static per-frame scan still passes.
+P6 E4c2 entry gate 1 of 20 over 4 ms (4.90 ms on b646b568; 19 runs 1.70-3.00; docs/side_2026-12-08/e4c2_x20_b646b568.txt)
+   Rule 28: profile the over-4 ms entries first (tools/probe_gate, tools/flake/run_e4c2.sh 20 runs). Fix only with a named cause.
+
+NOT for the new session to start (owner decision or owner action; ask once, do not build):
+- Build sha shown in the credits (side session recommended; no answer). Save version key + migration (tgiootgy.cont is JSON, no
+  version). Switch retirement (58 FEATURES switches, all true: structural, after the owner says). Live page check needs the itch URL
+  (tools/live/which_build.js). Firefox / WebKit, real GPU, fresh human player: not runnable on this VM.
+Side session files: tools/live/which_build.js, tools/field/{perf_overlay.js,make.sh,check.js}, tools/flake/run_e4c2.sh,
+docs/side_2026-12-08/NOTES.md (+ logs). Project claude/GLOSSARY.md: build / upload / live build, lab / field data, flake rate, switch,
+input buffer, friendly fire.
+
+## PREVIOUS HANDOFF (c5 writer): The Game Is Out To Get You (handoff 2026-12-08 ~15:30 UTC+8, c5 writer)
 
 ## START HERE (2026-12-08 c5 writer HANDED OVER ~15:xx UTC+8; owner 12:39: corruption "mixed", difficulty "smarter with no retune", friendly fire "don't touch")
 main = this handoff commit (game index.html sha d9e37ba10087 from 69a3ede; tests bd8bbf4). c5 is DONE; the writer slot is free: the `inbuf` branch may merge now
