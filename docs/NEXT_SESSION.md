@@ -1,5 +1,25 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 23:0x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 02:3x UTC+8)
 
+## START HERE: J3 batch 2 done on branch j3 (option A); J3 done-when NOT met; owner asked about the room entry (option B)
+main = this handoff commit (game index.html 0864549994c5 unchanged on main). Branch `j3` = batch 1 + batch 2: game 6ccbb4b7e770
+(commit 70dd183), tools 636273c, notes + logs in docs/j3/NOTES.md (batch 2 section) and docs/j3b/. Writer slot FREE.
+- Batch 2 (option A, no look change): FEATURES.textCache (one strip canvas per UI text line, UI.TEXT_CACHE_MAX 600), gridCache (each
+  room shape's grid background drawn in title idle time), tutBoxWarm (her first build line drawn + uploaded in title idle time).
+  Build entry: frames >= 1.8 ms 30 -> 9 per 10 runs, median 1.8 -> 1.3 ms; fair x30 vs 2396c771 build median worst 2.50 -> 1.80 ms
+  (p < 0.001). same_px 28 of 28 images equal (mutant 27 differ). run.js 91/92 (balance only, owner-accepted). browser.js NOT run.
+- Gates on 6ccbb4b7: E4c2 x20 16 of 20, all 4 fails = the ROOM entry (0/0, 4.0-11.6 ms; E4c2 enters the room one frame after the
+  build). E4d x10 10 of 10 (2396c771 also 10 of 10). Fair any-entry over-4 2 of 30 (old) vs 5 of 30 (new), p 0.42 = noise.
+- Room entry slices unchanged by batch 2 (medians: room part 0 1.5, part 1 1.4, HUD 1.2, her box 0.9 ms); first drawn room frame body
+  ~1.0 + flush 0.8-3.0 ms. Control c says ~5 gated frames of 1-3 ms fail 2-10 % of runs with no game fault, so 20 of 20 is noise-
+  limited even after option A. Owner asked (2026-12-09 02:3x): option B for the room entry, or other. Do not start B before the answer.
+- Open, not started: first-draw room frame cause (body 1.0 vs 0.2 steady); cause d (rare 11-12 ms frames: build 12.1 in fair, room 11.6
+  in E4c2); trace4.js LIM=15 on a mklite2 copy, 40+ runs.
+- When J3's done-when holds: merge j3, run.js + browser.js once on the final commit, FIELD TEST + playtest zips. Then T1 (queued below).
+- Untracked on this VM only: builds/e4b/game_before_j3b.html (= 2396c771), fairA/B, stamp_* / slice_* probe copies.
+- Rule that bit (batch 2): a cache atlas written to at run time while a layer still holds a snapshot of it copies the whole atlas
+  (1024 x 512: HUD slice 1.2 -> 3.7-7.6 ms). Run-time caches: one small canvas per entry, or fill only in idle time.
+
+## PREVIOUS START HERE (2026-12-08 23:0x)
 ## START HERE: J1 + J2 DONE, J3 HALF (batch 1 on branch j3), J4 NOT STARTED
 main = this commit, game index.html 0864549994c5 (unchanged on main). Branch `j3` = main's tools + batch 1 game 2396c7713e2f + docs/j3.
 Writer slot FREE. Do not stop after one cause: a job is done when its "Done when" holds (lines below, unchanged).
