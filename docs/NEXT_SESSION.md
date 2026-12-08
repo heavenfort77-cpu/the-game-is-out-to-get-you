@@ -1,6 +1,23 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 02:3x UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 08:xx UTC+8)
 
-## START HERE: J3 option B done on branch j3; E4c2 19 of 20, E4d 20 of 20; owner asked whether that closes J3
+## START HERE: J3 DONE (owner 2026-12-09 "Close J3 on this"), merged; next = T1 (queued below), then J4
+main = this commit. Game index.html 1a3d52cc34ce (J3 batch 1 + batch 2 + option B; merge 9267a32). Branch j3 merged (keep or delete).
+Writer slot FREE.
+- FINAL on 1a3d52cc (tests 419c763): run.js 91/92 (balance only, owner-accepted; docs/j3final/run_1a3d52cc.txt, game commit 9267a32,
+  run.js files unchanged since), browser.js 162/162 (docs/j3final/browser_1a3d52cc.txt). First suite run was 160/162 (run1 log):
+  fx1 desktop read the held card picture after a fixed 3 frames (also 2 of 12 on 08645499) -> waits for a drawn frame; render audit
+  flagged glxRun2 (batch 1 texel) -> by-design list. Both test-only, assertions unchanged (commit 419c763).
+- J3 gates: E4c2 x20 19 of 20 (one room entry 6.6 ms), E4d x20 20 of 20; owner accepted that as done (2026-12-09).
+- Zips from 1a3d52cc SENT (replace the 08645499 ones): "The Game Is Out To Get You FIELD TEST (1a3d52cc).zip" (tools/field/check.js
+  15/15) and "... playtest (1a3d52cc).zip" (45 entries = 41 files; served nested: play_check 8/8, 23 requests 200, 0 errors; journey new:
+  tut 0-13 + scene 0; returning: no tut, scene 0). Logs docs/j3final. Still WAITING from before: the owner uploads the FIELD TEST zip to a
+  DRAFT itch page and pastes the perf panel's Copy text back (first real-phone data).
+- Open (not jobs yet): rare single long frames (cause d, e.g. room 6.6 ms in E4c2, HUD slice 4.4 ms once in 60 probe runs).
+- Untracked on this VM only: builds/e4b/game_before_j3.html (= 08645499), game_before_j3b (= 2396c771), game_before_j3c (= 6ccbb4b7),
+  fairA/B, stamp_* / slice_* probe copies.
+
+## PREVIOUS START HERE (2026-12-09 06:2x, option B)
+## (06:2x) J3 option B done on branch j3; E4c2 19 of 20, E4d 20 of 20; owner asked whether that closes J3
 main = this handoff commit (game index.html 0864549994c5 unchanged on main). Branch `j3`: game 1a3d52cc34ce (commit 65e442e) = batch 1 +
 batch 2 (option A: textCache, gridCache, tutBoxWarm) + option B (owner 2026-12-09 "Option B: smaller slices": room layer in
 UI.ROOM_BANDS 4 bands + its own upload slice, HOLD_MAX 5 -> 8). Notes docs/j3/NOTES.md (batch 2 + option B sections), logs docs/j3b.
