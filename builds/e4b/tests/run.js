@@ -2905,6 +2905,8 @@ try {
   check(NAME + ' (glyph placed ' + gPlaced + ', cut ' + gCut + '; spike over walls ' + sCut + ')', bad.length === 0, bad.join('; '));
 })();
 
+// c4 (owner 2026-12-08 10:08): minions wait at live traps (tests/c4_checks.js)
+require('./c4_checks.js')(html, check, makeBot);
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
 console.log('\nSWEEP (finish rate to cycle 2 build): ' + ['good', 'mid', 'weak'].map(s => s + ' ' + sweep[s].filter(r => r.finished).length + '/6').join(', '));
