@@ -1,0 +1,26 @@
+testing /home/claude/the-game-is-out-to-get-you/builds/e4b/index.html sha256 52c8eea3e7fd
+PASS perf1 desktop 1920x1080: B probe cycle 3 corrupt lantern smite steps 46: real play in the throne fight (boss2, 3 rings, 8 lanterns, bot slashing 12 times), no page errors, input / player / shots finite
+PASS perf1 desktop 1920x1080: game-code allocation 0.62 KB/s <= 1 (heap sampling)
+PASS perf1 desktop 1920x1080: main canvas per drawn frame: no save/restore/text/gradient/pattern/shadow/filter
+PASS perf1 desktop 1920x1080: main canvas drawImage per drawn frame 144.9 <= 200
+PASS perf1 desktop 1920x1080: heap objects after GC (compiled code left out) grow 16.2 KB <= 32 over 30 s
+PASS perf1 desktop 1920x1080: pools keep their size (enemies, shots, sparks, orbs, lanterns)
+PASS perf1 phone 844x390 dpr3 touch: B probe cycle 3 corrupt lantern smite steps 47: real play in the throne fight (boss2, 3 rings, 8 lanterns, bot slashing 12 times), no page errors, input / player / shots finite
+PASS perf1 phone 844x390 dpr3 touch: game-code allocation 0.54 KB/s <= 1 (heap sampling)
+PASS perf1 phone 844x390 dpr3 touch: main canvas per drawn frame: no save/restore/text/gradient/pattern/shadow/filter
+PASS perf1 phone 844x390 dpr3 touch: main canvas drawImage per drawn frame 144.9 <= 200
+PASS perf1 phone 844x390 dpr3 touch: heap objects after GC (compiled code left out) grow 16.7 KB <= 32 over 30 s
+PASS perf1 phone 844x390 dpr3 touch: pools keep their size (enemies, shots, sparks, orbs, lanterns)
+PASS perf1 desktop 1920x1080 phase 3: B probe cycle 3 corrupt lantern smite steps 37: real play in the throne fight (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 16 times), no page errors, input / player / shots finite
+PASS perf1 desktop 1920x1080 phase 3: game-code allocation 0.70 KB/s <= 1 (heap sampling)
+PASS perf1 desktop 1920x1080 phase 3: main canvas per drawn frame: no save/restore/text/gradient/pattern/shadow/filter
+PASS perf1 desktop 1920x1080 phase 3: main canvas drawImage per drawn frame 16.5 <= 200
+PASS perf1 desktop 1920x1080 phase 3: heap objects after GC (compiled code left out) grow 12.8 KB <= 32 over 30 s
+PASS perf1 desktop 1920x1080 phase 3: pools keep their size (enemies, shots, sparks, orbs, lanterns)
+PASS perf1 phone 844x390 dpr3 touch phase 3: B probe cycle 3 corrupt lantern smite steps 37: real play in the throne fight (boss2, phase 3, 60 holes, 8 lanterns, bot slashing 8 times), no page errors, input / player / shots finite
+PASS perf1 phone 844x390 dpr3 touch phase 3: game-code allocation 0.30 KB/s <= 1 (heap sampling)
+PASS perf1 phone 844x390 dpr3 touch phase 3: main canvas per drawn frame: no save/restore/text/gradient/pattern/shadow/filter
+PASS perf1 phone 844x390 dpr3 touch phase 3: main canvas drawImage per drawn frame 16.5 <= 200
+PASS perf1 phone 844x390 dpr3 touch phase 3: heap objects after GC (compiled code left out) grow 10.7 KB <= 32 over 30 s
+PASS perf1 phone 844x390 dpr3 touch phase 3: pools keep their size (enemies, shots, sparks, orbs, lanterns)
+24 of 24 checks pass
