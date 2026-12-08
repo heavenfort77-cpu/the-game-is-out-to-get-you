@@ -115,6 +115,9 @@ const CONFIG = {
   SLASH_TIME: 0.12,
   // Abyssal Slash: cooldown, seconds
   SLASH_COOLDOWN: 0.32,
+  // Input buffer (owner 2026-12-08 "Yes, 0.12 s"): a slash or dash pressed up to this long before it is ready fires the step it is ready,
+  // seconds of game time (switch FEATURES.inputBuf)
+  INPUT_BUF: 0.12,
   // Abyssal Slash: base damage
   SLASH_DMG: 1,
   // Extra slash damage per Cruelty point (owner decision 2026-12-01: cruelty raises slash damage) (7c 2026-12-02, owner targets 22:50: bosses a real wall; measured 108 seeds); was 0.08 (2026-12-02 cruelty 60 retune, 216 seeds: slash 1 + 56 x 0.03 made bosses easy; was 0.03)
@@ -803,7 +806,8 @@ const CONFIG = {
   // b8 switches (owner ok 2026-12-08 10:08): fireLook embers placePop wallFace killFlash chamberGrade
   // c5 (owner 2026-12-08 12:39 picked "mixed"): corruptSwap (A, his colours on corrupted pieces) corruptCreep (B, dithered creep under
   // them) corruptTake (C, tendrils then a flash, once per cycle)
-  FEATURES: { corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // inbuf (owner 2026-12-08): inputBuf (slash / dash pressed early fire when ready, CONFIG INPUT_BUF)
+  FEATURES: { inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -1264,7 +1268,7 @@ function createGame(cfg, text, seed) {
   // c2: the Fan throw's gun (his bolts come from the shots pool through fire())
   const hgun = { x: 0, y: 0, dir: -1, spread: false, owner: 'hero', shot: 'holybolt', src: -1, spd: 1 };
   const player = { cursed: false, x: 0, y: 0, px: 0, py: 0, fx: 1, fy: 0, inv: 0, dashT: 0, dashInv: 0, dashCd: 0, dvx: 0, dvy: 0,
-    slashT: 0, slashCd: 0, slashId: 0, kbT: 0, kbVx: 0, kbVy: 0, creditKey: '', creditT: 0, held: 0, charmT: 0 };
+    slashT: 0, slashCd: 0, slashId: 0, kbT: 0, kbVx: 0, kbVy: 0, creditKey: '', creditT: 0, held: 0, charmT: 0, slashBuf: 0, dashBuf: 0 };
   const input = { mx: 0, my: 0, slash: false, dash: false, confirm: false, tap: false, tx: 0, ty: 0, pause: false, sel: -1 };
   const tapQ = new Float32Array(16);
   let tapN = 0;
@@ -2764,7 +2768,7 @@ function createGame(cfg, text, seed) {
     computeDistField();
     const p = player;
     p.x = p.px = 1.5 * T; p.y = p.py = 6 * T; p.fx = 1; p.fy = 0; p.inv = 0; p.dashT = 0; p.dashInv = 0; p.dashCd = 0;
-    p.slashT = 0; p.slashCd = 0; p.kbT = 0; p.cursed = false; p.creditT = 0; p.held = 0; p.charmT = 0;
+    p.slashT = 0; p.slashCd = 0; p.kbT = 0; p.cursed = false; p.creditT = 0; p.held = 0; p.charmT = 0; p.slashBuf = 0; p.dashBuf = 0;
     // E4d tutorial, chamber part: the first chamber of a new player's first climb (its game time is held while a line is up)
     G.tut = -1;
     // c5: the takeover plays once per corruption, in the first chamber holding corrupted pieces; a retry of it does not replay it
@@ -3159,11 +3163,15 @@ function createGame(cfg, text, seed) {
     const ml = Math.sqrt(mx * mx + my * my);
     if (ml > 1) { mx /= ml; my /= ml; }
     if (ml > 0.2) { p.fx = mx / (ml > 1 ? 1 : ml); p.fy = my / (ml > 1 ? 1 : ml); const fl = Math.sqrt(p.fx * p.fx + p.fy * p.fy); p.fx /= fl; p.fy /= fl; }
-    if (input.dash && p.dashCd <= 0 && p.kbT <= 0) {
-      p.dashT = cfg.DASH_TIME; p.dashInv = cfg.DASH_TIME + cfg.DASH_GRACE; p.dashCd = cfg.DASH_COOLDOWN; sfx(X_DASH);
+    // inbuf: a press is kept INPUT_BUF seconds (game time) and fires the first step the move is ready
+    if (p.dashBuf > 0) p.dashBuf -= dt;
+    if (p.slashBuf > 0) p.slashBuf -= dt;
+    if (cfg.FEATURES.inputBuf) { if (input.dash) p.dashBuf = cfg.INPUT_BUF; if (input.slash) p.slashBuf = cfg.INPUT_BUF; }
+    if ((input.dash || p.dashBuf > 0) && p.dashCd <= 0 && p.kbT <= 0) {
+      p.dashT = cfg.DASH_TIME; p.dashInv = cfg.DASH_TIME + cfg.DASH_GRACE; p.dashCd = cfg.DASH_COOLDOWN; p.dashBuf = 0; sfx(X_DASH);
       p.dvx = p.fx * cfg.DASH_SPEED; p.dvy = p.fy * cfg.DASH_SPEED;
     }
-    if (input.slash && p.slashCd <= 0) { p.slashT = cfg.SLASH_TIME; p.slashCd = cfg.SLASH_COOLDOWN; p.slashId++; sfx(X_SLASH); }
+    if ((input.slash || p.slashBuf > 0) && p.slashCd <= 0) { p.slashT = cfg.SLASH_TIME; p.slashCd = cfg.SLASH_COOLDOWN; p.slashBuf = 0; p.slashId++; sfx(X_SLASH); }
     let vx, vy;
     if (p.kbT > 0) { p.kbT -= dt; vx = p.kbVx; vy = p.kbVy; }
     else if (p.dashT > 0) { p.dashT -= dt; vx = p.dvx * (p.held ? cfg.GRAB_SLOW : 1); vy = p.dvy * (p.held ? cfg.GRAB_SLOW : 1); }
