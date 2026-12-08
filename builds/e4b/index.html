@@ -759,7 +759,12 @@ const CONFIG = {
     // E4c0b: most frames in a row that may hold the screen for layer refresh slices (then the rest runs at once; was 2: the build
     // screen is now 3 slices plus its preview), frames. gate1 (2026-12-04): 5, a room entry is now the logic frame, 2 layer parts, the
     // HUD and her box before its draw (at 3 the HUD and the draw were forced into one frame); the old picture stays up 2 vsyncs longer
-    HOLD_MAX: 5,
+    // J3 option B (owner 2026-12-09 picked "Option B: smaller slices"; first room picture 1-2 vsyncs later): 8, a room entry is now
+    // the logic frame, ROOM_BANDS bands, the room upload, the HUD and her box before its draw
+    HOLD_MAX: 8,
+    // J3 option B (owner 2026-12-09): the room layer is drawn in this many row bands, each drawn and rastered in its own slice, then
+    // uploaded in one more slice (was 2 parts, the second with the upload: 1.2-2.9 ms each, docs/j3b), bands
+    ROOM_BANDS: 4,
     // 3js1: GL texture uploads in the title warm-up per frame, ms (the rest go on the next title frames)
     WARM_SLICE_MS: 4,
     // F1: the title warm-up uploads one texture page per browser idle period, only while at least this much of the period is left, ms
@@ -5671,8 +5676,8 @@ const GLX = (function () {
     // gate1 (owner 2026-12-04 01:54): one part per job (the whole build screen in one job took 2.6-4.5 ms of a splash frame; probe entries.js)
     if (i >= 1 && i <= 3) { refreshBuildUi(i - 1); if (i === 3) uiS.bPart = 3; return 2; }
     if (i === 4) { refreshPreviewUi(); return 2; }
-    if (i === 5 || i === 6) { if (roomVer !== room.version) buildRoomPart(i - 5); return 2; }
-    if (i === 7) { refreshHud(); uiBan.getContext('2d').clearRect(0, 0, 1, 1); return 2; }
+    if (i >= 5 && i <= 5 + UI.ROOM_BANDS) { if (roomVer !== room.version) buildRoomPart(i - 5); return 2; }
+    if (i === 6 + UI.ROOM_BANDS) { refreshHud(); uiBan.getContext('2d').clearRect(0, 0, 1, 1); return 2; }
     return 0;
   }
   // a free w x h cell of the cache atlas (shelf packing, 1 px apart); null when it is full (the caller then draws directly)
@@ -6935,15 +6940,21 @@ const GLX = (function () {
   // gate1 (owner 2026-12-04 01:54 "find, probe for cause, then solve"): the room layer took 2.4-5.2 ms in one frame (drawing 1.0-2.3 ms +
   // its flush, rasterNow, 1.2-2.9 ms; probe parts.js, 5 runs), the E4c2 entry gate's 4.4-4.7 ms frames. It is now built in two parts on two
   // frames (rows 0-5, then 6-11, each flushed): the same draws in the same order, so the same pixels. A direct call still builds it all at once
-  let roomPart = 2, roomPartVer = -1;
-  function buildRoomLayer() { buildRoomPart(0); buildRoomPart(1); }
+  // J3 option B (owner 2026-12-09; cause: tools/j3/mkslice.py, docs/j3b: room part 0 1.3 ms = rows 0.5 + raster 0.8, part 1 1.2 ms =
+  // rows 0.2 + raster 0.5 + upload 0.5, every E4c2 fail on 6ccbb4b7 was this entry): parts 0 .. UI.ROOM_BANDS - 1 draw a band of rows
+  // and raster it, part UI.ROOM_BANDS uploads the layer. Same draws in the same order, so the same pixels
+  let roomPart = UI.ROOM_BANDS + 1, roomPartVer = -1;
+  function buildRoomLayer() { for (let i = 0; i <= UI.ROOM_BANDS; i++) buildRoomPart(i); }
   function buildRoomPart(i) {
+    const nb = UI.ROOM_BANDS;
     if (i === 0) roomPartVer = room.version;
-    if (art.on) buildRoomLayerArt(i === 0 ? 0 : cfg.ROWS >> 1, i === 0 ? cfg.ROWS >> 1 : cfg.ROWS);
-    else if (i === 0) buildRoomLayerBoxes();
-    if (i === 1) layerUp(off); else rasterNow(off);
+    if (i < nb) {
+      if (art.on) buildRoomLayerArt(Math.round(i * cfg.ROWS / nb), Math.round((i + 1) * cfg.ROWS / nb));
+      else if (i === 0) buildRoomLayerBoxes();
+      rasterNow(off);
+    } else layerUp(off);
     roomPart = i + 1;
-    if (i === 1) roomVer = roomPartVer;
+    if (i === nb) roomVer = roomPartVer;
   }
   // E4c0b: Chrome records a canvas's drawing and rasters it when the canvas is first drawn elsewhere; drawing a just-rebuilt layer 1x1
   // into a 1x1 scratch canvas rasters it now, inside its refresh slice, instead of inside the next frame's draw (no pixel changes)
@@ -7955,10 +7966,11 @@ const GLX = (function () {
   function uiRefresh(s) {
     refreshed = false;
     if (s === 'room' || s === 'test') {
-      // gate1: the room layer in its two parts, one per slice (a newer room version or a finished set starts again at part 0)
+      // gate1: the room layer in parts, one per slice (J3 option B: UI.ROOM_BANDS bands, then its upload; a newer room version or a
+      // finished set starts again at part 0)
       if (roomVer !== room.version) {
-        if (roomPart >= 2 || roomPartVer !== room.version) roomPart = 0;
-        while (roomPart < 2) { if (sliceOut()) return true; buildRoomPart(roomPart); refreshed = true; }
+        if (roomPart > UI.ROOM_BANDS || roomPartVer !== room.version) roomPart = 0;
+        while (roomPart <= UI.ROOM_BANDS) { if (sliceOut()) return true; buildRoomPart(roomPart); refreshed = true; }
       }
       if (hud.key !== hudKey()) { if (sliceOut()) return true; refreshHud(); refreshed = true; }
     }
