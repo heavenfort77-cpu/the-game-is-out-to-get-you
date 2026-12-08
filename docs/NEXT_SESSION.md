@@ -1,3 +1,32 @@
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 19:5x UTC+8)
+
+## START HERE: FOUR JOBS, OWNER ASKED FOR THEM FIXED (19:53 "why do you not fix when i ask for it to be fix")
+main = this commit, game index.html 0864549994c5. Writer slot FREE. Do all four in order, one writer, each ends with
+cause / removed by / proof and a push. Do not stop after one cause: a job is done when its "Done when" holds.
+J1 E4b2 pixelfx check waits on wall clock (check fix, game unchanged since the check was written)
+   tests/ui_checks.js phoneSlash(): two pg.waitForTimeout(250) after the SLASH and DASH taps (lines ~258 / 260); the blocked-atlas run
+   sometimes counts 0 slashes. Wait on a game condition instead (player.slashId > id0 after the SLASH tap; dash state after the DASH
+   tap), assertion unchanged. Done when: E4b2 standalone 10/10 on 0864549994c5 and a mutant with slashes disabled FAILs.
+J2 Fair A/B gate tool
+   tools/probe_gate/gate2.js runs all of build A then all of B; the build run second is worse either way (docs/p6/gate2_*: 1 vs 5 of 15,
+   reversed 1 vs 4 of 15). New tool: alternate A, B per run, same browser restart policy; report over-4 rate per entry key per build.
+   Done when: the same build as A and B gives equal rates within noise (that is the noise band), then use it for J3.
+J3 E4c2 / E4d entry gate (flaky ~1 in 15; suite 4.40 ms E4c2, 4.60 ms E4d ending on 08645499). Named causes (docs/p6/NOTES.md):
+   a. splash entry (2/0) f2-f3: title prep jobs uiPrepJob > refreshBuildUi / uiPanel / uiText ~1.7 ms in splash frames;
+   b. room entry (0/0) f1: buildRoomPart + rasterNow ~1.2-2.3 ms in the entry frame;
+   c. main thread off a core while Maglev / Turbofan threads run (2-core VM) + FinalizeMaglevConcurrentCompilation ~1 ms: prove with
+      a control page (no game) before calling it the machine (rule: our code until proven);
+   d. rare frames 0/0 f1 31 ms (CPU 30.6) and build entry 0/1 23.5 ms: trace until caught (trace4.js on tools/p6/mklite2.py copy).
+   Fix a and b by making the work smaller or slicing it (never just moving it into another gated frame). Game change: new sha, run.js +
+   browser.js once on the final commit, new FIELD TEST + playtest zips (tools/field, play_check, journey_probe new + returning).
+   Done when: J2 tool shows a lower over-4 rate than 0864549994c5 beyond the noise band, and E4c2 + E4d standalone 20/20.
+J4 P5 cycle 3 allocation (0.3-1.1 KB/s, gate 1): docs/p5/NOTES.md. Run tools/probe_a1/perf_cycle3_probe.js with Chrome
+   --js-flags=--trace-opt,--trace-deopt (capture renderer stdout) to name functions unoptimized or deoptimized in the 20 s window; fix
+   (warm those paths in the title warm-up, split rare branches out of hot functions). Done when: 5 runs all <= 0.6 KB/s, static scan passes.
+Rules that bit today: never wrap browser.js in `timeout` (it voided a run); grep a new function name before adding it (feKey clash
+froze the menu); run browser.js in the background and wait for its "exit code" line.
+
+## PREVIOUS HANDOFF (P6 session)
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 ~21:xx UTC+8, P6 done)
 
 ## START HERE
