@@ -26,6 +26,23 @@ Writer slot FREE. Do not stop after one cause: a job is done when its "Done when
 - J4 not started. tools/j3/optlog.js is the --trace-opt / --trace-deopt tool it asks for (markers per screen; add a cycle-3 flow).
 Untracked on this VM only (not needed): builds/e4b/game_before_j3.html (= 08645499 index.html), fairA/B, stamp_*, lite_* copies.
 
+## QUEUED AFTER J3 (owner 2026-12-09 00:50 "get and approve"): T1 build-screen teaching and text (same file as J3: starts after j3 merges)
+Owner decisions 2026-12-09 (Project docs: claude/PANEL_TUTORIAL_TEXT_2026-12-09.md, claude/PANEL_PULSE_2026-12-09.md, claude/GLOSSARY.md):
+- Text v2 APPROVED (24 lines: tut1-14 + build hints): plain instruction first, then her joke; lines stay in her box over the grid.
+- "Tap" shows as "Click" after a mouse is used; every placed piece is a "trap" in player text.
+- Lines are barks: fired by events, never hold game time (event list in the panel doc).
+- Next-step arrow (bobbing, one at a time). Cycle 1 order: Room 1 tile > TEST ON HERO > next room > LOCK & ARM. Later builds (panel
+  verdict, accepted): arrow on a room tab new this cycle until opened, else LOCK & ARM once nothing is left; never both; the
+  every-unopened-tab pulse (jam1) stops after the first build.
+- Selected tabs / tools: steady highlight only; TEST ON HERO not gold unless it is the next step.
+- Hit tint (tiles where the picked trap would hit his path) replaces the "fits here" tint (teach1 fitShow).
+- Betrayal: scene only; fill / greed / learned / imp lines move to Hero taunt barks in the climb. Chamber 1: pulse ring on the first
+  glowing tile + bark. VFX passes in order: tells above decoration, betrayal throw / pit fall, throne retake.
+- Bug to fix in T1: msgFixRed says "Red pieces hit nothing" but LOCK & ARM refuses only a blocked path (LEGAL_ANY, buildOk = pathOk).
+- Proof of "a player understands": T1 build, then a fresh player who never saw the game (owner: ideally basic English) plays with no help;
+  record time to first trap, TEST pressed or not, LOCK reached, cause of first death. Plus checks: every line fits her box (E4d, new text),
+  at most one arrow, arrow order per cycle.
+
 ## THE FOUR JOBS AS PINNED (19:5x handoff)
 J1 E4b2 pixelfx check waits on wall clock (check fix, game unchanged since the check was written)
    tests/ui_checks.js phoneSlash(): two pg.waitForTimeout(250) after the SLASH and DASH taps (lines ~258 / 260); the blocked-atlas run
