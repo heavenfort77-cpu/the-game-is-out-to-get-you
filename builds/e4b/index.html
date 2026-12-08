@@ -767,6 +767,11 @@ const CONFIG = {
     UP_IDLE_MS: 8,
     // E4c0b: the JIT warm-up runs a step in browser idle time only while at least this much of the idle period is left, ms
     WARM_IDLE_MS: 8,
+    // J3: a title prep job (build slabs, grid, build screen parts, room layer, HUD) runs in browser idle time only while at least this much
+    // of the idle period is left, one heavy job per period (they ran inside splash frames: 1.4-6.9 ms, docs/j3), ms
+    PREP_IDLE_MS: 8,
+    // J3: room renders into a 1 x 1 target on title screens in idle time, to optimise three.js's per-mesh path before the first room, steps
+    ROOM_RENDER_WARM: 40,
     // E4c0b: expected draw time after a layer refresh before any was measured, ms
     DRAW_EST_MS: 2.5,
     // E4c0b: the expected draw time falls by this factor per measured draw after a refresh (it rises at once to a slower draw)
@@ -809,7 +814,10 @@ const CONFIG = {
   // them) corruptTake (C, tendrils then a flash, once per cycle)
   // owner 2026-12-08 12:39: monWait keep, no retune; friendly fire (her own shots hurt her minions) is kept as is, don't touch
   // inbuf (owner 2026-12-08): inputBuf (slash / dash pressed early fire when ready, CONFIG INPUT_BUF)
-  FEATURES: { inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // J3 (2026-12-08, owner: entry timing jobs): prepIdle = title prep jobs run in browser idle time, not inside title frames (UI.PREP_IDLE_MS);
+  // runWarm = every batch mesh drawn once under the loading screen (three.js first-use setup not in the first room frame); renderWarm =
+  // the room rendered offscreen in title idle time (UI.ROOM_RENDER_WARM). No look change
+  FEATURES: { prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -4387,6 +4395,11 @@ const GLX = (function () {
     glxWhite.width = 1; glxWhite.height = 1;
     { const g = glxWhite.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1, 1); }
     const white = descOf(glxWhite).pages[0].t;
+    // J3: a second 1 x 1 texel, so warmRuns can switch texture per quad (each switch is a new run, i.e. the next mesh)
+    const glxRun2 = document.createElement('canvas');
+    glxRun2.width = 1; glxRun2.height = 1;
+    { const g = glxRun2.getContext('2d'); g.fillStyle = '#000000'; g.fillRect(0, 0, 1, 1); }
+    const run2 = descOf(glxRun2).pages[0].t;
     // b5: the fire's uniforms, one set shared by every batch material (the fire is a branch of the batch shader, FSB)
     // b8: white silhouette mode for the following image draws (kill flash)
     let whiteOn = false;
@@ -4530,6 +4543,24 @@ const GLX = (function () {
       const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(litScene, litCam); renderer.autoClear = ac;
       renderer.setRenderTarget(null);
     }
+
+    // the batch's runs on the meshes (one mesh per run, its texture and draw range); the rest hidden
+    function bindRuns() {
+      for (let j = 0; j < meshes.length; j++) {
+        const me = meshes[j];
+        if (j < runs) {
+          const end = j + 1 < runs ? runS[j + 1] : n;
+          me.visible = true;
+          if (runT[j] === litMark) { me.material = litMatD; litMatD.uniforms.bufH.value = bufHv; } else { me.material = me.userData.bm; me.material.uniforms.map.value = runT[j]; }
+          me.geometry.setDrawRange(runS[j] * 6, (end - runS[j]) * 6);
+        } else me.visible = false;
+      }
+      if (n > 0) { aPu.needsUpdate = true; aCol.needsUpdate = true; aRc.needsUpdate = true; }
+    }
+    // J3: fully transparent 1 x 1 quads at 0, 0 switching texture each time until the batch has GC.RUNS - 2 runs (each run = one mesh)
+    function padRuns() { while (runs < GC.RUNS - 2) quad(curT === white ? run2 : white, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0); }
+    // J3: a 1 x 1 target for warm renders (nothing reaches the screen), made on first use
+    let warmRT = null;
 
     // ---- Canvas2D state the shell sets ----
     let fs = '', fr = 0, fg = 0, fb = 0, fa = 255, ga = 1, sc = 1;
@@ -4692,16 +4723,7 @@ const GLX = (function () {
           n = 0; runs = 0; curT = null; return;
         }
         if (litPend) litPass();
-        for (let j = 0; j < meshes.length; j++) {
-          const me = meshes[j];
-          if (j < runs) {
-            const end = j + 1 < runs ? runS[j + 1] : n;
-            me.visible = true;
-            if (runT[j] === litMark) { me.material = litMatD; litMatD.uniforms.bufH.value = bufHv; } else { me.material = me.userData.bm; me.material.uniforms.map.value = runT[j]; }
-            me.geometry.setDrawRange(runS[j] * 6, (end - runS[j]) * 6);
-          } else me.visible = false;
-        }
-        if (n > 0) { aPu.needsUpdate = true; aCol.needsUpdate = true; aRc.needsUpdate = true; }
+        bindRuns();
         renderer.render(scene, cam);
         const inf = renderer.info;
         stats.quads = n; stats.runs = runs; stats.calls = inf.render.calls; stats.tris = inf.render.triangles; stats.frames++;
@@ -4736,6 +4758,30 @@ const GLX = (function () {
       upPage: upPage,
       upLeft: upLeft,
       uploaded: function (img) { const d = img.__glx, w = img.naturalWidth || img.width; return d !== undefined && d.up && d.w === w && d.v === (img.__glxV | 0); },
+      // J3 (cause: tools/j3 probes on 08645499: the first room frame drew 25-27 runs while every frame before it drew at most 12-13, so
+      // three.js set up meshes 13-27 (material uniforms, vertex array) inside that frame: flush 1.0-3.0 ms against 0.4 ms in later room
+      // frames): fully transparent 1 x 1 quads at 0, 0 switching texture each time, until the batch has GC.RUNS - 2 runs, so every mesh a
+      // screen uses is drawn once here (warm-up under the loading screen; the screen is painted over them). false = programs not linked yet
+      // J3 (cause: tools/j3/optlog.js on c7149fc9: in the first 1.2 s of the first room V8 optimised 77 functions, most of them three.js's
+      // per-mesh render path, called once per run: about 27 runs a room frame against 1-2 on the title and build screens; the room's first
+      // frames over 4 ms held BytecodeBudgetInterrupt 3.2 ms / FlushInstructionCache 3.0 ms, docs/j3/trace4_lite_c7149fc9_x15.txt): the
+      // pending batch (and the light pass) rendered into a 1 x 1 target, no stats, nothing on screen; then the batch is empty again
+      flushWarm: function () {
+        if (progReady && n > 0) {
+          if (warmRT === null) warmRT = new THREE.WebGLRenderTarget(1, 1);
+          if (litPend) litPass();
+          // as many runs as a busy room frame (the title's room has 1-3), so each warm render calls the per-mesh path ~30 times
+          padRuns();
+          bindRuns();
+          renderer.setRenderTarget(warmRT); renderer.render(scene, cam); renderer.setRenderTarget(null);
+        }
+        n = 0; runs = 0; curT = null;
+      },
+      warmRuns: function () {
+        if (!progReady) return false;
+        padRuns();
+        return true;
+      },
       resetMax: function () { stats.maxCalls = 0; stats.maxQuads = 0; stats.maxRuns = 0; stats.maxTris = 0; },
       requestCapture: function () { capReq = true; capOut = null; },
       takeCapture: function () { const o = capOut; capOut = null; return o; },
@@ -4832,6 +4878,7 @@ const GLX = (function () {
     warmAsk = false;
     while (warmI >= 0 && warmScreen() && dl.timeRemaining() >= UI.WARM_IDLE_MS) warmRun();
     if (warmI < 0 && roomWarmDue() && warmScreen() && dl.timeRemaining() >= UI.WARM_IDLE_MS) roomDrawWarm();
+    while (warmI < 0 && roomRenderDue() && warmScreen() && dl.timeRemaining() >= UI.WARM_IDLE_MS) roomRenderWarm();
   }
   // 3js3 (cause: the first room's first drawn frame compiled the room drawing code on first call: V8.CompileCode 2.9-3.5 ms of a 5-7 ms
   // frame, E4c0b plain 1 at 4.2-8.7 ms; probe tools/probe_3js3/e4c0b_probe.js): after the core warm-up, one idle callback draws the room
@@ -4839,6 +4886,15 @@ const GLX = (function () {
   // Three.js only (Canvas2D has no batch to throw away), idle time only. roomWarm: 0 = due, else 1 + the quads it drew (tests read it)
   let roomWarm = 0;
   function roomWarmDue() { return roomWarm === 0 && art.on && ctx.isGL && hasIdle; }
+  // J3: then the room art drawn AND rendered into a 1 x 1 target (GLX flushWarm), UI.ROOM_RENDER_WARM times, one per idle step, so three.js's
+  // per-mesh render path is optimised on the title, not in the first room's frames. roomRW = steps done (tests read it)
+  let roomRW = 0;
+  function roomRenderDue() { return cfg.FEATURES.renderWarm && roomWarm !== 0 && roomRW < UI.ROOM_RENDER_WARM && art.on && ctx.isGL && hasIdle; }
+  function roomRenderWarm() {
+    const dc = drawCount, spc = sprCount, fgc = figCount;
+    ctx.begin(); drawRoomArt(0); ctx.flushWarm(); roomRW++;
+    drawCount = dc; sprCount = spc; figCount = fgc;
+  }
   function roomDrawWarm() {
     const dc = drawCount, spc = sprCount, fgc = figCount;
     ctx.begin(); drawRoomArt(0); roomWarm = 1 + ctx.pending(); ctx.begin();
@@ -5488,7 +5544,28 @@ const GLX = (function () {
   }
   // E4c0 title-time warm work (item 7: spread, the title is static): 3 floor-base rows and up to 3 cache jobs per frame; a heavy job
   // (first run of a whole layer) ends that frame's work
+  // J3 (cause: tools/j3/stamp_run.js on 08645499, docs/j3: every splash entry frame over 2.4 ms was a prep job, 45 grid, 47 / 48 build
+  // screen parts, 1.4-6.9 ms inside the frame; the fair gate tool counted 12 of 16 over-4 entries on the splash): with requestIdleCallback
+  // the prep runs in idle periods: a floor row or a job while at least UI.PREP_IDLE_MS is left, a heavy job ends the period. Without it
+  // (Safari) uiPrep runs in title frames as before. Prep only warms caches and code: each layer is redrawn when its screen comes
+  let prepAsk = false, prepFrames = 0;
+  function prepIdleOn() { return cfg.FEATURES.prepIdle && hasIdle; }
+  function prepLeft() { return (art.on && floorRows < cfg.ROWS) || (uiS.on && prepI >= 0); }
+  function prepKick() { if (!prepAsk && prepLeft()) { prepAsk = true; window.requestIdleCallback(prepIdle); } }
+  function prepIdle(dl) {
+    prepAsk = false;
+    if (G.state !== 'title') return;
+    while (dl.timeRemaining() >= UI.PREP_IDLE_MS) {
+      if (art.on && floorRows < cfg.ROWS) { floorRow(floorRows++); continue; }
+      if (!(uiS.on && prepI >= 0)) return;
+      const r = uiPrepJob(prepI);
+      prepI = r ? prepI + 1 : -1;
+      if (r === 2) break;
+    }
+    prepKick();
+  }
   function uiPrep() {
+    prepFrames++;
     for (let n = 0; n < 3 && art.on && floorRows < cfg.ROWS; n++) floorRow(floorRows++);
     // gate1: a second or third job starts only while the frame is under UI.SLICE_START_MS (three slab jobs ran back to back in one splash frame)
     for (let n = 0; n < 3 && uiS.on && prepI >= 0; n++) {
@@ -5822,6 +5899,8 @@ const GLX = (function () {
   // E4c0 first use under the title (proof: __game.warm()): every image and cached canvas the main canvas draws is drawn once at 1 x 1
   // into it, and the frame then paints its screen over it. warmLog keeps each source's first main-canvas draw (loop frame, state)
   const warmSeen = new Set();
+  // J3: the batch meshes have been drawn once (warmRuns)
+  let runWarmed = false;
   // F1: the sources of the last warm-up pass (the idle uploader walks them)
   let warmSrc = null, upAsk = false;
   function warmMain() {
@@ -5853,6 +5932,8 @@ const GLX = (function () {
     if (cfg.FEATURES.fireShader && ctx.isGL && ctx.fire !== null) ctx.fire(0, 0, 1, 1, 1, 0, 0);
     const t0 = performance.now();
     let wait = false;
+    // J3: every batch mesh drawn once (GLX warmRuns), here and not in the first room frame; again after a context restore
+    if (cfg.FEATURES.runWarm && ctx.isGL && !runWarmed) { if (ctx.warmRuns()) runWarmed = true; else wait = true; }
     // F1 (cause: one split source's pages uploaded together in one title frame, 11.6-20.8 ms; docs/a1/title_probe): on a screen that moves
     // (the title, a menu) a drawn frame never uploads a warm-up texture: its pages go up one per browser idle period (upIdle). Under the
     // front end's dark, still loading screen (and without requestIdleCallback) the frame uploads single pages until UI.WARM_SLICE_MS, so
@@ -5888,7 +5969,7 @@ const GLX = (function () {
   // E4c0 context restored: font rows, discs, bands and the touch strip painted again, every cached layer marked stale, warmed again
   function ctxRestored() {
     ctxReset();
-    roomVer = -1; hud.key = -1; hud.banBaked = ''; bui.ver = -1; floorRows = 0;
+    roomVer = -1; hud.key = -1; hud.banBaked = ''; bui.ver = -1; floorRows = 0; runWarmed = false;
     if (uiS.on) { uiPaint(); uiS.ver = -1; uiS.pVer = -1; }
     if (pfxS.on) pfxPaint();
     if (fe.on) feRepaint();
@@ -7787,7 +7868,7 @@ const GLX = (function () {
   // true when one has to wait, and the frame then holds the screen for one vsync (at most UI.HOLD_MAX in a row: then the work runs regardless)
   function uiSync(dt) {
     const s = G.state;
-    if (s === 'title') uiPrep();
+    if (s === 'title') { if (prepIdleOn()) prepKick(); else uiPrep(); }
     if (s === 'room' && uiS.on) fxSample();
     if (s === 'build' && uiS.on) uiS.beat = (uiS.beat + dt * timeScale) % UI.BEAT;
     if (uiRefresh(s)) return true;
@@ -8621,7 +8702,7 @@ const GLX = (function () {
       }
       // E4c0b: the throwaway game's warm-up runs on title / card screens: in idle time between frames where the browser has it, else one
       // step on a frame that drew nothing and is under UI.SLICE_START_MS
-      if ((warmI >= 0 || roomWarmDue()) && warmScreen()) {
+      if ((warmI >= 0 || roomWarmDue() || roomRenderDue()) && warmScreen()) {
         if (hasIdle) { if (!warmAsk) { warmAsk = true; window.requestIdleCallback(warmIdle); } }
         else if (!capS.prevDrew && performance.now() - t0 < UI.SLICE_START_MS) warmRun();
       }
@@ -8643,6 +8724,8 @@ const GLX = (function () {
     setTimeScale: function (s) { timeScale = s; },
     // b2 (read-only): how many times the light pool's darkness canvas was repainted
     litVersion: function () { return litReps; },
+    // J3 (read-only, tests): title frames that ran prep inside the frame, prep work left, idle prep on, batch meshes warmed
+    prep: function () { return { inFrame: prepFrames, left: prepLeft() ? 1 : 0, idle: prepIdleOn() ? 1 : 0, runWarm: runWarmed ? 1 : 0 }; },
     // b5 (tests): draw the light pool through the Canvas2D path even on three.js (the same frame both ways)
     litCanvas: function (on) { litCv = !!on; },
     getError: function () { return fatal ? String(fatal && fatal.stack || fatal) : ''; },
@@ -8679,6 +8762,8 @@ const GLX = (function () {
     // E4c0b read-only: the next JIT warm-up step of the throwaway game (-1 = done); the expected draw time after a refresh (0 room, 1 other)
     coreWarm: function () { return warmI >= 0 ? warmI : (roomWarmDue() ? -3 : -1); },
     roomWarm: function () { return roomWarm; },
+    // J3 (read-only): offscreen room render warm steps done
+    roomRenderWarm: function () { return roomRW; },
     drawEst: function (i) { return drawEst[i]; },
     // E4c0 read-only: the cached layers as PNG data URLs (both composed build phases, HUD, card, room layer) for the stale-cache check
     layers: function () { const o = { room: off.toDataURL() }; if (uiS.on) { o.build0 = uiF[0].toDataURL(); o.build1 = uiF[1].toDataURL(); o.hud = uiH.toDataURL(); o.card = uiCard.toDataURL(); } return o; }

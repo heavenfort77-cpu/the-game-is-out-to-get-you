@@ -1,0 +1,106 @@
+run 1 (calib ok)
+  2/0 frame 9: 2.70 ms, 11 samples | buildRoomPart 0.9, uiPrepJob 0.9, uiPrep 0.9, uiSync 0.9, upload 0.6, layerUp 0.6, he 0.5, pt 0.5, initTexture 0.5, ee 0.4, buildRoomLayerArt 0.2, requestAnimationFrame 0.1
+  6/0 frame 34: 3.80 ms, 4 samples | requestAnimationFrame 0.4, window.requestAnimationFrame 0.4, [outside JS: (program)] 0.1
+  0/1 frame 2: 3.30 ms, 18 samples | uiRefresh 1.7, uiSync 1.7, tutRender 1.0, (anon) 0.9, uiText 0.7, uiTextLine 0.6, upload 0.6, descOf 0.5, he 0.4, pt 0.4, initTexture 0.4, ee 0.3
+  0/1 frame 3: 2.90 ms, 15 samples | refreshBuildUi 1.4, uiRefresh 1.4, uiSync 1.4, (anon) 1.2, rasterNow 0.9, uiTile 0.5, uiGridDraw 0.5, uiBlit 0.4, requestAnimationFrame 0.1, window.requestAnimationFrame 0.1, [outside JS: (program)] 0.1
+  0/1 frame 4: 2.80 ms, 16 samples | refreshBuildUi 1.6, uiRefresh 1.6, uiSync 1.6, (anon) 1.3, uiText 0.7, rasterNow 0.7, uiPanel 0.5, uiTextMid 0.4, uiTextLine 0.4, atSlab 0.1, uiSlabC 0.1, uiStripText 0.1
+  0/0 frame 1: 2.90 ms, 16 samples | buildRoomPart 1.2, uiRefresh 1.2, uiSync 1.2, (anon) 1.1, rasterNow 0.8, buildRoomLayerArt 0.4, sfxPump 0.2, layerSpr 0.2, musSwitch 0.1, musTick 0.1, isWallArt 0.1, tutSave 0.1
+  0/0 frame 29: 2.40 ms, 4 samples | render 0.4, flush 0.3, a 0.2, h 0.2, _a 0.2, litPass 0.2, artPlayer 0.1, drawRoomArt 0.1, drawRoom 0.1, renderBody 0.1, onUploadCallback 0.1, c 0.1
+  0/0 frame 38: 2.40 ms, 4 samples | render 0.4, flush 0.3, renderBufferDirect 0.2, Bo 0.2, vs 0.2, Fo 0.2, drawRoomArt 0.1, drawRoom 0.1, renderBody 0.1, litPass 0.1, Ge 0.1, pt 0.1
+  0/0 frame 64: 2.90 ms, 6 samples | render 0.4, flush 0.3, renderBufferDirect 0.2, Bo 0.2, vs 0.2, Fo 0.2, descOf 0.1, drawImage 0.1, drawRoomUi 0.1, drawRoom 0.1, renderBody 0.1, v 0.1
+  0/0 frame 68: 3.20 ms, 3 samples | render 0.3, renderBufferDirect 0.2, Bo 0.2, vs 0.2, Fo 0.2, flush 0.2, artLanterns 0.1, drawRoomArt 0.1, drawRoom 0.1, renderBody 0.1, upload 0.1, Lc 0.1
+run 2 (calib ok)
+  2/0 frame 5: 4.90 ms, 7 samples | render 0.7, flush 0.6, intersectsObject 0.3, intersectsFrustum 0.3, _a 0.3, [outside JS: (program)] 0.2, drawImage 0.1, feDraw 0.1, renderBody 0.1, intersectsSphere 0.1, Nt 0.1, setTest 0.1
+  2/0 frame 7: 4.50 ms, 4 samples | [outside JS: (program)] 0.5, requestIdleCallback 0.2, scTick 0.2, ee 0.1, he 0.1, pt 0.1, initTexture 0.1, upload 0.1, layerUp 0.1, refreshHud 0.1, uiPrepJob 0.1, uiPrep 0.1
+  0/1 frame 3: 2.70 ms, 0 samples | [outside JS: (idle)] 1.3, [outside JS: (program)] 0.1
+  0/1 frame 5: 2.60 ms, 0 samples | [outside JS: (idle)] 1.2, [outside JS: (program)] 0.1
+  0/0 frame 1: 3.80 ms, 6 samples | [outside JS: (program)] 0.7, (anon) 0.5, rasterNow 0.5, buildRoomPart 0.5, uiRefresh 0.5, uiSync 0.5, tutSave 0.1, [outside JS: (idle)] 0.1
+  0/0 frame 2: 2.80 ms, 0 samples | [outside JS: (idle)] 1.3, [outside JS: (program)] 0.1
+  0/0 frame 3: 4.00 ms, 7 samples | [outside JS: (idle)] 1.3, uiRefresh 0.7, uiSync 0.7, refreshHud 0.6, ee 0.4, he 0.4, pt 0.4, initTexture 0.4, upload 0.4, layerUp 0.3, (anon) 0.1, uiTextLine 0.1
+  0/0 frame 5: 5.80 ms, 2 samples | [outside JS: (program)] 0.9, o 0.2, renderBufferDirect 0.2, Bo 0.2, vs 0.2, Fo 0.2, render 0.2, flush 0.2, T 0.1, Np.getAttributes 0.1
+  0/0 frame 7: 3.70 ms, 1 samples | he 0.1, renderBufferDirect 0.1, Bo 0.1, vs 0.1, Fo 0.1, render 0.1, flush 0.1
+  0/0 frame 9: 4.60 ms, 10 samples | Fo 1.0, render 1.0, flush 1.0, Bo 0.9, vs 0.9, renderBufferDirect 0.4, [outside JS: (program)] 0.4, Lc 0.3, getNormalMatrix 0.2, invert 0.1, o 0.1, e 0.1
+  0/0 frame 10: 2.80 ms, 0 samples | [outside JS: (program)] 0.8
+  0/0 frame 12: 5.10 ms, 11 samples | flush 1.1, render 1.1, Bo 0.7, vs 0.7, Fo 0.7, renderBufferDirect 0.6, litPass 0.2, _a 0.2, he 0.2, c 0.1, n 0.1, a 0.1
+  0/0 frame 15: 3.40 ms, 1 samples | n 0.1, a 0.1, h 0.1, _a 0.1, render 0.1, flush 0.1, [outside JS: (program)] 0.1
+  0/0 frame 17: 3.80 ms, 3 samples | [outside JS: (program)] 1.1, render 0.3, flush 0.3, Bo 0.2, vs 0.2, Fo 0.2, h 0.1, o 0.1, renderBufferDirect 0.1, multiplyMatrices 0.1
+  0/0 frame 27: 2.90 ms, 2 samples | [outside JS: (program)] 1.3, Fo 0.2, render 0.2, flush 0.2, Lc 0.1, renderBufferDirect 0.1, Bo 0.1, vs 0.1, mt 0.1, setTest 0.1
+  0/0 frame 29: 3.00 ms, 2 samples | [outside JS: (program)] 1.2, Fo 0.2, render 0.2, flush 0.2, n 0.1, c 0.1, renderBufferDirect 0.1, Bo 0.1, vs 0.1, mt 0.1, setTest 0.1
+  0/0 frame 33: 2.40 ms, 0 samples | [outside JS: (program)] 1.2
+  0/0 frame 39: 2.60 ms, 0 samples | [outside JS: (program)] 1.1
+  0/0 frame 44: 3.50 ms, 3 samples | [outside JS: (program)] 1.1, flush 0.3, render 0.3, ae 0.1, setRenderTarget 0.1, litPass 0.1, c 0.1, o 0.1, renderBufferDirect 0.1, Bo 0.1, vs 0.1, Fo 0.1
+  0/0 frame 50: 3.00 ms, 2 samples | [outside JS: (program)] 1.1, o 0.2, renderBufferDirect 0.2, Bo 0.2, vs 0.2, Fo 0.2, render 0.2, flush 0.2, m 0.1, l 0.1
+  0/0 frame 51: 3.50 ms, 3 samples | [outside JS: (program)] 0.9, renderBufferDirect 0.3, Bo 0.3, vs 0.3, Fo 0.3, render 0.3, flush 0.3, o 0.2, l 0.1, p 0.1, upload 0.1, Lc 0.1
+  0/0 frame 52: 2.80 ms, 0 samples | [outside JS: (program)] 1.2
+  0/0 frame 58: 3.70 ms, 4 samples | [outside JS: (program)] 1.0, render 0.4, flush 0.4, litPass 0.3, updateMatrixWorld 0.1, n 0.1, a 0.1, h 0.1, _a 0.1
+  0/0 frame 60: 3.40 ms, 4 samples | [outside JS: (program)] 1.1, render 0.4, flush 0.4, updateMatrixWorld 0.2, litPass 0.2, copy 0.1, mc 0.1, h 0.1, renderBufferDirect 0.1, Bo 0.1, vs 0.1, Fo 0.1
+  0/0 frame 62: 4.80 ms, 5 samples | flush 0.4, render 0.4, [outside JS: (program)] 0.3, updateMatrixWorld 0.1, Lc 0.1, renderBufferDirect 0.1, Bo 0.1, vs 0.1, Fo 0.1
+  0/0 frame 63: 3.00 ms, 1 samples | [outside JS: (program)] 0.2, l 0.1, o 0.1, renderBufferDirect 0.1, Bo 0.1, vs 0.1, Fo 0.1, render 0.1, flush 0.1
+  0/0 frame 67: 2.80 ms, 0 samples | [outside JS: (program)] 0.9
+  0/0 frame 68: 3.20 ms, 3 samples | [outside JS: (program)] 1.1, Fo 0.3, render 0.3, flush 0.3, o 0.2, renderBufferDirect 0.2, Bo 0.2, vs 0.2, l 0.1, setTest 0.1
+run 3 (calib ok)
+  2/0 frame 1: 4.70 ms, 5 samples | render 0.4, flush 0.4, intersectsObject 0.3, intersectsFrustum 0.3, _a 0.3, intersectsSphere 0.2, clear 0.1, v 0.1, scTick 0.1, [outside JS: (program)] 0.1
+  2/0 frame 4: 3.00 ms, 0 samples | [outside JS: spawnTile] 0.5, [outside JS: warmStep] 0.1, [outside JS: spawnOk] 0.1, [outside JS: setupRoom] 0.1, [outside JS: buildable] 0.1, [outside JS: placeWall] 0.1, [outside JS: placeImps] 0.1
+  2/0 frame 5: 6.60 ms, 3 samples | [outside JS: (program)] 2.0, render 0.3, flush 0.2, setFlat 0.1, n 0.1, a 0.1, h 0.1, _a 0.1, Q 0.1, renderBufferDirect 0.1, Bo 0.1, vs 0.1
+  0/0 frame 1: 4.80 ms, 5 samples | [outside JS: (idle)] 2.1, (anon) 0.4, rasterNow 0.4, buildRoomPart 0.4, uiRefresh 0.4, uiSync 0.4, tutSave 0.1, [outside JS: (program)] 0.1
+  0/0 frame 2: 4.20 ms, 2 samples | [outside JS: (idle)] 2.1, uiRefresh 0.2, uiSync 0.2, ee 0.1, he 0.1, pt 0.1, initTexture 0.1, upload 0.1, layerUp 0.1, buildRoomPart 0.1, [outside JS: (program)] 0.1
+  0/0 frame 3: 2.60 ms, 0 samples | [outside JS: (idle)] 1.5
+  0/0 frame 5: 3.80 ms, 0 samples | [outside JS: (program)] 1.8
+  0/0 frame 7: 3.70 ms, 0 samples | [outside JS: (program)] 1.5
+  0/0 frame 8: 2.80 ms, 0 samples | [outside JS: (program)] 1.5
+  0/0 frame 15: 2.50 ms, 0 samples | [outside JS: (program)] 1.3
+  0/0 frame 17: 4.40 ms, 1 samples | [outside JS: (program)] 1.0, l 0.1, o 0.1, renderBufferDirect 0.1, Bo 0.1, vs 0.1, Fo 0.1, render 0.1, flush 0.1
+  0/0 frame 20: 3.70 ms, 0 samples | [outside JS: (program)] 1.7
+  0/0 frame 29: 3.70 ms, 0 samples | [outside JS: (program)] 1.8
+  0/0 frame 38: 2.60 ms, 0 samples | [outside JS: (program)] 1.5
+  0/0 frame 46: 3.10 ms, 0 samples | [outside JS: (program)] 1.6
+  0/0 frame 57: 2.90 ms, 0 samples | [outside JS: (program)] 0.8
+  0/0 frame 66: 2.90 ms, 0 samples | [outside JS: (program)] 1.1
+run 4 (calib ok)
+  2/0 frame 4: 3.20 ms, 18 samples | refreshBuildUi 1.7, uiPrepJob 1.7, uiPrep 1.7, uiSync 1.7, (anon) 1.3, uiPanel 1.1, uiText 0.7, rasterNow 0.6, uiTextLine 0.5, uiTextMid 0.4, uiSlabC 0.2, uiStripText 0.2
+  2/0 frame 8: 4.90 ms, 10 samples | uiPrepJob 1.0, uiPrep 1.0, uiSync 1.0, (anon) 0.8, refreshHud 0.4, refreshHudUi 0.3, uiTextLine 0.2, uiText 0.2, ee 0.1, he 0.1, pt 0.1, initTexture 0.1
+  2/0 frame 15: 3.00 ms, 6 samples | render 0.5, flush 0.5, v 0.2, requestAnimationFrame 0.1, window.requestAnimationFrame 0.1, updateMatrix 0.1, updateMatrixWorld 0.1, n 0.1, a 0.1, h 0.1, _a 0.1, setClear 0.1
+  0/0 frame 5: 2.90 ms, 11 samples | render 1.1, flush 0.8, renderBufferDirect 0.6, Bo 0.6, vs 0.6, Fo 0.6, drawRoom 0.3, renderBody 0.3, o 0.3, he 0.2, pt 0.2, litPass 0.2
+  0/0 frame 25: 3.00 ms, 5 samples | render 0.5, flush 0.3, blit 0.2, charSpr 0.2, artPlayer 0.2, drawRoomArt 0.2, drawRoom 0.2, renderBody 0.2, litPass 0.2, renderBufferDirect 0.2, Bo 0.2, vs 0.2
+  0/0 frame 26: 2.60 ms, 4 samples | render 0.4, drawImage 0.2, drawRoomArt 0.2, drawRoom 0.2, renderBody 0.2, litPass 0.2, flush 0.2, S 0.1, artExitBeat 0.1, blit 0.1, drawFigure 0.1, artEnemies 0.1
+  0/0 frame 29: 5.40 ms, 4 samples | Fo 0.4, render 0.4, flush 0.4, set 0.3, he 0.3, renderBufferDirect 0.3, Bo 0.3, vs 0.3, xe 0.2, mt 0.1, setTest 0.1
+  0/0 frame 31: 2.70 ms, 8 samples | render 0.8, flush 0.7, Bo 0.5, vs 0.5, Fo 0.5, o 0.4, renderBufferDirect 0.4, litPass 0.2, l 0.2, drawRoomArt 0.1, drawRoom 0.1, renderBody 0.1
+  0/0 frame 52: 2.60 ms, 4 samples | render 0.4, drawRoomArt 0.2, drawRoom 0.2, renderBody 0.2, litPass 0.2, flush 0.2, artFire 0.1, artEnemies 0.1, xe 0.1, he 0.1, renderBufferDirect 0.1, Bo 0.1
+  0/0 frame 59: 3.00 ms, 7 samples | render 0.7, flush 0.5, renderBufferDirect 0.4, Bo 0.4, vs 0.4, Fo 0.4, litPass 0.3, drawRoom 0.2, renderBody 0.2, p 0.2, o 0.2, quad 0.1
+  0/0 frame 62: 2.70 ms, 4 samples | flush 0.4, render 0.4, renderBufferDirect 0.3, Bo 0.3, vs 0.3, Fo 0.3, litPass 0.2, Lc 0.2, ae 0.1, setRenderTarget 0.1, Lf 0.1, setValue 0.1
+run 5 (calib ok)
+  2/0 frame 1: 4.80 ms, 11 samples | uiPrepJob 0.7, uiPrep 0.7, uiSync 0.7, uiGridDraw 0.6, (anon) 0.4, uiTile 0.4, render 0.4, uiBlit 0.3, _a 0.3, flush 0.3, intersectsObject 0.2, intersectsFrustum 0.2
+  2/0 frame 6: 3.60 ms, 12 samples | buildRoomPart 1.2, uiPrepJob 1.2, uiPrep 1.2, uiSync 1.2, buildRoomLayerArt 0.6, (anon) 0.6, rasterNow 0.6, drawFloorTile 0.5, isExitOrWall 0.2, flagsAt 0.1, [outside JS: (program)] 0.1
+  0/1 frame 2: 2.60 ms, 11 samples | uiRefresh 1.0, uiSync 1.0, tutRender 0.7, (anon) 0.5, uiText 0.4, uiTextLine 0.3, he 0.3, pt 0.3, initTexture 0.3, descOf 0.3, upload 0.3, ee 0.2
+  0/1 frame 3: 4.20 ms, 19 samples | refreshBuildUi 1.9, uiRefresh 1.9, uiSync 1.9, (anon) 1.7, rasterNow 1.3, uiGridDraw 0.6, uiTile 0.5, uiBlit 0.4, inBuild 0.1, [outside JS: (program)] 0.1
+  0/1 frame 4: 3.70 ms, 18 samples | refreshBuildUi 1.8, uiRefresh 1.8, uiSync 1.8, (anon) 1.6, rasterNow 1.0, uiTextLine 0.6, uiText 0.6, [outside JS: (program)] 0.1
+  0/1 frame 5: 3.30 ms, 16 samples | (anon) 1.6, refreshBuildUi 1.6, uiRefresh 1.6, uiSync 1.6, uiPanel 1.0, uiTextLine 0.7, uiText 0.7, rasterNow 0.6, uiTextMid 0.4, uiStripText 0.3, uiSlabC 0.2, uiBlit 0.1
+  0/0 frame 37: 2.40 ms, 6 samples | render 0.6, flush 0.4, renderBufferDirect 0.3, Bo 0.3, vs 0.3, Fo 0.3, drawRoomArt 0.2, drawRoom 0.2, renderBody 0.2, dir8 0.1, artPlayer 0.1, fillRect 0.1
+run 6 (calib ok)
+  2/0 frame 8: 6.60 ms, 10 samples | uiSync 1.0, buildRoomPart 0.9, uiPrepJob 0.9, uiPrep 0.9, (anon) 0.6, buildRoomLayerArt 0.6, drawFloorTile 0.3, rasterNow 0.3, isWallArt 0.1, isExitOrWall 0.1, wallFace 0.1, uiRefresh 0.1
+  0/1 frame 4: 2.60 ms, 10 samples | refreshBuildUi 1.0, uiRefresh 1.0, uiSync 1.0, (anon) 0.9, uiPanel 0.5, rasterNow 0.5, uiTextLine 0.4, uiText 0.4, [outside JS: (idle)] 0.4, uiStripText 0.3, uiTextMid 0.2, [outside JS: (program)] 0.1
+  0/0 frame 5: 2.70 ms, 4 samples | renderBufferDirect 0.4, Bo 0.4, vs 0.4, Fo 0.4, render 0.4, flush 0.4, [outside JS: (program)] 0.3, Lc 0.2, c 0.1, ee 0.1, he 0.1, pt 0.1
+  0/0 frame 7: 3.20 ms, 7 samples | render 0.7, flush 0.7, _a 0.5, [outside JS: (program)] 0.3, Bo 0.2, vs 0.2, Fo 0.2, c 0.1, litPass 0.1, n 0.1, a 0.1, h 0.1
+  0/0 frame 17: 6.10 ms, 15 samples | render 1.5, flush 1.5, Bo 1.3, vs 1.3, Fo 1.3, renderBufferDirect 1.2, [outside JS: (program)] 0.3, a 0.2, _a 0.2, upload 0.2, Lc 0.2, l 0.1
+run 7 (calib ok)
+  0/0 frame 17: 2.40 ms, 5 samples | render 0.5, flush 0.5, o 0.3, Bo 0.3, vs 0.3, Fo 0.3, renderBufferDirect 0.2, c 0.1, litPass 0.1, n 0.1, a 0.1, h 0.1
+run 8 (calib ok)
+  2/0 frame 7: 3.10 ms, 11 samples | uiSync 1.1, buildRoomPart 0.9, uiPrepJob 0.9, uiPrep 0.9, (anon) 0.5, buildRoomLayerArt 0.5, rasterNow 0.4, uiRefresh 0.2, wallFace 0.1
+  0/0 frame 1: 3.30 ms, 16 samples | buildRoomPart 1.3, uiRefresh 1.3, uiSync 1.3, (anon) 1.1, rasterNow 0.8, buildRoomLayerArt 0.5, layerSpr 0.3, sfxPump 0.2, markPool 0.1, markPieceTiles 0.1, isWallArt 0.1, tutSave 0.1
+  0/0 frame 5: 3.80 ms, 13 samples | render 1.3, flush 0.8, drawRoom 0.5, renderBody 0.5, renderBufferDirect 0.5, Bo 0.5, vs 0.5, Fo 0.5, drawRoomArt 0.3, o 0.3, ee 0.2, he 0.2
+  0/0 frame 8: 2.50 ms, 6 samples | render 0.5, flush 0.3, drawRoomArt 0.2, drawRoom 0.2, renderBody 0.2, n 0.2, a 0.2, h 0.2, _a 0.2, requestAnimationFrame 0.1, window.requestAnimationFrame 0.1, descOf 0.1
+  0/0 frame 9: 2.80 ms, 8 samples | render 0.6, flush 0.5, renderBufferDirect 0.3, Bo 0.3, vs 0.3, Fo 0.3, litPass 0.2, Lc 0.2, fxSample 0.1, uiSync 0.1, lightMap 0.1, litDraw 0.1
+  0/0 frame 16: 8.40 ms, 11 samples | render 1.0, flush 0.7, Fo 0.5, Lc 0.4, renderBufferDirect 0.4, Bo 0.4, vs 0.4, drawRoom 0.3, renderBody 0.3, litPass 0.3, upload 0.3, drawRoomArt 0.2
+  0/0 frame 22: 2.40 ms, 5 samples | render 0.5, flush 0.4, a 0.3, _a 0.3, n 0.2, h 0.2, artEmbers 0.1, drawRoomArt 0.1, drawRoom 0.1, renderBody 0.1, litPass 0.1, Lc 0.1
+  0/0 frame 27: 2.60 ms, 5 samples | render 0.4, flush 0.3, [outside JS: (program)] 0.2, n 0.2, a 0.2, h 0.2, _a 0.2, litQuad 0.1, lightHole 0.1, litGpuHole 0.1, litDraw 0.1, drawRoomArt 0.1
+  0/0 frame 29: 4.50 ms, 7 samples | render 0.7, vs 0.6, Fo 0.6, flush 0.6, renderBufferDirect 0.5, Bo 0.5, Ef 0.4, upload 0.4, Lc 0.4, drawRoom 0.1, renderBody 0.1, pe 0.1
+  0/0 frame 47: 2.70 ms, 4 samples | render 0.4, drawRoomArt 0.2, drawRoom 0.2, renderBody 0.2, litPass 0.2, flush 0.2, beatPh 0.1, figVariant 0.1, drawFigure 0.1, artEnemies 0.1, multiplyMatrices 0.1, updateMatrixWorld 0.1
+  0/0 frame 48: 3.20 ms, 8 samples | render 0.8, flush 0.5, drawRoomArt 0.3, drawRoom 0.3, renderBody 0.3, litPass 0.3, h 0.2, renderBufferDirect 0.2, Bo 0.2, vs 0.2, Fo 0.2, footShadow 0.1
+  0/0 frame 50: 2.90 ms, 2 samples | renderBufferDirect 0.2, Bo 0.2, vs 0.2, Fo 0.2, render 0.2, flush 0.2, l 0.1, o 0.1, colorSpaceToWorking 0.1, set 0.1, xe 0.1, he 0.1
+  0/0 frame 58: 2.60 ms, 9 samples | render 0.8, flush 0.7, Fo 0.5, litPass 0.3, Lc 0.3, renderBufferDirect 0.3, Bo 0.3, vs 0.3, [outside JS: wantDraw] 0.1, fillQuad 0.1, fillRect 0.1, R 0.1
+  0/0 frame 61: 3.10 ms, 5 samples | render 0.5, flush 0.4, h 0.2, renderBufferDirect 0.2, Bo 0.2, vs 0.2, Fo 0.2, drawRoomArt 0.1, drawRoom 0.1, renderBody 0.1, litPass 0.1, a 0.1
+  0/0 frame 62: 2.80 ms, 5 samples | render 0.5, flush 0.4, renderBufferDirect 0.2, Bo 0.2, vs 0.2, Fo 0.2, quad 0.1, drawImage 0.1, drawRoom 0.1, renderBody 0.1, Lc 0.1, litPass 0.1
+  0/0 frame 65: 5.20 ms, 5 samples | renderBufferDirect 0.5, Bo 0.5, vs 0.5, Fo 0.5, render 0.5, flush 0.5, c 0.3, o 0.2, Np.getAttributes 0.1, p 0.1
+  0/0 frame 66: 2.90 ms, 2 samples | artTurrets 0.1, drawRoomArt 0.1, drawRoom 0.1, renderBody 0.1, render 0.1, [outside JS: (program)] 0.1
+  0/0 frame 67: 2.70 ms, 7 samples | render 0.6, flush 0.4, drawRoom 0.2, renderBody 0.2, _a 0.2, l 0.2, o 0.2, renderBufferDirect 0.2, Bo 0.2, vs 0.2, Fo 0.2, capGap 0.1
+  0/0 frame 68: 5.30 ms, 0 samples | 
