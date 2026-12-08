@@ -1,6 +1,7 @@
 // J3 probe: the gate flow (tools/j2/fair_gate.js) on a stamped copy (tools/j3/mkstamp.py); prints every entry frame (the check's
 // window: 3 frames, longer until a drawn frame, at most 12) at or over MIN ms with its parts, then per entry key the median of each part.
 // slice ids and ms per frame too when the copy is from tools/j3/mkslice.py
+// NOWAIT=1: the climb starts right after the build screen comes (E4c2's flow: its room entry follows the build entry within a frame)
 // usage: PW=... node tools/j3/stamp_run.js <stamp.html> [runs=10] [MIN=3]   (file inside builds/e4b)
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require(process.env.PW || '/opt/npm-tools/node_modules/playwright');
@@ -31,7 +32,7 @@ const lab = (k) => (k >> 1) + '/' + (k & 1);
     const mode = (m) => pg.waitForFunction((mm) => window.__game.fe().mode === mm, m, { timeout: 15000 }).catch(() => {});
     await mode(2); await pg.waitForTimeout(400); await pg.keyboard.press('Enter'); await mode(3); await pg.keyboard.press('Enter'); await mode(6);
     await pg.waitForFunction(() => window.__game.fe().idx >= 39, null, { timeout: 15000 }).catch(() => {});
-    await pg.keyboard.press('Enter'); await pg.waitForFunction(() => window.__game.core.G.state === 'build', null, { timeout: 8000 }); await pg.waitForTimeout(800);
+    await pg.keyboard.press('Enter'); await pg.waitForFunction(() => window.__game.core.G.state === 'build', null, { timeout: 8000 }); if (!process.env.NOWAIT) await pg.waitForTimeout(800);
     await pg.evaluate(() => { const c = window.__game.core; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); c.goNext('climb'); });
     await pg.waitForFunction(() => window.__game.core.G.state === 'room', null, { timeout: 8000 }); await pg.waitForTimeout(1200);
     const fs_ = await pg.evaluate((w) => Array.from(window.__FS.subarray(0, window.__FN * w)), W);
