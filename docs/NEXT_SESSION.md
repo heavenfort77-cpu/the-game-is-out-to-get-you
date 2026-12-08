@@ -1,4 +1,40 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-07 09:xx UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 ~15:00 UTC+8)
+
+## START HERE (2026-12-08 10:08 owner: corruption glitch "look cheap ... /reframe /pixel-vfx", "the rest is ok", "minion still walk into trap too much", then "after these are done handover")
+main = 0435e51 (game index.html = 240e2ea). Another Claude session also pushed to main today (36656c9, docs only): fetch before pushing.
+- b8 DONE (c2fe340 game, eeff6c9 tests): approved looks in the game, each a FEATURES switch: fireLook + embers (sample_b6), placePop
+  (G.popT, game time, set in placeAt), wallFace (static bake), killFlash (white silhouette: GLX silhouette(), FSB branch vRc.x < -4e7,
+  kfLast per enemy slot copied at the kill via G.kfSeq; killEnemy exported as a test hook), chamberGrade. NOT ported: killPunch zoom
+  (owner picked the flash), corruptGlitch (rejected). tests/b8_checks.js 5/5 new, 0/5 on 52c8eea3. Colour checks (c1 c2 c3 fx1 fire2)
+  and cmp_copy spawnOff switch the new looks off (game changed on purpose).
+- c4 DONE (adc444a + 240e2ea game, 8d742ad + 2be731e tests): FEATURES.monWait, CONFIG MON_WAIT_LOOK 0.45. cause (tools/c4/minion_traps.js):
+  ~80% of steps onto trap tiles were the chase path with NO trap-free route (lantern/tesla discs, rails, spike rows), so MON_AVOID cannot
+  route round; timing was never looked at. removed by: hazSoon(c, r) = monsterHazards' hit rules (+ tesla discharge) sampled 0.45 s ahead,
+  cached per tile per monster step (hzTick); steer() waits at the edge or steps off a tile about to be hit. proof: trap hits per
+  monster-minute (24 seeds, good bot, shots excluded) cycle 1 7.38 -> 2.77, cycle 3 8.86 -> 2.83 (docs/c4). tests/c4_checks.js in run.js:
+  staged spike column 0 hits (control 3), bot play 2.56 <= 4.0 (old 6.47).
+  OPEN (owner decision): balance moved harder (216 seeds, cycle 1): good clears 2.7 -> 2.3 per 12, mid 1.1 -> 1.0, weak 0.2 -> 0.1;
+  good restarts 1.32 -> 1.64. Already below the accepted target before; asked the owner whether to keep or compensate.
+  OPEN (finding, not changed): ~30% of hits on minions are now friendly fire from her own shots (drone 116, fireball 45, bone 27 of 460 in 24
+  seeds); not "walking into traps"; owner decision if it should stop.
+- Final suite on 240e2ea: run.js 90/91 (balance, above). browser.js 152/154 (docs/c4/browser_c4_final.txt):
+  * E4b2 pixelfx: blocked-atlas run counted 0 slashes after a 250 ms wall-clock wait. Same tap alone (tools/b8/phone_slash.js) 6/6 slashes
+    on old and new builds, normal and blocked. NOT PROVEN either way; the check waits on wall clock (pre-existing).
+  * perf1 phone phase 3: bot slashing 0 times (60 holes: the floor fell so the bot never reached him; probe comment documents the same with
+    free dice). Standalone perf gate on 240e2ea: 24/24 (slashes 12-22, allocation 0.53-0.92 KB/s). NOT PROVEN.
+  * Earlier run (b8 code): E4c0 render on change failed once (live room 26 frames / 22 draws); standalone 6/6 on both builds at 60/60.
+  Next session: one more full browser.js on main; if a fail repeats, profile it (rule: our code until proven otherwise).
+- c5 SAMPLE sent (0435e51, NOT in index.html): builds/e4b/sample_c5.html from tools/c5/make_corrupt_sample.py (regenerate after any
+  index.html change), capture tools/c5/capture_corrupt.js, visuals docs/c5 (per scene, top now / bottom new + 2 mp4). Switches:
+  corruptSwap (A: violets -> his ranger ramp in FSB branch < -7e7 via GLX mark(); outline in his colour lightened, branch < -6e7, during
+  his counter beat's warn), corruptCreep (B: GLX creep() quad, FSB branch < -8e7, Bayer 4x4 + vn noise edge), corruptTake (C: tendrils via
+  R() for 0.8 s from G.ctAt, then 0.1 s flash). Only lanterns are wired in the sample (corruptSpr in artLanterns; artCreep covers
+  lantern/tesla/turret/laser pools). Port notes: tendrils build a colour string per call (sample only: precompute), set G.ctAt at the first
+  room where G.corrupt applies, wire corruptSpr into tesla/turret/laser/saw draws and spike/tar/glyph patches, monsters (hp kind) via figure
+  blits. Reframe terms sent to the owner: palette swap, creep, dissolve, ordered dithering, colour cycling, status effect, wisps, glitch art.
+  WAITING: owner's pick of A / B / C.
+- Still open from before: live upload showed an older build; no new zips since c7431ee0 (release waits on the owner).
+
 
 ## 2026-12-08 11:2x (side session, no game change): owner "ok but glyph should not be cut." + "handover"
 - That side session resent the OLD gfx1 sample (sample_gfx1.html on c7431ee0, before b1-b8) as 3 before/after PNGs + a playable zip.
