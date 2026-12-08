@@ -22,6 +22,17 @@ function fisher(a, n1, b, n2) {
   for (let x = Math.max(0, k - n2); x <= Math.min(k, n1); x++) { const q = p(x); if (q <= p0 * (1 + 1e-9)) s += q; }
   return Math.min(1, s);
 }
+// Mann-Whitney U, two-sided p by the normal approximation with tie correction: are worst entry times of A and B from one distribution
+function mwu(x, y) {
+  const all = x.map((v) => [v, 0]).concat(y.map((v) => [v, 1])).sort((p, q) => p[0] - q[0]), n1 = x.length, n2 = y.length, N = n1 + n2;
+  if (!n1 || !n2) return 1;
+  let r1 = 0, tie = 0;
+  for (let i = 0; i < N;) { let j = i; while (j < N && all[j][0] === all[i][0]) j++; const rk = (i + j + 1) / 2, t = j - i; tie += t * t * t - t; for (let k = i; k < j; k++) if (all[k][1] === 0) r1 += rk; i = j; }
+  const u = r1 - n1 * (n1 + 1) / 2, mu = n1 * n2 / 2, sd = Math.sqrt(n1 * n2 / 12 * ((N + 1) - tie / (N * (N - 1))));
+  if (sd === 0) return 1;
+  const z = Math.abs(u - mu) / sd, t = 1 / (1 + 0.2316419 * z), d = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+  return Math.min(1, 2 * d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))));
+}
 const med = (v) => { const s = v.slice().sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
 
 async function oneRun(browser, port, b) {
@@ -72,6 +83,7 @@ async function oneRun(browser, port, b) {
     const s = S[b], keys = Object.keys(s.worst).sort();
     console.log(tag[b] + ' ' + b + ': runs with an entry >= ' + LIMIT + ' ms ' + s.fail + ' of ' + s.runs + ' | over per entry ' + keys.map((k) => k + ' ' + (s.key[k] || 0)).join(', ') + ' | median worst ms ' + keys.map((k) => k + ' ' + med(s.worst[k]).toFixed(2)).join(', '));
   }
+  for (const k of Object.keys(S[A].worst).sort()) if (S[B].worst[k]) console.log('entry ' + k + ': median worst A ' + med(S[A].worst[k]).toFixed(2) + ' B ' + med(S[B].worst[k]).toFixed(2) + ' ms, Mann-Whitney p ' + mwu(S[A].worst[k], S[B].worst[k]).toFixed(3));
   console.log('Fisher two-sided p (any-entry rate A vs B) = ' + fisher(S[A].fail, S[A].runs, S[B].fail, S[B].runs).toFixed(3));
   await browser.close(); srv.close();
 })();
