@@ -1,6 +1,43 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 ~15:00 UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-08 ~15:30 UTC+8, c5 writer)
 
-## START HERE (2026-12-08 10:08 owner: corruption glitch "look cheap ... /reframe /pixel-vfx", "the rest is ok", "minion still walk into trap too much", then "after these are done handover")
+## START HERE (2026-12-08 c5 writer HANDED OVER ~15:xx UTC+8; owner 12:39: corruption "mixed", difficulty "smarter with no retune", friendly fire "don't touch")
+main = this handoff commit (game index.html sha d9e37ba10087 from 69a3ede; tests bd8bbf4). c5 is DONE; the writer slot is free: the `inbuf` branch may merge now
+(recipe in docs/side_2026-12-08/NOTES.md: rebase on main, run.js + browser.js once on the rebased commit, push).
+Owner decisions 12:39 (logged): c4 difficulty kept with no retune (balance check stays failing as the owner-accepted target); friendly fire
+left as is; corruption look = A + B + C together.
+- c5 DONE (9016d7a + 69a3ede game, b671e99 tests, bd8bbf4 test fix). FEATURES corruptSwap / corruptCreep / corruptTake, ART.CREEP [22, 0.38],
+  ART.TAKE [0.8, 0.1, 5, 0.5]. Port script tools/c5/port_c5.py (applied once to game_before_c5.html = 240e2ea's index.html; it is the diff).
+  * What is corrupted is read from the rules' own marks: lantern k > LANTERN_R, tesla r > TESLA_R, turret / saw spd > 1, laser both, spike
+    tile SPA+SPB, tar / glyph tiles (redrawn over the baked layer, list rebuilt on room.version), monsters e.cor (set in placeTrap, reset in
+    spawnEnemy). Creep centres corX / corY / room.corN recorded in placeTrap (not monsters: they walk).
+  * Takeover once per corruption: G.ctDone reset where G.corrupt is set; setupRoom sets G.ctRoom = chamber, G.ctAt = TAKE[3] s in the
+    first chamber holding corrupted pieces; a retry sets G.ctRoom -1 (no replay).
+  * Changed from the sample (said here; owner has not seen these): swap rule = every coloured pixel except gold / yellow / orange (warn tells
+    keep), not violets only (violet-only moved tesla 0, laser 4, spike 0, skeleton 0 px); tar takes his ramp on every pixel (dark olive has
+    no colour); monsters keep a 1 px outline in his colour all the time (bone has nothing to swap), lightened on his beat's warn.
+  * Perf: colour parsed only when the ranger changes (corColour, outside /*FRAME*/); per frame no strings. Creep dither = arithmetic
+    Bayer, cause / proof in 69a3ede: the const float[16] table pushed E4c2 splash entries to 5.0-9.4 ms (4 of 4 runs); arithmetic 2 of 10,
+    build before c5 1 of 10.
+  * tests/c5_checks.js (browser.js): 6/6 on d9e37ba1, 0/6 on game_before_c5. Colour checks c1 c2 c3 fx1 fire2 pass with c5 on (no switch-off
+    needed).
+- Test fix bd8bbf4: ui_checks E4b2 pixelfx phone run sets G.tutOn = false before the climb (front end loading first turned the tutorial on
+  and its line held game time: suite aborted 2 of 2 on d9e37ba1; standalone 4 of 4 on both builds).
+- FINAL on d9e37ba1: run.js 90/91 (docs/c5/run_final_d9e37ba1.txt) (the 1 = balance targets, owner-accepted: good 2.3, mid 1.0, weak 0.1 clears per 12, good restarts 1.64,
+  same as c4). browser.js 159/160 (docs/c5/browser_final_d9e37ba1.txt): the 1 = perf1 phone phase 3
+  "bot slashing 0 times" (pre-existing: side session 2 of 6 on eac76567, docs/side_2026-12-08/perf_phase3_ab.txt). E4c2 entry gate 3.40 ms,
+  E4c0b item 7 3.46 ms, c5 6/6, 0 page errors.
+  Cycle 3 perf probe (tools/probe_a1/perf_cycle3_probe.js, corrupt = lantern, c5 drawing live): run 1 23/24 (desktop 3-ring allocation
+  1.02 KB/s, sites updatePlayer / updateRoom / heroMoves, not c5 code), run 2 24/24 (0.32-0.59); build before c5 24/24 (0.34-0.62).
+  Same 0.3-1.1 noise band as b4's open item.
+- Sent to the owner: per-scene PNGs (top before c5, bottom now) docs/c5/port/*.png from tools/c5/capture_port.js + assemble_port.py; playable
+  zip "The Game Is Out To Get You playtest (d9e37ba1).zip" (44 files; served: play_check 8/8 ok, 23 requests 200,
+  0 errors; journey_probe new: tutorial lines + scene 0, returning: no tutorial, scene 0, 0 errors) (not for upload until the owner says; upload build is still c7431ee0).
+- PENDING with the next game change (a comment alone would change the sha and the zip): CONFIG comments for the 12:39 decisions beside
+  MON_WAIT_LOOK / FEATURES.monWait ("keep, no retune") and the corruption switches already carry their date.
+- OPEN (from this round): E4b3 banner (M1) phone failed once in the suite on b671e99: the first frame after entry has an empty banner text
+  on both builds (probe: old 3 of 5, new 4 of 5 first frames; text there by frame 2); the check reads after 3 rafs. Not changed.
+
+## EARLIER TODAY (2026-12-08 10:08 owner: corruption glitch "look cheap ... /reframe /pixel-vfx", "the rest is ok", "minion still walk into trap too much", then "after these are done handover")
 main = 0435e51 (game index.html = 240e2ea). Another Claude session also pushed to main today (36656c9, docs only): fetch before pushing.
 - b8 DONE (c2fe340 game, eeff6c9 tests): approved looks in the game, each a FEATURES switch: fireLook + embers (sample_b6), placePop
   (G.popT, game time, set in placeAt), wallFace (static bake), killFlash (white silhouette: GLX silhouette(), FSB branch vRc.x < -4e7,
