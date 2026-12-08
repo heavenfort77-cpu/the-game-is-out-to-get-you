@@ -58,7 +58,10 @@ rep("fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers,", "fireCol, 
 
 # ---- GLX: shader branches and the marker (as the sample; alpha kept for wraiths)
 rep("    'void main() {\\n' +\n    '  if (vRc.x < -4e7)",
-    "    'float bayer4(vec2 q) { ivec2 i = ivec2(mod(q, 4.0)); const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0); return (m[i.x + i.y * 4] + 0.5) / 16.0; }\\n' +\n"
+    "    // c5: 4x4 Bayer threshold by arithmetic (same 16 values as the table [0 8 2 10 / 12 4 14 6 / 3 11 1 9 / 15 7 13 5] + 0.5, over 16);\n"
+    "    // the const float[16] table with a dynamic index pushed E4c2 splash entries to 5.0-9.4 ms (4 of 4 runs; this form 2 of 10, old build 1 of 10)\n"
+    "    'float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }\\n' +\n"
+    "    'float bayer4(vec2 q) { return bayer2(0.5 * q) * 0.25 + bayer2(q) + 0.03125; }\\n' +\n"
     "    'void main() {\\n' +\n"
     "    '  if (vRc.x < -8e7) { vec2 p = floor(vUv) + 0.5; float d = length(p - vRc.zw) / max(vRc.y, 1.0); float n = vn(p * 0.22 + vec2(time * 0.6, -time * 0.4));\\n' +\n"
     "    '    float e = 1.0 - d + (n - 0.5) * 0.45; if (e <= 0.0) discard;\\n' +\n"
