@@ -642,6 +642,10 @@ const CONFIG = {
     KFLASH: 0.1,
     // b8 chamber grade (owner ok 2026-12-08 10:08): tint alpha, then colours for chambers 1-2, 3-4 (midway boss), 5-6, 7-8 (throne)
     GRADE: [0.09, '#5a78c8', '#7a6ec8', '#c85a78', '#dc5032'],
+    // c5 corruption creep (owner 2026-12-08 12:39 "mixed"): radius px, dark share of his colour
+    CREEP: [22, 0.38],
+    // c5 takeover: tendril time s, flash s, tendrils per piece, start (room time s) in the first chamber of the cycle with corrupted pieces
+    TAKE: [0.8, 0.1, 5, 0.5],
   },
   // Kaymuse's hit reaction (owner 2026-12-02 07:54 "bounce and flash red"), driven by game time since the hit (HIT_IFRAMES - player.inv)
   HIT_FX: {
@@ -797,7 +801,9 @@ const CONFIG = {
   // gfx1 (owner 2026-12-07 22:01 "do point 5"): lightPool = the room's light pool, footShadow = a shadow under grounded figures
   // b4 (owner 2026-12-07 22:01 "do point 8"): manaCorruption and heroNewMoves on by default (both from cycle 3: CORRUPT_FROM, SMITE_FROM)
   // b8 switches (owner ok 2026-12-08 10:08): fireLook embers placePop wallFace killFlash chamberGrade
-  FEATURES: { fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // c5 (owner 2026-12-08 12:39 picked "mixed"): corruptSwap (A, his colours on corrupted pieces) corruptCreep (B, dithered creep under
+  // them) corruptTake (C, tendrils then a flash, once per cycle)
+  FEATURES: { corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -1238,7 +1244,7 @@ function createGame(cfg, text, seed) {
   const ringWarn = new Float32Array(cfg.RING_MAX + 1);
 
   function pool(n, make) { const a = []; for (let i = 0; i < n; i++) a.push(make()); return a; }
-  const enemies = pool(32, () => ({ on: false, grp: -1, k: -1, guard: false, type: '', x: 0, y: 0, px: 0, py: 0, hp: 0, st: 0, tm: 0, ang: 0, face: 0, owner: '', hitId: -1, flash: 0, aw: 0, parent: -1, kids: 0, blocks: 0, broken: false, hinv: 0, tc: 0, kbT: 0, kbVx: 0, kbVy: 0 }));
+  const enemies = pool(32, () => ({ on: false, grp: -1, k: -1, guard: false, type: '', x: 0, y: 0, px: 0, py: 0, hp: 0, st: 0, tm: 0, ang: 0, face: 0, owner: '', hitId: -1, flash: 0, aw: 0, parent: -1, kids: 0, blocks: 0, broken: false, hinv: 0, tc: 0, kbT: 0, kbVx: 0, kbVy: 0, cor: false }));
   for (let i = 0; i < enemies.length; i++) enemies[i].slot = i;
   // c1: k / r = lantern ring and tesla reach in tiles, spd = saw speed factor, both = laser also on the counter beat (set per room)
   const lanterns = pool(8, () => ({ on: false, x: 0, y: 0, k: cfg.LANTERN_R }));
@@ -1405,10 +1411,12 @@ function createGame(cfg, text, seed) {
   const chaseAvoid = new Uint8Array(COLS * ROWS), CHASE_NB = (cfg.MON_AVOID | 0) + 2, chaseN = new Int32Array(CHASE_NB), chaseQ = [];
   for (let b = 0; b < CHASE_NB; b++) chaseQ.push(new Int16Array(COLS * ROWS * 4));
   let routeLen = 0;
-  const room = { flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
+  // c5: centres of this chamber's corrupted pieces (not monsters: they walk), count in room.corN
+  const COR_MAX = 32, corX = new Float32Array(COR_MAX), corY = new Float32Array(COR_MAX);
+  const room = { corN: 0, flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
-    popT: 9, popC: 0, popR: 0, popRad: 0, kfAt: -9, kfI: -1, kfSeq: 0,
+    ctAt: -9, ctRoom: -1, ctDone: false, popT: 9, popC: 0, popR: 0, popRad: 0, kfAt: -9, kfI: -1, kfSeq: 0,
     buildMsg: '', buildMsgOk: false, buildMsgT: 0, nfC: 0, nfR: 0, nfT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, ghostOn: false, ghostT: '', ghostDir: 0, ghostTool: -1, ghostVer: -1, ghostRoom: -1, lockOk: true, testOk: true,
     choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0, corrupt: '', p3ck: false,
     // E4f continue: what the choice card picks between ('' ending, 'cont' continue), paid continues this run, banked cruelty points,
@@ -1958,6 +1966,8 @@ function createGame(cfg, text, seed) {
     G.greedK = greedK; G.greedN = greedN;
     // c1 Mana Corruption (owner 2026-12-05 22:0x): from CORRUPT_FROM, the type you spent the most Cruelty on (your own pieces, not his fill)
     G.corrupt = cfg.FEATURES.manaCorruption && G.cycle >= cfg.CORRUPT_FROM ? greedBest() : '';
+    // c5: a new corruption gets its takeover in its first chamber
+    G.ctDone = false;
     const n = G.nRooms;
     let k = 0;
     for (let i = 0; i < n; i++) {
@@ -2104,7 +2114,7 @@ function createGame(cfg, text, seed) {
   function chamberNumber(i) { let n = 0; for (let k = 0; k <= i; k++) if (chambers[k].kind === 'plain' || chambers[k].kind === 'remix') n++; return n; }
 
   function clearPools() {
-    G.kfAt = -9; G.kfI = -1;
+    G.kfAt = -9; G.kfI = -1; room.corN = 0;
     for (let i = 0; i < enemies.length; i++) enemies[i].on = false;
     for (let i = 0; i < shots.length; i++) shots[i].on = false;
     for (let i = 0; i < turrets.length; i++) turrets[i].on = false;
@@ -2122,7 +2132,7 @@ function createGame(cfg, text, seed) {
       const e = enemies[i];
       if (e.on) continue;
       e.on = true; e.type = type; e.x = e.px = x; e.y = e.py = y; e.hp = hp; e.st = 0; e.tm = 0; e.ang = 0;
-      e.face = Math.PI; e.owner = owner; e.hitId = -1; e.flash = 0; e.aw = 0; e.parent = -1; e.kids = 0; e.blocks = 0; e.broken = false; e.hinv = 0; e.tc = cfg.SKEL_THROW_GAP * 0.5; e.kbT = 0; e.kbVx = 0; e.kbVy = 0;
+      e.face = Math.PI; e.owner = owner; e.hitId = -1; e.flash = 0; e.aw = 0; e.parent = -1; e.kids = 0; e.blocks = 0; e.broken = false; e.hinv = 0; e.tc = cfg.SKEL_THROW_GAP * 0.5; e.kbT = 0; e.kbVx = 0; e.kbVy = 0; e.cor = false;
       e.tm = type === 'wraith' ? cfg.WRAITH_SOLID : (type === 'summoner' ? cfg.SUMMON_GAP : (type === 'drone' ? cfg.DRONE_GAP : 0));
       e.guard = true; room.guards++;
       return e;
@@ -2209,6 +2219,7 @@ function createGame(cfg, text, seed) {
     const x = tileX(c), y = tileX(r);
     // c1 Mana Corruption: every piece of the corrupted type this cycle (CORRUPT_KIND)
     const cr = cfg.FEATURES.manaCorruption && G.corrupt === type ? cfg.CORRUPT_KIND[type] : '', rad = cr === 'area' ? 2 : 1;
+    if (cr && cr !== 'hp' && room.corN < COR_MAX) { corX[room.corN] = x; corY[room.corN] = y; room.corN++; }
     // fit1: a patch marks floor only (it may overlap walls, and a corrupted 5x5 often does)
     if (type === 'spike') { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (floorAt(c + dc, r + dr)) setFlag(c + dc, r + dr, cr === 'beat' ? F_SPA | F_SPB : F_SPA); }
     else if (type === 'tar') { for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) if (floorAt(c + dc, r + dr)) setFlag(c + dc, r + dr, F_TAR); }
@@ -2233,7 +2244,8 @@ function createGame(cfg, text, seed) {
       }
     } else {
       const hp = type === 'skeleton' ? cfg.SKEL_HP : (type === 'wraith' ? cfg.WRAITH_HP : (type === 'summoner' ? cfg.SUMMONER_HP : cfg.DRONE_HP));
-      spawnEnemy(type, x, y, 'yours', hpScale ? 1 : hp * (cr === 'hp' ? cfg.CORRUPT_HP : 1));
+      const e = spawnEnemy(type, x, y, 'yours', hpScale ? 1 : hp * (cr === 'hp' ? cfg.CORRUPT_HP : 1));
+      if (e) e.cor = cr === 'hp' && !hpScale;
     }
   }
   function onRoute(L, p) {
@@ -2755,6 +2767,13 @@ function createGame(cfg, text, seed) {
     p.slashT = 0; p.slashCd = 0; p.kbT = 0; p.cursed = false; p.creditT = 0; p.held = 0; p.charmT = 0;
     // E4d tutorial, chamber part: the first chamber of a new player's first climb (its game time is held while a line is up)
     G.tut = -1;
+    // c5: the takeover plays once per corruption, in the first chamber holding corrupted pieces; a retry of it does not replay it
+    G.ctRoom = -1;
+    if (G.corrupt && !G.ctDone) {
+      let cn = room.corN;
+      for (let k = 0; k < enemies.length && cn === 0; k++) if (enemies[k].on && enemies[k].cor) cn = 1;
+      if (cn > 0) { G.ctDone = true; G.ctRoom = i; G.ctAt = cfg.ART.TAKE[3]; }
+    }
     if (G.tutOn && cfg.FEATURES.tutorial && !(G.tutDone & 2) && G.cycle === 1 && i === 0 && ch.kind === 'plain') tutStart(TUT_BUILD);
     else if (tutGuardDue()) tutStart(TUT_GUARD);
     G.state = 'room';
@@ -3644,7 +3663,7 @@ function createGame(cfg, text, seed) {
     hazList, chambers, layouts, ui, fillBag, counterLog, distField, padDir, TOOLS,
     F: { WALL: F_WALL, EXIT: F_EXIT, SPA: F_SPA, SPB: F_SPB, TAR: F_TAR, PAD: F_PAD, RING: F_RING, GLYPH: F_GLYPH, SIDE: F_SIDE, JET: F_JET, RIP: F_RIP, ROD: F_ROD, VINE: F_VINE },
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
-    crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, killEnemy, placeAt, lockBuild, hover,
+    crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, corX, corY, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, killEnemy, placeAt, lockBuild, hover,
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
@@ -4223,7 +4242,15 @@ const GLX = (function () {
     'float h21(vec2 q) { q = fract(q * vec2(0.1031, 0.1030)); q += dot(q, q.yx + 33.33); return fract((q.x + q.y) * q.x); }\n' +
     'float vn(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);\n' +
     '  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }\n' +
+    'float bayer4(vec2 q) { ivec2 i = ivec2(mod(q, 4.0)); const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0); return (m[i.x + i.y * 4] + 0.5) / 16.0; }\n' +
     'void main() {\n' +
+    '  if (vRc.x < -8e7) { vec2 p = floor(vUv) + 0.5; float d = length(p - vRc.zw) / max(vRc.y, 1.0); float n = vn(p * 0.22 + vec2(time * 0.6, -time * 0.4));\n' +
+    '    float e = 1.0 - d + (n - 0.5) * 0.45; if (e <= 0.0) discard;\n' +
+    '    if (e < 0.07) { outColor = vec4(vCol.rgb, 1.0); return; }\n' +
+    '    if (bayer4(p) > clamp(e * 1.6, 0.0, 0.55)) discard; outColor = vec4(vCol.rgb * vCol.a, 1.0); return; }\n' +
+    '  if (vRc.x < -7e7) { vec4 t = texture(map, vUv); float l = dot(t.rgb, vec3(0.299, 0.587, 0.114)), ch = max(t.r, max(t.g, t.b)) - min(t.r, min(t.g, t.b));\n' +
+    '    vec3 o = vRc.x < -7.7e7 || (ch > 0.12 && !(t.r > t.b + 0.1 && t.g > t.b + 0.05)) ? vCol.rgb * (l < 0.25 ? 0.4 : (l < 0.5 ? 0.7 : 1.0)) : t.rgb; outColor = vec4(o, t.a * vCol.a); return; }\n' +
+    '  if (vRc.x < -6e7) { outColor = vec4(vCol.rgb, texture(map, vUv).a * vCol.a); return; }\n' +
     '  if (vRc.x < -4e7) { outColor = vec4(1.0, 1.0, 1.0, texture(map, vUv).a * vCol.a); return; }\n' +
     '  if (vRc.x < -2e7) { vec2 p = floor(vUv) + 0.5; float hy = (bottom - p.y) / (bottom - top);\n' +
     '    float n = 0.6 * vn(vec2(p.x * 0.34, (p.y + time * 52.0) * 0.075)) + 0.4 * vn(vec2(p.x * 0.8 + 7.0, (p.y + time * 80.0) * 0.2));\n' +
@@ -4350,6 +4377,8 @@ const GLX = (function () {
     // b5: the fire's uniforms, one set shared by every batch material (the fire is a branch of the batch shader, FSB)
     // b8: white silhouette mode for the following image draws (kill flash)
     let whiteOn = false;
+    // c5: a marker for the following image draws (-6.5e7 silhouette in the mark colour, -7.5e7 palette swap to it, -7.9e7 all pixels by lightness) and its colour
+    let markV = 0, mR = 255, mG = 255, mB = 255;
     const fireU = { time: { value: 0 }, top: { value: 0 }, bottom: { value: H }, frontL: { value: 0 }, frontR: { value: 0 }, look: { value: 0 }, spill: { value: 8 } };
 
     // ---- the batch: quads (x, y, u, v per corner + rgba), runs of quads sharing one texture, one pooled mesh per run ----
@@ -4417,7 +4446,8 @@ const GLX = (function () {
       P[o + 4] = x1; P[o + 5] = dy; P[o + 6] = u1; P[o + 7] = v0;
       P[o + 8] = x1; P[o + 9] = y1; P[o + 10] = u1; P[o + 11] = v1;
       P[o + 12] = dx; P[o + 13] = y1; P[o + 14] = u0; P[o + 15] = v1;
-      for (let i = 0; i < 16; i += 4) { Cc[o + i] = r; Cc[o + i + 1] = g; Cc[o + i + 2] = b; Cc[o + i + 3] = a; Rc[o + i] = whiteOn ? -5e7 : rx0; Rc[o + i + 1] = ry0; Rc[o + i + 2] = rx1; Rc[o + i + 3] = ry1; }
+      if (markV !== 0) { r = mR; g = mG; b = mB; }
+      for (let i = 0; i < 16; i += 4) { Cc[o + i] = r; Cc[o + i + 1] = g; Cc[o + i + 2] = b; Cc[o + i + 3] = a; Rc[o + i] = whiteOn ? -5e7 : (markV !== 0 ? markV : rx0); Rc[o + i + 1] = ry0; Rc[o + i + 2] = rx1; Rc[o + i + 3] = ry1; }
       n++;
     }
 
@@ -4718,6 +4748,10 @@ const GLX = (function () {
         rx0 = -BIG;
       },
       silhouette: function (on) { whiteOn = on; },
+      mark: function (v, r, g, b) { markV = v; mR = r; mG = g; mB = b; },
+      // c5 creep: one quad, disc of radius rad round cx, cy (screen px), dithered in the shader
+      creep: function (cx, cy, rad, r, g, b, dark) { if (flat) return; rx0 = -8.5e7; ry0 = rad; rx1 = cx; ry1 = cy;
+        quad(curT === null ? white : curT, 1, 1, cx - rad - 3, cy - rad - 3, 2 * rad + 6, 2 * rad + 6, cx - rad - 3, cy - rad - 3, 2 * rad + 6, 2 * rad + 6, r, g, b, Math.round(dark * 255)); rx0 = -BIG; ry0 = -BIG; rx1 = BIG; ry1 = BIG; },
       fireTime: function (t, top, bottom, fl, fr2, look, spill) { fireU.time.value = t; fireU.top.value = top; fireU.bottom.value = bottom; fireU.frontL.value = fl || 0; fireU.frontR.value = fr2 || 0; fireU.look.value = look ? 1 : 0; fireU.spill.value = spill || 8; }
     };
     function capture() {
@@ -6941,6 +6975,15 @@ const GLX = (function () {
   // b8 kill flash: each enemy slot's last drawn figure frame (sx, sy, w, h, x, y), and the copy taken at the kill
   const kfLast = new Float32Array(32 * 6), kfK = new Float32Array(6);
   let kfSeen = 0;
+  // c5 corruption look (owner 2026-12-08 12:39 "mixed"): per frame state (corPrep), corrupted tar / glyph tiles of this room version,
+  // his colour (parsed only when the ranger changes)
+  let corOn = false, corGL = false, corSpk = false, corPh = 2, corTa = 99, corOut = false, corKey = '', corR = 0, corG = 0, corB = 0, corLR = 0, corLG = 0, corLB = 0, corDark = '#000000', corTV = -1, corTN = 0, corMode = -7.5e7;
+  const corTI = new Int16Array(400), corTX = new Int16Array(400), corTY = new Int16Array(400);
+  function corColour(h) {
+    corKey = h; corR = parseInt(h.slice(1, 3), 16); corG = parseInt(h.slice(3, 5), 16); corB = parseInt(h.slice(5, 7), 16);
+    corLR = (corR + 255) >> 1; corLG = (corG + 255) >> 1; corLB = (corB + 255) >> 1;
+    corDark = 'rgb(' + Math.round(corR * 0.45) + ',' + Math.round(corG * 0.45) + ',' + Math.round(corB * 0.45) + ')';
+  }
   /*FRAME*/
   // E4c0: fillStyle and textAlign are set only when they change (cached last values; ctxReset forgets them)
   function fillCol(col) { if (col !== lastFill) { ctx.fillStyle = col; lastFill = col; } }
@@ -7258,6 +7301,9 @@ const GLX = (function () {
   function drawRoomArt(alpha) {
     const t = room.t;
     const sa = core.spikeState(t, 0), sb = core.spikeState(t, cfg.COUNTER_OFFSET), pd = core.padState(t);
+    corPrep(sb);
+    if (corOn && cfg.FEATURES.corruptCreep && ctx.creep) artCreep();
+    if (corOn && corGL) artCorTiles();
     artHazards(t, sa, sb, pd);
     artFire(t, sb);
     artExitBeat(t);
@@ -7266,6 +7312,7 @@ const GLX = (function () {
     artLanterns(lp);
     artLasers(sa, sb);
     artTeslasSaws(t, lp);
+    if (corOn && corPh === 0) artTendrils();
     const orbs = core.orbs, of = ((t * cfg.ART.ORB_FPS) | 0) % 2;
     for (let i = 0; i < orbs.length; i++) if (orbs[i].on) S(A_ORB[of], orbs[i].x - 4, OY + orbs[i].y - 4);
     artEnemies(alpha, t);
@@ -7361,8 +7408,9 @@ const GLX = (function () {
     const flA = flashOn(t, room.flA), flB = flashOn(t, room.flB);
     for (let i = 0; i < n; i++) {
       const idx = list[i], f = map[idx], x = (idx % cfg.COLS) * T, y = OY + ((idx / cfg.COLS) | 0) * T;
-      if ((f & F.SPA) && sa > 0) { if (sa === 2 && flA) spkFlash(0, x, y); else S(A_SPK[sa - 1], x, y); }
-      if ((f & F.SPB) && sb > 0) { if (sb === 2 && flB) spkFlash(1, x, y); else S(A_SPK[1 + sb], x, y); }
+      const cs = corSpk && (f & F.SPA) !== 0 && (f & F.SPB) !== 0;
+      if ((f & F.SPA) && sa > 0) { if (sa === 2 && flA) spkFlash(0, x, y); else if (cs) corS(A_SPK[sa - 1], x, y); else S(A_SPK[sa - 1], x, y); }
+      if ((f & F.SPB) && sb > 0) { if (sb === 2 && flB) spkFlash(1, x, y); else if (cs) corS(A_SPK[1 + sb], x, y); else S(A_SPK[1 + sb], x, y); }
       if (f & F.RING) {
         const rg = core.ringIdx[idx];
         if (core.ringActive[rg]) S(A_RING[sb], x, y);
@@ -7433,16 +7481,89 @@ const GLX = (function () {
       const tu = turrets[i];
       if (!tu.on) continue;
       const ph = core.beatPh(t, tu.phase), o = tu.owner === 'hero' ? 1 : 0;
-      S(A_TUR[o * 10 + (tu.dir + 1) * 2 + (ph < cfg.TURRET_WARN ? 1 : 0)], tu.x - 8, OY + tu.y - 8);
+      if (corOn && tu.spd > 1) corS(A_TUR[o * 10 + (tu.dir + 1) * 2 + (ph < cfg.TURRET_WARN ? 1 : 0)], tu.x - 8, OY + tu.y - 8);
+      else S(A_TUR[o * 10 + (tu.dir + 1) * 2 + (ph < cfg.TURRET_WARN ? 1 : 0)], tu.x - 8, OY + tu.y - 8);
       if (ph >= cfg.TURRET_WARN && ph < cfg.TURRET_WARN + MT) {
         const lead = tu.dir >= 0 ? T * 0.6 : 0, mx = tu.x + (tu.dir >= 0 ? core.DX[tu.dir] : 0) * lead, my = tu.y + (tu.dir >= 0 ? core.DY[tu.dir] : 0) * lead;
         S(A_FLASH[o * 2 + (ph - cfg.TURRET_WARN < MT / 2 ? 0 : 1)], mx - 4, OY + my - 4);
       }
     }
   }
+  // c5 corruption look: helpers (state and colour cache above the /*FRAME*/ marker)
+  // phase 0 = hers with the tendrils (and before them in the takeover chamber), 1 = flash in his colour, 2 = his (swapped)
+  function corPrep(sb) {
+    corOn = G.corrupt !== '' && cfg.FEATURES.manaCorruption;
+    if (!corOn) return;
+    if (core.ranger.col !== corKey) corColour(core.ranger.col);
+    corGL = !!ctx.mark && cfg.FEATURES.corruptSwap; corSpk = G.corrupt === 'spike'; corOut = sb === 1;
+    const TK = cfg.ART.TAKE;
+    corTa = cfg.FEATURES.corruptTake && G.ctRoom === room.entryIndex && G.state === 'room' ? room.t - G.ctAt : 99;
+    corPh = corTa < TK[0] ? 0 : (corTa < TK[0] + TK[1] ? 1 : 2);
+  }
+  // a corrupted piece's sprite at screen x, y (top left)
+  function corS(id, x, y) {
+    if (corPh === 1 && ctx.mark) { ctx.mark(-6.5e7, corR, corG, corB); S(id, x, y); ctx.mark(0, 255, 255, 255); return; }
+    if (corPh === 0 || !corGL) { S(id, x, y); return; }
+    if (corOut) { ctx.mark(-6.5e7, corLR, corLG, corLB); S(id, x - 1, y); S(id, x + 1, y); S(id, x, y - 1); S(id, x, y + 1); }
+    ctx.mark(corMode, corR, corG, corB); S(id, x, y); ctx.mark(0, 255, 255, 255);
+  }
+  // a corrupted monster's figure cell; the tendrils follow it during the takeover (cx, cy its centre, screen)
+  function corBlit(sx, sy, w, h, x, y, cx, cy) {
+    if (corPh === 1 && ctx.mark) { ctx.mark(-6.5e7, corR, corG, corB); blit(IMG_FIG, sx, sy, w, h, x, y); ctx.mark(0, 255, 255, 255); return; }
+    if (corPh === 0 || !corGL) { blit(IMG_FIG, sx, sy, w, h, x, y); if (corPh === 0 && corTa >= 0) tendrilsAt(cx, cy - OY, 7); return; }
+    // figures: the 1 px outline in his colour stays on (bone and steel have no colour to swap), lightened on his beat's warn
+    if (corOut) ctx.mark(-6.5e7, corLR, corLG, corLB); else ctx.mark(-6.5e7, corR, corG, corB);
+    { blit(IMG_FIG, sx, sy, w, h, x - 1, y); blit(IMG_FIG, sx, sy, w, h, x + 1, y); blit(IMG_FIG, sx, sy, w, h, x, y - 1); blit(IMG_FIG, sx, sy, w, h, x, y + 1); }
+    ctx.mark(-7.5e7, corR, corG, corB); blit(IMG_FIG, sx, sy, w, h, x, y); ctx.mark(0, 255, 255, 255);
+  }
+  // B: creep under every corrupted piece (centres from the rules' placement), growing during the takeover
+  function artCreep() {
+    const C5 = cfg.ART.CREEP, TK = cfg.ART.TAKE, grow = corPh === 0 ? (corTa < 0 ? 0.15 : Math.max(0.15, corTa / TK[0])) : 1, n = room.corN;
+    for (let i = 0; i < n; i++) ctx.creep(core.corX[i], OY + core.corY[i] + 2, C5[0] * grow, corR, corG, corB, C5[1]);
+  }
+  // C: tendrils crawl in from the creep rim and curl round each corrupted piece: 1 px bodies in his dark colour, tips in his colour
+  function artTendrils() {
+    if (corTa < 0) return;
+    const n = room.corN;
+    for (let i = 0; i < n; i++) tendrilsAt(core.corX[i], core.corY[i], i);
+  }
+  function tendrilsAt(x, y, i) {
+    const TK = cfg.ART.TAKE, g = Math.min(1, corTa / (TK[0] * 0.85)), R0 = cfg.ART.CREEP[0];
+    for (let j = 0; j < TK[2]; j++) {
+      const a0 = j * 6.2832 / TK[2] + i * 0.7;
+      let lx = 0, ly = 0;
+      for (let s = 0; s <= 18; s++) {
+        const u = s / 18; if (u > g) break;
+        const rad = R0 * (1 - u) + 5 * u, a = a0 + Math.sin(u * 3.1416) * 0.9 + u * 1.6;
+        lx = Math.round(x + Math.cos(a) * rad); ly = Math.round(y + Math.sin(a) * rad);
+        R(lx, OY + ly, 1, 2, corDark);
+      }
+      R(lx, OY + ly, 1, 1, corKey);
+    }
+  }
+  // A on tar / glyph: their tiles are in the baked room layer, so corrupted ones are drawn again over it through the marker
+  // (tile list rebuilt only when room.version changes)
+  function artCorTiles() {
+    const fl = G.corrupt === 'tar' ? F.TAR : (G.corrupt === 'glyph' ? F.GLYPH : 0);
+    if (!fl) return;
+    if (corTV !== room.version) {
+      corTV = room.version; corTN = 0;
+      for (let r = 1; r < cfg.ROWS - 1; r++) for (let c = 1; c < cfg.COLS - 1; c++) {
+        if (!(core.flagsAt(c, r) & fl) || corTN >= corTI.length) continue;
+        corTI[corTN] = fl === F.TAR ? A_TAR[((hashBits(c, r) >>> 10) % 3) * 16 + nbMask(c, r, F.TAR)] : A_GLYPH[runPos(c, r, 1, 0) + 3 * runPos(c, r, 0, 1)];
+        corTX[corTN] = c * T; corTY[corTN] = OY + r * T; corTN++;
+      }
+    }
+    if (corPh === 0) return;
+    // whole-tile art: no beat outline (it would draw light seams between the tiles of one patch)
+    // tar is dark olive with no colour to swap: all its pixels take his ramp by lightness
+    const ko = corOut; corOut = false; if (fl === F.TAR) corMode = -7.9e7;
+    for (let i = 0; i < corTN; i++) corS(corTI[i], corTX[i], corTY[i]);
+    corOut = ko; corMode = -7.5e7;
+  }
   function artLanterns(lp) {
     const lan = core.lanterns, ringOn = lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME;
-    for (let i = 0; i < lan.length; i++) if (lan[i].on) S(A_LAN[lp < cfg.SPIKE_WARN ? 1 : 0], lan[i].x - 8, OY + lan[i].y - 8);
+    for (let i = 0; i < lan.length; i++) if (lan[i].on) { if (corOn && lan[i].k > cfg.LANTERN_R) corS(A_LAN[lp < cfg.SPIKE_WARN ? 1 : 0], lan[i].x - 8, OY + lan[i].y - 8); else S(A_LAN[lp < cfg.SPIKE_WARN ? 1 : 0], lan[i].x - 8, OY + lan[i].y - 8); }
     if (ringOn) {
       ctx.beginPath();
       for (let i = 0; i < lan.length; i++) { const o = lan[i]; if (o.on) { const rr = core.lanternR(lp, o.k); for (let j = 0; j < 24; j++) { const a = j * 0.2618; ctx.rect(o.x + Math.cos(a) * rr - 2, OY + o.y + Math.sin(a) * rr - 2, 4, 4); } } }
@@ -7454,7 +7575,7 @@ const GLX = (function () {
     for (let i = 0; i < las.length; i++) {
       const o = las[i];
       if (!o.on) continue;
-      S(A_LAS[o.dir], o.x - 8, OY + o.y - 8);
+      if (corOn && o.both) corS(A_LAS[o.dir], o.x - 8, OY + o.y - 8); else S(A_LAS[o.dir], o.x - 8, OY + o.y - 8);
       // c1: a corrupted laser also warns and burns on his counter beat (sb)
       const onB = !(sa > 0) && o.both && sb > 0, st = onB ? sb : sa;
       if (o.len > 0 && st > 0) {
@@ -7471,7 +7592,7 @@ const GLX = (function () {
       if (!o.on) continue;
       const Rt = o.r * T;
       const charging = lp < cfg.TESLA_CHARGE;
-      S(A_TES[charging ? 1 : 0], o.x - 8, OY + o.y - 8);
+      if (corOn && o.r > cfg.TESLA_R) corS(A_TES[charging ? 1 : 0], o.x - 8, OY + o.y - 8); else S(A_TES[charging ? 1 : 0], o.x - 8, OY + o.y - 8);
       if (charging || o.arc > 0) { const sz = o.arc > 0 ? 3 : 2; ctx.beginPath(); for (let j = 0; j < 16; j++) { const a = j * 0.3927; ctx.rect(o.x + Math.cos(a) * Rt - 1, OY + o.y + Math.sin(a) * Rt - 1, sz, sz); } fillCol(o.arc > 0 ? C.ivory : C.tech); ctx.fill(); drawCount++; }
     }
     const saws = core.saws, sf = ((t * cfg.ART.SAW_FPS) | 0) % 2;
@@ -7479,7 +7600,7 @@ const GLX = (function () {
       const o = saws[i];
       if (!o.on) continue;
       if (o.dx !== 0) R(Math.min(o.x0, o.x0 + o.dx * o.len), OY + o.y0 - 1, o.len, 2, C.techDim); else R(o.x0 - 1, OY + Math.min(o.y0, o.y0 + o.dy * o.len), 2, o.len, C.techDim);
-      S(A_SAW[sf], o.x - 8, OY + o.y - 8);
+      if (corOn && o.spd > 1) corS(A_SAW[sf], o.x - 8, OY + o.y - 8); else S(A_SAW[sf], o.x - 8, OY + o.y - 8);
     }
   }
   // figures from the atlas; a model without cells (atlas missing) keeps its old box
@@ -7533,7 +7654,7 @@ const GLX = (function () {
     if (cfg.FEATURES.footShadow && m !== 1 && m !== 11) footShadow(x, feet);
     if (m === 1 || m === 11) { const flick = e.tm < cfg.WRAITH_FLICKER && ((e.tm * 12) | 0) % 2 === 0; ctx.globalAlpha = e.st === 1 ? (flick ? 0.6 : 0.22) : (flick ? 0.5 : 0.95); }
     const fsx = (FIG_DIR[d8] * 7 + walkFrame(dx, dy, t, i)) * cw, fsy = figY0[m] + row * ch, fx0 = x - cw / 2, fy0 = feet - figGround[m];
-    blit(IMG_FIG, fsx, fsy, cw, ch, fx0, fy0);
+    if (corOn && e.cor) corBlit(fsx, fsy, cw, ch, fx0, fy0, x, y); else blit(IMG_FIG, fsx, fsy, cw, ch, fx0, fy0);
     if (i < 32) { const o = i * 6; kfLast[o] = fsx; kfLast[o + 1] = fsy; kfLast[o + 2] = cw; kfLast[o + 3] = ch; kfLast[o + 4] = fx0; kfLast[o + 5] = fy0; }
     figCount++;
     if (m === 1 || m === 11) { if (e.aw > 0) R(x - 8, y + 6, 16, 3, C.mystic); ctx.globalAlpha = 1; }
