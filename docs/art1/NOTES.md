@@ -1,5 +1,39 @@
 # Art pass 1 (2026-12-09): look audit, trap redraw sample, baked light sample. WAITING for owner approval
 
+## Round 8 (2026-12-09 20:2x-21:xx): floor traps at the 16 rung, in the approved turret's standard (team-judged, owner 19:52 "ask yourself")
+- art/traps/floor3d.py (imports traps3d.py's primitives and ramps): every floor trap a small 3D model ray-cast one ray per pixel with the
+  turret's key light; the floor seen top-down with heights up the screen (row = 16 + z - h). Cells 16 x 24 (tile = rows 8-23, raised parts
+  up to 8 px above; draw at tile y - 8); tar 16 x 16 (3 variants x 16 masks), curse glyph 48 x 48 carved. Bases (socket, vent, rod, pad,
+  drain) and state sprites drawn as the game layers them (state = full model minus base).
+- What each is now: socket = dark bolted iron plate, 4 holes (tell: holes on the side's warn ramp); your spikes = 4 steel needles with
+  crimson collars, front pair 2 px shorter; his = 3 gold shards fanned out (a crown, not needles); ring = gold stud / glowing inlaid circle /
+  a gold hoop risen 2 px; Flame Jet = iron vent with a barred slot and gold caps, tell = glowing slot + embers, up = 3 flame tongues in
+  height zones; Lightning Rod = iron foot and rod, gold cap, tell = cap and 8 charge studs in the ranger's colour, up = bolt + closed flash
+  ring; gust pad = gold-rimmed iron vent, chevrons (idle 1 dim, tell 2 pale, active 2 bright + an inner light ring); riptide drain = iron
+  ring on dark water, flow chevrons + wave lines in the ranger's colour; tar = a sunken pool, mostly shade with a few wet highlights, far
+  pit wall and lit near lip; curse glyph = today's design carved: shadowed up-left wall, soul light in the groove, lit floor lip.
+- Panel rounds: 8a (thin grey needles, a gold ziggurat, a sausage fire, a face on the south gust pad, rod 12 colours) -> 8b (turret cuts on
+  raised parts, shards, pixel flame) -> 8c (stacked needle segments darkened each other: contact lines only between pieces) -> 8d
+  (staggered holes made the plate a face: back to a square) -> 8g at play size (light grey plates read as buttons: tops to iron shade;
+  glyph glow one step up) -> 8i / 8j klad fixes (closed flash ring, flame by height zones, tar orphan clean-up, 2 x 2 charge studs).
+  Earlier rounds' sheets: art/traps/round8/.
+- Gates (tiles_b.py's, kept): colour cap 8 per sprite, no semi-alpha, tell vs active IoU <= 0.6 and >= 4 px, your vs his spikes, needles
+  >= 3 x 5 px, riptide OKLab >= 0.15 from the drain: PASS. One gate corrected because the art changed on purpose (rule 18): the 3:1 read
+  now measures the hazard's body, not the outline and contact shadows the approved standard adds; limit unchanged (50%). Body / all-pixel
+  reads: spikes yours 62/37%, his 86/62%, ring 98/63%, jet 94/68%, rod 81/63%, gust 100/100%, riptide 68-100%, tells 100%.
+- Study numbers (16 rung, 4-9 colours with the base): bases 4-7; states with their base 6-9 except his spikes and the ring up at 10 (1 over).
+  Raise above the tile: needles 4, shards 3, hoop 3, fire 8, rod bolt 8 (max 8).
+- klad 1.0.2 check (115 sprites, states on their base, glyph whole): 34 with major findings, down from 79 in 8h: 35 corners (1 px circles,
+  chevrons, the tar pit's wall corner, the rod's flash ring), 15 banding (gust chevron rows, the pad rim, jet slot ends), 4 strays (his
+  shards' tips), 2 jagged (flame outline). To look at in the hand clean-up; not blocking (the turret was approved with 0-3 corners each).
+- Weak spots: glyph curves alternate shadow and glow pixels (rings look a little dashed at 3x); your back needles show only 4 px above the
+  tile; tar variants repeat at a 3 x 2 pool.
+- Samples docs/art1/round8: art15b_today_floor_6x.png (today), art17_floor_round8_6x.png (every base and state over the floor),
+  art18_tar_glyph_round8_6x.png, art16_today_round8_3x.png (today top / round 8 bottom on the game's floor with Kaymuse and the Red
+  Ranger: a composite from the atlases, not a game capture; the in-game check is in the integration batch). Sprites floor24.png/json,
+  floor16.png/json, glyph48.png. Tools: tools/vfx1/floor_sample.py, tools/vfx1/floor_klad_check.sh.
+- Next: item 1 part 2, slashes / shots (fireball, prismball, drone bolt) / muzzle flashes / sparks; then the integration batch.
+
 ## Round 7 (owner 19:52 "ask yourself": the team judges the samples and goes on; the owner is no longer asked per sample)
 - Panel on round 6: front and back views pass; side views fail (a crested bird and a beak at phone size, worst on his gold one).
   6d (horns swept back, open maw) still read as a bird; 6e turns the side aims' faces three-quarters (50 degrees): brow, both eyes,
