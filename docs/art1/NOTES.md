@@ -1,5 +1,22 @@
 # Art pass 1 (2026-12-09): look audit, trap redraw sample, baked light sample. WAITING for owner approval
 
+## Round 9 (2026-12-09 21:01 owner "do it" on the 21:00 review "this standard?": five pieces below the turret standard)
+- art/traps/floor3d.py (round 8 kept as art/traps/round8/floor3d_round8.py); sprites docs/art1/round9 (replace round 8's).
+- Fire jet (read as a candle at phone size, 0.9% isolated): five tongues across 12 px, zone edges waver by row, a narrow white core low
+  down, two embers above the tips: isolated 4.1-5.1%, run 2.21.
+- Curse glyph (fainter than today, rings dashed): the line is one continuous glow (soul #a88ae0), the pixel outside it toward the upper
+  left the shadowed wall, toward the lower right the lit floor lip; as bright as today's and still carved. 4 colours, run 1.66.
+- Tar (olive camouflage): today's tar olive (#2b2a12) for 90% of the surface, base 5.5%, wet gloss only on the top 1.5% of each swell.
+- Active gust pad (cream speckle): the well lights up pale gold behind two dark-gold chevrons; tell = two pale chevrons on the dark well.
+  Body read 77%; isolated 8.2%, run 2.02.
+- His shards (14.9% isolated, a lit / base checker from stacked slices): a new ray-marched diamond pyramid primitive, one per shard, flat
+  faces: isolated 9.7%, run 1.75 (turret 9.1-10.7%, 1.70-1.94).
+- Against the turret on the raised pieces: needles 5.9% / 1.64, shards 9.7 / 1.75, hoop 6.9 / 2.11, fire 4.1-5.1 / 2.21, rod strike 9.1 /
+  1.67 (study range 2.9-10.9%, 1.7-2.3).
+- Gates PASS (same list as round 8). klad 1.0.2: 39 of 115 sprites with major findings (25 corners, 31 banding: 16 are the tar pit's
+  1 px lip and foot lines and 8 the gust chevrons, edge lines by design; 2 strays, 1 jagged); to look at in the hand clean-up.
+- Panel: the five pass; next: slashes, shots, muzzle flashes, sparks.
+
 ## Round 8 (2026-12-09 20:2x-21:xx): floor traps at the 16 rung, in the approved turret's standard (team-judged, owner 19:52 "ask yourself")
 - art/traps/floor3d.py (imports traps3d.py's primitives and ramps): every floor trap a small 3D model ray-cast one ray per pixel with the
   turret's key light; the floor seen top-down with heights up the screen (row = 16 + z - h). Cells 16 x 24 (tile = rows 8-23, raised parts

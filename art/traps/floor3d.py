@@ -38,7 +38,7 @@ CONFIG = {
     # floor palette (art/tiles/floor.py PAL): seam, dark, tile a, tile b, worn, lit
     "FLOOR": {"D": "#0c0910", "s": "#120d17", "a": "#17121e", "b": "#1b1624", "w": "#211a2b", "L": "#2b2337"},
     # tar pit: depth of the tar surface below the floor (px), the pit's far wall seen from above, tar ramp (deep, shade, base, gloss)
-    "TAR_DEPTH": 3, "TAR": ["#0b0a05", "#1f1e0c", "#2f2d14", "#6e6a3a"],
+    "TAR_DEPTH": 3, "TAR": ["#141308", "#2b2a12", "#3d3b1a", "#8a8450"],
     # curse glyph: groove width (px); colours: lip lit, groove shadow, glow floor, glow hot (soul ramp, dim so it reads as carved light)
     "GLYPH_W": 2, "GLYPH": ["#2b2337", "#07050a", "#a88ae0", "#e0d4ff"],
 }
@@ -127,6 +127,28 @@ def rot(p, d):
     return (x * fx - z * fz, x * fz + z * fx)
 
 
+def pyramid(c, w, h, lean, mat):
+    """A diamond pyramid (4 flat faces) standing at c, half-width w at the foot, height h, the tip leaning by lean px in x per px of height.
+    Ray-marched (0.04 px steps) on |x| + |z| <= w (1 - y / h); normals from the field's gradient. Round 9: stacked slices showed each
+    slice's top as a lit row (a checker, 13-15% isolated on his shards)."""
+    c = np.array(c, float)
+    def f(q):
+        y = q[:, 1] - c[1]; x = q[:, 0] - c[0] - lean * y; z = q[:, 2] - c[2]
+        return np.maximum(np.abs(x) + np.abs(z) - w * (1 - y / h), np.maximum(-y, y - h))
+    def hit(o, d):
+        t0 = 30.0; tt = np.full(len(o), np.inf)
+        ts = np.arange(t0, t0 + 120, 0.04)
+        for t in ts:
+            q = o + d * t; inside = (f(q) <= 0) & ~np.isfinite(tt)
+            tt[inside] = t
+        p = o + d * np.where(np.isfinite(tt), tt, 0)[:, None]; e = 0.02; n = np.zeros_like(p)
+        for a in range(3):
+            dv = np.zeros(3); dv[a] = e; n[:, a] = f(p + dv) - f(p - dv)
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+        return tt, n
+    return hit, mat
+
+
 # ---------------- bases (drawn in the room layer) ----------------
 # spike holes in a square (round 8d: staggered holes made the plate a face); the front needles stand 2 px shorter so the back ones show
 HOLES = ((-3.0, -2.8), (3.0, -2.8), (-3.0, 3.0), (3.0, 3.0))
@@ -188,11 +210,9 @@ def spikes(side, up):
                 P.append((*cyl((x, 2.0 + k * 0.95 + 0.5, z), r, 1.0, 1, "steel", sides=4), True, ("n", x, z)))
     else:
         # his: three gold shards fanned out from the middle (a holy crystal cluster, not four needles)
-        for (x, z, lean, hh) in ((0.0, 0.5, 0.0, 10.0), (-3.6, 1.5, -0.45, 7.0), (3.6, 1.5, 0.45, 7.0)):
-            n = int(hh / 0.8)
-            for k in range(n):
-                r = 1.9 * (1 - k / n) + 0.25
-                P.append((*cyl((x + lean * k * 0.8, 1.6 + k * 0.8, z), r, 0.85, 1, "gold", sides=4), True, ("s", x)))
+        # (round 9: stacked slices made a lit / base checker; one diamond pyramid per shard, flat faces)
+        for (x, z, lean, hh, w) in ((0.0, 0.5, 0.0, 11.0, 2.8), (-3.6, 1.5, -0.45, 7.5, 2.2), (3.6, 1.5, 0.45, 7.5, 2.2)):
+            P.append((*pyramid((x, 1.2, z), w, hh, lean, "gold"), True, ("s", x)))
     return P
 
 
@@ -227,27 +247,30 @@ def jet(state, f):
 def flame(img, f):
     """Fire column for the Flame Jet (drawn as pixel tongues, VFX rules: the fire ramp, his outline): three tongues out of the slot,
     the middle one tallest, swaying a step between the two frames; bands from the edge in: red edge, orange, pale, white core."""
+    # (round 9: round 8 read as a candle at phone size, 0.9% isolated) five tongues across 12 px, zone edges waver by row, a narrow white
+    # core low down, two embers above the tips
     H, W = CONFIG["H"], CONFIG["W"]; m = np.zeros((H, W), bool)
     yb = 20
-    for cx, tip, w0, ph in ((5.5, 4 + f, 2.3, 0.0), (8.0, 0 + f, 3.0, 1.7), (10.5, 3 + (1 - f) * 2, 2.3, 3.1)):
+    tongues = ((3.5, 9 + f, 1.6, 0.4), (5.8, 3 + 2 * f, 2.2, 1.9), (8.0, 1 - f + 1, 2.6, 3.3), (10.3, 4 - f, 2.2, 0.9), (12.5, 8 + (1 - f), 1.6, 2.6))
+    for cx, tip, w0, ph in tongues:
         for y in range(tip, yb + 1):
-            t = (y - tip) / (yb - tip); hw = w0 * t ** 0.6 + 0.35
-            cxx = cx + 0.9 * math.sin(t * math.pi * 1.6 + ph + f * 2.2) * (1 - t)
+            t = (y - tip) / (yb - tip); hw = w0 * t ** 0.55 + 0.3
+            cxx = cx + 1.0 * math.sin(t * math.pi * 1.8 + ph + f * 2.4) * (1 - t)
             for x in range(W):
                 if abs(x + 0.5 - cxx) <= hw: m[y, x] = True
-    # colour by height zone (klad round 8h: edge-distance bands were 1 px concentric bands): red tips, orange, pale, a white core at
-    # the base where the flame is at least 3 px from its edge
     dist = np.where(m, 99, 0)
     for _ in range(3):
         sh = np.minimum.reduce([np.pad(dist, 1, constant_values=0)[1 + dy:H + 1 + dy, 1 + dx:W + 1 + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))])
         dist = np.where(m, np.minimum(dist, sh + 1), 0)
-    ys = np.nonzero(m.any(1))[0]; top = ys.min()
+    top = np.nonzero(m.any(1))[0].min()
     out = img.copy()
     for y, x in zip(*np.nonzero(m)):
-        v = (y - top) / max(yb - top, 1)
-        k = 0 if v < 0.22 else 1 if v < 0.5 else 2
-        if k == 2 and dist[y, x] >= 3: k = 3
+        v = (y - top) / max(yb - top, 1) + 0.08 * math.sin(x * 1.9 + y * 0.7 + f * 3)
+        k = 0 if v < 0.3 else 1 if v < 0.62 else 2
+        if k == 2 and dist[y, x] >= 3 and abs(x - 7.5) < 2.5: k = 3
         out[y, x, :3] = hexrgb(FIRE[k]); out[y, x, 3] = 255
+    for ex, ey in (((5, 2 + f), (11, 1 + 2 * f)), ((4, 3 - f), (12, 3)))[f]:
+        if not m[ey, ex]: out[ey, ex, :3] = hexrgb(FIRE[1]); out[ey, ex, 3] = 255; m[ey, ex] = True
     oc = hexrgb(OUTLINE["hero"])
     for y in range(H):
         for x in range(W):
@@ -295,9 +318,9 @@ def gust(d, state):
     elif state == "tell":
         P += chevrons(d, 2, "pale", y=1.32)
     else:
-        P += chevrons(d, 2, "glowH", y=1.32)
-        for k in range(20):
-            a = k * math.pi / 10; P.append((*box((math.cos(a) * 4.0, 1.3, math.sin(a) * 4.0), (1.0, 0.1, 1.0), "glowH"), False))
+        # (round 9: round 8's bright chevrons + light ring read as cream speckle) the well lights up, two dark chevrons cut across it
+        P.append((*cyl((0, 0.72, 0), 4.6, 1.2, 1, "pale", sides=16), False))
+        P += chevrons(d, 2, "goldD", y=1.34)
     return P
 
 
@@ -351,7 +374,7 @@ def tar(v, mask):
     # 3% facing away from the light, the rest (85%) shade, so the tar stays black-olive with a few wet highlights
     gy, gx = np.gradient(hgt); nv = np.stack([-gx, np.ones_like(hgt), -gy], -1); nv /= np.linalg.norm(nv, axis=-1, keepdims=True)
     Lv = np.array(CONFIG["LIGHT"], float); Lv /= np.linalg.norm(Lv); lam = (nv @ Lv) + hgt * 0.02
-    q = np.quantile(lam, [0.03, 0.88, 0.97])
+    q = np.quantile(lam, [0.03, 0.93, 0.985])
     idx = np.where(lam < q[0], 0, np.where(lam < q[1], 1, np.where(lam < q[2], 2, 3)))
     img = np.zeros((T, T, 4), np.uint8)
     for y in range(T):
@@ -384,7 +407,7 @@ def glyph48():
     N = 48; C = 23.5; m = np.zeros((N, N), bool)
     yy, xx = np.mgrid[0:N, 0:N] + 0.5
     rr = np.hypot(xx - C - 0.5, yy - C - 0.5)
-    m |= (np.abs(rr - 20.5) < 0.75) | (np.abs(rr - 16.5) < 0.75)
+    m |= (np.abs(rr - 20.5) < 0.6) | (np.abs(rr - 16.5) < 0.6)
 
     def seg(a, b, wdt=0.7):
         a, b = np.array(a, float), np.array(b, float); ab = b - a
@@ -401,12 +424,18 @@ def glyph48():
     iris = np.hypot(xx - c0, yy - c0) < 1.6
     lip, sh, glow, hot = [hexrgb(c) for c in CONFIG["GLYPH"]]
     img = np.zeros((N, N, 4), np.uint8)
+    # (round 9: shadow and glow alternated along curves and the rings looked dashed) the line itself is one continuous glow; the pixel
+    # outside it toward the upper left is the shadowed wall, toward the lower right the floor lip catching the light
+    g = m | iris
     for y in range(N):
         for x in range(N):
-            if m[y, x] or iris[y, x]:
-                up_left_open = (y > 0 and not (m[y - 1, x] or iris[y - 1, x])) or (x > 0 and not (m[y, x - 1] or iris[y, x - 1]))
-                img[y, x, :3] = sh if up_left_open else glow; img[y, x, 3] = 255
-            elif (y + 1 < N and m[y + 1, x]) or (x + 1 < N and m[y, x + 1]):
+            if g[y, x]:
+                img[y, x, :3] = glow; img[y, x, 3] = 255
+            elif (y + 1 < N and g[y + 1, x]) or (x + 1 < N and g[y, x + 1]):
+                img[y, x, :3] = sh; img[y, x, 3] = 255
+    for y in range(N):
+        for x in range(N):
+            if not img[y, x, 3] and ((y > 0 and g[y - 1, x]) or (x > 0 and g[y, x - 1])):
                 img[y, x, :3] = lip; img[y, x, 3] = 255
     for x, y in ((int(c0), int(c0)), (int(c0) - 15, int(c0) - 13), (int(c0) + 13, int(c0) + 14)):
         if img[y, x, 3]: img[y, x, :3] = hot
