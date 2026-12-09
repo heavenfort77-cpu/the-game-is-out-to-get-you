@@ -215,10 +215,11 @@ def gate(open_):
 
 
 # ---------------- throne floor ----------------
-def throne(par, em, v):
+def throne(par, em, v, holes=True):
     """One throne room tile (the approved throne room's dark slabs, crimson runner and gold trim, quiet enough for his gold tells). par 0 / 1
     = the ring band's two slab tones (they mark his spike rings), 2 = the crimson runner from the door; em N1 E2 S4 W8 = sides where the
-    next band (or the runner's edge) begins: an inlaid line, dim on slabs, gold on the runner. v = wear. Four spike holes."""
+    next band (or the runner's edge) begins: an inlaid line, dim on slabs, gold on the runner. v = wear. Four spike holes only on the
+    tiles his rings reach (holes): the bare middle is where the rings cannot hit."""
     S, K, G = CONFIG["SLAB"][par == 1], CONFIG["CARPET"], CONFIG["INLAY"]; a = blank()
     for y in range(T):
         for x in range(T):
@@ -241,7 +242,7 @@ def throne(par, em, v):
         if e: put(a, T - 1, k, ln)
         if par == 2 and s: put(a, k, T - 2, K[0])
         if par == 2 and n: put(a, k, 1, K[0])
-    for hx, hy in ((4, 4), (10, 4), (4, 10), (10, 10)):
+    for hx, hy in ((4, 4), (10, 4), (4, 10), (10, 10)) if holes else ():
         for dx in (0, 1):
             for dy in (0, 1): put(a, hx + dx, hy + dy, CONFIG["HOLE"])
         for dx in (0, 1): put(a, hx + dx, hy + 2, K[2] if par == 2 else S[3])
@@ -279,7 +280,8 @@ def main():
     S["gate_open"], S["gate_shut"] = gate(1), gate(0)
     for par in (0, 1, 2):
         for em in range(16):
-            for v in (0, 1): S["th%d_%02d_%d" % (par, em, v)] = throne(par, em, v)
+            for v in (0, 1):
+                S["th%d_%02d_%d" % (par, em, v)] = throne(par, em, v); S["tn%d_%02d_%d" % (par, em, v)] = throne(par, em, v, False)
     S["banner"], S["torch"] = banner(), torch()
     keys = sorted(S, key=lambda k: -S[k].shape[0]); W = 256; x = y = rh = 0; pos = {}
     for k in keys:

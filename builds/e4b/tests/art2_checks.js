@@ -86,9 +86,12 @@ module.exports = async function art2Checks({ errors, check, GAME }) {
       const bare = await pg.evaluate(() => { const c = window.__game.core, F = c.F, o = []; for (let x = 2; x < 24; x++) if (!(c.map[5 * c.cfg.COLS + x] & (F.SPA | F.SPB | F.PAD | F.RIP | F.ROD | F.JET | F.TAR | F.GLYPH | F.VINE | F.WALL))) o.push(x); return o; });
       // the runner (rows 5-6) is crimson: red well over blue on most tiles; a torch on the top wall: a bright warm pixel
       let red = 0; for (const c of bare) { let a = 0, b = 0; for (let y = 1; y < 4; y++) for (let x = 1; x < 4; x++) { const i = ((5 * 16 + y + 1) * T.info.width + c * 16 + x) * 4; a += T.data[i]; b += T.data[i + 2]; } if (a > b * 1.6) red++; }
+      // the rings' holes show exactly on the tiles a ring can hit: hole pixel (4, 4) of the tile, on tiles with nothing else on them
+      const rg = await pg.evaluate(() => { const c = window.__game.core, F = c.F, o = []; for (let y = 1; y < c.cfg.ROWS - 1; y++) for (let x = 1; x < c.cfg.COLS - 1; x++) { const f = c.map[y * c.cfg.COLS + x]; if (!(f & ~(F.RING | F.SIDE))) o.push([x, y, f & F.RING ? 1 : 0]); } return o; });
+      let holeBad = 0, holeAt = ""; for (const [x, y, ring] of rg) { const i = ((y * 16 + 5) * T.info.width + x * 16 + 5) * 4, dark = T.data[i] + T.data[i + 1] + T.data[i + 2] < 60; if (dark !== (ring === 1)) { holeBad++; holeAt += x + "," + y + " ring " + ring + " px " + [T.data[i], T.data[i + 1], T.data[i + 2]] + "; "; } }
       let hot = 0; for (let x = 0; x < 416; x++) for (let y = 0; y < 16; y++) { const i = (y * T.info.width + x) * 4; if (T.data[i] > 230 && T.data[i + 1] > 100 && T.data[i + 2] < 160) hot++; }
-      check('ART2 room layer: near walls ' + av[0].toFixed(1) + ' > next ' + av[1].toFixed(1) + ' > far ' + av[2].toFixed(1) + ' mean lightness (' + n.join(' / ') + ' tiles); throne room: crimson runner on ' + red + ' of ' + bare.length + ' bare tiles, ' + hot + ' torch pixels',
-        av[0] > av[1] * 1.2 && av[1] > av[2] * 1.2 && kind === 'boss2' && bare.length >= 4 && red >= bare.length * 0.9 && hot >= 8 && errs.length === 0, JSON.stringify({ av, n, kind, red, bare: bare.length, hot, errs: errs.slice(0, 2) }));
+      check('ART2 room layer: near walls ' + av[0].toFixed(1) + ' > next ' + av[1].toFixed(1) + ' > far ' + av[2].toFixed(1) + ' mean lightness (' + n.join(' / ') + ' tiles); throne room: crimson runner on ' + red + ' of ' + bare.length + ' bare tiles, ' + hot + ' torch pixels; ring holes wrong on ' + holeBad + ' of ' + rg.length + ' tiles',
+        av[0] > av[1] * 1.2 && av[1] > av[2] * 1.2 && kind === 'boss2' && bare.length >= 4 && red >= bare.length * 0.9 && hot >= 8 && holeBad === 0 && rg.length > 60 && errs.length === 0, JSON.stringify({ holeAt, av, n, kind, red, bare: bare.length, hot, errs: errs.slice(0, 2) }));
       errors.push(...errs.map((e) => 'art2: ' + e));
       await ctx.close();
     }
