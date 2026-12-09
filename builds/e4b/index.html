@@ -707,6 +707,10 @@ const CONFIG = {
     LOCK_FACE: ['#4a0f1c', '#6e1422', '#a01e32', '#c0283a'], TEST_FACE: ['#3a2a14', '#4a3a20', '#6b5530', '#8a7040'],
     // room-tab gem: ok light / dark, red light / dark
     GEM_OK: ['#5ee08a', '#2e7a4a'], GEM_BAD: ['#ff3355', '#a01e32'],
+    // T1 roomStep (owner 2026-12-09): room stepper button width, px (24 = 45 CSS px on an 844x390 phone, rule: 44 px targets)
+    STEP_W: 24,
+    // T1 roomStep: room tab width and gap with 6 rooms, px (the BRUTAL header "C12 BRUTAL  Cruelty 90/90" starts at x 281: 40 + 3 put > under it)
+    TAB_W6: 36, TAB_GAP6: 1,
     // cruelty bar: width, track, fill, fill highlight
     CRUEL_W: 90, CRUEL_TRACK: '#2e2430', CRUEL_FILL: '#c0283a', CRUEL_HI: '#ff7a5c',
     // climb HUD (#43): strip height, gold line, dash meter x / w and colours, ranger name x, Hero bar x / w / segment, chamber right edge
@@ -827,7 +831,9 @@ const CONFIG = {
   // J3 batch 2 (2026-12-09, owner: entry timing jobs, option A = cheaper entry slices, no look change): textCache = each UI text line
   // drawn once into a strip cache, then one blit; gridCache = every room shape's build-grid background drawn in title idle time;
   // tutBoxWarm = her first build line's box drawn and uploaded in title idle time
-  FEATURES: { textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // T1 batch 1 (owner 2026-12-09 grill: "don't know what's left", "just want next/prev", "players don't read"): roomStep = two steady stone
+  // buttons < > flanking the room tabs step to the previous / next room and wrap round (owner: "they may not build full room"); keys Q / R
+  FEATURES: { roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -1289,7 +1295,7 @@ function createGame(cfg, text, seed) {
   const hgun = { x: 0, y: 0, dir: -1, spread: false, owner: 'hero', shot: 'holybolt', src: -1, spd: 1 };
   const player = { cursed: false, x: 0, y: 0, px: 0, py: 0, fx: 1, fy: 0, inv: 0, dashT: 0, dashInv: 0, dashCd: 0, dvx: 0, dvy: 0,
     slashT: 0, slashCd: 0, slashId: 0, kbT: 0, kbVx: 0, kbVy: 0, creditKey: '', creditT: 0, held: 0, charmT: 0, slashBuf: 0, dashBuf: 0 };
-  const input = { mx: 0, my: 0, slash: false, dash: false, confirm: false, tap: false, tx: 0, ty: 0, pause: false, sel: -1 };
+  const input = { mx: 0, my: 0, slash: false, dash: false, confirm: false, tap: false, tx: 0, ty: 0, pause: false, sel: -1, step: 0 };
   const tapQ = new Float32Array(16);
   let tapN = 0;
   function queueTap(x, y) { if (tapN < 8) { tapQ[tapN * 2] = x; tapQ[tapN * 2 + 1] = y; tapN++; } }
@@ -1304,6 +1310,9 @@ function createGame(cfg, text, seed) {
     tools: pool(6, () => ({ x: 0, y: 0, w: 0, h: 0 })),
     lock: { x: 0, y: 0, w: 0, h: 0 },
     test: { x: 0, y: 0, w: 0, h: 0 },
+    // T1 roomStep: previous / next room buttons flanking the room tabs
+    stepL: { x: 0, y: 0, w: 0, h: 0 },
+    stepR: { x: 0, y: 0, w: 0, h: 0 },
     // ending card buttons: GO ON, END HERE (30 px tall = 56 CSS px on an 844x390 phone)
     choice: [{ x: cfg.W / 2 - 130, y: 156, w: 120, h: 30 }, { x: cfg.W / 2 + 10, y: 156, w: 120, h: 30 }],
     // 7c item 7: pact card: 4 toggles (2 x 2) and SEAL (30 px tall = 56 CSS px on an 844x390 phone)
@@ -1787,7 +1796,12 @@ function createGame(cfg, text, seed) {
     const BT = cfg.BUILD_TILE;
     ui.grid.x = cfg.BUILD_X; ui.grid.y = cfg.BUILD_Y; ui.grid.w = cfg.BUILD_COLS * BT; ui.grid.h = cfg.BUILD_ROWS * BT;
     ui.grid.ox = ui.grid.x - cfg.BUILD_C0 * BT; ui.grid.oy = ui.grid.y - cfg.BUILD_R0 * BT;
-    for (let i = 0; i < MAX_ROOMS; i++) { const b = ui.tabs[i]; b.x = 2 + i * 43; b.y = 1; b.w = 40; b.h = 24; }
+    // T1 roomStep: < before tab 1, > right after the last tab of this build (the title warm-up lays out before any build: 4 rooms)
+    const sw = cfg.UI.STEP_W, on = cfg.FEATURES.roomStep, t0 = on ? 2 + sw + 2 : 2, nr = G.nRooms > 0 ? G.nRooms : 4;
+    const tw = on && nr >= 6 ? cfg.UI.TAB_W6 : 40, tg = on && nr >= 6 ? cfg.UI.TAB_GAP6 : 3;
+    for (let i = 0; i < MAX_ROOMS; i++) { const b = ui.tabs[i]; b.x = t0 + i * (tw + tg); b.y = 1; b.w = tw; b.h = 24; }
+    ui.stepL.x = 2; ui.stepL.y = 1; ui.stepL.w = sw; ui.stepL.h = 24;
+    ui.stepR.x = ui.tabs[nr - 1].x + tw + 2; ui.stepR.y = 1; ui.stepR.w = sw; ui.stepR.h = 24;
     for (let i = 0; i < 3; i++) { const b = ui.cats[i]; b.x = 314 + i * 33; b.y = 27; b.w = 32; b.h = 24; }
     for (let i = 0; i < 6; i++) {
       const b = ui.tools[i];
@@ -1819,8 +1833,13 @@ function createGame(cfg, text, seed) {
   function buildMsg(key) { G.buildMsg = key; G.buildMsgOk = false; G.buildMsgT = cfg.BUILD_MSG_TIME; G.uiVersion++; }
   // audit1: a hint in the message slot, drawn in the body colour (not red)
   function buildHint(key) { G.buildMsg = key; G.buildMsgOk = true; G.buildMsgT = cfg.BUILD_MSG_TIME; G.uiVersion++; }
+  function selRoom(i) { G.buildRoom = i; G.roomSeen |= 1 << i; G.testOk = buildOk(layouts[i]); G.uiVersion++; }
+  // T1 roomStep: d = -1 previous, +1 next room, wrapping round (the last room's next is room 1)
+  function stepRoom(d) { selRoom((G.buildRoom + d + G.nRooms) % G.nRooms); sfx(X_UI_MOVE); }
   function buildTap(x, y) {
-    for (let i = 0; i < G.nRooms; i++) if (inRect(ui.tabs[i], x, y)) { G.buildRoom = i; G.roomSeen |= 1 << i; G.testOk = buildOk(layouts[i]); G.uiVersion++; return; }
+    for (let i = 0; i < G.nRooms; i++) if (inRect(ui.tabs[i], x, y)) { selRoom(i); return; }
+    if (cfg.FEATURES.roomStep && inRect(ui.stepL, x, y)) { stepRoom(-1); return; }
+    if (cfg.FEATURES.roomStep && inRect(ui.stepR, x, y)) { stepRoom(1); return; }
     for (let i = 0; i < 3; i++) if (inRect(ui.cats[i], x, y)) { G.cat = i; G.tool = i * 4; G.uiVersion++; return; }
     for (let i = 0; i < 6; i++) if (inRect(ui.tools[i], x, y)) { G.tool = i < 4 ? G.cat * 4 + i : 8 + i; G.uiVersion++; return; }
     if (inRect(ui.lock, x, y)) { askLock(); return; }
@@ -3023,6 +3042,7 @@ function createGame(cfg, text, seed) {
       if (input.sel >= 0 && input.sel < 4) { G.tool = G.cat * 4 + input.sel; G.uiVersion++; }
       else if (input.sel === 4 || input.sel === 5) { G.tool = 8 + input.sel; G.uiVersion++; }
       else if (input.sel >= 6 && input.sel <= 8) { G.cat = input.sel - 6; G.tool = G.cat * 4; G.uiVersion++; }
+      if (input.step && cfg.FEATURES.roomStep) stepRoom(input.step);
       if (input.tap) buildTap(input.tx, input.ty);
       else if (input.confirm) askLock();
       // audit1: the ghost follows a tool, room or layout change without a pointer move
@@ -3107,7 +3127,7 @@ function createGame(cfg, text, seed) {
     if (G.hsBuf) { if (G.hsBuf & 1) input.slash = true; if (G.hsBuf & 2) input.dash = true; G.hsBuf = 0; }
     updateRoom(dt);
   }
-  function clearEdges() { input.slash = false; input.dash = false; input.confirm = false; input.tap = false; input.sel = -1; }
+  function clearEdges() { input.slash = false; input.dash = false; input.confirm = false; input.tap = false; input.sel = -1; input.step = 0; }
 
   function updateTest(dt) {
     // audit1 (owner 23:27): Esc / P end the test too, as the banner says
@@ -5551,15 +5571,26 @@ const GLX = (function () {
       const b = ui.tabs[i], on = i === G.buildRoom, gem = core.buildOk(core.layouts[i]) ? UI.GEM_OK : UI.GEM_BAD;
       uiSlabC(g, b.x, b.y, b.w, b.h, on ? UI.GOLD : UI.IDLE_RIM, UI.STONE);
       // jam1: the label sits higher and the room's pieces show under it (n/8)
-      if (cfg.FEATURES.roomNudge) { uiTextMid(g, TEXT.room + ' ' + (i + 1), b.x + 20, 9, on ? UI.TXT_ON : UI.TXT_IDLE); uiTextMid(g, core.layouts[i].np + '/' + cfg.MAX_PIECES, b.x + 20, 18, on ? UI.TXT_ON : UI.TXT_IDLE); }
-      else uiTextMid(g, TEXT.room + ' ' + (i + 1), b.x + 20, 13, on ? UI.TXT_ON : UI.TXT_IDLE);
-      uiR(g, b.x + 35, 5, 2, 1, gem[0]); uiR(g, b.x + 35, 6, 2, 1, gem[1]);
+      // T1 roomStep: text centred on the tab's own width (40 = x + 20 as before); a narrow 6-room tab has its gem low right, beside n/8
+      const mx = b.x + (b.w >> 1), gx = b.w >= 40 ? b.x + 35 : b.x + b.w - 6, gy = b.w >= 40 ? 5 : 18;
+      if (cfg.FEATURES.roomNudge) { uiTextMid(g, TEXT.room + ' ' + (i + 1), mx, 9, on ? UI.TXT_ON : UI.TXT_IDLE); uiTextMid(g, core.layouts[i].np + '/' + cfg.MAX_PIECES, mx, 18, on ? UI.TXT_ON : UI.TXT_IDLE); }
+      else uiTextMid(g, TEXT.room + ' ' + (i + 1), mx, 13, on ? UI.TXT_ON : UI.TXT_IDLE);
+      uiR(g, gx, gy, 2, 1, gem[0]); uiR(g, gx, gy + 1, 2, 1, gem[1]);
     }
+    // T1 roomStep: < > flanking the tabs: steady stone slab, idle rim (never gold: gold and bobbing mean "do this next")
+    if (cfg.FEATURES.roomStep) { uiStep(g, ui.stepL, -1); uiStep(g, ui.stepR, 1); }
     uiText(g, TEXT.hudCycle + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '') + '  ' + TEXT.budget + ' ' + G.cruelty + '/' + G.budget, W - 4, 4, UI.TXT_BODY, 'right');
     const bw = UI.CRUEL_W, bx = W - 4 - bw, fill = Math.floor((bw - 2) * Math.min(1, G.budget > 0 ? G.cruelty / G.budget : 0));
     uiR(g, bx, 18, bw, 4, UI.OUTLINE); uiR(g, bx + 1, 19, bw - 2, 2, UI.CRUEL_TRACK); uiR(g, bx + 1, 19, fill, 2, UI.CRUEL_FILL); uiR(g, bx + 1, 19, fill, 1, UI.CRUEL_HI);
     g.drawImage(uiGrid, 0, 0);
     rasterNow(uiB);
+  }
+  // T1 roomStep: one stepper button: slab, then a 2 px chevron (tip left for d = -1) with a 1 px shadow, centred
+  function uiStep(g, b, d) {
+    uiSlabC(g, b.x, b.y, b.w, b.h, UI.IDLE_RIM, UI.STONE);
+    const cx = b.x + (b.w >> 1), cy = b.y + 11;
+    for (let k = 0; k < 4; k++) { const x = d < 0 ? cx - 2 + k : cx - 1 - k; uiR(g, x + 1, cy - k + 1, 2, 1, UI.OUTLINE); uiR(g, x + 1, cy + k + 1, 2, 1, UI.OUTLINE); }
+    for (let k = 0; k < 4; k++) { const x = d < 0 ? cx - 2 + k : cx - 1 - k; uiR(g, x, cy - k, 2, 1, UI.TXT_IDLE); uiR(g, x, cy + k, 2, 1, UI.TXT_IDLE); }
   }
   // what the grid layer shows: the room, its shape, pieces (type, tile, facing, legal) and pillars (gates and route follow from these)
   function uiGridKey(L) {
@@ -5658,7 +5689,8 @@ const GLX = (function () {
     if (!u.lock.w) core.layoutBuild();
     const sl = [[u.tabs[0], UI.GOLD, UI.STONE], [u.tabs[0], UI.IDLE_RIM, UI.STONE], [u.tools[0], UI.GOLD, UI.STONE], [u.tools[0], UI.IDLE_RIM, UI.STONE],
       [u.tools[4], UI.GOLD, UI.STONE], [u.tools[4], UI.IDLE_RIM, UI.STONE], [u.lock, UI.GOLD, UI.LOCK_FACE], [u.lock, UI.IDLE_RIM, UI.STONE],
-      [u.test, UI.GOLD, UI.TEST_FACE], [u.test, UI.IDLE_RIM, UI.STONE]];
+      [u.test, UI.GOLD, UI.TEST_FACE], [u.test, UI.IDLE_RIM, UI.STONE], [u.stepL, UI.IDLE_RIM, UI.STONE],
+      [{ w: UI.TAB_W6, h: 24 }, UI.GOLD, UI.STONE], [{ w: UI.TAB_W6, h: 24 }, UI.IDLE_RIM, UI.STONE]];
     if (i < sl.length) { atSlab(sl[i][0].w, sl[i][0].h, sl[i][1], sl[i][2]); return 1; }
     i -= sl.length;
     if (i < 7) { const w = i < 6 ? UI.CAT_W[i >> 1] : UI.STRIP[2], h = i < 6 ? u.cats[0].h : UI.STRIP[3]; atSlab(w, h, i < 6 && (i & 1) ? UI.GOLD : UI.IDLE_RIM, UI.STONE); return 1; }
@@ -6810,6 +6842,9 @@ const GLX = (function () {
     else if (e.code === 'Digit7') input.sel = 6;
     else if (e.code === 'Digit8') input.sel = 7;
     else if (e.code === 'Digit9') input.sel = 8;
+    // T1 roomStep (owner 2026-12-09): Q previous room, R next room on the build screen
+    else if (e.code === 'KeyQ') input.step = -1;
+    else if (e.code === 'KeyR') input.step = 1;
   }
   function onKeyUp(e) { const dir = KEYMAP[e.code]; if (dir) held[dir] = 0; }
   function lx(e) { return (e.clientX - ox) / cssScale; }
@@ -6843,6 +6878,9 @@ const GLX = (function () {
     if (G.tut >= 0 && G.tut < core.TUT_BUILD && x >= FE.BOX_X && x < FE.BOX_X + FE.BOX_W && y >= sc.tutBoxY - 8 && y < sc.tutBoxY + 14 + 15 * (tutB[G.tut] ? 2 : 1)) return 1;
     const u = core.ui;
     for (let i = 0; i < G.nRooms; i++) if (inBox(u.tabs[i], x, y2)) return 10 + i;
+    // T1 roomStep: < 16, > 17
+    if (cfg.FEATURES.roomStep && inBox(u.stepL, x, y2)) return 16;
+    if (cfg.FEATURES.roomStep && inBox(u.stepR, x, y2)) return 17;
     for (let i = 0; i < 3; i++) if (inBox(u.cats[i], x, y2)) return 20 + i;
     for (let i = 0; i < 6; i++) if (inBox(u.tools[i], x, y2)) return 30 + i;
     if (inBox(u.lock, x, y2)) return 40;
@@ -7093,6 +7131,8 @@ const GLX = (function () {
       BR(b.x, b.y + b.h - 2, b.w, 2, ok ? (sel ? C.you : C.btn) : C.bad);
       BX(TEXT.room + ' ' + (i + 1), b.x + b.w / 2, b.y + b.h / 2, sel ? C.text : C.dim, 'center');
     }
+    // T1 roomStep: < > flanking the tabs (fallback look: plain buttons)
+    if (cfg.FEATURES.roomStep) for (let d = 0; d < 2; d++) { const b = d ? ui.stepR : ui.stepL; BR(b.x, b.y, b.w, b.h, C.btn); BX(d ? '>' : '<', b.x + b.w / 2, b.y + b.h / 2, C.dim, 'center'); }
     BX('C' + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '') + '  ' + TEXT.budget + ' ' + G.cruelty + '/' + G.budget, W - 4, 13, C.text, 'right');
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
       const x = gx + c * BTL, y = gy + r * BTL;
