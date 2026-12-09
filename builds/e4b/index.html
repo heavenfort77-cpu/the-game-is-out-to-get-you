@@ -834,13 +834,10 @@ const CONFIG = {
   // tutBoxWarm = her first build line's box drawn and uploaded in title idle time
   // T1 batch 1 (owner 2026-12-09 grill: "don't know what's left", "just want next/prev", "players don't read"): roomStep = two steady stone
   // buttons < > flanking the room tabs step to the previous / next room and wrap round (owner: "they may not build full room"); keys Q / R
-  FEATURES: {
-    // T1 batch 4 (owner 2026-12-09 "Betrayal: scene only"): the betrayal card's learned / imps / greed / corruption / fill lines become the
-    // Hero's taunt barks in the climb, each in the chamber it applies to (false = those lines on the card as before)
-    taunts: true,
-    // T1 batch 4: cycle 1 chamber 1, a pulse ring on the first glowing trap tile ahead of her, with its bark (tut11)
-    ring1: true,
-    hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // T1 batch 4 (owner 2026-12-09 "Betrayal: scene only"): taunts = the betrayal card's learned / imps / greed / corruption / fill lines
+  // become the Hero's taunt barks in the climb, each in the chamber it applies to (false = those lines on the card as before);
+  // ring1 = cycle 1 chamber 1, a pulse ring on the first glowing trap tile ahead of her, with its bark (tut11)
+  FEATURES: { taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -5464,6 +5461,9 @@ const GLX = (function () {
     // E4c0 first use under the title: every UI image and cached canvas drawn once into the main canvas on the next drawn frame
     warmPending = true;
     if (!arr.can) arrPrep();
+    // T1 batch 4: the Hero's taunts show with or without the front end (tutorial off too), so her / his box canvas is made with the UI
+    // (it was made only in feStart: a page whose front end was off had none, and the first taunt threw in tutRender)
+    if (!tutCan) tutPrep();
     uiS.state = 'loaded'; uiS.on = true; uiS.ver = -1; uiS.pVer = -1; bui.ver = -1; hud.key = -1; hud.banBaked = '';
     // the pixel font is on: 2x backing store (owner 2026-12-02), drawn again
     resize();
@@ -6171,6 +6171,8 @@ const GLX = (function () {
       names.push('font tints', 'build screen 0', 'build screen 1', 'HUD', 'banner', 'pause band', 'SLASH disc', 'DASH disc', 'touch strip', 'card');
       // T1: the next-step arrow's sprite (uploaded here, never in a build entry frame)
       if (arr.can) { src.push(arr.can); names.push('next-step arrow'); }
+      // T1 batch 4: her / his bark box (made with the UI now; the Hero's taunts show in every climb, tutorial or not)
+      if (tutCan) { src.push(tutCan); names.push('bark box'); }
     }
     if (pfxS.on) { src.push(pfxS.can); names.push(UIX.pfx.file); }
     if (fe.on) {
@@ -6412,7 +6414,8 @@ const GLX = (function () {
     // P6: the menu as it first shows, composed here so the warm-up under the dark loading screen uploads it (menu entry uploads nothing)
     feCompose(FE_MENU);
     // E4d: the tutorial plays with the front end (a new player; the parts done come from storage)
-    tutPrep(); G.tutOn = cfg.FEATURES.tutorial; sc.tutSaved = G.tutDone;
+    if (!tutCan) tutPrep();
+    G.tutOn = cfg.FEATURES.tutorial; sc.tutSaved = G.tutDone;
     fe.on = true; fe.state = 'painted';
     // the next drawn frame (the dark loading screen) runs the warm-up
     warmPending = true; dirty = true;
