@@ -174,11 +174,15 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
       const nl = g.length, gsp = nl > 13 ? Math.floor(190 / nl) : 14; nAll += nl; sp = Math.min(sp, gsp);
       top = Math.min(top, 208 / 2 - (nl - 1) * gsp / 2); bottom = Math.max(bottom, 208 / 2 + (nl - 1) * gsp / 2);
     }
-    const out = { n: nAll, cards: groups.length, sp, greed: G.greedN, widest: Math.round(widest), line, top, bottom, first: G.cardLines[0], second: G.cardLines[1], story: core.text.betrayalAgain, col: core.ranger.col };
+    // T1 batch 4 (owner 2026-12-09 "Betrayal: scene only", game changed on purpose): learned, greed and fill now go to the Hero's taunts
+    // (their fit in his box: t1d_browser_checks); here they must all be said: learned, greed, and one fill taunt per filled room
+    const tx = G.tauntTx || [], T0 = core.TAUNT0;
+    const out = { n: nAll, cards: groups.length, sp, greed: G.greedN, widest: Math.round(widest), line, top, bottom, first: G.cardLines[0], second: G.cardLines[1], story: core.text.betrayalAgain, col: core.ranger.col,
+      taunts: core.cfg.FEATURES.taunts, learned: !!tx[core.T_LEARN - T0], greedT: !!tx[core.T_GREED - T0], fills: tx.slice(core.T_FILL - T0).filter(Boolean).length };
     for (const k of core.LEARN_KEYS) core.learnBag[k] = 0;
     return out;
   });
-  check('betrayal card (cycle 6, learned bag, greed line, Hero fill for 5 rooms): every line under 410 px wide and inside the screen, story line first and the Blue roll call second (E4b3 panel 2026-12-02 m5; Brutal loop 2)', card.widest < 410 && card.top >= 8 && card.bottom <= 200 && card.greed > 0 && card.n >= 14 && card.first === card.story && /BLUE RANGER/.test(card.second), JSON.stringify(card));
+  check('betrayal card (cycle 6, learned bag, greed line, Hero fill for 5 rooms): every line under 410 px wide and inside the screen, story line first and the Blue roll call second (E4b3 panel 2026-12-02 m5; Brutal loop 2)', card.widest < 410 && card.top >= 8 && card.bottom <= 200 && card.greed > 0 && (card.taunts ? card.learned && card.greedT && card.fills === 5 : card.n >= 14) && card.first === card.story && /BLUE RANGER/.test(card.second), JSON.stringify(card));
 
   // ---- phone landscape 844x390, touch ----
   const m = await page({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });

@@ -50,9 +50,10 @@ module.exports = async function c5Checks({ errors, check, GAME }) {
       let nl = 0;
       for (let room = 0; room < G.nRooms; room++) { G.budget = 99; nl += put(room, 'lantern', 8, 3); nl += put(room, 'lantern', 16, 8); }
       G.budget = 99; put(0, 'spike', 11, 8); put(0, 'tar', 14, 3); put(0, 'glyph', 19, 4); put(0, 'skeleton', 12, 5);
+      // T1 batch 4 (game changed on purpose): the Hero's taunts are hushed with her lines below (bits 14-25: TAUNT0..TAUNT0+TAUNT_N-1)
       c.lockBuild(); let k = 0;
       while ((G.state === 'card' || G.scene >= 0) && k++ < 3000) { G.cardT = 9; if (G.scene >= 0) G.sceneT = 1e3; c.input.confirm = true; c.update(1 / 60); }
-      G.tut = -1; c.room.fire = false;
+      G.tut = -1; G.barkPend = 0; G.barkSeen |= 0x3ffc000; c.room.fire = false;
       const R = c.cfg.LANTERN_R, lan = c.lanterns.filter((o) => o.on);
       return { st: G.state, corrupt: G.corrupt, nl, lanOn: lan.length, lanCor: lan.filter((o) => o.k > R).length, corN: c.room.corN, ctRoom: G.ctRoom, entry: c.room.entryIndex,
         col: c.ranger.col, lan: lan.map((o) => [o.x, o.y]) };
@@ -133,7 +134,7 @@ module.exports = async function c5Checks({ errors, check, GAME }) {
     const r2 = await pg.evaluate(() => { const c = window.__game.core, G = c.G; for (const s of c.saws) s.on = false; for (const t of c.turrets) t.on = false;
       c.goNext('retry'); const retryCt = G.ctRoom, retryEntry = c.room.entryIndex;
       c.goNext('next'); let k = 0; while ((G.state === 'card' || G.scene >= 0) && k++ < 3000) { G.cardT = 9; if (G.scene >= 0) G.sceneT = 1e3; c.input.confirm = true; c.update(1 / 60); }
-      G.tut = -1; c.room.fire = false; c.player.x = c.player.px = 22.5 * 16; c.player.y = c.player.py = 10.5 * 16; for (const e of c.enemies) e.on = false;
+      G.tut = -1; G.barkPend = 0; G.barkSeen |= 0x3ffc000; c.room.fire = false; c.player.x = c.player.px = 22.5 * 16; c.player.y = c.player.py = 10.5 * 16; for (const e of c.enemies) e.on = false;
       const l = c.lanterns.find((o) => o.on); return { st: G.state, entry: c.room.entryIndex, ctRoom: G.ctRoom, retryCt, retryEntry, l: l ? [l.x, l.y] : null, t: c.room.t }; });
     let a2 = -1;
     if (r2.l) { const bx = [r2.l[0] - 9, r2.l[1] - 9, 18, 18]; await sw('corruptSwap', false); await frame(); const a = await block(...bx); await sw('corruptSwap', true); await frame(); a2 = moved(a, await block(...bx), 30); }

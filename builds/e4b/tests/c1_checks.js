@@ -42,6 +42,8 @@ module.exports = async function c1Checks({ errors, check, GAME }) {
         return false; };
       near('laser', 5, 8); near('laser', 16, 4);
       c.lockBuild(); while (G.state === 'card') { G.cardT = c.cfg.CARD_MIN; c.input.confirm = true; c.update(1 / 60); }
+      // T1 batch 4 (game changed on purpose): the Hero's taunt box would cover the room top as her lines did (tutOn off above); none here
+      G.tut = -1; G.barkPend = 0; G.barkSeen |= 0x3ffc000;
       return { room: G.state === 'room', corrupt: G.corrupt, both: c.lasers.filter((o) => o.on && o.both).length, on: c.lasers.filter((o) => o.on).length };
     }, on);
     // step to his beat's warn (yours down), read; then to his beat's strike (yours down), read

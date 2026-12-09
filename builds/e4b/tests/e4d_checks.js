@@ -306,10 +306,13 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
       await pg.waitForFunction(() => window.__game.core.G.scene < 0, null, { timeout: 20000 }).catch(() => {});
       // audit1 (shipped settings): the card's lines may go on in short cards (kid1 G.cardQ); the chain ends in the climb
       const r = await ev(pg, () => { const g = window.__game, s = g.scene ? g.scene() : null, G = g.core.G, q = G.cardQ || []; let lines = G.cardLines.slice(); for (const x of q) lines = lines.concat(x);
-        return { sc: s && s.cur, cap: s && s.capSeen, fr: s && s.frames, err: g.getError(), state: G.state, next: G.cardNext === 'cardq' && q.length ? 'climb' : (G.cardNext === 'cardq' ? 'cardq-empty' : G.cardNext), lines, live: G.scene }; });
+        // T1 batch 4 (owner 2026-12-09 "Betrayal: scene only", game changed on purpose): with the taunts on the scene leads straight into
+        // the climb and the fill / no-fill line is the Hero's taunt (G.tauntTx)
+        const tx = G.tauntTx || [], c = g.core, said = !!tx[c.T_NOFILL - c.TAUNT0] || tx.slice(c.T_FILL - c.TAUNT0).some(Boolean);
+        return { sc: s && s.cur, cap: s && s.capSeen, fr: s && s.frames, err: g.getError(), state: G.state, next: G.cardNext === 'cardq' && q.length ? 'climb' : (G.cardNext === 'cardq' ? 'cardq-empty' : G.cardNext), lines, live: G.scene, taunts: c.cfg.FEATURES.taunts, said }; });
       const open = r.lines.filter((l) => OPEN.indexOf(l) >= 0);
       runs.push(NAMES[st] + ':' + (r.cap ? 'cap' : 'NO-CAP') + '/' + r.fr);
-      if (st !== want[n - 1] || !r.cap || r.fr < 10 || r.err || r.state !== 'card' || r.next !== 'climb' || r.live !== -1 || open.length || !r.lines.some((l) => l === TEXT.fillLead || l === TEXT.noFill)) bad.push('cycle ' + n + ' ' + JSON.stringify({ st, cap: r.cap, fr: r.fr, err: r.err.slice(0, 80), state: r.state, open }));
+      if (st !== want[n - 1] || !r.cap || r.fr < 10 || r.err || r.live !== -1 || open.length || (r.taunts ? r.state !== 'room' || !r.said : r.state !== 'card' || r.next !== 'climb' || !r.lines.some((l) => l === TEXT.fillLead || l === TEXT.noFill))) bad.push('cycle ' + n + ' ' + JSON.stringify({ st, cap: r.cap, fr: r.fr, err: r.err.slice(0, 80), state: r.state, open }));
     }
     check('E4d ambush: each of the 12 cycle scripts plays to its caption with 0 errors, then the card keeps only the learned / imps / greed / fill lines (' + runs.join(' ') + ')',
       bad.length === 0 && errs.length === 0, bad.slice(0, 3).join(' | ') + ' ' + errs.slice(0, 2).join(' | '));
@@ -336,9 +339,9 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     const b = await scn(pg);
     await key(pg, 'Enter', 200);
     // audit1 (shipped settings): a short-card chain (kid1) counts as leading to the climb
-    const c = await ev(pg, () => { const G = window.__game.core.G, q = G.cardQ || []; return { scene: G.scene, state: G.state, next: G.cardNext === 'cardq' && q.length ? 'climb' : G.cardNext }; });
+    const c = await ev(pg, () => { const G = window.__game.core.G, q = G.cardQ || []; return { scene: G.scene, state: G.state, next: G.cardNext === 'cardq' && q.length ? 'climb' : G.cardNext, taunts: window.__game.core.cfg.FEATURES.taunts }; });
     check('E4d ambush: first view, Enter finishes her line (tap ' + (a && a.tap) + ', t ' + (a && a.t.toFixed(2)) + ' < caption ' + (a && a.capT.toFixed(1)) + '); seen is stored (' + stored + ') and after a reload Enter skips to the caption (t ' + t0.toFixed(2) + ' -> ' + (b && b.t.toFixed(2)) + '), Enter again shows the card',
-      !!a && a.tap === 1 && a.fullSay >= 0 && a.t < a.capT && stored === '1' && !!b && b.cur === 0 && b.t >= b.capT && c.scene === -1 && c.state === 'card' && c.next === 'climb', JSON.stringify({ a, stored, b, c }));
+      !!a && a.tap === 1 && a.fullSay >= 0 && a.t < a.capT && stored === '1' && !!b && b.cur === 0 && b.t >= b.capT && c.scene === -1 && (c.taunts ? c.state === 'room' : c.state === 'card' && c.next === 'climb'), JSON.stringify({ a, stored, b, c }));
     errors.push(...errs); await ctx.close();
   });
   // 11. ending: declining GO ON after Red (END HERE + Enter on the choice card) plays her monologue: push-in to 2x, the cut at 21.8 s
