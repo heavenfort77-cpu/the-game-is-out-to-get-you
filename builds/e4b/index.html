@@ -7611,7 +7611,7 @@ const GLX = (function () {
   // his colour (parsed only when the ranger changes)
   // VFX pass 1: 0 = one pass (tellTop off), 1 = the main pass skips the tells, 2 = the tell pass after the decoration draws only them
   let tellPh = 0;
-  let corOn = false, corGL = false, corSpk = false, corPh = 2, corTa = 99, corOut = false, corKey = '', corR = 0, corG = 0, corB = 0, corLR = 0, corLG = 0, corLB = 0, corDark = '#000000', corTV = -1, corTN = 0, corMode = -7.5e7;
+  let corRim = true, corOn = false, corGL = false, corSpk = false, corPh = 2, corTa = 99, corOut = false, corKey = '', corR = 0, corG = 0, corB = 0, corLR = 0, corLG = 0, corLB = 0, corDark = '#000000', corTV = -1, corTN = 0, corMode = -7.5e7;
   const corTI = new Int16Array(400), corTX = new Int16Array(400), corTY = new Int16Array(400);
   function corColour(h) {
     corKey = h; corR = parseInt(h.slice(1, 3), 16); corG = parseInt(h.slice(3, 5), 16); corB = parseInt(h.slice(5, 7), 16);
@@ -8173,7 +8173,8 @@ const GLX = (function () {
   function corS(id, x, y) {
     if (corPh === 1 && ctx.mark) { ctx.mark(-6.5e7, corR, corG, corB); S(id, x, y); ctx.mark(0, 255, 255, 255); return; }
     if (corPh === 0 || !corGL) { S(id, x, y); return; }
-    if (corOut) { ctx.mark(-6.5e7, corLR, corLG, corLB); S(id, x - 1, y); S(id, x + 1, y); S(id, x, y - 1); S(id, x, y + 1); }
+    // art2: the redrawn pieces are mostly steel, iron and bone (no colour to swap): like his figures, they keep a 1 px outline in his colour
+    if (corOut || (art2 && corRim)) { if (corOut) ctx.mark(-6.5e7, corLR, corLG, corLB); else ctx.mark(-6.5e7, corR, corG, corB); S(id, x - 1, y); S(id, x + 1, y); S(id, x, y - 1); S(id, x, y + 1); }
     ctx.mark(corMode, corR, corG, corB); S(id, x, y); ctx.mark(0, 255, 255, 255);
   }
   // a corrupted monster's figure cell; the tendrils follow it during the takeover (cx, cy its centre, screen)
@@ -8226,9 +8227,9 @@ const GLX = (function () {
     if (corPh === 0) return;
     // whole-tile art: no beat outline (it would draw light seams between the tiles of one patch)
     // tar is dark olive with no colour to swap: all its pixels take his ramp by lightness
-    const ko = corOut; corOut = false; if (fl === F.TAR) corMode = -7.9e7;
+    const ko = corOut; corOut = false; corRim = false; if (fl === F.TAR) corMode = -7.9e7;
     for (let i = 0; i < corTN; i++) corS(corTI[i], corTX[i], corTY[i]);
-    corOut = ko; corMode = -7.5e7;
+    corOut = ko; corRim = true; corMode = -7.5e7;
   }
   function artLanterns(lp) {
     const lan = core.lanterns, ringOn = lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME;

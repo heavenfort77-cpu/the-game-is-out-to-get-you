@@ -1,5 +1,36 @@
 # Art pass 1 (2026-12-09): look audit, trap redraw sample, baked light sample. WAITING for owner approval
 
+## Round 13 (2026-12-10 04:29 owner "finish the art pass in that order ... team judges each sample and goes on"): audit items 2-8, in the game
+- All in builds/e4b/index.html behind FEATURES.art2 (text panel: oneStrip); one sheet assets/dungeon2_atlas.png (tools/art1/bake_dungeon2.py
+  packs docs/art1/round12 and writes the "d2" index); draw offsets per sprite (sprOX / sprOY), so no draw call site changed for traps.
+- Walls (art/room/room_px.py): three tiers by distance from the floor: dressed stone (48 x 48 seamless, 9 positions x 16 masks), the same
+  stones darker, raw rock nearly black. Mean lightness in chamber 1: 45.0 / 27.8 / 17.1. Darkening is in the tiles (owner 16:20: no bake).
+- Floor props: bones, skull, stain, sword, broken ranger helmets beside traps; rubble and cracks elsewhere; never on a trap, a piece tile,
+  the first two or last two columns, or side by side. Wall decals: skull niche, ring, claw marks.
+- Gate: 16 x 48, stone piers with gold caps, a horned keystone, stairs narrowing to the right, portcullis when shut, a gem in the door's
+  colour; a stepped fan of its light on the floor and a hole in the light pool while open.
+- Shield Wall (art/room/shieldwall.py): a tower shield held high over the approved body; a column reads as a wall of shields. Rows 704-927
+  of figures_baked.png replaced (the old ones in git before b3cea22).
+- Throne room: slabs in two tones that follow his spike rings, a thin inlay where rings meet, a crimson runner from the entry to the
+  gate; torches and banners on the top wall; the torches cut the light pool.
+- Text: banner and bark share one panel: the banner's words move right of the name tag, the box closes up under them (10 px less cover).
+  Tried and dropped: the banner waiting for the bark (run.js: kid1 name banners and the tut12 bark no longer fitted in).
+- Build-screen icons (art/traps/icons.py): spikes, turret, laser, lantern, tesla, saw from the new models, ray-cast at 14 px.
+- Found in the game and fixed: the new spike tell was dimmer than the old one (holes on the ramp's shade tone) -> hot needle tips
+  (pale top, two bright rows, dim foot).
+
+## Round 12 (2026-12-10): the seven weak spots
+- Laser: louvred panel, iron lens ring, cooling slab, 18 -> 20-21 px, 10-12 colours, isolated 2.2-10.6%, run 1.74-2.26. Dropped on the way:
+  two fins (horns from the front), a cable (a mug handle). Saw: eight raked teeth on a flat plate primitive, isolated 14.6 -> 7.8-8.1%, run
+  2.31 -> 2.10-2.13, 9 colours. Tesla: iron rod and collar, 14 -> 11 colours.
+- Your needles: pixel maps (ray-cast cylinders merged into two knives), 4 -> 7 px above the tile, the front pair 3 px to the right so a
+  field of plates reads as rows of spikes. His spikes and the ring 11 / 10 -> 8 colours with the plate. Socket holes and bolts moved to fit.
+- Tar: a 48 x 48 seamless field (9 variants by column % 3 + 3 * (row % 3)): seven long swells and five bubbles; two drafts dropped (shark
+  fins, grass). Sparks 6 x 6 with an outline.
+- klad 1.0.2 (main 2f67323, built in 14 min 10 s): floor 42 fixed, 23 skipped by design; traps 18 fixed; effects 4; room pieces 32 (the
+  gate's gold caps and bars left as drawn). After: 15 of 211 floor sprites with majors (13 banding on designed lines, the embers). Turret
+  and lantern pixel-identical to the approved sheet. Sheets docs/art1/round12.
+
 ## Round 11 (2026-12-09 21:06 owner "go"): slashes, shots, muzzle flashes, sparks in the turret's standard (team-judged)
 - art/traps/fx_px.py: effects are light, not solid models, so they are pixel shapes (the pixel-vfx way): each defined once in its own frame
   and rasterised per direction (8, game dir8), never a rotated sprite; 4 x 4 coverage samples kept at >= 0.5; tone zones from the turret's

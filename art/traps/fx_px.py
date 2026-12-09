@@ -184,10 +184,10 @@ def flash(side, fr):
 
 
 def spark(side):
-    """Round 12: a 6 x 6 cell (was 4 x 4, no room for an outline): a white core, the side's lit tone above and to the left, its base tone
-    below and to the right, the 1 px outline round it (the game draws it at x - 3)."""
+    """Round 12: a 6 x 6 cell (was 4 x 4, no room for an outline): the side's lit tone above and to the left, its base and shade
+    below and to the right (no white core: the kill flash's white must be the only white, tests/b8), the 1 px outline round it (the game draws it at x - 3)."""
     R = CONFIG["SIDE"][side]; img = np.zeros((6, 6, 4), np.uint8); oc = hexrgb(OUTLINE[side])
-    for (x, y), c in (((2, 2), R[4]), ((3, 2), R[4]), ((2, 3), R[4]), ((3, 3), R[3]), ((2, 1), R[3]), ((3, 1), R[3]), ((1, 2), R[3]), ((1, 3), R[2]), ((4, 2), R[2]), ((4, 3), R[2]), ((2, 4), R[2]), ((3, 4), R[2])):
+    for (x, y), c in (((2, 2), R[3]), ((3, 2), R[3]), ((2, 3), R[3]), ((3, 3), R[2]), ((2, 1), R[3]), ((3, 1), R[2]), ((1, 2), R[3]), ((1, 3), R[2]), ((4, 2), R[2]), ((4, 3), R[1]), ((2, 4), R[2]), ((3, 4), R[1])):
         img[y, x, :3] = hexrgb(c); img[y, x, 3] = 255
     m = img[:, :, 3] > 0
     for y in range(6):

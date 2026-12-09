@@ -118,7 +118,9 @@ module.exports = async function c5Checks({ errors, check, GAME }) {
       if (!p) { res[k] = 'none'; continue; }
       // the skeleton's box from where it stands now (time ran for the spike step)
       const q = k === 'skeleton' ? await pg.evaluate(() => { const e = window.__game.core.enemies.find((o) => o.on && o.type === 'skeleton'); return e ? [e.x, e.y] : null; }) : p;
-      const bx = k === 'skeleton' ? [q[0] - 14, q[1] - 30, 28, 40] : [p[0] - 9, p[1] - 9, 18, 18];
+      // art pass (2026-12-10, game changed on purpose): the standing pieces' 32 px sprites stand 23 px above the tile centre, spikes 16
+      const tall = k === 'lantern' || k === 'tesla' || k === 'turret' || k === 'laser' || k === 'saw';
+      const bx = k === 'skeleton' ? [q[0] - 14, q[1] - 30, 28, 40] : tall ? [p[0] - 14, p[1] - 24, 28, 34] : k === 'spike' ? [p[0] - 9, p[1] - 17, 18, 26] : [p[0] - 9, p[1] - 9, 18, 18];
       if (k !== 'lantern') await corrupt(k, true);
       // spikes up, past the strike's trap flash (TRAP_FLASH)
       if (k === 'spike') await pg.evaluate(() => { const c = window.__game.core; let n = 0; while (c.spikeState(c.room.t, 0) !== 2 && n++ < 600) { c.player.inv = 99; c.G.hearts = 5; c.update(1 / 60); } for (let i = 0; i < 9; i++) c.update(1 / 60); });
@@ -134,10 +136,10 @@ module.exports = async function c5Checks({ errors, check, GAME }) {
     const r2 = await pg.evaluate(() => { const c = window.__game.core, G = c.G; for (const s of c.saws) s.on = false; for (const t of c.turrets) t.on = false;
       c.goNext('retry'); const retryCt = G.ctRoom, retryEntry = c.room.entryIndex;
       c.goNext('next'); let k = 0; while ((G.state === 'card' || G.scene >= 0) && k++ < 3000) { G.cardT = 9; if (G.scene >= 0) G.sceneT = 1e3; c.input.confirm = true; c.update(1 / 60); }
-      G.tut = -1; G.barkPend = 0; G.barkSeen |= 0x3ffc000; c.room.fire = false; c.player.x = c.player.px = 22.5 * 16; c.player.y = c.player.py = 10.5 * 16; for (const e of c.enemies) e.on = false;
+      G.tut = -1; G.barkPend = 0; G.barkSeen |= 0x3ffc000; /* the entry banner's strip covers row 0, where a tall lantern's head now is */ G.bannerT = 0; c.room.fire = false; c.player.x = c.player.px = 22.5 * 16; c.player.y = c.player.py = 10.5 * 16; for (const e of c.enemies) e.on = false;
       const l = c.lanterns.find((o) => o.on); return { st: G.state, entry: c.room.entryIndex, ctRoom: G.ctRoom, retryCt, retryEntry, l: l ? [l.x, l.y] : null, t: c.room.t }; });
     let a2 = -1;
-    if (r2.l) { const bx = [r2.l[0] - 9, r2.l[1] - 9, 18, 18]; await sw('corruptSwap', false); await frame(); const a = await block(...bx); await sw('corruptSwap', true); await frame(); a2 = moved(a, await block(...bx), 30); }
+    if (r2.l) { const bx = [r2.l[0] - 14, r2.l[1] - 24, 28, 34]; await sw('corruptSwap', false); await frame(); const a = await block(...bx); await sw('corruptSwap', true); await frame(); a2 = moved(a, await block(...bx), 30); }
     check('c5 no replay: retry of chamber ' + r2.retryEntry + ' takeover chamber ' + r2.retryCt + ' (want -1)', r2.retryEntry === r1.entry && r2.retryCt === -1);
     check('c5 chamber 2: takeover chamber ' + r2.ctRoom + ' (entry ' + r2.entry + ', ' + r2.st + ', t ' + (r2.t || 0).toFixed(2) + '), lantern swap px ' + a2, r2.st === 'room' && r2.entry !== r1.entry && r2.ctRoom === -1 && a2 >= MIN_A);
     await ctx.close();
