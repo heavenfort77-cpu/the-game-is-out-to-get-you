@@ -1,6 +1,24 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~15:xx UTC+8, T1 batch 3)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10 ~07:xx UTC+8, art pass done)
 
-## START HERE (new session): finish the art pass (owner 2026-12-09 21:15 "open new session finish it", on the 21:13 weak list)
+## START HERE: art pass A-D DONE on branch vfx1 (game efddda1ad5b2); main unchanged (c2b696f7, upload c7431ee0)
+Owner 2026-12-10 04:29 "Finish the art pass in that order ... Team judges each sample and goes on". Not merged to main: the owner has not
+been asked yet; the fresh-player list below waits on him.
+- A weak spots, B audit items 2-8, C integration (FEATURES.art2, oneStrip; VFX 1-3 on), D fresh-player test: docs/art1/NOTES.md rounds
+  12-13, docs/d1/FRESH_PLAYER_2026-12-10.md. Samples docs/art1/round12/01-05.
+- FINAL on efddda1a: run.js 99/100 (balance only, owner-accepted), browser.js 177/177 (one run, includes the perf gates desktop + phone,
+  base + phase 3: drawImage 150.7 / 151.6 per frame <= 200, allocation and heap inside limits; new tests/art2_checks.js 5/5). Playtest zip
+  "The Game Is Out To Get You playtest (efddda1a).zip" (43 files): served nested play_check 8 ok, 24 requests 200, 0 errors; journeys
+  new + returning 0 errors; with dungeon2_atlas.png missing the game falls back to boxes and still plays.
+- NOT run: real GPU (GitHub Actions refuses jobs: billing), real phone (owner).
+- Intermittent, cause not proven: VFX1 tellTop 80% once in 12 runs; c1 desktop "corrupted laser warns" (pre-existing); c5 "glyph none"
+  when the seeded room has no glyph tile.
+- Pipeline: bash steps in order: traps3d.py, floor3d.py, fx_px.py, room_px.py -> tools/vfx1/klad_touchup.py (floor / --fx / --sheet) ->
+  docs/art1/round12 -> tools/art1/bake_dungeon2.py (packs assets/dungeon2_atlas.png, writes "d2" in index.html). Shield Wall:
+  art/room/shieldwall.py (input = figures_baked.png from before b3cea22). Icons: art/traps/icons.py (input = ui_atlas.png before b3cea22).
+  klad must sit at /home/claude/klad (14 min 10 s detached build). Shots: tools/art1/shot.js, tools/d1/play_server.js.
+- Next, owner decides: merge vfx1 to main; the 8 MAJOR items of the fresh-player list (teaching and flow, not art).
+
+## PREVIOUS (2026-12-09 21:15): finish the art pass (owner "open new session finish it", on the 21:13 weak list)
 Approved standard and its rules: art/approved/hellfire_turret_2026-12-09/. Branch vfx1 (d2673f4 + this handoff); main unchanged (game
 c2b696f7, upload c7431ee0). Taken as this order (one writer, one scope per batch, the team judges each sample and goes on, owner 19:52):
 

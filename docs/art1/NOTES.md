@@ -13,8 +13,12 @@
   of figures_baked.png replaced (the old ones in git before b3cea22).
 - Throne room: slabs in two tones that follow his spike rings, a thin inlay where rings meet, a crimson runner from the entry to the
   gate; torches and banners on the top wall; the torches cut the light pool.
-- Text: banner and bark share one panel: the banner's words move right of the name tag, the box closes up under them (10 px less cover).
-  Tried and dropped: the banner waiting for the bark (run.js: kid1 name banners and the tut12 bark no longer fitted in).
+- Text (item 7): a chamber bark is a one-line strip on the bottom wall row (y 192-207), the banner keeps the top wall row; both rows are
+  wall in every shape, so no text covers floor. A long line turns to page 2 at half its time. Drafts dropped: the banner waiting for the
+  bark (run.js kid1 and T1 barks failed), both in one panel under the HUD (the fresh player lost 5 of 11 hearts behind it).
+- Throne floor holes only on tiles his rings reach (RING flag): the first draft had holes everywhere and hid the safe middle.
+- Spike plates at rest sank into the dark floor: top and left edges take the iron's base tone.
+- Corrupted pieces keep a 1 px outline in his colour (the new pieces are steel, iron and bone: little colour for the swap to move).
 - Build-screen icons (art/traps/icons.py): spikes, turret, laser, lantern, tesla, saw from the new models, ray-cast at 14 px.
 - Found in the game and fixed: the new spike tell was dimmer than the old one (holes on the ramp's shade tone) -> hot needle tips
   (pale top, two bright rows, dim foot).
