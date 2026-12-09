@@ -1,5 +1,17 @@
 # Art pass 1 (2026-12-09): look audit, trap redraw sample, baked light sample. WAITING for owner approval
 
+## Round 6 (owner 19:32 "you tell me?" on round 5 at phone size; team verdict: an oil drum, not a Hellfire Turret; 19:33 "go ahead")
+- traps3d.py (round 5 kept in art/traps/round5/): Hellfire Turret = iron plinth, round head in the side's colour, iron brow, a jaw that
+  juts toward the aim (the maw is the muzzle), two eyes, two horns hooking forward (yours bone, his ivory); maw and eyes dim at rest,
+  the whole head on the warn ramp at the wind-up. 6b / 6c fixes: horns rooted further back and hooked forward (they stacked into one
+  spike in the side views), jaw in the head's colour (the iron jaw vanished on the floor), the plinth all iron and fewer steps on the
+  small parts (colours were 14-18).
+- Study numbers: height 21-23, colours 12-13 (in range), run 1.71-1.88 (in range), isolated 9.9% on side aims (in range), 11.0-11.4% on
+  aims 0 and 2 (0.1-0.5 over).
+- klad check (10 of the 20 turret sprites, every aim and both sides): 0-3 corners each, no banding, no strays.
+- Samples docs/art1/round6: art11_round6_6x.png (today / round 5 / round 6, aims E, E warn, his W, S, his N), art12_phone_today_round6_
+  warn.png (phone 844 x 390: today, round 6 at rest, at the warning).
+
 ## Round 5 (owner 18:45 quoted round 4's weak spots back = fix them)
 - traps3d.py (round 4 kept in art/traps/round4/): his gold ramp lifted (deep #7a4a1c, shade #c98a2e), dark iron lid, body 20 px tall
   (was 18), an iron ring half way along each barrel, no rim on the iron foot; hand clean-up by colour and place: the foot's steel ring

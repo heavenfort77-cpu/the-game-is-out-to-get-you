@@ -1,3 +1,6 @@
+# Round 6 (owner 19:33 "go ahead" on the 19:32 review: round 5 read as an oil drum, not a Hellfire Turret): an iron gargoyle head on a
+# squat plinth, horns, the muzzle is its jaw; eyes and maw glow dim at rest and flare on the wind-up. Size, ramps, rim, outline kept.
+# Round 5 kept in round5/.
 # Round 5 (owner 18:45, round 4's weak spots quoted back = fix them): his gold ramp lifted (it read brown at rest in the dark), the lid
 # in dark iron (the steel lid read as a tin can), the body 1.6 px taller (18 -> 19+), an iron ring half way along each barrel (long
 # same-colour runs), no rim on the iron foot (klad: banding along the foot). Round 4 kept in round4/.
@@ -32,6 +35,11 @@ RAMP = {
     "crimson": ["#3a0a14", "#6e1422", "#c0283a", "#ff7a5c"], "gold": ["#7a4a1c", "#c98a2e", "#f0b848", "#ffe08a"],
     "warnY": ["#6e1422", "#b8441c", "#ff7a3c", "#ffc08a"], "warnH": ["#a86a28", "#c9a640", "#fff2a8", "#fffbe0"],
     "hole": ["#0c0910", "#0c0910", "#0c0910", "#17121e"],
+    # Hellfire Turret round 6: horns (yours bone, his ivory), the maw and eyes at rest (yours / his), dim so they don't read as a face
+    # (6b: fewer steps on the small parts, colours were 15-18 against the cap 13)
+    "bone": ["#8a7a64", "#8a7a64", "#d8ccb0", "#f3ead2"], "ivory": ["#b49c80", "#b49c80", "#efe2c8", "#fff6ee"],
+    "mawY": ["#3a0a14", "#3a0a14", "#6e1422", "#6e1422"], "mawH": ["#5a3418", "#5a3418", "#7a4a1c", "#7a4a1c"],
+    "eyeY": ["#c0283a", "#c0283a", "#ff5a6a", "#ff5a6a"], "eyeH": ["#f0b848", "#f0b848", "#fff2a8", "#fff2a8"],
     # the Soul Lantern's core (the figures' ghost ramps) and its wind-up glow
     "soul": ["#4a2e8a", "#7a5ac8", "#a88ae0", "#e0d4ff"], "soulW": ["#b8441c", "#ff7a3c", "#ffc08a", "#fff6ee"], "glowY": ["#ff7a3c", "#ff7a3c", "#ffc08a", "#fff6ee"], "glowH": ["#fff2a8", "#fff2a8", "#fffbe0", "#ffffff"],
 }
@@ -151,29 +159,51 @@ def render(parts, side_ramp_map, outline):
 
 
 # ---------------- models ----------------
+def taper(pts, r0, r1, mat, part_sides=6):
+    """A horn: short cylinders between points with the radius stepping from r0 to r1 (no cone primitive)."""
+    out = []
+    for i in range(len(pts) - 1):
+        a, b = np.array(pts[i], float), np.array(pts[i + 1], float)
+        r = r0 + (r1 - r0) * i / max(1, len(pts) - 2)
+        n = int(np.ceil(np.linalg.norm(b - a) / 0.5))
+        for k in range(n):
+            c = a + (b - a) * (k + 0.5) / n
+            out.append(ball(tuple(c), r, mat))
+    return out
+
+
 def turret(owner, aim, glow):
-    """Round 4: a squat iron foot, a drum body in the side's colour with a flat steel cap and a centre bolt, a steel band, one thick
-    barrel per aim with a muzzle ring (aim 0: four short stubs); the front port shows only on the wind-up (round 3's port read as an eye)."""
-    # round 5 klad fixes: the foot's steel ring 1.2 -> 2.0 px (a 1 px band), the muzzle ring 1.2 -> 2.0
-    P = [cyl((0, 1.4, 0), 6.8, 2.8, 1, "iron", sides=8), cyl((0, 3.6, 0), 5.6, 2.0, 1, "steel", sides=8)]
-    P.append(cyl((0, 9.6, 0), 5.8, 9.6, 1, "body", sides=10))
-    P.append(cyl((0, 14.5, 0), 5.0, 1.2, 1, "lid", sides=10))
-    P.append(cyl((0, 15.4, 0), 1.8, 1.0, 1, "steel", sides=6))
-    P.append(cyl((0, 7.0, 0), 6.05, 1.3, 1, "steel", sides=10))
-    ax = {1: (1, 0), 2: (0, 1), 3: (-1, 0), 4: (0, -1)}
-    dirs = [ax[aim]] if aim else [(0.707, 0.707), (-0.707, 0.707), (0.707, -0.707), (-0.707, -0.707)]
-    for dx, dz in dirs:
-        if dz == 0 or dx == 0:
-            axis = 0 if dz == 0 else 2; ln = 6.4
-            P.append(cyl((dx * (5.0 + ln / 2), 9.6, dz * (5.0 + ln / 2)), 2.5, ln, axis, "steel", sides=8))
-            P.append(cyl((dx * (5.0 + ln / 2), 9.6, dz * (5.0 + ln / 2)), 2.75, 1.0, axis, "lid", sides=8))
-            P.append(cyl((dx * (5.0 + ln + 0.6), 9.6, dz * (5.0 + ln + 0.6)), 3.1, 2.0, axis, "steel", sides=8))
-            P.append(cyl((dx * (5.0 + ln + 1.25), 9.6, dz * (5.0 + ln + 1.25)), 1.6, 0.2, axis, "port" if glow else "hole"))
-        else:
-            P.append(ball((dx * 6.0, 9.6, dz * 6.0), 2.3, "steel"))
-            P.append(ball((dx * 7.5, 9.6, dz * 7.5), 1.1, "port" if glow else "hole"))
-    if glow and aim != 2:
-        P.append(cyl((0, 9.2, 5.6), 1.4, 0.8, 2, "port"))
+    """Round 6 Hellfire Turret: an iron plinth, a round head in the side's colour, a brow and a jutting iron jaw toward the aim (the
+    muzzle is the maw), two eyes, two horns sweeping up and out. Aim 0 (all-round) faces the camera with a maw and two side vents; aim 4
+    (away) shows the back of the head and the horns."""
+    # (6c: the plinth all iron: the steel band's ramp pushed the colours to 14-16 against the cap 13)
+    P = [cyl((0, 1.4, 0), 6.8, 2.8, 1, "iron", sides=8), cyl((0, 3.6, 0), 5.6, 2.0, 1, "iron", sides=8), cyl((0, 5.4, 0), 4.0, 2.0, 1, "iron", sides=8)]
+    fwd = {0: (0, 1), 1: (1, 0), 2: (0, 1), 3: (-1, 0), 4: (0, -1)}[aim]
+    fx, fz = fwd; rx, rz = -fz, fx
+    P.append(ball((0, 10.0, 0), (5.4, 5.0, 5.4), "body"))
+    # brow ridge over the eyes, wide across the face
+    bw = (1.4 if fx else 3.8, 1.1, 3.8 if fx else 1.4)
+    P.append(ball((fx * 3.8, 12.2, fz * 3.8), bw, "lid"))
+    # the jaw: an iron snout toward the aim, the maw at its end
+    axis = 0 if fx else 2
+    # (6b: the jaw juts 2 px further so the side views show it past the head)
+    # (6c: the jaw in the head's colour: the dark iron jaw vanished against the floor in the side views)
+    P.append(cyl((fx * 6.0, 8.4, fz * 6.0), 2.7, 4.6, axis, "body", sides=8))
+    P.append(cyl((fx * 8.35, 8.4, fz * 8.35), 1.8, 0.3, axis, "maw"))
+    for sg in (-1, 1):
+        P.append(ball((fx * 4.7 + rx * sg * 2.0, 11.0, fz * 4.7 + rz * sg * 2.0), 0.85, "eye"))
+        # horns: up and out from the sides of the head, hooking forward toward the aim (6b: back-curled horns stacked into one spike
+        # in the side views; hooked forward, the near and far horn separate and point where it shoots)
+        # (6c: roots further back so the near horn clears the face in the side views)
+        h0 = (rx * sg * 3.8 - fx * 2.2, 13.0, rz * sg * 3.8 - fz * 2.2)
+        h1 = (rx * sg * 4.8 - fx * 2.4, 15.2, rz * sg * 4.8 - fz * 2.4)
+        h2 = (rx * sg * 5.2 - fx * 1.4, 17.2, rz * sg * 5.2 - fz * 1.4)
+        h3 = (rx * sg * 4.8 + fx * 0.4, 18.4, rz * sg * 4.8 + fz * 0.4)
+        P += taper([h0, h1, h2, h3], 1.35, 0.55, "horn")
+    if aim == 0:
+        for sg in (-1, 1):
+            P.append(cyl((sg * 5.6, 9.2, 0), 1.6, 1.2, 0, "lid", sides=8))
+            P.append(cyl((sg * 6.25, 9.2, 0), 1.0, 0.2, 0, "maw"))
     return P
 
 
@@ -196,6 +226,9 @@ def side_map(owner, glow):
         if mat == "port": return "glowY" if owner == "yours" else "glowH"
         if mat == "core": return "soulW" if glow else "soul"
         if mat == "lid": return "iron"
+        if mat == "horn": return "bone" if owner == "yours" else "ivory"
+        if mat == "maw": return ("glowY" if owner == "yours" else "glowH") if glow else ("mawY" if owner == "yours" else "mawH")
+        if mat == "eye": return ("glowY" if owner == "yours" else "glowH") if glow else ("eyeY" if owner == "yours" else "eyeH")
         return mat
     return f
 
