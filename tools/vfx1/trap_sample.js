@@ -33,6 +33,10 @@ fs.mkdirSync(OUT, { recursive: true });
     // turrets: yours aim 0-4 on row 9, his aim 1 at col 19 row 4 (floor tiles in the sample room; walls skipped)
     const spots = [[4, 9, 'yours', 0], [6, 9, 'yours', 1], [8, 9, 'yours', 2], [10, 9, 'yours', 3], [12, 9, 'yours', 4], [19, 4, 'hero', 1], [19, 8, 'hero', 2]];
     let ti = 0; for (const [x, y, o, d] of spots) { const tu = c.turrets[ti++]; tu.on = true; tu.x = x * 16 + 8; tu.y = y * 16 + 8; tu.owner = o; tu.dir = d - 1; tu.phase = o === 'hero' ? cfg.COUNTER_OFFSET : 0; tu.spd = 1; }
+    // round 7: one laser (aim W), one tesla, one saw
+    if (c.lasers && c.lasers[6]) { const L = c.lasers[6]; L.on = true; L.x = 21 * 16 + 8; L.y = 9 * 16 + 8; L.dir = 2; L.len = 3; L.both = false; }
+    if (c.teslas && c.teslas[6]) { const Q = c.teslas[6]; Q.on = true; Q.x = 15 * 16 + 8; Q.y = 9 * 16 + 8; Q.arc = 0; Q.r = cfg.TESLA_R; }
+    if (c.saws && c.saws[6]) { const Z = c.saws[6]; Z.on = true; Z.x = 17 * 16 + 8; Z.y = 6 * 16 + 8; Z.spd = 1; }
     // one Soul Lantern at col 15 row 3 (round 4 sample)
     if (c.lanterns && c.lanterns[7]) { const L = c.lanterns[7]; L.on = true; L.x = 15 * 16 + 8; L.y = 3 * 16 + 8; L.k = 0; }
     c.player.x = c.player.px = 2.5 * 16; c.player.y = c.player.py = 6.5 * 16; c.player.inv = 0;

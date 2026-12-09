@@ -1,7 +1,7 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~15:xx UTC+8, T1 batch 3)
 
-## START HERE: art pass round 6 (Hellfire Turret as a horned gargoyle head), WAITING for owner approval
-Samples docs/art1/round6; notes docs/art1/NOTES.md "Round 6". Branch vfx1; main unchanged (c2b696f7).
+## START HERE: art pass round 7 (all standing traps at the 32 rung; owner 19:52 "ask yourself": the team judges and goes on)
+Samples docs/art1/round7; notes docs/art1/NOTES.md "Round 7". Next: floor traps, then slashes / shots / muzzle flashes. Branch vfx1; main unchanged (c2b696f7).
 
 ## PREVIOUS: art pass round 3 (style study + turret at the 32 rung) on branch vfx1 318163d, WAITING for owner approval
 Owner 15:3x: pixel sprites (not 3D models); redo all 8 audit items in order, each sampled and approved before the next.

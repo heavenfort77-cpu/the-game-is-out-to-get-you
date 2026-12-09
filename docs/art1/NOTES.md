@@ -1,5 +1,21 @@
 # Art pass 1 (2026-12-09): look audit, trap redraw sample, baked light sample. WAITING for owner approval
 
+## Round 7 (owner 19:52 "ask yourself": the team judges the samples and goes on; the owner is no longer asked per sample)
+- Panel on round 6: front and back views pass; side views fail (a crested bird and a beak at phone size, worst on his gold one).
+  6d (horns swept back, open maw) still read as a bird; 6e turns the side aims' faces three-quarters (50 degrees): brow, both eyes,
+  open maw and both horns show. Pass. Turret numbers: 23 px, 12-13 colours, isolated 9.1-10.7%, run 1.70-1.94 (all in range).
+- Tech pieces at the 32 rung (art/traps/traps3d.py laser(), tesla(), saw()): Laser Tripwire = iron plinth, steel housing with teal
+  panels, a barrel with a red lens ball toward the beam and a sight ridge on top (7a's flat lens vanished edge-on; 7b fixed); Tesla Coil
+  = iron base, three copper rings on a steel rod, teal orb that goes white while charging; Saw = steel blade with 12 teeth standing in
+  its slot, teal hub, frame 1 turns the teeth half a step. Panel: pass; laser a bit plain.
+- Numbers: laser 18 px (1 under 19), 11 colours, isolated 3.1-4.5%; tesla 25 px, 14 colours (1 over 13), 6.5%; saw 19 px, 11 colours,
+  isolated 14.6% and run 2.31 (the teeth, over).
+- In the game (patched copy): every standing trap now drawn from its 32 px cell with its feet 6 px below the tile centre (sample patch in
+  artTurrets, artLanterns, artLasers, artTeslasSaws; not in the game file). The laser beam starts at the lens as before.
+- Samples docs/art1/round7: art13_round6d_6x.png (today / 6c / 6e), art14_tech_6x.png (today vs new laser, tesla, saw),
+  art15_phone_today_round7_warn.png (phone: today, round 7 at rest, at the warning).
+- Next: floor traps (spike plate, ring, jet, rod, gust pad, riptide drain, tar, curse glyph), then slashes, shots, muzzle flashes.
+
 ## Round 6 (owner 19:32 "you tell me?" on round 5 at phone size; team verdict: an oil drum, not a Hellfire Turret; 19:33 "go ahead")
 - traps3d.py (round 5 kept in art/traps/round5/): Hellfire Turret = iron plinth, round head in the side's colour, iron brow, a jaw that
   juts toward the aim (the maw is the muzzle), two eyes, two horns hooking forward (yours bone, his ivory); maw and eyes dim at rest,

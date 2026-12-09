@@ -1,3 +1,9 @@
+# Round 6e (team, same review): 6d's swept horns still made a crested bird in profile; at 32 px a round head + horns + snout in pure
+# profile reads as a bird whatever the horns do. Side aims now turn the face three-quarters (50 degrees from facing the camera), so the
+# brow, both eyes, the open maw and both horns show and it reads as the same demon turned toward its aim.
+# Round 6d (owner 19:52 "ask yourself": the team judges; panel: front / back pass, side views read as a duck, crest and beak, worst on
+# his gold one): horns sweep up and BACK from the top of the head with a thick root (a demon profile), the jaw juts 1 px less and is an
+# open maw (upper snout, dark gap, lower jaw), so the side view shows a mouth, not a beak.
 # Round 6 (owner 19:33 "go ahead" on the 19:32 review: round 5 read as an oil drum, not a Hellfire Turret): an iron gargoyle head on a
 # squat plinth, horns, the muzzle is its jaw; eyes and maw glow dim at rest and flare on the wind-up. Size, ramps, rim, outline kept.
 # Round 5 kept in round5/.
@@ -40,6 +46,9 @@ RAMP = {
     "bone": ["#8a7a64", "#8a7a64", "#d8ccb0", "#f3ead2"], "ivory": ["#b49c80", "#b49c80", "#efe2c8", "#fff6ee"],
     "mawY": ["#3a0a14", "#3a0a14", "#6e1422", "#6e1422"], "mawH": ["#5a3418", "#5a3418", "#7a4a1c", "#7a4a1c"],
     "eyeY": ["#c0283a", "#c0283a", "#ff5a6a", "#ff5a6a"], "eyeH": ["#f0b848", "#f0b848", "#fff2a8", "#fff2a8"],
+    # Tech pieces (laser, tesla, saw; the approved drone's teal and steel): teal, copper coil, the laser's red lens, the tesla's charge
+    "teal": ["#0f2e2c", "#174a46", "#3ad1c4", "#9cf2e8"], "copper": ["#5a2a14", "#a8562a", "#e08a4a", "#ffc08a"],
+    "lens": ["#6e1422", "#c0283a", "#ff5a6a", "#ffc0b0"], "glowT": ["#3ad1c4", "#9cf2e8", "#e0fff8", "#ffffff"],
     # the Soul Lantern's core (the figures' ghost ramps) and its wind-up glow
     "soul": ["#4a2e8a", "#7a5ac8", "#a88ae0", "#e0d4ff"], "soulW": ["#b8441c", "#ff7a3c", "#ffc08a", "#fff6ee"], "glowY": ["#ff7a3c", "#ff7a3c", "#ffc08a", "#fff6ee"], "glowH": ["#fff2a8", "#fff2a8", "#fffbe0", "#ffffff"],
 }
@@ -178,28 +187,29 @@ def turret(owner, aim, glow):
     (away) shows the back of the head and the horns."""
     # (6c: the plinth all iron: the steel band's ramp pushed the colours to 14-16 against the cap 13)
     P = [cyl((0, 1.4, 0), 6.8, 2.8, 1, "iron", sides=8), cyl((0, 3.6, 0), 5.6, 2.0, 1, "iron", sides=8), cyl((0, 5.4, 0), 4.0, 2.0, 1, "iron", sides=8)]
-    fwd = {0: (0, 1), 1: (1, 0), 2: (0, 1), 3: (-1, 0), 4: (0, -1)}[aim]
+    s50, c50 = math.sin(math.radians(50)), math.cos(math.radians(50))
+    fwd = {0: (0, 1), 1: (s50, c50), 2: (0, 1), 3: (-s50, c50), 4: (0, -1)}[aim]
     fx, fz = fwd; rx, rz = -fz, fx
     P.append(ball((0, 10.0, 0), (5.4, 5.0, 5.4), "body"))
-    # brow ridge over the eyes, wide across the face
-    bw = (1.4 if fx else 3.8, 1.1, 3.8 if fx else 1.4)
-    P.append(ball((fx * 3.8, 12.2, fz * 3.8), bw, "lid"))
+    # brow ridge over the eyes, across the face (a row of small balls along the face's right axis: any yaw)
+    for k in np.linspace(-3.0, 3.0, 7):
+        P.append(ball((fx * 3.9 + rx * k, 12.2, fz * 3.9 + rz * k), (1.1, 1.0, 1.1), "lid"))
     # the jaw: an iron snout toward the aim, the maw at its end
     axis = 0 if fx else 2
-    # (6b: the jaw juts 2 px further so the side views show it past the head)
-    # (6c: the jaw in the head's colour: the dark iron jaw vanished against the floor in the side views)
-    P.append(cyl((fx * 6.0, 8.4, fz * 6.0), 2.7, 4.6, axis, "body", sides=8))
-    P.append(cyl((fx * 8.35, 8.4, fz * 8.35), 1.8, 0.3, axis, "maw"))
+    # (6d: an open maw: upper snout, the dark mouth, a lower jaw; 6e: chains of balls along the aim so any yaw works)
+    P += taper([(fx * 3.8, 9.5, fz * 3.8), (fx * 6.4, 9.4, fz * 6.4), (fx * 7.4, 9.3, fz * 7.4)], 2.2, 1.9, "body")
+    P += taper([(fx * 3.8, 7.0, fz * 3.8), (fx * 6.0, 7.0, fz * 6.0), (fx * 7.0, 7.1, fz * 7.0)], 1.9, 1.6, "body")
+    P += taper([(fx * 4.4, 8.2, fz * 4.4), (fx * 7.0, 8.2, fz * 7.0), (fx * 7.6, 8.2, fz * 7.6)], 1.4, 1.3, "maw")
     for sg in (-1, 1):
         P.append(ball((fx * 4.7 + rx * sg * 2.0, 11.0, fz * 4.7 + rz * sg * 2.0), 0.85, "eye"))
         # horns: up and out from the sides of the head, hooking forward toward the aim (6b: back-curled horns stacked into one spike
         # in the side views; hooked forward, the near and far horn separate and point where it shoots)
-        # (6c: roots further back so the near horn clears the face in the side views)
-        h0 = (rx * sg * 3.8 - fx * 2.2, 13.0, rz * sg * 3.8 - fz * 2.2)
-        h1 = (rx * sg * 4.8 - fx * 2.4, 15.2, rz * sg * 4.8 - fz * 2.4)
-        h2 = (rx * sg * 5.2 - fx * 1.4, 17.2, rz * sg * 5.2 - fz * 1.4)
-        h3 = (rx * sg * 4.8 + fx * 0.4, 18.4, rz * sg * 4.8 + fz * 0.4)
-        P += taper([h0, h1, h2, h3], 1.35, 0.55, "horn")
+        # (6d: up and back from the top of the head, thick at the root: a demon's profile, not a crest hooking forward)
+        h0 = (rx * sg * 3.4 - fx * 0.6, 13.4, rz * sg * 3.4 - fz * 0.6)
+        h1 = (rx * sg * 4.2 - fx * 1.4, 15.6, rz * sg * 4.2 - fz * 1.4)
+        h2 = (rx * sg * 4.6 - fx * 3.0, 17.2, rz * sg * 4.6 - fz * 3.0)
+        h3 = (rx * sg * 4.4 - fx * 4.8, 17.8, rz * sg * 4.4 - fz * 4.8)
+        P += taper([h0, h1, h2, h3], 1.6, 0.6, "horn")
     if aim == 0:
         for sg in (-1, 1):
             P.append(cyl((sg * 5.6, 9.2, 0), 1.6, 1.2, 0, "lid", sides=8))
@@ -220,12 +230,53 @@ def lantern(glow):
     return P
 
 
+def laser(d):
+    """Laser Tripwire emitter (Tech): iron plinth, a taller steel housing with teal side panels, a steel barrel toward the beam ending in
+    a red lens ball, and a sight ridge on top pointing the same way (so the aim reads even facing away; d: 0 E, 1 S, 2 W, 3 N, the game's
+    DX / DY). Team check 7a: the flat lens disc vanished edge-on in the side views and the box read as a cup at 16 px tall."""
+    fx, fz = ((1, 0), (0, 1), (-1, 0), (0, -1))[d]
+    P = [cyl((0, 1.4, 0), 6.2, 2.8, 1, "iron", sides=8), box((0, 8.2, 0), (8.0, 10.8, 8.0), "steel")]
+    for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if (sx, sz) != (fx, fz):
+            P.append(box((sx * 4.05, 8.2, sz * 4.05), (0.4 if sx else 5.0, 7.0, 0.4 if sz else 5.0), "teal"))
+    axis = 0 if fx else 2
+    P.append(cyl((fx * 5.4, 9.0, fz * 5.4), 2.4, 3.0, axis, "steel", sides=8))
+    P.append(ball((fx * 7.0, 9.0, fz * 7.0), 1.8, "lensC"))
+    P.append(box((fx * 1.6, 14.2, fz * 1.6), (5.6 if fx else 2.0, 1.4, 2.0 if fx else 5.6), "iron"))
+    P.append(ball((fx * 4.0, 14.4, fz * 4.0), 1.0, "lensC"))
+    return P
+
+
+def tesla(charging):
+    """Tesla Coil (Tech): iron base, three copper coil rings on a steel rod, a teal orb on top that lights up while charging."""
+    P = [cyl((0, 1.4, 0), 5.8, 2.8, 1, "iron", sides=8), cyl((0, 9.0, 0), 1.4, 13.0, 1, "steel", sides=6)]
+    for i, y in enumerate((5.0, 8.4, 11.8)):
+        P.append(cyl((0, y, 0), 4.2 - i * 0.6, 2.2, 1, "copper", sides=10))
+    P.append(cyl((0, 15.2, 0), 2.6, 1.0, 1, "steel", sides=8))
+    P.append(ball((0, 18.6, 0), 3.3, "orb"))
+    return P
+
+
+def saw(frame):
+    """Saw Rail blade (Tech): a steel disc standing in its rail slot, 12 teeth, a teal hub; frame 1 turns the teeth half a step."""
+    P = [box((0, 0.6, 0), (12.0, 1.2, 3.0), "iron")]
+    P.append(cyl((0, 8.6, 0), 7.0, 1.6, 2, "steel", sides=24))
+    for k in range(12):
+        a = (k + 0.5 * frame) * math.pi / 6
+        P.append(ball((math.cos(a) * 7.6, 8.6 + math.sin(a) * 7.6, 0), (1.1, 1.1, 0.7), "steel"))
+    P.append(cyl((0, 8.6, 0.9), 2.4, 0.4, 2, "teal", sides=8))
+    P.append(cyl((0, 8.6, 1.2), 1.0, 0.4, 2, "iron", sides=6))
+    return P
+
+
 def side_map(owner, glow):
     def f(mat):
         if mat == "body": return ("warnY" if owner == "yours" else "warnH") if glow else ("crimson" if owner == "yours" else "gold")
         if mat == "port": return "glowY" if owner == "yours" else "glowH"
         if mat == "core": return "soulW" if glow else "soul"
         if mat == "lid": return "iron"
+        if mat == "lensC": return "lens"
+        if mat == "orb": return "glowT" if glow else "teal"
         if mat == "horn": return "bone" if owner == "yours" else "ivory"
         if mat == "maw": return ("glowY" if owner == "yours" else "glowH") if glow else ("mawY" if owner == "yours" else "mawH")
         if mat == "eye": return ("glowY" if owner == "yours" else "glowH") if glow else ("eyeY" if owner == "yours" else "eyeH")
@@ -296,13 +347,17 @@ def main():
                         im[y, x, :3] = im[y + (1 if ver_up else -1), x + sx, :3] if im[y + (1 if ver_up else -1), x + sx, 3] else im[y, x - sx, :3]
     for g in (0, 1):
         S["lantern%d" % g] = render(lantern(g), side_map("yours", g), OUTLINE["yours"])
+        S["tesla%d" % g] = render(tesla(g), side_map("yours", g), OUTLINE["yours"])
+        S["saw%d" % g] = render(saw(g), side_map("yours", 0), OUTLINE["yours"])
+    for d in range(4):
+        S["laser%d" % d] = render(laser(d), side_map("yours", 0), OUTLINE["yours"])
     keys = list(S); W, H = CONFIG["W"], CONFIG["H"]
     atlas = np.zeros((((len(keys) + 9) // 10) * H, 10 * W, 4), np.uint8); idx = {}
     for i, k in enumerate(keys):
         x, y = (i % 10) * W, (i // 10) * H; atlas[y:y + H, x:x + W] = S[k]; idx[k] = [x, y, W, H, CONFIG["GROUND"]]
     Image.fromarray(atlas).save(os.path.join(out, "traps32.png")); json.dump(idx, open(os.path.join(out, "traps32.json"), "w"))
     T = CONFIG["TARGET"]
-    for k in ("tur_yours_1_0", "tur_yours_1_1", "tur_yours_0_0", "tur_hero_2_0", "lantern0", "lantern1"):
+    for k in ("tur_yours_1_0", "tur_yours_1_1", "tur_yours_0_0", "tur_hero_2_0", "lantern0", "lantern1", "laser0", "laser1", "tesla0", "tesla1", "saw0"):
         r = measure(S[k]); flags = []
         for f in ("height", "colours", "isolated", "run"):
             lo, hi = T[f]; flags.append("%s %s %s" % (f, r[f], "in range" if lo <= r[f] <= hi else "off (%s-%s)" % (lo, hi)))
