@@ -1,6 +1,21 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~09:3x UTC+8, T1 batch 1)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~12:xx UTC+8, T1 batch 2)
 
-## START HERE: T1 batch 1 (room stepper) DONE on main; next = T1 batch 2 (next-step arrow + jam1/jam2 change), then the rest of T1
+## START HERE: T1 batch 2 (arrow + barks + text v2) DONE on main; next = T1 batch 3 (hit tint), then betrayal taunts, VFX, fresh player
+main = this commit. Game index.html a682c7bf19af (commit 322addc; tests 4d80fe9). Writer slot FREE. Backup game_before_t1b.html (= a5ca6b68,
+untracked). Notes, causes and logs: docs/t1b/NOTES.md.
+- Built (owner 2026-12-09 decisions): FEATURES.nextArrow (one bobbing arrow; cycle 1 new player tile > TEST > > > LOCK; later builds new-room
+  tab else LOCK when nothing is left; jam1 / jam2 pulses off; TEST gold only on its step), barks (events, 5 s, never hold game time; box tap
+  hushes; Enter never hers; TUT.SAFE = first 1.2 s of a chamber bark), text v2, FEATURES.clickWords (Tap -> Click after a mouse), msgFixRed.
+- Said to the owner, not yet seen by him: 4 lines lose an "it" (it1 rule), 3 strip lines cut to fit 2 x 154 px (NOTES lists them); cycle 1
+  arrow goes to LOCK right after the next room.
+- FINAL on a682c7bf: run.js 95/96 (balance only, owner-accepted), browser.js 167/167 (first run 166/167: E4b2 HUD label read after a fixed
+  3 frames -> waits on the label, test only). Playtest zip "The Game Is Out To Get You playtest (a682c7bf).zip" (41 files): served nested
+  play_check 9 ok, 23 requests 200, 0 errors; journey new barks + scene 0, returning none + scene 0. No ship zip (upload build c7431ee0).
+- T1 remaining: hit tint (replaces fitShow), betrayal -> Hero taunt barks, VFX passes (tells, betrayal throw / pit fall, throne retake),
+  fresh-player test (owner: basic English, no help; time to first trap, TEST pressed, LOCK reached, first death cause).
+
+## PREVIOUS START HERE (2026-12-09 ~09:3x, T1 batch 1)
+## T1 batch 1 (room stepper) DONE on main; next = T1 batch 2 (next-step arrow + jam1/jam2 change), then the rest of T1
 main = this commit. Game index.html a5ca6b68c666 (commit 235c3a4; tests 38bf03a). Writer slot FREE. Backup game_before_rs1.html (= 1a3d52cc, untracked).
 - Owner 2026-12-09 grill (08:0x-08:21, "so build"): players "don't know what's left", "just want next/prev", "players don't read".
   Room stepper = FEATURES.roomStep: steady stone < > flanking the room tabs (never gold, never bobbing), wraps round (owner: "they may not
