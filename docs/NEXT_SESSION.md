@@ -1,8 +1,8 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~15:xx UTC+8, T1 batch 3)
 
-## START HERE (new session): art pass item 1 part 2: slashes, shots, muzzle flashes, sparks in the approved turret's standard
-Owner 2026-12-09 20:02: "new session and use the updated turret as standard"; 20:21 "go with all skill need". Approved asset and its rules:
-art/approved/hellfire_turret_2026-12-09/ (README, sprites, source). Branch vfx1; main unchanged (game c2b696f7, upload c7431ee0).
+## START HERE (new session): art pass item 1 integration batch (every new trap and effect sprite into the game)
+Owner 2026-12-09 20:02: "new session and use the updated turret as standard"; 20:21 "go with all skill need"; 21:06 "go, and let klad
+touch up". Approved asset and its rules: art/approved/hellfire_turret_2026-12-09/. Branch vfx1; main unchanged (game c2b696f7, upload c7431ee0).
 
 Owner decisions 2026-12-09 (art pass): pixel sprites, not 3D models; redo all 8 audit items in order (docs/art1/NOTES.md audit list);
 baked light dropped as drawn (if it comes back: wall-base shade + door glow only); slashes, shots, muzzle flashes join item 1; 19:52
@@ -14,16 +14,19 @@ which replace rounds 8-9): 8 kinds, all states, gates PASS, raised pieces in the
 look at. Owner 21:00 asked "this standard?"; 21:01 "do it" on the five fixes (fire, glyph, tar, active gust pad, his shards). Cells are 16 x 24 drawn at tile y - 8 (integration must move the bases
 in buildRoomPart's layerSpr calls and the state draws in artHazards by -8, and register the new atlases).
 
+Done too: slashes, shots, muzzle flashes, sparks (round 11: art/traps/fx_px.py; atlas docs/art1/round11/fx.png + fx.json, same cells and
+keys as today's tiles_c entries; klad 4 of 70 with majors, all meant strays).
+
 Next, in order (one writer; samples at phone size and desktop; panel verdict in docs/art1/NOTES.md each round):
-1. (part 2) Slashes, shots (fireball, prismball, drone bolt), muzzle flashes, sparks: same ramps and outline rules.
-2. Integration batch: atlases (traps32 + floor24 + floor16), draw offsets (standing: feet 6 px below the tile centre in artTurrets /
+1. Integration batch: atlases (traps32 + floor24 + floor16), draw offsets (standing: feet 6 px below the tile centre in artTurrets /
    artLanterns / artLasers / artTeslasSaws; floor: y - 8), build-screen icons, the cmp_copy switch-off, a check (sprite sizes, feet row,
    warn variants), full run.js + browser.js + perf gate, playtest zip; then VFX 1-3 (tellTop, throwFx, retakeFx) with it or judged first.
-3. Items 2-8: walls, floor props, Shield Wall, exit door, climb text strip, throne room floor. Then the fresh-player test (T1).
+2. Items 2-8: walls, floor props, Shield Wall, exit door, climb text strip, throne room floor. Then the fresh-player test (T1).
 
 Tools (session-only, rebuild): klad 1.0.2 (main b844912): git clone --depth 1 https://github.com/klad-app/klad, then
 CARGO_TARGET_DIR=target/linux setsid nohup cargo build --release -p klad-cli (16 min 47 s on 2026-12-09, detached); check only
-(tools/vfx1/floor_klad_check.sh <floor3d out>). Blender: python3 -m venv ~/bpyenv && ~/bpyenv/bin/pip install bpy==5.3.1 (not needed by
+(tools/vfx1/floor_klad_check.sh <floor3d out>; touch-up tools/vfx1/klad_touchup.py [--fx] <in> <out>). Effects: python3
+art/traps/fx_px.py <out>; sample python3 tools/vfx1/fx_sample.py <fx dir> <png> 4. Blender: python3 -m venv ~/bpyenv && ~/bpyenv/bin/pip install bpy==5.3.1 (not needed by
 the pixel route). Floor traps: python3 art/traps/floor3d.py <out>; composite: python3 tools/vfx1/floor_sample.py <out> 3.
 
 ## PREVIOUS: art pass round 8 floor traps (2026-12-09 20:2x-21:xx): see docs/art1/NOTES.md "Round 8"

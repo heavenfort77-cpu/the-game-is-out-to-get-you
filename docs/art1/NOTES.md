@@ -1,5 +1,27 @@
 # Art pass 1 (2026-12-09): look audit, trap redraw sample, baked light sample. WAITING for owner approval
 
+## Round 11 (2026-12-09 21:06 owner "go"): slashes, shots, muzzle flashes, sparks in the turret's standard (team-judged)
+- art/traps/fx_px.py: effects are light, not solid models, so they are pixel shapes (the pixel-vfx way): each defined once in its own frame
+  and rasterised per direction (8, game dir8), never a rotated sprite; 4 x 4 coverage samples kept at >= 0.5; tone zones from the turret's
+  warn ramps (+ a white core) and the side's body ramp; 1 px outline in the side's colour. Cells as today's atlas: shots 12 x 12 (fireball,
+  prismball, drone bolt x yours / his x 8 directions = 48), slash 40 x 40 (8 x 2), muzzle flash 8 x 8 (2 per side), spark 4 x 4 (per side).
+- What each is: fireball = a white 2 px core, an orange ball, a red tail licking side to side; prismball = a crystal rhombus in the side's
+  body ramp, the facet toward the light lit, a ridge and a white glint, a trailing spark; drone bolt = a slim capsule hot at the head and
+  two dashes; muzzle flash = a starburst (hot core, four rays, diagonal points), frame 1 four sparks; spark = a 3 x 3 plus (no room for
+  an outline in the 4 x 4 cell); Kaymuse's slash = a crescent at radius 15 over the game's +-1.1 rad arc, thickest behind the leading tip,
+  white outer rim and pale steel body; frame 0 the leading two thirds, frame 1 the whole sweep thinner with crimson toward the trailing tip.
+- Panel rounds: 11a (fireball a pale blob with a stub tail, the flash a UI plus, the slash thin) -> 11c (fireball core / ball / tail
+  zones) -> 11d (flash starburst) -> 11e (a 2 px crimson inner band made the slash a dark arc at play size, weaker than today's) -> 11f
+  (tones along the arc, not across: no edge band, side colour on the trailing tip).
+- Numbers (study range for figures 2.9-10.9% isolated, run 1.7-2.3; effects reported only): fireball 9.4-18.9% / 1.47-1.71 (the licking
+  tail), prismball 6.8-10.4% / 1.41-2.32, drone 5.6% / 1.44-1.80, slash 6.0-10.4% / 1.78-3.20, flash frame 0 38.5% (single-pixel rays).
+- klad 1.0.2: 70 sprites; touch-up (tools/vfx1/klad_touchup.py --fx): 4 corners fixed by rule, 4 skipped by design (the prismball's
+  trailing spark); after: 4 sprites with major findings, all those meant strays.
+- Samples docs/art1/round11: art24b_today_fx_6x.png (today), art26_fx_round11_6x.png (shots E / SE / S / W per side, flashes, sparks,
+  slashes; the render before the 4-pixel touch-up), art25_today_round11_4x.png (today top / round 11 bottom: a small room with the round 7
+  turrets and Kaymuse; composite, not a game capture). Atlas fx.png / fx.json (touched). Tool tools/vfx1/fx_sample.py.
+- Item 1 (traps, floor traps, effects) is drawn. Next: the integration batch.
+
 ## Round 10 (2026-12-09 21:06 owner "go, and let klad touch up"): klad touch-up of the floor traps
 - klad 1.0.2 has no automatic fix (check lists places to look at), so tools/vfx1/klad_touchup.py applies one written rule per MAJOR finding
   with `klad pixel` in each sprite's own bundle and exports through klad: stray -> commonest neighbour colour (erased outside the shape);

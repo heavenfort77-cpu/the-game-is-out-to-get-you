@@ -1,0 +1,350 @@
+{
+"slash0_0": {
+"fixed": [],
+"skipped": []
+},
+"slash0_1": {
+"fixed": [],
+"skipped": []
+},
+"slash1_0": {
+"fixed": [],
+"skipped": []
+},
+"slash1_1": {
+"fixed": [
+[
+"corner",
+[
+29,
+29
+]
+]
+],
+"skipped": []
+},
+"slash2_0": {
+"fixed": [],
+"skipped": []
+},
+"slash2_1": {
+"fixed": [],
+"skipped": []
+},
+"slash3_0": {
+"fixed": [],
+"skipped": []
+},
+"slash3_1": {
+"fixed": [
+[
+"corner",
+[
+10,
+29
+]
+]
+],
+"skipped": []
+},
+"slash4_0": {
+"fixed": [],
+"skipped": []
+},
+"slash4_1": {
+"fixed": [],
+"skipped": []
+},
+"slash5_0": {
+"fixed": [],
+"skipped": []
+},
+"slash5_1": {
+"fixed": [
+[
+"corner",
+[
+10,
+10
+]
+]
+],
+"skipped": []
+},
+"slash6_0": {
+"fixed": [],
+"skipped": []
+},
+"slash6_1": {
+"fixed": [],
+"skipped": []
+},
+"slash7_0": {
+"fixed": [],
+"skipped": []
+},
+"slash7_1": {
+"fixed": [
+[
+"corner",
+[
+29,
+10
+]
+]
+],
+"skipped": []
+},
+"b_fireball_yours_0": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_yours_0": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_yours_0": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_yours_1": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_yours_1": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_yours_1": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_yours_2": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_yours_2": {
+"fixed": [],
+"skipped": [
+[
+"stray",
+[
+6,
+0
+],
+"trailing spark / dash (meant)"
+]
+]
+},
+"b_drone_yours_2": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_yours_3": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_yours_3": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_yours_3": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_yours_4": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_yours_4": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_yours_4": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_yours_5": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_yours_5": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_yours_5": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_yours_6": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_yours_6": {
+"fixed": [],
+"skipped": [
+[
+"stray",
+[
+6,
+11
+],
+"trailing spark / dash (meant)"
+]
+]
+},
+"b_drone_yours_6": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_yours_7": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_yours_7": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_yours_7": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_hero_0": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_hero_0": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_hero_0": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_hero_1": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_hero_1": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_hero_1": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_hero_2": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_hero_2": {
+"fixed": [],
+"skipped": [
+[
+"stray",
+[
+6,
+0
+],
+"trailing spark / dash (meant)"
+]
+]
+},
+"b_drone_hero_2": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_hero_3": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_hero_3": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_hero_3": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_hero_4": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_hero_4": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_hero_4": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_hero_5": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_hero_5": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_hero_5": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_hero_6": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_hero_6": {
+"fixed": [],
+"skipped": [
+[
+"stray",
+[
+6,
+11
+],
+"trailing spark / dash (meant)"
+]
+]
+},
+"b_drone_hero_6": {
+"fixed": [],
+"skipped": []
+},
+"b_fireball_hero_7": {
+"fixed": [],
+"skipped": []
+},
+"b_prismball_hero_7": {
+"fixed": [],
+"skipped": []
+},
+"b_drone_hero_7": {
+"fixed": [],
+"skipped": []
+},
+"flash_yours_0": {
+"fixed": [],
+"skipped": []
+},
+"flash_yours_1": {
+"fixed": [],
+"skipped": []
+},
+"flash_hero_0": {
+"fixed": [],
+"skipped": []
+},
+"flash_hero_1": {
+"fixed": [],
+"skipped": []
+},
+"spark_hero": {
+"fixed": [],
+"skipped": []
+},
+"spark_yours": {
+"fixed": [],
+"skipped": []
+}
+}

@@ -9,11 +9,14 @@
 # State sprites are touched as drawn in the game (on their base), then cut back to the pixels that differ from the touched base; the glyph
 # is touched whole (48 x 48) and cut into its 9 tiles. Two passes (a fix can leave a new finding).
 # Usage: python3 tools/vfx1/klad_touchup.py <floor3d out dir> <touched out dir>
+#        python3 tools/vfx1/klad_touchup.py --fx <fx_px out dir> <touched out dir>   (effects: fx.png / fx.json)
 #   then: python3 art/traps/floor3d.py <final out dir> <touched out dir>   (gates, sheets and atlases on the touched sprites)
 import json, os, subprocess, sys
 import numpy as np
 from PIL import Image
 K = '/home/claude/klad/target/linux/release/klad'
+MODE = 'fx' if sys.argv[1] == '--fx' else 'floor'
+if MODE == 'fx': sys.argv.pop(1)
 SRC, OUT = sys.argv[1].rstrip('/') + '/', sys.argv[2].rstrip('/') + '/'
 import tempfile
 os.makedirs(OUT, exist_ok=True); WK = tempfile.mkdtemp(prefix='work_', dir=OUT) + '/'  # fresh: klad import will not overwrite a bundle
@@ -48,6 +51,10 @@ def touch(name, img, kind):
                 skipped.append((f['kind'], f['at'], 'tar pit edge')); continue
             if kind == 'pad' and f['kind'] == 'banding':
                 skipped.append((f['kind'], f['at'], 'chevron / ring line')); continue
+            if kind == 'fx' and f['kind'] == 'stray' and name.startswith(('b_prismball', 'b_drone')):
+                skipped.append((f['kind'], f['at'], 'trailing spark / dash (meant)')); continue
+            if kind == 'fx' and f['kind'] == 'banding' and name.startswith('slash'):
+                skipped.append((f['kind'], f['at'], 'slash edge band: fixed at the source, joining would drop the side colour')); continue
             if name.startswith('jet_up') and f['kind'] == 'stray' and max(y0, y1) < 6:
                 skipped.append((f['kind'], f['at'], 'ember above the flame (a meant spark)')); continue
             if f['kind'] == 'jagged':
@@ -81,6 +88,15 @@ def touch(name, img, kind):
     return img, fixes, skipped
 
 
+if MODE == 'fx':
+    # effects sheet (art/traps/fx_px.py): each sprite on its own; skipped by design: prismball and drone trailing sparks / dashes
+    FA, FJ = np.array(Image.open(SRC + 'fx.png')), json.load(open(SRC + 'fx.json')); NF = FA.copy(); log = {}
+    for k, (x, y, w, h) in FJ.items():
+        t, fx, sk = touch(k, FA[y:y + h, x:x + w].copy(), 'fx'); log[k] = (fx, sk); NF[y:y + h, x:x + w] = t
+    Image.fromarray(NF).save(OUT + 'fx.png'); json.dump(FJ, open(OUT + 'fx.json', 'w'))
+    json.dump({k: {'fixed': v[0], 'skipped': v[1]} for k, v in log.items()}, open(OUT + 'touchup_log.json', 'w'), indent=0)
+    print('klad touch-up (fx): %d fixed by rule, %d skipped by design, in %d sprites' % (sum(len(v[0]) for v in log.values()), sum(len(v[1]) for v in log.values()), len(log)))
+    sys.exit(0)
 A, J = np.array(Image.open(SRC + 'floor24.png')), json.load(open(SRC + 'floor24.json'))
 A2, J2 = np.array(Image.open(SRC + 'floor16.png')), json.load(open(SRC + 'floor16.json'))
 base_of = lambda k: ('socket' if k.startswith(('spike', 'ring')) else 'jet' if k.startswith('jet') else 'rod' if k.startswith('rod') else
