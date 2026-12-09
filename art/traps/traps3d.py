@@ -47,6 +47,8 @@ RAMP = {
     "mawY": ["#3a0a14", "#3a0a14", "#6e1422", "#6e1422"], "mawH": ["#5a3418", "#5a3418", "#7a4a1c", "#7a4a1c"],
     "eyeY": ["#c0283a", "#c0283a", "#ff5a6a", "#ff5a6a"], "eyeH": ["#f0b848", "#f0b848", "#fff2a8", "#fff2a8"],
     # Tech pieces (laser, tesla, saw; the approved drone's teal and steel): teal, copper coil, the laser's red lens, the tesla's charge
+    # (round 12) the saw blade's two flat faces: one tone each, the rim pass gives the lit edge
+    "steelB": ["#3a3248", "#a59cb8", "#a59cb8", "#e6e0f0"], "steelS": ["#5a5068", "#5a5068", "#5a5068", "#5a5068"],
     "teal": ["#0f2e2c", "#174a46", "#3ad1c4", "#9cf2e8"], "copper": ["#5a2a14", "#a8562a", "#e08a4a", "#ffc08a"],
     "lens": ["#6e1422", "#c0283a", "#ff5a6a", "#ffc0b0"], "glowT": ["#3ad1c4", "#9cf2e8", "#e0fff8", "#ffffff"],
     # the Soul Lantern's core (the figures' ghost ramps) and its wind-up glow
@@ -116,11 +118,12 @@ def cyl(c, r, length, axis, mat, sides=0):
     return hit, mat
 
 
-def render(parts, side_ramp_map, outline):
-    W, H, G = CONFIG["W"], CONFIG["H"], CONFIG["GROUND"]
+def render(parts, side_ramp_map, outline, size=None, scale=1.0):
+    """size = (W, H, ground row) and scale: the same model ray-cast at another pixel size (build-screen icons)."""
+    W, H, G = size or (CONFIG["W"], CONFIG["H"], CONFIG["GROUND"])
     t_ = math.radians(CONFIG["TILT"]); c, s = math.cos(t_), math.sin(t_)
     xs, ys = np.meshgrid(np.arange(W) + 0.5 - W / 2, G - (np.arange(H) + 0.5))
-    sx, sy = xs.ravel(), ys.ravel(); Z = 200.0
+    sx, sy = xs.ravel() / scale, ys.ravel() / scale; Z = 200.0
     o = np.stack([sx, sy * c + Z * s, -sy * s + Z * c], 1); d = np.tile([0.0, -s, -c], (len(sx), 1))
     best = np.full(len(sx), np.inf); pid = -np.ones(len(sx), int); nrm = np.zeros((len(sx), 3))
     for i, (hit, mat) in enumerate(parts):
@@ -230,42 +233,66 @@ def lantern(glow):
     return P
 
 
+def plate(c, inside, z, mat):
+    """A flat face standing at depth z (normal toward the camera): inside(u, v) on x / y about c says where it is solid. For a blade:
+    its outline is drawn by a rule instead of by stacked balls (round 12: the saw's ball teeth were 14.6% isolated)."""
+    c = np.array(c, float)
+    def hit(o, d):
+        t = (z - o[:, 2]) / d[:, 2]; p = o + d * t[:, None]
+        ok = inside(p[:, 0] - c[0], p[:, 1] - c[1])
+        n = np.zeros_like(p); n[:, 2] = 1
+        return np.where(ok, t, np.inf), n
+    return hit, mat
+
+
 def laser(d):
-    """Laser Tripwire emitter (Tech): iron plinth, a taller steel housing with teal side panels, a steel barrel toward the beam ending in
-    a red lens ball, and a sight ridge on top pointing the same way (so the aim reads even facing away; d: 0 E, 1 S, 2 W, 3 N, the game's
-    DX / DY). Team check 7a: the flat lens disc vanished edge-on in the side views and the box read as a cup at 16 px tall."""
-    fx, fz = ((1, 0), (0, 1), (-1, 0), (0, -1))[d]
-    P = [cyl((0, 1.4, 0), 6.2, 2.8, 1, "iron", sides=8), box((0, 8.2, 0), (8.0, 10.8, 8.0), "steel")]
-    for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        if (sx, sz) != (fx, fz):
-            P.append(box((sx * 4.05, 8.2, sz * 4.05), (0.4 if sx else 5.0, 7.0, 0.4 if sz else 5.0), "teal"))
+    """Laser Tripwire emitter (Tech): iron plinth, a steel housing on a waist, a louvred teal panel, a cooling slab and a sight on top,
+    a barrel toward the beam ending in an iron lens ring round the red lens
+    (d: 0 E, 1 S, 2 W, 3 N, the game's DX / DY). Round 7a: the flat lens disc vanished edge-on. Round 12 (weak spot "a bit plain"):
+    louvres, lens ring and cooling slab added, 18 -> 20 px tall."""
+    fx, fz = ((1, 0), (0, 1), (-1, 0), (0, -1))[d]; rx, rz = -fz, fx
+    P = [cyl((0, 1.4, 0), 6.4, 2.8, 1, "iron", sides=8), box((0, 3.6, 0), (6.0, 2.0, 6.0), "iron"), box((0, 9.4, 0), (9.0, 9.8, 9.0), "steel")]
+    # (12b: only the face toward the camera carries the louvred panel: the side panels showed as 1 px dark teal slivers)
+    if fz != 1:
+        P.append(box((0, 9.2, 4.55), (6.0, 7.0, 0.4), "teal"))
+        for y in (7.4, 10.6):
+            P.append(box((0, y, 4.9), (6.0, 1.1, 0.4), "iron"))
     axis = 0 if fx else 2
-    P.append(cyl((fx * 5.4, 9.0, fz * 5.4), 2.4, 3.0, axis, "steel", sides=8))
-    P.append(ball((fx * 7.0, 9.0, fz * 7.0), 1.8, "lensC"))
-    P.append(box((fx * 1.6, 14.2, fz * 1.6), (5.6 if fx else 2.0, 1.4, 2.0 if fx else 5.6), "iron"))
-    P.append(ball((fx * 4.0, 14.4, fz * 4.0), 1.0, "lensC"))
+    # barrel, lens ring (iron, wider than the barrel), the lens ball past it
+    P.append(cyl((fx * 5.6, 9.6, fz * 5.6), 2.6, 2.6, axis, "steel", sides=8))
+    P.append(cyl((fx * 7.2, 9.6, fz * 7.2), 3.5, 1.4, axis, "iron", sides=8))
+    P.append(ball((fx * 7.8, 9.6, fz * 7.8), 2.2, "lensC"))
+    # top: a cooling slab with the red sight lamp at the aim's end (12b: two fins made horns from the front); the cable down the back
+    # shows in the side views only (from behind it broke up the panel)
+    P.append(box((-fx * 1.0, 14.9, -fz * 1.0), ((6.4 if fx else (5.0 if fz < 0 else 3.0)), 1.6, (5.0 if fx else 6.4)), "iron"))
+    P.append(ball((fx * 3.2, 15.2, fz * 3.2), 1.5, "lensC"))
     return P
 
 
 def tesla(charging):
-    """Tesla Coil (Tech): iron base, three copper coil rings on a steel rod, a teal orb on top that lights up while charging."""
-    P = [cyl((0, 1.4, 0), 5.8, 2.8, 1, "iron", sides=8), cyl((0, 9.0, 0), 1.4, 13.0, 1, "steel", sides=6)]
+    """Tesla Coil (Tech): iron base, three copper coil rings on a steel rod, a teal orb on top that lights up while charging. Round 12:
+    the collar under the orb in iron (14 -> 13 colours or fewer)."""
+    P = [cyl((0, 1.4, 0), 5.8, 2.8, 1, "iron", sides=8), cyl((0, 9.0, 0), 1.4, 13.0, 1, "iron", sides=6)]
     for i, y in enumerate((5.0, 8.4, 11.8)):
         P.append(cyl((0, y, 0), 4.2 - i * 0.6, 2.2, 1, "copper", sides=10))
-    P.append(cyl((0, 15.2, 0), 2.6, 1.0, 1, "steel", sides=8))
+    P.append(cyl((0, 15.2, 0), 2.6, 1.0, 1, "iron", sides=8))
     P.append(ball((0, 18.6, 0), 3.3, "orb"))
     return P
 
 
 def saw(frame):
-    """Saw Rail blade (Tech): a steel disc standing in its rail slot, 12 teeth, a teal hub; frame 1 turns the teeth half a step."""
+    """Saw Rail blade (Tech): a steel disc standing in its rail slot, eight big raked teeth (round 12: twelve small ball teeth were 14.6%
+    isolated), a sunk ring, a teal hub with an iron bolt; frame 1 turns the teeth half a step."""
     P = [box((0, 0.6, 0), (12.0, 1.2, 3.0), "iron")]
-    P.append(cyl((0, 8.6, 0), 7.0, 1.6, 2, "steel", sides=24))
-    for k in range(12):
-        a = (k + 0.5 * frame) * math.pi / 6
-        P.append(ball((math.cos(a) * 7.6, 8.6 + math.sin(a) * 7.6, 0), (1.1, 1.1, 0.7), "steel"))
-    P.append(cyl((0, 8.6, 0.9), 2.4, 0.4, 2, "teal", sides=8))
-    P.append(cyl((0, 8.6, 1.2), 1.0, 0.4, 2, "iron", sides=6))
+    N, R0, R1 = 8, 6.6, 9.2
+    def teeth(u, v):
+        r = np.hypot(u, v); k = (np.arctan2(v, u) / (2 * math.pi) * N + 0.5 * frame) % 1.0
+        return r <= R0 + (R1 - R0) * np.clip((1 - k) * 1.15, 0, 1)   # raked: straight back, sloped front
+    P.append(plate((0, 9.6, 0), teeth, 0.0, "steelB"))
+    P.append(plate((0, 9.6, 0), lambda u, v: (np.hypot(u, v) <= 5.2), 0.4, "steelS"))
+    P.append(plate((0, 9.6, 0), lambda u, v: (np.hypot(u, v) <= 4.2), 0.6, "steelB"))
+    P.append(cyl((0, 9.6, 0.9), 2.6, 0.4, 2, "teal", sides=8))
+    P.append(cyl((0, 9.6, 1.2), 1.0, 0.4, 2, "iron", sides=6))
     return P
 
 
@@ -357,7 +384,7 @@ def main():
         x, y = (i % 10) * W, (i // 10) * H; atlas[y:y + H, x:x + W] = S[k]; idx[k] = [x, y, W, H, CONFIG["GROUND"]]
     Image.fromarray(atlas).save(os.path.join(out, "traps32.png")); json.dump(idx, open(os.path.join(out, "traps32.json"), "w"))
     T = CONFIG["TARGET"]
-    for k in ("tur_yours_1_0", "tur_yours_1_1", "tur_yours_0_0", "tur_hero_2_0", "lantern0", "lantern1", "laser0", "laser1", "tesla0", "tesla1", "saw0"):
+    for k in ("tur_yours_1_0", "tur_yours_1_1", "tur_yours_0_0", "tur_hero_2_0", "lantern0", "lantern1", "laser0", "laser1", "laser2", "laser3", "tesla0", "tesla1", "saw0", "saw1"):
         r = measure(S[k]); flags = []
         for f in ("height", "colours", "isolated", "run"):
             lo, hi = T[f]; flags.append("%s %s %s" % (f, r[f], "in range" if lo <= r[f] <= hi else "off (%s-%s)" % (lo, hi)))

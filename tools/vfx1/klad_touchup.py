@@ -15,8 +15,10 @@ import json, os, subprocess, sys
 import numpy as np
 from PIL import Image
 K = '/home/claude/klad/target/linux/release/klad'
-MODE = 'fx' if sys.argv[1] == '--fx' else 'floor'
-if MODE == 'fx': sys.argv.pop(1)
+# --sheet <dir> <name> <out dir> <key prefixes,comma>: any sheet <dir>/<name>.png + .json; only sprites whose key starts with a prefix
+MODE = 'fx' if sys.argv[1] == '--fx' else 'sheet' if sys.argv[1] == '--sheet' else 'floor'
+if MODE != 'floor': sys.argv.pop(1)
+SHEET, PRE = (sys.argv.pop(2), tuple(sys.argv.pop().split(','))) if MODE == 'sheet' else ('', ())
 SRC, OUT = sys.argv[1].rstrip('/') + '/', sys.argv[2].rstrip('/') + '/'
 import tempfile
 os.makedirs(OUT, exist_ok=True); WK = tempfile.mkdtemp(prefix='work_', dir=OUT) + '/'  # fresh: klad import will not overwrite a bundle
@@ -51,6 +53,8 @@ def touch(name, img, kind):
                 skipped.append((f['kind'], f['at'], 'tar pit edge')); continue
             if kind == 'pad' and f['kind'] == 'banding':
                 skipped.append((f['kind'], f['at'], 'chevron / ring line')); continue
+            if name == 'spikeA_up' and f['kind'] == 'banding':
+                skipped.append((f['kind'], f['at'], 'needle face column (joining it to the outline thins the spike)')); continue
             if kind == 'fx' and f['kind'] == 'stray' and name.startswith(('b_prismball', 'b_drone')):
                 skipped.append((f['kind'], f['at'], 'trailing spark / dash (meant)')); continue
             if kind == 'fx' and f['kind'] == 'banding' and name.startswith('slash'):
@@ -88,6 +92,17 @@ def touch(name, img, kind):
     return img, fixes, skipped
 
 
+if MODE == 'sheet':
+    FA, FJ = np.array(Image.open(SRC + SHEET + '.png').convert('RGBA')), json.load(open(SRC + SHEET + '.json')); NF = FA.copy(); log = {}
+    for k, v in FJ.items():
+        x, y, w, h = v[:4]
+        if not k.startswith(PRE): continue
+        t, fx, sk = touch(k, FA[y:y + h, x:x + w].copy(), 'plate'); log[k] = (fx, sk); NF[y:y + h, x:x + w] = t
+    Image.fromarray(NF).save(OUT + SHEET + '.png'); json.dump(FJ, open(OUT + SHEET + '.json', 'w'))
+    json.dump({k: {'fixed': v[0], 'skipped': v[1]} for k, v in log.items()}, open(OUT + 'touchup_log.json', 'w'), indent=0)
+    print('klad touch-up (%s): %d fixed by rule, %d skipped, in %d sprites' % (SHEET, sum(len(v[0]) for v in log.values()), sum(len(v[1]) for v in log.values()), len(log)))
+    for k, v in log.items(): print('  ', k, v[0], '| skipped', v[1]) if v[0] or v[1] else None
+    sys.exit(0)
 if MODE == 'fx':
     # effects sheet (art/traps/fx_px.py): each sprite on its own; skipped by design: prismball and drone trailing sparks / dashes
     FA, FJ = np.array(Image.open(SRC + 'fx.png')), json.load(open(SRC + 'fx.json')); NF = FA.copy(); log = {}

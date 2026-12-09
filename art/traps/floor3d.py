@@ -48,6 +48,10 @@ RAMP.update({
     # drain (tiles_b DRAIN kept, owner 07:53: not blue, so every ranger colour reads on it): rim lit, rim, rim shade, water, ripple
     "drainR": ["#221b2b", "#362c42", "#504363", "#6e5a72"], "water": ["#0c0f16", "#0c0f16", "#1a2230", "#1a2230"],
     "fire": FIRE, "hot": ["#ff7a3c", "#ffc08a", "#fff6ee", "#fff6ee"], "ember": ["#ff7a3c", "#ff7a3c", "#ffc08a", "#ffc08a"],
+    # (round 12) his shards and hoop: the gold ramp without its deep tone (10-11 colours with the plate -> 9)
+    "goldS": ["#c98a2e", "#c98a2e", "#f0b848", "#ffe08a"],
+    # (round 12) the plate's bolts: steel whose contact tone is the plate's own (one colour less under a raised state)
+    "bolt": ["#2e2430", "#5a5068", "#a59cb8", "#a59cb8"],
     "cap": TR["gold"], "goldD": ["#5a3418", "#5a3418", "#7a4a1c", "#7a4a1c"], "pale": ["#c9a640", "#c9a640", "#fff2a8", "#fff2a8"],
 })
 for i, c in enumerate(CONFIG["RANGERS"]):
@@ -151,14 +155,16 @@ def pyramid(c, w, h, lean, mat):
 
 # ---------------- bases (drawn in the room layer) ----------------
 # spike holes in a square (round 8d: staggered holes made the plate a face); the front needles stand 2 px shorter so the back ones show
-HOLES = ((-3.0, -2.8), (3.0, -2.8), (-3.0, 3.0), (3.0, 3.0))
+# (round 12: rows further apart, 8 px, so the front needles stand clear under the back ones; the bolts moved to the mid edges)
+# (12c: in a field of plates straight columns fused into one blade per column: the front pair steps 3 px to the right)
+HOLES = ((-5.0, -3.0), (2.0, -3.0), (-2.0, 5.0), (5.0, 5.0))
 
 
 def socket():
     """Spike / ring socket: a bolted iron plate, four spike holes (2 x 2, the needles' 4 per tile)."""
     P = [(*box((0, 0.6, 0), (14, 1.2, 14), "iron"), False)]
-    for x, z in ((-5.6, -5.6), (5.6, -5.6), (-5.6, 5.6), (5.6, 5.6)):
-        P.append((*ball((x, 1.2, z), (0.8, 0.6, 0.8), "steel"), False))
+    for x, z in ((5.6, -5.6), (-5.6, 5.6)):
+        P.append((*ball((x, 1.2, z), (0.8, 0.6, 0.8), "bolt"), False))
     for x, z in HOLES:
         P.append((*box((x, 1.22, z), (2, 0.1, 2), "hole"), False))
     return P
@@ -202,18 +208,47 @@ def spikes(side, up):
             P.append((*box((x, 1.24, z), (2, 0.1, 2), warm), False))
         return P
     if side == "yours":
-        # four steel needles from the holes, crimson collars; fine steps so the edges run diagonal, not stepped
-        for x, z in HOLES:
-            P.append((*cyl((x, 1.6, z), 1.7, 0.9, 1, "crimson", sides=4), True))
-            for k in range(8 if z < 0 else 6):
-                r = 1.5 - 0.17 * k * (8 / (8 if z < 0 else 6))
-                P.append((*cyl((x, 2.0 + k * 0.95 + 0.5, z), r, 1.0, 1, "steel", sides=4), True, ("n", x, z)))
+        pass  # needles() draws them as pixels (round 12: ray-cast cylinders 2-3 px wide lost their taper and merged into two knives)
     else:
         # his: three gold shards fanned out from the middle (a holy crystal cluster, not four needles)
         # (round 9: stacked slices made a lit / base checker; one diamond pyramid per shard, flat faces)
         for (x, z, lean, hh, w) in ((0.0, 0.5, 0.0, 11.0, 2.8), (-3.6, 1.5, -0.45, 7.5, 2.2), (3.6, 1.5, 0.45, 7.5, 2.2)):
-            P.append((*pyramid((x, 1.2, z), w, hh, lean, "gold"), True, ("s", x)))
+            P.append((*pyramid((x, 1.2, z), w, hh, lean, "goldS"), True, "shards"))
     return P
+
+
+def needles(img):
+    """Your four steel spikes, one pixel map per spike: a 1 px tip widening to 4 px at a crimson collar; left column lit, right column in
+    shade (key light upper left), the 1 px outline in your colour. Back pair 10 rows, front pair 8."""
+    out = img.copy(); lit, base, sh = (hexrgb(TR["steel"][k]) for k in (3, 2, 1)); c0, c1 = hexrgb(TR["crimson"][2]), hexrgb(TR["crimson"][1])
+    oc = hexrgb(OUTLINE["yours"])
+    for x, z in HOLES:
+        foot, cx = int(16 + z - 1.2) + 1, int(8 + x)          # foot: the collar's row, cx: the pixel right of the hole's middle
+        wid = (1, 1, 2, 2, 2, 2, 3, 3, 4, 4) if z < 0 else (1, 1, 2, 2, 3, 3, 4)
+        m = {}
+        for i, w in enumerate(wid + (4,)):
+            y = foot - len(wid) + i; x0 = cx - (w + 1) // 2
+            for k in range(w):
+                if i == len(wid): col = c0 if k < 2 else c1
+                else: col = lit if k < (w + 1) // 2 else (sh if k == 3 else base)
+                m[(x0 + k, y)] = col
+        for (px, py) in m:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (px + dx, py + dy)
+                if q not in m and 0 <= q[0] < 16 and 0 <= q[1] < 24: out[q[1], q[0], :3] = oc; out[q[1], q[0], 3] = 255
+        for (px, py), col in m.items(): out[py, px, :3] = col; out[py, px, 3] = 255
+    return out
+
+
+def tell_tips(base, side):
+    """Spike tell (round 12b, seen in the game: the ray-cast holes lit to the ramp's shade tone were dimmer than the old tell): the needle
+    tips peek out of each hole, hot: a pale top row, two bright rows, a dim glow under them."""
+    out = base.copy(); R = [hexrgb(c) for c in TR["warnY" if side == "yours" else "warnH"]]
+    for x, z in HOLES:
+        y0, x0 = int(16 + z - 1.2) - 2, int(8 + x) - 1
+        for dy, c in enumerate((R[3], R[2], R[2], R[1])):
+            for dx in (0, 1): out[y0 + dy, x0 + dx, :3] = c; out[y0 + dy, x0 + dx, 3] = 255
+    return out
 
 
 def ring(state):
@@ -227,8 +262,8 @@ def ring(state):
     else:
         for k in range(20):
             a = k * math.pi / 10
-            P.append((*box((math.cos(a) * 5, 3.2, math.sin(a) * 5), (1.6, 1.6, 1.6), "gold"), True, "hoop"))
-        P.append((*cyl((0, 1.6, 0), 1.2, 1.0, 1, "gold", sides=8), True))
+            P.append((*box((math.cos(a) * 5, 3.2, math.sin(a) * 5), (1.6, 1.6, 1.6), "goldS"), True, "hoop"))
+        P.append((*cyl((0, 1.6, 0), 1.2, 1.0, 1, "goldS", sides=8), True, "hoop"))
     return P
 
 
@@ -359,33 +394,38 @@ def clean_orphans(img):
     return out
 
 
+TAR_NX, TAR_NY = 3, 3  # the seamless tar field in tiles (48 x 48): variant v = column % 3 + 3 * (row % 3), so swells cross tile edges
+_TF = []
+
+
+def tar_field():
+    """One 48 x 48 tone field that wraps (round 12: three lone tiles repeated in a small pool and every swell stopped at its tile's edge):
+    the pool's flat shade tone with seven pixel swells and five bubbles."""
+    if _TF: return _TF[0]
+    W, H = TAR_NX * 16, TAR_NY * 16; out = np.ones((H, W), int)
+    # (12b: a heightfield gave shark fins; 12c: eleven short ripples read as grass) few, long, flat swells drawn as pixels: a lens of the
+    # base tone 2 px thick, a short hard gloss on the side toward the light, one deep line under its right half
+    def put(x, y, k): out[y % H, x % W] = k
+    for cx, cy, ln in ((4, 6, 15), (30, 3, 9), (22, 17, 18), (46, 20, 10), (7, 29, 11), (31, 34, 14), (14, 43, 10)):
+        for i in range(ln):
+            u = i / (ln - 1)
+            if 0.12 <= u <= 0.8: put(cx + i, cy, 3 if 0.2 <= u <= 0.2 + 3 / ln else 2)
+            put(cx + i, cy + 1, 2 if u < 0.62 else 0)
+    for bx, by in ((26, 10), (10, 20), (42, 30), (25, 40), (44, 10)):
+        for px, py, k in ((bx, by, 0), (bx + 1, by, 0), (bx, by - 1, 3), (bx + 1, by - 1, 2), (bx - 1, by, 1), (bx + 2, by, 1)): put(px, py, k)
+    _TF.append(out); return out
+
+
 def tar(v, mask):
     """A sunken tar pool: the far (north) pit wall shows where the tile above is not tar, a lit lip where the tile below is not, dark side
     edges; the surface is a slow heightfield (variant v) with glossy highlights on the lit side of each swell."""
     n, e, s, w = [(mask >> k) & 1 for k in range(4)]
     T, D = 16, CONFIG["TAR_DEPTH"]; F = {k: hexrgb(c) for k, c in CONFIG["FLOOR"].items()}
-    rng = np.random.default_rng(100 + v)
-    yy, xx = np.mgrid[0:T, 0:T].astype(float)
-    hgt = np.zeros((T, T))
-    for _ in range(3):
-        cx, cy, r = rng.uniform(2, 14), rng.uniform(5, 13), rng.uniform(1.6, 2.6)
-        hgt += 1.2 * np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (r * r))
-    # tones by share of the tile (round 8d: fixed cuts gave olive camouflage): gloss = the best-lit 3%, base = the next 9%, deep = the
-    # 3% facing away from the light, the rest (85%) shade, so the tar stays black-olive with a few wet highlights
-    gy, gx = np.gradient(hgt); nv = np.stack([-gx, np.ones_like(hgt), -gy], -1); nv /= np.linalg.norm(nv, axis=-1, keepdims=True)
-    Lv = np.array(CONFIG["LIGHT"], float); Lv /= np.linalg.norm(Lv); lam = (nv @ Lv) + hgt * 0.02
-    q = np.quantile(lam, [0.03, 0.93, 0.985])
-    idx = np.where(lam < q[0], 0, np.where(lam < q[1], 1, np.where(lam < q[2], 2, 3)))
+    f = tar_field(); ox, oy = (v % TAR_NX) * T, (v // TAR_NX) * T
     img = np.zeros((T, T, 4), np.uint8)
     for y in range(T):
         for x in range(T):
-            img[y, x, :3] = hexrgb(CONFIG["TAR"][idx[y, x]]); img[y, x, 3] = 255
-    img = clean_orphans(img)
-    # a bubble on two variants
-    if v:
-        bx, by = (5, 9) if v == 1 else (11, 6)
-        for px, py, k in ((bx, by, 0), (bx + 1, by, 0), (bx, by - 1, 3), (bx + 1, by - 1, 2), (bx - 1, by, 1), (bx + 2, by, 1)):
-            img[py, px, :3] = hexrgb(CONFIG["TAR"][k])
+            img[y, x, :3] = hexrgb(CONFIG["TAR"][f[oy + y, ox + x]]); img[y, x, 3] = 255
     if not n:  # far pit wall: lit floor lip, stone face, dark foot into the tar
         for x in range(T):
             img[0, x, :3] = F["L"]
@@ -485,8 +525,9 @@ def main():
          "pad": render(pad_base()), "drain": render(drain_base())}
     S = {}
     for side, tag in (("yours", "A"), ("hero", "B")):
-        S["spike%s_tell" % tag] = minus(render(spikes(side, False), OUTLINE[side]), B["socket"])
-        S["spike%s_up" % tag] = minus(render(spikes(side, True), OUTLINE[side]), B["socket"])
+        S["spike%s_tell" % tag] = minus(tell_tips(B["socket"], side), B["socket"])
+        up = render(spikes(side, True), OUTLINE[side])
+        S["spike%s_up" % tag] = minus(needles(up) if side == "yours" else up, B["socket"])
     for st in ("idle", "tell", "up"):
         S["ring_" + st] = minus(render(ring(st), OUTLINE["hero"]), B["socket"])
     for f in (0, 1):
@@ -503,7 +544,7 @@ def main():
             S["rip%d_%s" % (d, st)] = minus(render(rip(d, st)), B["drain"])
         for ri in range(5):
             S["rip%d_active%d" % (d, ri)] = minus(render(rip(d, "active", ri)), B["drain"])
-    T16 = {"tar%d_%02d" % (v, m): tar(v, m) for v in range(3) for m in range(16)}
+    T16 = {"tar%d_%02d" % (v, m): tar(v, m) for v in range(TAR_NX * TAR_NY) for m in range(16)}
     G = glyph48()
     for i in range(3):
         for j in range(3):
@@ -565,7 +606,7 @@ def main():
                     ("gust0_active", "pad"), ("spikeA_tell", "socket"), ("spikeB_tell", "socket"), ("ring_tell", "socket")) + tuple(("rip0_active%d" % ri, "drain") for ri in range(5)):
         u = over(floor24(), B[base]); im = S[k]; mm = im[:, :, 3] > 0
         render(build[k]()); body = mm & (LAST["pid"] >= nb[base])
-        if k.startswith("jet_up"):
+        if k.startswith("jet_up") or k in ("spikeA_up", "spikeA_tell", "spikeB_tell"):
             body = mm & ~(im[:, :, :3] == hexrgb(OUTLINE["hero"])).all(2)
         body &= ~((im[:, :, :3] == hexrgb(OUTLINE["yours"])).all(2) | (im[:, :, :3] == hexrgb(OUTLINE["hero"])).all(2))
         ok = lambda msk: sum(contrast(im[y, x, :3], u[y, x, :3]) >= 3 for y, x in zip(*np.nonzero(msk))) / max(msk.sum(), 1)
