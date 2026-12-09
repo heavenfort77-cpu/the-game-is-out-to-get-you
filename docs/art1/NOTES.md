@@ -1,5 +1,18 @@
 # Art pass 1 (2026-12-09): look audit, trap redraw sample, baked light sample. WAITING for owner approval
 
+## Round 10 (2026-12-09 21:06 owner "go, and let klad touch up"): klad touch-up of the floor traps
+- klad 1.0.2 has no automatic fix (check lists places to look at), so tools/vfx1/klad_touchup.py applies one written rule per MAJOR finding
+  with `klad pixel` in each sprite's own bundle and exports through klad: stray -> commonest neighbour colour (erased outside the shape);
+  doubled corner -> the inner neighbour's tone (the turret's round 5 rule); banding -> joins its darker side; jagged left as found.
+  Skipped by design: the Flame Jet's embers (a first run erased them; restored), the tar pit's lip / foot / side lines, pad chevron and
+  ring lines. State sprites touched on their base, then cut back; the glyph touched whole.
+- Result: 49 findings fixed, 15 skipped (log docs/art1/round10/touchup_log.json); 124 pixels changed. klad after: 10 of 115 sprites with
+  major findings (was 39): 9 banding (the skipped designed lines), 2 strays (the embers), 1 jagged. Gates PASS (floor3d.py run on the
+  touched sprites: python3 art/traps/floor3d.py <out> <touched dir>).
+- Bug found on the way: klad import does not overwrite an existing bundle, so a second run in the same folder checked the already-touched
+  copies and reported 0 fixes; the tool now works in a fresh folder per run.
+- Sprites docs/art1/round10 (replace round 9's): floor24 / floor16 / glyph48, klad.txt, art23 (6x), art24 (3x composite). Floor traps done.
+
 ## Round 9 (2026-12-09 21:01 owner "do it" on the 21:00 review "this standard?": five pieces below the turret standard)
 - art/traps/floor3d.py (round 8 kept as art/traps/round8/floor3d_round8.py); sprites docs/art1/round9 (replace round 8's).
 - Fire jet (read as a candle at phone size, 0.9% isolated): five tongues across 12 px, zone edges waver by row, a narrow white core low

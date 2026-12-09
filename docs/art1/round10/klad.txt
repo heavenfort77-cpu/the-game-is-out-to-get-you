@@ -1,0 +1,17 @@
+klad 1.0.2 check: 115 sprites, 10 with major findings; totals {('stray', 'minor'): 224, ('corner', 'minor'): 83, ('banding', 'MAJOR'): 9, ('stray', 'MAJOR'): 2, ('jagged', 'MAJOR'): 1}
+  drain {}
+  glyph {('stray', 'minor'): 40, ('corner', 'minor'): 3}
+  gust {('corner', 'minor'): 13, ('banding', 'MAJOR'): 8}
+  jet {}
+  jet_tell {('stray', 'minor'): 22}
+  jet_up {('stray', 'minor'): 4, ('stray', 'MAJOR'): 2, ('jagged', 'MAJOR'): 1}
+  pad {('banding', 'MAJOR'): 1}
+  ring {('stray', 'minor'): 13, ('corner', 'minor'): 2}
+  rip {('corner', 'minor'): 48, ('stray', 'minor'): 10}
+  rod {('stray', 'minor'): 3}
+  rod_tell {('stray', 'minor'): 20}
+  rod_up {('stray', 'minor'): 30}
+  socket {('stray', 'minor'): 4}
+  spikeA {('stray', 'minor'): 14, ('corner', 'minor'): 4}
+  spikeB {('stray', 'minor'): 16, ('corner', 'minor'): 1}
+  tar {('stray', 'minor'): 48, ('corner', 'minor'): 12}

@@ -508,6 +508,16 @@ def main():
     for i in range(3):
         for j in range(3):
             T16["glyph%d%d" % (i, j)] = G[j * 16:(j + 1) * 16, i * 16:(i + 1) * 16].copy()
+    # klad touch-up (owner 21:06): a second argument loads the touched sprites (tools/vfx1/klad_touchup.py) in place of the renders, so
+    # the same gates, numbers and sheets run on what ships
+    if len(sys.argv) > 2:
+        TD = sys.argv[2].rstrip('/') + '/'
+        TA, TJ = np.array(Image.open(TD + 'floor24.png')), json.load(open(TD + 'floor24.json'))
+        TA2, TJ2 = np.array(Image.open(TD + 'floor16.png')), json.load(open(TD + 'floor16.json'))
+        for k, (x, y, w, h, _) in TJ.items():
+            (B if k in B else S)[k] = TA[y:y + h, x:x + w].copy()
+        for k, (x, y, w, h) in TJ2.items(): T16[k] = TA2[y:y + h, x:x + w].copy()
+        G = np.array(Image.open(TD + 'glyph48.png'))
     # atlases
     allc = dict(B); allc.update(S); keys = list(allc)
     A = np.zeros((((len(keys) + 15) // 16) * 24, 256, 4), np.uint8); idx = {}

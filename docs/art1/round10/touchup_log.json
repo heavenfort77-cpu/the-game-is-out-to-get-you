@@ -1,0 +1,965 @@
+{
+"socket": {
+"fixed": [],
+"skipped": []
+},
+"jet": {
+"fixed": [
+[
+"banding",
+[
+6,
+21
+]
+]
+],
+"skipped": []
+},
+"rod": {
+"fixed": [],
+"skipped": []
+},
+"pad": {
+"fixed": [],
+"skipped": [
+[
+"banding",
+[
+6,
+9
+],
+"chevron / ring line"
+]
+]
+},
+"drain": {
+"fixed": [],
+"skipped": []
+},
+"spikeA_tell": {
+"fixed": [],
+"skipped": []
+},
+"spikeA_up": {
+"fixed": [],
+"skipped": []
+},
+"spikeB_tell": {
+"fixed": [],
+"skipped": []
+},
+"spikeB_up": {
+"fixed": [],
+"skipped": []
+},
+"ring_idle": {
+"fixed": [],
+"skipped": []
+},
+"ring_tell": {
+"fixed": [],
+"skipped": []
+},
+"ring_up": {
+"fixed": [
+[
+"banding",
+[
+6,
+18
+]
+]
+],
+"skipped": []
+},
+"jet_tell0": {
+"fixed": [],
+"skipped": []
+},
+"jet_up0": {
+"fixed": [
+[
+"banding",
+[
+2,
+21
+]
+]
+],
+"skipped": []
+},
+"jet_tell1": {
+"fixed": [],
+"skipped": []
+},
+"jet_up1": {
+"fixed": [
+[
+"stray",
+[
+13,
+8
+]
+],
+[
+"corner",
+[
+9,
+3
+]
+],
+[
+"banding",
+[
+2,
+21
+]
+],
+[
+"corner",
+[
+13,
+8
+]
+]
+],
+"skipped": [
+[
+"stray",
+[
+12,
+3
+],
+"ember above the flame (a meant spark)"
+],
+[
+"jagged",
+[
+2,
+11
+],
+"rhythm call"
+],
+[
+"stray",
+[
+12,
+3
+],
+"ember above the flame (a meant spark)"
+],
+[
+"jagged",
+[
+2,
+11
+],
+"rhythm call"
+]
+]
+},
+"rod_tell0": {
+"fixed": [],
+"skipped": []
+},
+"rod_up0": {
+"fixed": [
+[
+"corner",
+[
+3,
+19
+]
+],
+[
+"corner",
+[
+12,
+19
+]
+]
+],
+"skipped": []
+},
+"rod_tell1": {
+"fixed": [],
+"skipped": []
+},
+"rod_up1": {
+"fixed": [
+[
+"corner",
+[
+3,
+19
+]
+],
+[
+"corner",
+[
+12,
+19
+]
+]
+],
+"skipped": []
+},
+"rod_tell2": {
+"fixed": [],
+"skipped": []
+},
+"rod_up2": {
+"fixed": [
+[
+"corner",
+[
+3,
+19
+]
+],
+[
+"corner",
+[
+12,
+19
+]
+]
+],
+"skipped": []
+},
+"rod_tell3": {
+"fixed": [],
+"skipped": []
+},
+"rod_up3": {
+"fixed": [
+[
+"corner",
+[
+3,
+19
+]
+],
+[
+"corner",
+[
+12,
+19
+]
+]
+],
+"skipped": []
+},
+"rod_tell4": {
+"fixed": [],
+"skipped": []
+},
+"rod_up4": {
+"fixed": [
+[
+"corner",
+[
+3,
+19
+]
+],
+[
+"corner",
+[
+12,
+19
+]
+]
+],
+"skipped": []
+},
+"gust0_idle": {
+"fixed": [],
+"skipped": [
+[
+"banding",
+[
+6,
+9
+],
+"chevron / ring line"
+]
+]
+},
+"gust0_tell": {
+"fixed": [
+[
+"corner",
+[
+6,
+13
+]
+]
+],
+"skipped": [
+[
+"banding",
+[
+6,
+9
+],
+"chevron / ring line"
+],
+[
+"banding",
+[
+6,
+9
+],
+"chevron / ring line"
+]
+]
+},
+"gust0_active": {
+"fixed": [],
+"skipped": []
+},
+"rip0_idle": {
+"fixed": [],
+"skipped": []
+},
+"rip0_tell": {
+"fixed": [],
+"skipped": []
+},
+"rip0_active0": {
+"fixed": [],
+"skipped": []
+},
+"rip0_active1": {
+"fixed": [],
+"skipped": []
+},
+"rip0_active2": {
+"fixed": [],
+"skipped": []
+},
+"rip0_active3": {
+"fixed": [],
+"skipped": []
+},
+"rip0_active4": {
+"fixed": [],
+"skipped": []
+},
+"gust1_idle": {
+"fixed": [],
+"skipped": [
+[
+"banding",
+[
+6,
+9
+],
+"chevron / ring line"
+]
+]
+},
+"gust1_tell": {
+"fixed": [],
+"skipped": [
+[
+"banding",
+[
+6,
+9
+],
+"chevron / ring line"
+]
+]
+},
+"gust1_active": {
+"fixed": [
+[
+"corner",
+[
+6,
+12
+]
+],
+[
+"corner",
+[
+9,
+12
+]
+],
+[
+"corner",
+[
+6,
+14
+]
+],
+[
+"corner",
+[
+7,
+12
+]
+]
+],
+"skipped": []
+},
+"rip1_idle": {
+"fixed": [],
+"skipped": []
+},
+"rip1_tell": {
+"fixed": [],
+"skipped": []
+},
+"rip1_active0": {
+"fixed": [],
+"skipped": []
+},
+"rip1_active1": {
+"fixed": [],
+"skipped": []
+},
+"rip1_active2": {
+"fixed": [],
+"skipped": []
+},
+"rip1_active3": {
+"fixed": [],
+"skipped": []
+},
+"rip1_active4": {
+"fixed": [],
+"skipped": []
+},
+"gust2_idle": {
+"fixed": [],
+"skipped": [
+[
+"banding",
+[
+6,
+9
+],
+"chevron / ring line"
+]
+]
+},
+"gust2_tell": {
+"fixed": [
+[
+"corner",
+[
+9,
+13
+]
+]
+],
+"skipped": [
+[
+"banding",
+[
+6,
+9
+],
+"chevron / ring line"
+],
+[
+"banding",
+[
+6,
+9
+],
+"chevron / ring line"
+]
+]
+},
+"gust2_active": {
+"fixed": [],
+"skipped": []
+},
+"rip2_idle": {
+"fixed": [],
+"skipped": []
+},
+"rip2_tell": {
+"fixed": [],
+"skipped": []
+},
+"rip2_active0": {
+"fixed": [],
+"skipped": []
+},
+"rip2_active1": {
+"fixed": [],
+"skipped": []
+},
+"rip2_active2": {
+"fixed": [],
+"skipped": []
+},
+"rip2_active3": {
+"fixed": [],
+"skipped": []
+},
+"rip2_active4": {
+"fixed": [],
+"skipped": []
+},
+"gust3_idle": {
+"fixed": [],
+"skipped": [
+[
+"banding",
+[
+6,
+9
+],
+"chevron / ring line"
+]
+]
+},
+"gust3_tell": {
+"fixed": [],
+"skipped": [
+[
+"banding",
+[
+6,
+9
+],
+"chevron / ring line"
+]
+]
+},
+"gust3_active": {
+"fixed": [
+[
+"corner",
+[
+6,
+13
+]
+],
+[
+"corner",
+[
+9,
+13
+]
+],
+[
+"corner",
+[
+7,
+13
+]
+]
+],
+"skipped": []
+},
+"rip3_idle": {
+"fixed": [],
+"skipped": []
+},
+"rip3_tell": {
+"fixed": [],
+"skipped": []
+},
+"rip3_active0": {
+"fixed": [],
+"skipped": []
+},
+"rip3_active1": {
+"fixed": [],
+"skipped": []
+},
+"rip3_active2": {
+"fixed": [],
+"skipped": []
+},
+"rip3_active3": {
+"fixed": [],
+"skipped": []
+},
+"rip3_active4": {
+"fixed": [],
+"skipped": []
+},
+"tar0_00": {
+"fixed": [],
+"skipped": []
+},
+"tar0_01": {
+"fixed": [],
+"skipped": []
+},
+"tar0_02": {
+"fixed": [],
+"skipped": []
+},
+"tar0_03": {
+"fixed": [],
+"skipped": []
+},
+"tar0_04": {
+"fixed": [],
+"skipped": []
+},
+"tar0_05": {
+"fixed": [],
+"skipped": []
+},
+"tar0_06": {
+"fixed": [],
+"skipped": []
+},
+"tar0_07": {
+"fixed": [],
+"skipped": []
+},
+"tar0_08": {
+"fixed": [],
+"skipped": []
+},
+"tar0_09": {
+"fixed": [],
+"skipped": []
+},
+"tar0_10": {
+"fixed": [],
+"skipped": []
+},
+"tar0_11": {
+"fixed": [],
+"skipped": []
+},
+"tar0_12": {
+"fixed": [],
+"skipped": []
+},
+"tar0_13": {
+"fixed": [],
+"skipped": []
+},
+"tar0_14": {
+"fixed": [],
+"skipped": []
+},
+"tar0_15": {
+"fixed": [],
+"skipped": []
+},
+"tar1_00": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_01": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_02": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_03": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_04": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_05": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_06": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_07": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_08": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_09": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_10": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_11": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_12": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_13": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_14": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar1_15": {
+"fixed": [
+[
+"banding",
+[
+9,
+8
+]
+]
+],
+"skipped": []
+},
+"tar2_00": {
+"fixed": [],
+"skipped": []
+},
+"tar2_01": {
+"fixed": [],
+"skipped": []
+},
+"tar2_02": {
+"fixed": [],
+"skipped": []
+},
+"tar2_03": {
+"fixed": [],
+"skipped": []
+},
+"tar2_04": {
+"fixed": [],
+"skipped": []
+},
+"tar2_05": {
+"fixed": [],
+"skipped": []
+},
+"tar2_06": {
+"fixed": [],
+"skipped": []
+},
+"tar2_07": {
+"fixed": [],
+"skipped": []
+},
+"tar2_08": {
+"fixed": [],
+"skipped": []
+},
+"tar2_09": {
+"fixed": [],
+"skipped": []
+},
+"tar2_10": {
+"fixed": [],
+"skipped": []
+},
+"tar2_11": {
+"fixed": [],
+"skipped": []
+},
+"tar2_12": {
+"fixed": [],
+"skipped": []
+},
+"tar2_13": {
+"fixed": [],
+"skipped": []
+},
+"tar2_14": {
+"fixed": [],
+"skipped": []
+},
+"tar2_15": {
+"fixed": [],
+"skipped": []
+},
+"glyph48": {
+"fixed": [
+[
+"corner",
+[
+38,
+11
+]
+],
+[
+"corner",
+[
+7,
+13
+]
+],
+[
+"corner",
+[
+36,
+15
+]
+],
+[
+"corner",
+[
+29,
+24
+]
+],
+[
+"corner",
+[
+17,
+26
+]
+],
+[
+"corner",
+[
+43,
+27
+]
+],
+[
+"corner",
+[
+22,
+39
+]
+]
+],
+"skipped": []
+}
+}

@@ -8,8 +8,9 @@ Owner decisions 2026-12-09 (art pass): pixel sprites, not 3D models; redo all 8 
 baked light dropped as drawn (if it comes back: wall-base shade + door glow only); slashes, shots, muzzle flashes join item 1; 19:52
 "ask yourself": the team (panel) judges each sample and goes on, the owner is not asked per sample; 20:02 turret round 7 = the standard.
 
-Done: floor traps rounds 8-9 (docs/art1/NOTES.md "Round 9" / "Round 8"; art/traps/floor3d.py; sprites docs/art1/round9, which replace
-round 8's): 8 kinds, all states, gates PASS, raised pieces in the turret's isolated / run range, klad 39 of 115 sprites with majors to
+Done: floor traps rounds 8-10 (docs/art1/NOTES.md "Round 10" / "9" / "8"; art/traps/floor3d.py; klad touch-up tools/vfx1/klad_touchup.py
+(owner 21:06 "let klad touch up"): klad 10 of 115 sprites with majors left, all designed lines or embers; sprites docs/art1/round10,
+which replace rounds 8-9): 8 kinds, all states, gates PASS, raised pieces in the turret's isolated / run range, klad 39 of 115 sprites with majors to
 look at. Owner 21:00 asked "this standard?"; 21:01 "do it" on the five fixes (fire, glyph, tar, active gust pad, his shards). Cells are 16 x 24 drawn at tile y - 8 (integration must move the bases
 in buildRoomPart's layerSpr calls and the state draws in artHazards by -8, and register the new atlases).
 
