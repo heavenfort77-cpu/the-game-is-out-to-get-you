@@ -1,6 +1,19 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~15:xx UTC+8, T1 batch 3)
 
-## START HERE: T1 batch 3 (hit tint) DONE on main; next = T1 batch 4 (betrayal lines -> Hero taunt barks), then VFX passes, fresh player
+## START HERE: T1 batch 4 (Hero taunts + chamber 1 ring) DONE on main; next = VFX passes (tells above decoration, betrayal throw / pit fall, throne retake), then fresh-player test
+Game index.html c2b696f7c1c6 (commits cf2bff7, c612e5c; checks 20b1882, ac1d49d). Writer slot FREE. Notes and logs: docs/t1d/NOTES.md.
+- FEATURES.taunts: betrayal card's learned / imps / greed / corruption / fill lines -> the Hero's taunt barks (his name tag, his colour),
+  each in the chamber it applies to; scene only (the climb starts as the ambush ends). Corruption lines moved too (assumed: owner to see).
+- FEATURES.ring1: cycle 1 chamber 1 ring on the trap tile that fires tut11, outer ring on the beat's warning. TUT.RING_COL #ff6a4a is a
+  guess: owner to approve (samples docs/t1d/t1d_ring_*.png).
+- Fixes found by the suite: bark box made at UI load and warmed on the title; FEATURES line kept on one line (cmp_copy spawnOff matched
+  nothing while it was split; it now throws if that line changes).
+- FINAL on c2b696f7: run.js 99/100 (balance only), browser.js 168/169 (run 2; run 1 runner error, not located): the 1 = E4b UI draws per
+  frame read at a fixed 300 ms; old build settles at the same frame (probe), not this batch; check waits on the clock (owner's call).
+  Playtest zip (c2b696f7): served play_check 8 ok, 23 x 200, 0 errors; journeys new + returning 0 errors.
+- T1 remaining: VFX passes, fresh-player test.
+
+## PREVIOUS START HERE: T1 batch 3 (hit tint) DONE on main; next = T1 batch 4 (betrayal lines -> Hero taunt barks), then VFX passes, fresh player
 main = this commit. Game index.html 04ff1cf36c0f (commits b06ba6c + a4ecd4b; tests 90e56a3). Writer slot FREE. Backup game_before_t1c.html
 (= a682c7bf, untracked). Notes, causes and logs: docs/t1c/NOTES.md.
 - FEATURES.hitTint: the build tint shows only where the picked trap would hit his path (core.hitMap = a real tap's ok on every tile);

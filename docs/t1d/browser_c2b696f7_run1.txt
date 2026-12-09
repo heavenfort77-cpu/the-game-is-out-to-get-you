@@ -1,0 +1,2 @@
+testing /home/claude/the-game-is-out-to-get-you/builds/e4b/index.html sha256 c2b696f7c1c6
+RUNNER ERROR page.waitForFunction: Timeout 10000ms exceeded.
