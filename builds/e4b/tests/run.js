@@ -13,6 +13,11 @@ function loadCore() { return new Function(coreSrc + '\nreturn { CONFIG, TEXT, cr
 const BASE = loadCore();
 const results = [];
 function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : detail }); }
+// T1 batch 4 (owner 2026-12-09 "Betrayal: scene only", game changed on purpose): what the lock tells the player is the betrayal card(s)
+// plus the Hero's taunt lines for the climb (G.tauntTx; his words without the card's quote marks, so unq() compares both the same way).
+// Where each taunt shows (its chamber) is checked in tests/t1d_checks.js
+function said(core) { const G = core.G; return (G.cardLines || []).concat(...(G.cardQ || []), (G.tauntTx || []).filter(Boolean)); }
+const unq = (s) => s.replace(/"/g, '');
 function pin(c, k) { for (let i = 0; i < 6; i++) c.setShape(i, k || 0); }
 // E4e3 (owner 2026-12-03 01:22: the 7 single-route shapes replace the old ones; game changed on purpose): the mechanics checks below measure
 // spikes, sidekicks, imps, counters and the like in a reference room at fixed tiles. They keep that room: the pre-E4e3 Zigzag, written
@@ -846,7 +851,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const core = BASE.createGame(freshCfg((c) => { c.FEATURES.imps = false; c.SIG_BOSS = false; c.FEATURES.greed = false; if (mut) mut(c); }), BASE.TEXT, 91), G = core.G, p = core.player, F = core.F, cfg = core.cfg;
     core.startBuild(); pinFix(core); near(core, 0, 'spike', 7, 5); near(core, 0, 'spike', 15, 6);
     core.lockBuild(); core.chambers[1].counter = 'ispike';
-    out.order.push(core.ranger.i); out.cards.push(G.cardLines.slice());
+    out.order.push(core.ranger.i); out.cards.push(said(core));
     if (core.ranger.col !== cfg.COL.rangers[0] && cfg.FEATURES.rangers) out.fails.push('cycle 1 boss colour ' + core.ranger.col);
     enterClimb(core);
     // a spike hit within 1 s of a launch is credited to the launcher; one without a launch to nothing; a Hero spike hit directly
@@ -859,20 +864,20 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (!winCycle(core)) out.fails.push('cycle 1 throne not won');
     out.bag1 = JSON.stringify(core.learnBag);
     out.hitsAfter = JSON.stringify(core.learnHits);
-    out.cards.push(G.cardLines.slice());
+    out.cards.push(said(core));
     // the next ranger's counter bag: 4000 draws from an empty room (7d3: the Yellow Ranger adds his Lightning Rod)
     const L = core.layouts[5], cnt = { ispike: 0, prism: 0, crusader: 0, gust: 0 };
     if (core.sigKey()) cnt[core.sigKey()] = 0;
     L.np = 0; for (let i = 0; i < 4000; i++) cnt[core.drawCounter(L)]++;
     out.draw = cnt;
     // cap: 10 more Hero-spike hits this climb, then win
-    core.G.state === 'build' && core.lockBuild(); out.order.push(core.ranger.i); out.cards.push(G.cardLines.slice()); enterClimb(core);
+    core.G.state === 'build' && core.lockBuild(); out.order.push(core.ranger.i); out.cards.push(said(core)); enterClimb(core);
     core.learnHits.ispike += 10;
     if (!winCycle(core)) out.fails.push('cycle 2 throne not won');
     out.bag2 = JSON.stringify(core.learnBag);
     // cycles 3..11: no hits, learning kept through the loop back to Red
     for (let c = 3; c <= 11; c++) {
-      core.lockBuild(); out.order.push(core.ranger.i); out.cards.push(G.cardLines.slice());
+      core.lockBuild(); out.order.push(core.ranger.i); out.cards.push(said(core));
       if (cfg.FEATURES.rangers && core.ranger.col !== cfg.COL.rangers[(c - 1) % 5]) out.fails.push('cycle ' + c + ' boss colour ' + core.ranger.col);
       enterClimb(core);
       if (!winCycle(core)) { out.fails.push('cycle ' + c + ' throne not won'); break; }
@@ -902,7 +907,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (lines[1] !== (cyc > 5 ? T.rollCallMulti : T.rollCall)[ri]) fails.push('cycle ' + cyc + ' roll call is not line 2: ' + lines[1]);
     if (lines[cyc > 5 ? 3 : 2] !== T.betrayal2) fails.push('cycle ' + cyc + ' Hero line not after the roll call: ' + lines.slice(0, 4).join(' | '));
     if ((cyc > 5) !== lines.includes(T.rollAgain)) fails.push('cycle ' + cyc + ' rollAgain ' + lines.includes(T.rollAgain));
-    if ((cyc > 1) !== lines.includes(T.learnLead)) fails.push('cycle ' + cyc + ' learned line ' + lines.includes(T.learnLead));
+    const ld = lines.some((l) => unq(l).indexOf(unq(T.learnLead)) === 0);
+    if ((cyc > 1) !== ld) fails.push('cycle ' + cyc + ' learned line ' + ld);
   }
   check('rangers: Red, Blue, Yellow, Green, Pink by cycle, then Red again; boss colour, story line then roll-call line on every betrayal card, "kept notes" line after the loop (' + r.order.join('') + ')', fails.length === 0, fails.join('; '));
   const lf = [];
@@ -1226,7 +1232,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     core.startTest(); const testImps = core.enemies.filter(isImp).length; core.G.cardT = 1; core.input.tap = true; while (core.G.state === 'test') core.update(S);
     passCard(core, S);
     const cruelty = core.G.cruelty; core.lockBuild();
-    return { core, testImps, cruelty, card: core.G.cardLines.slice() };
+    return { core, testImps, cruelty, card: said(core) };
   }
   const on = build(), off = build((c) => { c.FEATURES.imps = false; });
   if (on.testImps || on.cruelty !== off.cruelty) fails.push('test imps ' + on.testImps + ', cruelty ' + on.cruelty + ' vs ' + off.cruelty);
@@ -1635,17 +1641,17 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (preset) Object.assign(core.learnBag, preset);
     const before = JSON.stringify(core.learnBag);
     core.lockBuild();
-    return { cruelty: core.G.cruelty, bag: core.learnBag, before, card: core.G.cardLines.join(' | ') };
+    return { cruelty: core.G.cruelty, bag: core.learnBag, before, card: unq(said(core).join(' | ')) };
   }
   const SP = [[0, 'spike', 7, 5], [1, 'spike', 7, 5], [2, 'spike', 7, 5], [3, 'turret', 14, 2], [0, 'spike', 15, 6], [1, 'spike', 15, 6]];
   const g1 = greed(null, SP), g2 = greed(null, SP, { ispike: 3 }), g3 = greed(null, [[0, 'tar', 7, 5], [1, 'tar', 7, 5]]), g4 = greed((c) => { c.FEATURES.greed = false; }, SP);
   rows.push('step ' + C.GREED_STEP + ': cruelty ' + g1.cruelty + ' -> Inverted Spikes +' + g1.bag.ispike + ', capped ' + g2.bag.ispike + ', cruelty ' + g3.cruelty + ' -> ' + (g3.before === JSON.stringify(g3.bag) ? 'nothing' : 'CHANGED'));
   const w1 = Math.min(C.LEARN_CAP, Math.floor(g1.cruelty / C.GREED_STEP));
   // greed must actually teach (owner): at least 1 marble from this 18-cruelty build
-  if (g1.cruelty !== 18 || w1 < 1 || g1.bag.ispike !== w1 || g1.card.indexOf(T.greedLine + ' ' + T.names.ispike + ' +' + w1) < 0) fails.push('greed 18: bag ' + g1.bag.ispike + ' want ' + w1 + ' card ' + g1.card);
+  if (g1.cruelty !== 18 || w1 < 1 || g1.bag.ispike !== w1 || g1.card.indexOf(unq(T.greedLine + ' ' + T.names.ispike + ' +' + w1)) < 0) fails.push('greed 18: bag ' + g1.bag.ispike + ' want ' + w1 + ' card ' + g1.card);
   if (g2.bag.ispike !== 4 || g2.card.indexOf(T.names.ispike + ' +1') < 0) fails.push('greed cap: ' + g2.bag.ispike);
-  if (g3.before !== JSON.stringify(g3.bag) || g3.card.indexOf(T.greedLine) >= 0) fails.push('greed under 5 cruelty changed the bag');
-  if (g4.bag.ispike !== 0 || g4.card.indexOf(T.greedLine) >= 0) fails.push('greed switch off');
+  if (g3.before !== JSON.stringify(g3.bag) || g3.card.indexOf(unq(T.greedLine)) >= 0) fails.push('greed under 5 cruelty changed the bag');
+  if (g4.bag.ispike !== 0 || g4.card.indexOf(unq(T.greedLine)) >= 0) fails.push('greed switch off');
   // item 7: GO ON at Red opens the pact; picks toggle by key and tap; SEAL reveals they were all for you; they land on you on top of Brutal, multiply the score, and a new run clears them
   function toRedWin(seed, mut) {
     const core = BASE.createGame(freshCfg(mut), T, seed), G = core.G, p = core.player, h = core.hero;
@@ -1810,8 +1816,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const kinds = ['spike', 'turret', 'lantern', 'skeleton', 'saw', 'tar'];
     for (let room = 0; room < core.G.nRooms; room++) for (const t of kinds) for (let y = 1; y < 12; y++) { let done = false; for (let x = 3; x < 23 && !done; x++) { const L = core.layouts[room], np = L.np; if (core.fits(L, t, x, y) && core.placeAt(room, t, x, y) === '' && L.np > np) { if (L.pieces[L.np - 1].ok && core.G.cruelty <= core.G.budget) done = true; else core.placeAt(room, 'erase', x, y); } } if (done) break; }
     core.lockBuild(); for (let i = 0; i < 600 && core.G.lockPend; i++) core.update(1 / 60);
-    const L = core.G.cardLines || [], T = B.TEXT;
-    return { cruelty: core.G.cruelty, greedN: core.G.greedN, lead: L.filter((l) => l === T.learnLead).length, greed: L.filter((l) => l.indexOf(T.greedLine) === 0).length };
+    const L = said(core).map(unq), T = B.TEXT;
+    return { cruelty: core.G.cruelty, greedN: core.G.greedN, lead: L.filter((l) => l.indexOf(unq(T.learnLead)) === 0).length, greed: L.filter((l) => l.indexOf(unq(T.greedLine)) === 0).length };
   }
   const now = probe(html);
   const befFile = path.join(path.dirname(file), 'game_before_E4e6.html');
@@ -2538,6 +2544,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
       const core = BASE.createGame(freshCfg((c) => { c.FEATURES.manaCorruption = on; }), BASE.TEXT, 7);
       core.G.cycle = cycle; core.startBuild(); pinFix(core); near(core, 0, type, 7, 5); near(core, 0, type, 16, 6);
       core.lockBuild(); const lines = [];
+      for (const l of (core.G.tauntTx || [])) if (l) lines.push(l);
       for (let i = 0; i < 12 && core.G.state === 'card'; i++) { for (const l of core.G.cardLines) lines.push(l); core.G.cardT = 1; core.input.confirm = true; core.update(S); }
       return { core, lines: lines.join(' | ') };
     };
@@ -2932,7 +2939,8 @@ require('./t1c_checks.js')(html, check);
 require('./t1b_checks.js')(html, check);
 {
   const M = {
-    'a bark holds the chamber': (x) => x.replace("roomStep(dt); if (G.state === 'room') { barkRoom(); barkStep(dt); }", "if (G.tut < 0) roomStep(dt); if (G.state === 'room') { barkRoom(); barkStep(dt); }"),
+    // T1 batch 4 (game changed on purpose): the chamber step also runs tauntRoom(); the mutant is the same (a bark holds the chamber)
+    'a bark holds the chamber': (x) => x.replace("roomStep(dt); if (G.state === 'room') { barkRoom(); tauntRoom(); barkStep(dt); }", "if (G.tut < 0) roomStep(dt); if (G.state === 'room') { barkRoom(); tauntRoom(); barkStep(dt); }"),
     'a bark fires again': (x) => x.replace('G.barkSeen |= 1 << i; G.barkPend |= 1 << i;', 'G.barkPend |= 1 << i;'),
     'the arrow skips TEST': (x) => x.replace('if (!G.testRan) return G.testOk ? ARR_TEST : 0;', '')
   };
@@ -2943,6 +2951,25 @@ require('./t1b_checks.js')(html, check);
     caught.push(k + ': ' + (fails ? 'caught' : 'MISSED'));
   }
   check('T1 mutants: the arrow / bark checks FAIL on ' + Object.keys(M).length + ' mutants (' + caught.join('; ') + ')', caught.every((c) => / caught$/.test(c)), caught.join('; '));
+}
+// T1 batch 4 (owner 2026-12-09 "Betrayal: scene only"): the betrayal card's lines become the Hero's taunt barks; chamber 1 ring
+// (tests/t1d_checks.js), and its mutants: each must FAIL there
+require('./t1d_checks.js')(html, check);
+{
+  const M = {
+    'taunt lines stay on the card': (x) => x.replace('if (cfg.FEATURES.taunts) tauntMake(ll, greedK, greedN);\n    else {', 'if (cfg.FEATURES.taunts) tauntMake(ll, greedK, greedN);\n    {'),
+    'a taunt shields her': (x) => x.replace('G.tut >= TUT_BUILD && G.tut < TAUNT0 && G.tutT', 'G.tut >= TUT_BUILD && G.tutT'),
+    'every fill in room 1': (x) => x.replace('const k = T_FILL - TAUNT0 + lockFillRoom[j]', 'const k = T_FILL - TAUNT0'),
+    'ring kept past chamber 1': (x) => x.replace('    if (i !== 0) G.ringC = -1;\n', ''),
+    'card after the scene': (x) => x.replace("if (cfg.FEATURES.taunts && G.state === 'card' && !G.cardLines.length) goNext(G.cardNext);", '')
+  };
+  const caught = [];
+  for (const k in M) {
+    let fails = 0;
+    require('./t1d_checks.js')(html, (n, ok) => { if (!ok) fails++; }, (x) => { const y = M[k](x); if (y === x) throw new Error('mutant ' + k + ' did not apply'); return y; });
+    caught.push(k + ': ' + (fails ? 'caught' : 'MISSED'));
+  }
+  check('T1 taunt mutants: the check FAILs on ' + Object.keys(M).length + ' mutants (' + caught.join('; ') + ')', caught.every((c) => / caught$/.test(c)), caught.join('; '));
 }
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
