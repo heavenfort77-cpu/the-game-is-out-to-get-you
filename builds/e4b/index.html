@@ -868,7 +868,8 @@ const CONFIG = {
   // exit door; multiplied / added into the layer once (no per-frame work). Values: ART.BAKE. OFF until approved: the bake takes 20-30 ms
   // (sample runs) inside the room layer's last part, an entry frame; it moves to idle / lock time before it is switched on
   // art2 (art pass, owner 2026-12-09 "redo all cheap item", 19:52 "ask yourself"): the redrawn traps, effects, walls, floor props, gate and
-  // throne room (assets/dungeon2_atlas.png); off = the E4a tiles. oneStrip: in a chamber the entry banner and a bark share one panel
+  // throne room (assets/dungeon2_atlas.png); off = the E4a tiles. oneStrip: a chamber bark is a one-line strip on the bottom wall row
+  // (the banner keeps the top wall row), so no text covers the floor
   FEATURES: { art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
@@ -921,8 +922,10 @@ const CONFIG = {
     FLASH_RATE: 12, FLASH_COL: '#fff2a8', FLASH_W: 2,
     // box top on the build screen (T1 barks: always here, no target frame to avoid); box top in the chamber (below the chamber banner)
     BOX_LOW: 120, BOX_ROOM: 42,
-    // oneStrip: the chamber box's top, right under the banner's strip
-    BOX_STRIP: 32,
+    // oneStrip (fresh-player test 2026-12-10, blocker: the box hid the top corridor, 5 of 11 hearts lost behind it): a chamber bark is a
+    // one-line strip on the bottom wall row (top px, height px), never over floor; its name in front, then the words (widest px); a long
+    // line shows as two pages, half its time each
+    STRIP_Y: 192, STRIP_H: 16, STRIP_W: 326,
     // her text: widest line in the box, px (a line wraps once: two lines at most)
     TEXT_W: 380,
     // the bonfire's strip at the room's left edge, tiles wide
@@ -5130,7 +5133,7 @@ const GLX = (function () {
   const btnDash = { x: W - 76, y: H - 24, r: 15 };
   const btnPause = { x: W - 30, y: 0, w: 30, h: 26 };
   // E4c0: hearts and Hero bar width now baked into uiH (-1 = bake on the next room frame)
-  const hud = { key: -1, left: '', mid: '', right: '', banner: '', hearts: -1, hw: -1, banBaked: '', banW: 0 };
+  const hud = { key: -1, left: '', mid: '', right: '', banner: '', hearts: -1, hw: -1, banBaked: '' };
   const bui = { ver: -1 };
   const boff = document.createElement('canvas');
   const bctx = boff.getContext('2d');
@@ -6128,7 +6131,7 @@ const GLX = (function () {
     uiText(g, uiS.mid, UI.CHAMBER_R, 2, UI.TXT_BODY, 'right');
     g.drawImage(uiImg[UI_ATLAS], uX[U_PAUSE], uY[U_PAUSE], uW[U_PAUSE], uH[U_PAUSE], W - 20, 1, uW[U_PAUSE], uH[U_PAUSE]);
     // the banner band only when its text changes (render audit: it was repainted on every HUD refresh, 9 versions never shown)
-    if (hud.banner && hud.banner !== hud.banBaked) { hud.banBaked = hud.banner; hud.banW = Math.ceil(uiTw(hud.banner)) + 3 | 1; uiBand(uiBan.getContext('2d'), hud.banner, UI.BANNER_H, UI.BANNER_TEXT_Y); }
+    if (hud.banner && hud.banner !== hud.banBaked) { hud.banBaked = hud.banner; uiBand(uiBan.getContext('2d'), hud.banner, UI.BANNER_H, UI.BANNER_TEXT_Y); }
   }
   // ---- E4c0 title, cards and the rotate screen in the Ark pixel font (owner 2026-12-02), one cached 1x canvas (uiCard) ----
   const cardTxt = [], cardSrc = [];
@@ -6721,7 +6724,7 @@ const GLX = (function () {
   const SC = cfg.SCENE, TU = cfg.TUT;
   // x of each desktop key cap in capsCan (W A S D, slash, dash), set when the caps are painted
   const keyCapX = new Int16Array(7);
-  const sc = { trapSeen: 0, tutTagR: 0, state: 'off', failed: '', json: null, sit: null, sitImg: null, sitTry: 0, timer: 0, part: 0, ask: false, seen0: 0, seenSaved: -1,
+  const sc = { trapSeen: 0, tutPage: 0, state: 'off', failed: '', json: null, sit: null, sitImg: null, sitTry: 0, timer: 0, part: 0, ask: false, seen0: 0, seenSaved: -1,
     cur: -1, tapSeen: 0, fullSay: -1, sayOn: -1, sayNl: 1, sayTot: 0, capSeen: 0, frames: 0, last: -1, lastCap: 0, fit: 0, cps: 45, walk: 38, run: 80,
     wfps: 6, tutSaved: -1, tutLine: -1, tutVer: -1, tutBoxY: 0, names: null, ending: -1, ret: -1, cutT: -1, cutN: 0, cutTot: 0, prevT: 0, fps: 12, picKey: -1, puts: 0, curN: -1 };
   const SC_N = 16, SC_S = 24, SC_SAY = 64, SC_LN = 128;
@@ -7055,17 +7058,17 @@ const GLX = (function () {
   // her lines wrapped to TU.TEXT_W (two lines at most)
   function tutWrap() {
     for (let i = 0; i < core.TUT_ALL; i++) {
-      const words = TEXT['tut' + (i + 1)].split(' ');
+      const words = TEXT['tut' + (i + 1)].split(' '), tw = i >= core.TUT_BUILD && cfg.FEATURES.oneStrip ? TU.STRIP_W : TU.TEXT_W;
       let a = '', k = 0;
-      while (k < words.length && uiTw(a ? a + ' ' + words[k] : words[k]) <= TU.TEXT_W) { a = a ? a + ' ' + words[k] : words[k]; k++; }
+      while (k < words.length && uiTw(a ? a + ' ' + words[k] : words[k]) <= tw) { a = a ? a + ' ' + words[k] : words[k]; k++; }
       tutA[i] = a; tutB[i] = words.slice(k).join(' ');
     }
   }
   // T1 batch 4: a taunt line (made at the lock) wrapped into slot i the same way (event time: it is about to show)
   function tauntWrap(i) {
-    const words = G.tauntTx[i - core.TAUNT0].split(' ');
+    const words = G.tauntTx[i - core.TAUNT0].split(' '), tw = cfg.FEATURES.oneStrip ? TU.STRIP_W : TU.TEXT_W;
     let a = '', k = 0;
-    while (k < words.length && uiTw(a ? a + ' ' + words[k] : words[k]) <= TU.TEXT_W) { a = a ? a + ' ' + words[k] : words[k]; k++; }
+    while (k < words.length && uiTw(a ? a + ' ' + words[k] : words[k]) <= tw) { a = a ? a + ' ' + words[k] : words[k]; k++; }
     tutA[i] = a; tutB[i] = words.slice(k).join(' ');
   }
   // the box on screen is out of date: another line, or a taunt slot whose text the last lock made anew
@@ -7076,14 +7079,26 @@ const GLX = (function () {
     if (hero) tauntWrap(i);
     const B = FE.BOX_COL, x0 = FE.BOX_X, w = FE.BOX_W, nl = tutB[i] ? 2 : 1, h = 14 + 15 * nl, y0 = 8, g = tutCan.getContext('2d');
     g.clearRect(0, 0, W, 64);
+    if (cfg.FEATURES.oneStrip && i >= core.TUT_BUILD) { tutStrip(g, i, hero); return; }
     uiR(g, x0, y0, w, h, B[0]); uiR(g, x0 + 1, y0 + 1, w - 2, h - 2, B[1]); uiR(g, x0 + 2, y0 + 2, w - 4, h - 4, B[2]); uiR(g, x0 + 2, y0 + 2, w - 4, 2, B[3]);
     const who = hero ? TEXT.rangers[core.ranger.i] : TEXT.introName, nw = uiTw(who) + 10;
     uiR(g, x0 + 8, y0 - 8, nw, 13, B[0]); uiR(g, x0 + 9, y0 - 7, nw - 2, 11, B[4]);
     uiText(g, who, x0 + 13, y0 - 10, hero ? UI.NAME_COL[core.ranger.i] : B[5], 'left');
-    sc.tutVer = G.tauntVer; sc.tutTagR = x0 + 8 + nw;
+    sc.tutVer = G.tauntVer;
     uiText(g, tutA[i], x0 + 10, y0 + 3, B[6], 'left');
     if (tutB[i]) uiText(g, tutB[i], x0 + 10, y0 + 18, B[6], 'left');
     sc.tutLine = i;
+  }
+  // oneStrip: the chamber bark as strips, one per page (rows 0 and STRIP_H of the bark canvas): a gold line, the name, the words
+  function tutStrip(g, i, hero) {
+    const who = hero ? TEXT.rangers[core.ranger.i] : TEXT.introName, x1 = 6 + uiTw(who) + 8;
+    for (let q = 0; q < 2; q++) {
+      const y = q * TU.STRIP_H, t = q ? tutB[i] : tutA[i];
+      uiR(g, 0, y, W, TU.STRIP_H, UI.BG); uiR(g, 0, y, W, 1, UI.HUD_GOLD);
+      uiText(g, who, 6, y, hero ? UI.NAME_COL[core.ranger.i] : FE.BOX_COL[5], 'left');
+      uiText(g, t, x1, y, FE.BOX_COL[6], 'left');
+    }
+    sc.tutVer = G.tauntVer; sc.tutLine = i;
   }
   function tutSave() { sc.tutSaved = G.tutDone; try { window.localStorage.setItem(TU.KEY, String(G.tutDone)); } catch (err) { /* storage blocked */ } }
 
@@ -8563,11 +8578,7 @@ const GLX = (function () {
       const dw = Math.round(UI.DASH_W * (1 - player.dashCd / cfg.DASH_COOLDOWN));
       R(UI.DASH_X + 1, 7, UI.DASH_W, 3, UI.CRUEL_TRACK); R(UI.DASH_X + 1, 7, dw, 3, UI.DASH_FILL); R(UI.DASH_X + 1, 7, dw, 1, UI.DASH_HI);
     }
-    if (G.bannerT > 0 && G.banner) {
-      // oneStrip: a bark is up: the banner's words move right of the speaker's name tag, the bark's box closes up under them (one panel)
-      if (cfg.FEATURES.oneStrip && G.tut >= core.TUT_BUILD && hud.banW > 0) { const x0 = Math.min(sc.tutTagR + 6, W - hud.banW - 4); ctx.drawImage(uiBan, 0, 0, 1, UI.BANNER_H, 0, UI.BANNER_Y, W, UI.BANNER_H); ctx.drawImage(uiBan, (W - hud.banW) >> 1, 0, hud.banW, UI.BANNER_H, x0, UI.BANNER_Y, hud.banW, UI.BANNER_H); drawCount += 2; }
-      else { ctx.drawImage(uiBan, 0, UI.BANNER_Y); drawCount++; }
-    }
+    if (G.bannerT > 0 && G.banner) { ctx.drawImage(uiBan, 0, UI.BANNER_Y); drawCount++; }
     if (climb && touchUsed) drawTouchUi();
     if (G.paused) { ctx.drawImage(uiPau, 0, OY + 80); drawCount++; }
   }
@@ -9257,7 +9268,8 @@ const GLX = (function () {
     if (i === 8) return touchUsed ? tutSet(sx - cfg.STICK_R, sy - cfg.STICK_R, cfg.STICK_R * 2, cfg.STICK_R * 2) : tutSet(sx - h - c - 1, sy - h - c - 1, 3 * c + 2, 2 * c + 1);
     if (i === 9 || i === 10) {
       const b = i === 9 ? btnSlash : btnDash;
-      return touchUsed ? tutSet(b.x - R2, b.y - R2, 2 * R2, 2 * R2) : tutSet(b.x - h, b.y - h, c, c);
+      const cw = TU.CAP_W[i === 9 ? 4 : 5];
+      return touchUsed ? tutSet(b.x - R2, b.y - R2, 2 * R2, 2 * R2) : tutSet(b.x - (cw >> 1), b.y - h, cw, c);
     }
     if (i === 11) return tutSet(0, OY, TU.FIRE_W * T, H - OY);
     return tutSet((cfg.COLS - 1) * T, OY + 5 * T, T, 2 * T);
@@ -9266,8 +9278,10 @@ const GLX = (function () {
     const i = G.tut, room = i >= core.TUT_BUILD;
     if (tutStale()) tutRender(i);
     if (room && !touchUsed && i <= 10) tutCaps(i);
-    sc.tutBoxY = room ? (cfg.FEATURES.oneStrip ? TU.BOX_STRIP : TU.BOX_ROOM) : TU.BOX_LOW;
-    ctx.drawImage(tutCan, 0, sc.tutBoxY - 8); drawCount++;
+    if (room && cfg.FEATURES.oneStrip) {
+      sc.tutBoxY = TU.STRIP_Y; sc.tutPage = tutB[i] && G.tutT >= TU.BARK_SHOW / 2 ? 1 : 0;
+      ctx.drawImage(tutCan, 0, sc.tutPage * TU.STRIP_H, W, TU.STRIP_H, 0, TU.STRIP_Y, W, TU.STRIP_H); drawCount++;
+    } else { sc.tutBoxY = room ? TU.BOX_ROOM : TU.BOX_LOW; ctx.drawImage(tutCan, 0, sc.tutBoxY - 8); drawCount++; }
     if (i === 10 && G.ringC >= 0) drawRing1();
     if (!room || Math.floor(G.tutT * TU.FLASH_RATE) % 2 !== 0 || !tutRoomRect(i)) return;
     const f = TU.FLASH_W, col = TU.FLASH_COL;
@@ -9433,8 +9447,8 @@ const GLX = (function () {
     },
     // art pass read-only: layer bakes made and the last one's ms
     bake: function () { return { n: bkStat.n, ms: bkStat.ms }; },
-    // art pass read-only: the banner strip beside a bark (words' x and width, the name tag's right end, strip end, box top)
-    strip: function () { const x0 = Math.min(sc.tutTagR + 6, W - hud.banW - 4); return { on: cfg.FEATURES.oneStrip && G.bannerT > 0 && G.tut >= core.TUT_BUILD, x: x0, w: hud.banW, tag: sc.tutTagR, end: UI.BANNER_Y + UI.BANNER_H, box: sc.tutBoxY }; },
+    // art pass read-only: the chamber bark's strip (on, top, height, the page showing, the widest room for a page's words)
+    strip: function () { return { on: cfg.FEATURES.oneStrip && G.tut >= core.TUT_BUILD, y: sc.tutBoxY, h: TU.STRIP_H, page: sc.tutPage, max: TU.STRIP_W }; },
     // T1 read-only: the next-step arrow (kind core.ARR_*, its tab, its tile, where it was last drawn and which cell)
     arrow: function () { return { kind: G.arrow, room: G.arrowRoom, c: arr.c, r: arr.r, x: arr.dx, y: arr.dy, cell: arr.dc, click: clickOn }; },
     tut: function () { const i = G.tut, has = i >= core.TUT_BUILD && uiS.on ? tutRoomRect(i) : 0; return { line: i, t: G.tutT, done: G.tutDone, on: G.tutOn, rect: has ? Array.from(tutR) : null, boxY: sc.tutBoxY, touch: touchUsed, a: tutA.slice(), b: tutB.slice(),

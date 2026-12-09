@@ -54,9 +54,9 @@ module.exports = async function t1dChecks({ errors, check, GAME }) {
       const shot = async () => {
         const d0 = await pg.evaluate(() => window.__game.stats.draws);
         await pg.waitForFunction((a) => window.__game.stats.draws > a + 2, d0, { timeout: 5000 });
-        return pg.evaluate(() => { const c = document.getElementById('c'); return { w: c.width, h: c.height, k: window.__game.k(), d: Array.from(c.getContext('2d').getImageData(0, 0, c.width, Math.ceil(130 * window.__game.k())).data) }; });
+        return pg.evaluate(() => { const c = document.getElementById('c'); return { w: c.width, h: c.height, k: window.__game.k(), d: Array.from(c.getContext('2d').getImageData(0, 0, c.width, Math.ceil((window.__game.core.cfg.FEATURES.oneStrip ? 208 : 130) * window.__game.k())).data) }; });
       };
-      const cf = await pg.evaluate(() => { const c = window.__game.core; return { bx: c.cfg.FE.BOX_X, bw: c.cfg.FE.BOX_W, top: c.cfg.TUT.BOX_ROOM, col: c.cfg.UI.NAME_COL[c.ranger.i], W: c.cfg.W }; });
+      const cf = await pg.evaluate(() => { const c = window.__game.core; /* art pass oneStrip (game changed on purpose): the name stands in the bottom strip */ const os = c.cfg.FEATURES.oneStrip; return { bx: os ? -8 : c.cfg.FE.BOX_X, bw: c.cfg.FE.BOX_W, top: os ? c.cfg.TUT.STRIP_Y + 8 : c.cfg.TUT.BOX_ROOM, col: c.cfg.UI.NAME_COL[c.ranger.i], W: c.cfg.W }; });
       // the longest text each taunt kind can have (names: the two longest; counts: two digits)
       const worst = await pg.evaluate(() => {
         const T = window.__game.core.text, N = Object.keys(T.names).map((k) => T.names[k]).sort((x, y) => y.length - x.length), q = /"/g, out = {};

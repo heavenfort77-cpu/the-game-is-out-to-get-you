@@ -1,4 +1,4 @@
-klad 1.0.2 check: 211 sprites, 15 with major findings; totals {('stray', 'minor'): 335, ('corner', 'minor'): 74, ('banding', 'MAJOR'): 13, ('stray', 'MAJOR'): 6, ('jagged', 'MAJOR'): 1}
+klad 1.0.2 check: 211 sprites, 15 with major findings; totals {('stray', 'minor'): 328, ('corner', 'minor'): 75, ('banding', 'MAJOR'): 13, ('stray', 'MAJOR'): 6, ('jagged', 'MAJOR'): 1}
   drain {}
   glyph {('stray', 'minor'): 40, ('corner', 'minor'): 3}
   gust {('corner', 'minor'): 13, ('banding', 'MAJOR'): 8}
@@ -6,12 +6,12 @@ klad 1.0.2 check: 211 sprites, 15 with major findings; totals {('stray', 'minor'
   jet_tell {('stray', 'minor'): 22}
   jet_up {('stray', 'minor'): 4, ('stray', 'MAJOR'): 2, ('jagged', 'MAJOR'): 1}
   pad {('banding', 'MAJOR'): 1}
-  ring {('stray', 'minor'): 7}
+  ring {('stray', 'minor'): 5}
   rip {('corner', 'minor'): 48, ('stray', 'minor'): 10}
   rod {('stray', 'minor'): 3}
   rod_tell {('stray', 'minor'): 20}
   rod_up {('stray', 'minor'): 30}
-  socket {('stray', 'minor'): 2}
-  spikeA {('stray', 'minor'): 6, ('corner', 'minor'): 1, ('banding', 'MAJOR'): 4}
-  spikeB {('stray', 'minor'): 7, ('corner', 'minor'): 1}
+  socket {('stray', 'minor'): 1}
+  spikeA {('stray', 'minor'): 4, ('corner', 'minor'): 2, ('banding', 'MAJOR'): 4}
+  spikeB {('stray', 'minor'): 5, ('corner', 'minor'): 1}
   tar {('stray', 'minor'): 184, ('corner', 'minor'): 8, ('stray', 'MAJOR'): 4}

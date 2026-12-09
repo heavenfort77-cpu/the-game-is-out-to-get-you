@@ -240,6 +240,15 @@ def needles(img):
     return out
 
 
+def plate_rim(im):
+    """Fresh-player round (2026-12-10): at rest the plates sank into the dark floor; their top and left edges take the iron's base tone."""
+    c = hexrgb(TR["iron"][2])
+    ys, xs = np.nonzero(im[:, :, 3]); y0, x0, x1, y1 = ys.min(), xs.min(), xs.max(), ys.max()
+    for x in range(x0, x1 + 1): im[y0, x, :3] = c
+    for y in range(y0, y1): im[y, x0, :3] = c
+    return im
+
+
 def tell_tips(base, side):
     """Spike tell (round 12b, seen in the game: the ray-cast holes lit to the ramp's shade tone were dimmer than the old tell): the needle
     tips peek out of each hole, hot: a pale top row, two bright rows, a dim glow under them."""
@@ -521,15 +530,16 @@ def oklab(h):
 
 def main():
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
-    B = {"socket": render(socket()), "jet": render(jet_vent(), OUTLINE["hero"]), "rod": render(rod_base(), OUTLINE["hero"]),
+    RAW = render(socket())  # states are cut against the plate without its rim, so the rim stays the base's
+    B = {"socket": plate_rim(render(socket())), "jet": render(jet_vent(), OUTLINE["hero"]), "rod": render(rod_base(), OUTLINE["hero"]),
          "pad": render(pad_base()), "drain": render(drain_base())}
     S = {}
     for side, tag in (("yours", "A"), ("hero", "B")):
         S["spike%s_tell" % tag] = minus(tell_tips(B["socket"], side), B["socket"])
         up = render(spikes(side, True), OUTLINE[side])
-        S["spike%s_up" % tag] = minus(needles(up) if side == "yours" else up, B["socket"])
+        S["spike%s_up" % tag] = minus(needles(up) if side == "yours" else up, RAW)
     for st in ("idle", "tell", "up"):
-        S["ring_" + st] = minus(render(ring(st), OUTLINE["hero"]), B["socket"])
+        S["ring_" + st] = minus(render(ring(st), OUTLINE["hero"]), RAW)
     for f in (0, 1):
         for st in ("tell", "up"):
             im = render(jet(st, f), OUTLINE["hero"])
