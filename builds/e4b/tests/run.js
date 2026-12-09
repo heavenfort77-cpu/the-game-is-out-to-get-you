@@ -2912,6 +2912,22 @@ require('./c4_checks.js')(html, check, makeBot);
 require('./inbuf_checks.js')(html, check);
 // T1 batch 1 (owner 2026-12-09 grill): room stepper < > (tests/rs1_checks.js)
 require('./rs1_checks.js')(html, check);
+// T1 batch 3 (owner 2026-12-09): hit tint (tests/t1c_checks.js), and its mutants: each must FAIL there
+require('./t1c_checks.js')(html, check);
+{
+  const M = {
+    'solid traps keep the old route': (x) => x.replace('rm = findRoute(hitRoute) ? hitRoute : null;', 'rm = L.route;'),
+    'aimed traps tried in one facing': (x) => x.replace("dirs = DIRECTED[tool] ? 4 : 1;", 'dirs = 1;'),
+    'gates ignored': (x) => x.replace('if (threat[i] && (rm[i] || (cfg.LEGAL_GATES && L.gate[i]))) return true; return false; }\n  function hitMap', 'if (threat[i] && rm[i]) return true; return false; }\n  function hitMap')
+  };
+  const caught = [];
+  for (const k in M) {
+    let fails = 0;
+    require('./t1c_checks.js')(html, (n, ok) => { if (!ok) fails++; }, (x) => { const y = M[k](x); if (y === x) throw new Error('mutant ' + k + ' did not apply'); return y; });
+    caught.push(k + ': ' + (fails ? 'caught' : 'MISSED'));
+  }
+  check('T1 hit tint mutants: the check FAILs on ' + Object.keys(M).length + ' mutants (' + caught.join('; ') + ')', caught.every((c) => / caught$/.test(c)), caught.join('; '));
+}
 // T1 batch 2 (owner 2026-12-09): next-step arrow and barks (tests/t1b_checks.js), and its mutants: each must FAIL there
 require('./t1b_checks.js')(html, check);
 {
