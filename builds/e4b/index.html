@@ -1778,7 +1778,7 @@ function createGame(cfg, text, seed) {
   // fits-here tint"): the tiles of fitMap where the picked trap, placed, would count as hitting him under the threat rule (his route after
   // the placement, or a gate tile; turret / laser / saw in any facing, as aimTurret turns them; a placement that blocks him: none).
   // Pillars hit nothing: they keep fitMap. Event time (grid, tool, room or budget changed)
-  const hitP = { type: '', c: 0, r: 0, dir: 0 }, hitRoute = new Uint8Array(COLS * ROWS), hitWarm = new Uint8Array(COLS * ROWS);
+  const hitP = { type: '', c: 0, r: 0, dir: 0 }, hitRoute = new Uint8Array(COLS * ROWS), hitWarm = new Uint8Array(COLS * ROWS), HIT_WARM = ['spike', 'turret', 'lantern'];
   function hitIn(p, L, rm) { markThreat(p); for (let i = 0; i < threat.length; i++) if (threat[i] && (rm[i] || (cfg.LEGAL_GATES && L.gate[i]))) return true; return false; }
   function hitMap(L, tool, out) {
     const n0 = fitMap(L, tool, out);
@@ -1790,10 +1790,13 @@ function createGame(cfg, text, seed) {
     for (let k = 0; k < out.length; k++) {
       if (!out[k]) continue;
       hitP.c = k % COLS; hitP.r = (k / COLS) | 0;
+      // a solid trap off his route leaves the route as it is (the search finds the same path with one more wall off it; t1c checks
+      // every tile against a real tap), so only a solid trap on the route searches again
+      const again = solid && L.route[k];
       let rm = L.route, ok = false;
-      if (solid) { scratch[k] = 1; rm = findRoute(hitRoute) ? hitRoute : null; }
+      if (again) { scratch[k] = 1; rm = findRoute(hitRoute) ? hitRoute : null; }
       if (rm) for (let d = 0; d < dirs && !ok; d++) { hitP.dir = d; ok = hitIn(hitP, L, rm); }
-      if (solid) scratch[k] = 0;
+      if (again) scratch[k] = 0;
       if (ok) n++; else out[k] = 0;
     }
     if (solid) evalLayout(L);
@@ -2946,9 +2949,9 @@ function createGame(cfg, text, seed) {
     i--;
     if (i < G.nRooms) { warmPieces(i); return true; }
     i -= G.nRooms;
-    // T1 hitTint: the hit map once per kind (area, aimed + solid), so the build entry's tint never runs it cold
-    if (i === 0) { hitMap(layouts[0], 'spike', hitWarm); hitMap(layouts[0], 'turret', hitWarm); hitMap(layouts[0], 'lantern', hitWarm); evalLayout(layouts[0]); return true; }
-    i--;
+    // T1 hitTint: the hit map once per kind (area, aimed + solid, round + solid), one per step, so the build entry's tint never runs cold
+    if (i < 3) { hitMap(layouts[0], HIT_WARM[i], hitWarm); evalLayout(layouts[0]); return true; }
+    i -= 3;
     if (i === 0) { lockBuild(); return true; }
     if (i === 1) { relocate(layouts[0], climbL); applyLayout(climbL); return true; }
     i -= 2;
