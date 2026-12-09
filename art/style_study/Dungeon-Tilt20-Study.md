@@ -43,3 +43,8 @@
 - Sample set planned (art pass item 1, traps): turret round 3 at the 32 rung (art/traps/traps3d.py), spike grid round 2 at the 16 rung
   (art/traps/traps_px.py); in the game at play size; then, after approval, the other 10 kinds.
 - Draft library entry: not written (this is the game's own style, not a Style Library study); the zip waits for the owner's word.
+
+## Standard set by the owner (2026-12-09 20:02)
+- The Hellfire Turret round 7 (art/approved/hellfire_turret_2026-12-09/) is the standard for every trap and trap effect still to draw:
+  its camera, ramps and band cuts, rim, outline, side colours, warn ramp and the three-quarter rule for side views. Measured: 23 px,
+  12-13 colours, isolated 9.1-10.7%, run 1.70-1.94 (all inside the 32-rung targets above).

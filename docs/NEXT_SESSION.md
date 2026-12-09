@@ -1,6 +1,30 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~15:xx UTC+8, T1 batch 3)
 
-## START HERE: art pass round 7 (all standing traps at the 32 rung; owner 19:52 "ask yourself": the team judges and goes on)
+## START HERE (new session): art pass item 1 continues: floor traps in the approved turret's standard
+Owner 2026-12-09 20:02: "new session and use the updated turret as standard". Approved asset and its rules: art/approved/
+hellfire_turret_2026-12-09/ (README, sprites, source). Branch vfx1 (this commit); main unchanged (game c2b696f7, upload c7431ee0).
+
+Owner decisions 2026-12-09 (art pass): pixel sprites, not 3D models; redo all 8 audit items in order (docs/art1/NOTES.md audit list);
+baked light dropped as drawn (if it comes back: wall-base shade + door glow only); slashes, shots, muzzle flashes join item 1; 19:52
+"ask yourself": the team (panel) judges each sample and goes on, the owner is not asked per sample; 20:02 turret round 7 = the standard.
+
+Next, in order (one writer; samples at phone size 844 x 390 and desktop; panel verdict in docs/art1/NOTES.md each round):
+1. Floor traps at the 16 rung (+ up to 8 px rising parts): spike plate (round 2 hand pixels exist), fire ring, jet, rod, gust pad,
+   riptide drain, tar, curse glyph (must read carved into the floor, not a UI decal).
+2. Slashes, shots (fireball, prismball, drone bolt), muzzle flashes, sparks: same ramps and outline rules.
+3. Integration batch: one atlas with the 32 px cells, draw offsets (feet 6 px below the tile centre) in artTurrets / artLanterns /
+   artLasers / artTeslasSaws, build-screen icons, the cmp_copy switch-off, a check (sprite sizes, feet row, warn variants), full
+   run.js + browser.js + perf gate, playtest zip; then VFX 1-3 (tellTop, throwFx, retakeFx) go in with it or are judged first.
+4. Items 2-8: walls, floor props, curse glyph (if not done in 1), Shield Wall, exit door, climb text strip, throne room floor.
+Then the fresh-player test (T1).
+
+Tools (session-only, rebuild): klad 1.0.2 (pixel art is on main now): git clone --depth 1 https://github.com/klad-app/klad, then
+CARGO_TARGET_DIR=target/linux setsid nohup cargo build --release -p klad-cli (17 min, detached); used as `klad import x.png -o x.klad`
++ `klad check x.klad --json` (check only; klad output is not shipped). Blender: python3 -m venv ~/bpyenv && ~/bpyenv/bin/pip install
+bpy==5.3.1 (installed, not needed by the pixel route). Sample tools: tools/vfx1/trap_sample.js (seeded room, VIEW=844x390 DPR=3 for
+phone), tools/vfx1/scene_frames.js, art/style_study/measure.py.
+
+## PREVIOUS: art pass round 7 (all standing traps at the 32 rung; owner 19:52 "ask yourself": the team judges and goes on)
 Samples docs/art1/round7; notes docs/art1/NOTES.md "Round 7". Next: floor traps, then slashes / shots / muzzle flashes. Branch vfx1; main unchanged (c2b696f7).
 
 ## PREVIOUS: art pass round 3 (style study + turret at the 32 rung) on branch vfx1 318163d, WAITING for owner approval
