@@ -22,6 +22,34 @@ main = this commit. Game index.html a5ca6b68c666 (commit 235c3a4; tests 38bf03a)
   opened else LOCK), steady highlights, text v2 barks, Tap/Click, hit tint, msgFixRed bug, betrayal -> Hero taunt barks, VFX passes,
   fresh-player test.
 
+## T1 BATCH 2 BRIEF (owner 2026-12-09 09:06 "go and if too large do handover": planning done, handed over before coding)
+Scope decided while planning: the arrow cannot ship alone. In cycle 1 the current tutorial (E4d) already points with flashing target
+frames (shell tutRect(i) ~index.html 8689: i 0 tabs, 1 categories, 2 route, 3 red piece, 4 cruelty bar, 5 pattern strip, 6 TEST, 7 LOCK)
+and its lines wait for a tap (core tutBuild ~3063: next on tap or tutVal change; TUT_BUILD 8, TUT_N 13 at ~2117; room lines hold game
+time in tutRoom). Adding the bobbing arrow on top = two pointers at once (breaks "one arrow, means nothing else"). So batch 2 = the
+build-screen teaching rework in ONE batch (same scope: what points and what talks on the build screen):
+ 1. Next-step arrow (FEATURES switch, CONFIG bob amplitude / period / colour with owner-date comments), one at a time, redrawn only when
+    its target changes. Cycle 1: Room 1 floor tile > TEST ON HERO > stepper > > LOCK & ARM. Later builds: a room tab new this cycle until
+    opened, else LOCK & ARM once nothing is left to place (G.lockNudge rule ~1707). Never both.
+ 2. jam1 every-unopened-tab pulse OFF in all builds (owner confirmed 3 via "so build"); jam2 LOCK pulse replaced by the arrow
+    (uiPhasePaint ~5828-5829). Keep the rest of roomNudge (full room -> next room, n/8, msgSpent).
+ 3. Tutorial build lines -> barks (text v2, Project claude/PANEL_TUTORIAL_TEXT_2026-12-09.md, 24 lines APPROVED 2026-12-09): fired by the
+    events in that doc's "fires" column, never hold game time, no target frames (the arrow points instead). Room lines tut9-14 (climb)
+    also stop holding time (owner: "Lines are barks ... never hold game time"); check with the owner only if a room line loses its tell.
+ 4. Tap -> Click after a mouse is used (all "Tap ..." strings, list in the panel doc QA note); player text says "trap" for every piece.
+ 5. Steady highlights: selected tab / tool steady; TEST ON HERO not gold unless it is the arrow's step.
+ 6. msgFixRed bug: says "Red pieces hit nothing" but LOCK & ARM refuses only a blocked path (LEGAL_ANY, buildOk = pathOk): v2 text.
+ Not in batch 2 (own batches after): hit tint (replaces fitShow), betrayal -> Hero taunt barks, VFX passes, fresh-player test.
+Tests tied to the tutorial (grep .tut / tut() / tutDone / tutOn): e4d_checks (line fit E4d, tutorial flow), kid_checks, touch_checks,
+ui_checks, audit1_checks, render_audit_journey, run.js, journey_probe (release/opengame) and ~20 more that switch the tutorial off.
+Game changed on purpose -> update those flows (never loosen assertions); new checks: at most one arrow per frame, arrow order per cycle,
+no tutorial line holds game time, every v2 line fits her box (2 lines of TU.TEXT_W), Click after mouse, pulse gone, mutants FAIL.
+Readiness before coding: read tutBuild / tutRoom / tutRect / tutVal and the E4d check (e4d_checks.js) first; premortem: returning
+player (tut skipped), new run in same page, phone touch (Tap stays), Canvas2D fallback, entry perf gates E4c2 / E4d (new arrow layer must
+not add work to entry frames).
+Then: run.js + browser.js once on the final commit, playtest zip + served play_check + journey new / returning (journey_probe reads tut
+lines: update it for barks), handoff, push.
+
 ## PREVIOUS START HERE (2026-12-09 08:xx, J3 done)
 
 ## START HERE: J3 DONE (owner 2026-12-09 "Close J3 on this"), merged; next = T1 (queued below), then J4
