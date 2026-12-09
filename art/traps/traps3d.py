@@ -1,3 +1,6 @@
+# Round 5 (owner 18:45, round 4's weak spots quoted back = fix them): his gold ramp lifted (it read brown at rest in the dark), the lid
+# in dark iron (the steel lid read as a tin can), the body 1.6 px taller (18 -> 19+), an iron ring half way along each barrel (long
+# same-colour runs), no rim on the iron foot (klad: banding along the foot). Round 4 kept in round4/.
 # Round 4 (owner 18:41 "go" on: brighter, a pale rim on the light side, a clearer cannon, no eye at rest; turret + spike plate + lantern):
 # CUTS lowered (round 3 rested mostly in shade tones and sank into the dark room), rim pass, squat drum body with a flat cap, a bigger
 # barrel with a muzzle ring, the front port only on the wind-up; the Soul Lantern added. Round 3 kept in round3/.
@@ -15,8 +18,9 @@ from PIL import Image
 CONFIG = {
     # frame, ground row (feet), camera tilt deg, key light (world), band cuts on the light value (deep < c0 <= shade < c1 <= base < c2 <= lit)
     "W": 32, "H": 32, "GROUND": 29, "TILT": 20, "LIGHT": (-0.55, 0.75, 0.45), "CUTS": (0.05, 0.24, 0.6),
-    # rim: a part's pixel whose upper or left neighbour is outside the figure takes the material's lit tone (light from the upper left)
-    "RIM": True,
+    # rim: a part's pixel whose upper or left neighbour is outside the figure takes the material's lit tone (light from the upper left);
+    # materials left out of the rim (round 4: the foot's rim read as a 1 px band)
+    "RIM": True, "RIM_SKIP": ("iron",),
     # contact line: a neighbour of another part nearer by more than this (px) darkens the pixel behind to the deep tone
     "CONTACT": 1.2,
     # style study targets (figures at the 32 rung, docs: art/style_study): height, colours, isolated %, mean run, outline share
@@ -25,7 +29,7 @@ CONFIG = {
 # ramps: deep, shade, base, lit (the side's ramp from the figures' MAT where they share a name)
 RAMP = {
     "iron": ["#17121e", "#2e2430", "#4a3a4c", "#6e5a72"], "steel": ["#3a3248", "#5a5068", "#a59cb8", "#e6e0f0"],
-    "crimson": ["#3a0a14", "#6e1422", "#c0283a", "#ff7a5c"], "gold": ["#5a3418", "#a86a28", "#f0b848", "#ffe08a"],
+    "crimson": ["#3a0a14", "#6e1422", "#c0283a", "#ff7a5c"], "gold": ["#7a4a1c", "#c98a2e", "#f0b848", "#ffe08a"],
     "warnY": ["#6e1422", "#b8441c", "#ff7a3c", "#ffc08a"], "warnH": ["#a86a28", "#c9a640", "#fff2a8", "#fffbe0"],
     "hole": ["#0c0910", "#0c0910", "#0c0910", "#17121e"],
     # the Soul Lantern's core (the figures' ghost ramps) and its wind-up glow
@@ -136,7 +140,7 @@ def render(parts, side_ramp_map, outline):
         msk = pid >= 0
         for y in range(H):
             for x in range(W):
-                if msk[y, x] and ((y == 0 or not msk[y - 1, x]) or (x == 0 or not msk[y, x - 1])):
+                if msk[y, x] and parts[pid[y, x]][1] not in CONFIG["RIM_SKIP"] and ((y == 0 or not msk[y - 1, x]) or (x == 0 or not msk[y, x - 1])):
                     img[y, x, :3] = hexrgb(RAMP[side_ramp_map(parts[pid[y, x]][1])][3])
     m = img[:, :, 3] > 0; oc = hexrgb(outline)
     for y in range(H):
@@ -150,10 +154,11 @@ def render(parts, side_ramp_map, outline):
 def turret(owner, aim, glow):
     """Round 4: a squat iron foot, a drum body in the side's colour with a flat steel cap and a centre bolt, a steel band, one thick
     barrel per aim with a muzzle ring (aim 0: four short stubs); the front port shows only on the wind-up (round 3's port read as an eye)."""
-    P = [cyl((0, 1.4, 0), 6.8, 2.8, 1, "iron", sides=8), cyl((0, 3.4, 0), 5.6, 1.2, 1, "steel", sides=8)]
-    P.append(cyl((0, 8.4, 0), 5.8, 8.4, 1, "body", sides=10))
-    P.append(cyl((0, 12.9, 0), 5.0, 1.2, 1, "steel", sides=10))
-    P.append(cyl((0, 13.8, 0), 1.8, 1.0, 1, "steel", sides=6))
+    # round 5 klad fixes: the foot's steel ring 1.2 -> 2.0 px (a 1 px band), the muzzle ring 1.2 -> 2.0
+    P = [cyl((0, 1.4, 0), 6.8, 2.8, 1, "iron", sides=8), cyl((0, 3.6, 0), 5.6, 2.0, 1, "steel", sides=8)]
+    P.append(cyl((0, 9.6, 0), 5.8, 9.6, 1, "body", sides=10))
+    P.append(cyl((0, 14.5, 0), 5.0, 1.2, 1, "lid", sides=10))
+    P.append(cyl((0, 15.4, 0), 1.8, 1.0, 1, "steel", sides=6))
     P.append(cyl((0, 7.0, 0), 6.05, 1.3, 1, "steel", sides=10))
     ax = {1: (1, 0), 2: (0, 1), 3: (-1, 0), 4: (0, -1)}
     dirs = [ax[aim]] if aim else [(0.707, 0.707), (-0.707, 0.707), (0.707, -0.707), (-0.707, -0.707)]
@@ -161,7 +166,8 @@ def turret(owner, aim, glow):
         if dz == 0 or dx == 0:
             axis = 0 if dz == 0 else 2; ln = 6.4
             P.append(cyl((dx * (5.0 + ln / 2), 9.6, dz * (5.0 + ln / 2)), 2.5, ln, axis, "steel", sides=8))
-            P.append(cyl((dx * (5.0 + ln + 0.6), 9.6, dz * (5.0 + ln + 0.6)), 3.1, 1.2, axis, "steel", sides=8))
+            P.append(cyl((dx * (5.0 + ln / 2), 9.6, dz * (5.0 + ln / 2)), 2.75, 1.0, axis, "lid", sides=8))
+            P.append(cyl((dx * (5.0 + ln + 0.6), 9.6, dz * (5.0 + ln + 0.6)), 3.1, 2.0, axis, "steel", sides=8))
             P.append(cyl((dx * (5.0 + ln + 1.25), 9.6, dz * (5.0 + ln + 1.25)), 1.6, 0.2, axis, "port" if glow else "hole"))
         else:
             P.append(ball((dx * 6.0, 9.6, dz * 6.0), 2.3, "steel"))
@@ -175,11 +181,11 @@ def lantern(glow):
     """Soul Lantern (yours): iron foot and post, a caged head with a ghost-light core (the figures' ghost ramp); the wind-up lights the
     core with your warn ramp."""
     P = [cyl((0, 1.2, 0), 4.6, 2.4, 1, "iron", sides=8), cyl((0, 6.0, 0), 1.2, 8.0, 1, "iron", sides=6)]
-    P.append(box((0, 10.6, 0), (7.0, 1.4, 7.0), "steel"))
+    P.append(box((0, 10.6, 0), (7.0, 2.0, 7.0), "steel"))
     P.append(ball((0, 15.0, 0), (3.4, 3.8, 3.4), "core"))
     for dx, dz in ((-1, 1), (1, 1), (-1, -1), (1, -1)):
         P.append(box((dx * 3.1, 15.0, dz * 3.1), (1.0, 8.0, 1.0), "iron"))
-    P.append(box((0, 19.4, 0), (7.4, 1.4, 7.4), "steel"))
+    P.append(box((0, 19.6, 0), (7.4, 2.0, 7.4), "steel"))
     P.append(cyl((0, 20.8, 0), 1.6, 1.4, 1, "iron", sides=6))
     return P
 
@@ -189,6 +195,7 @@ def side_map(owner, glow):
         if mat == "body": return ("warnY" if owner == "yours" else "warnH") if glow else ("crimson" if owner == "yours" else "gold")
         if mat == "port": return "glowY" if owner == "yours" else "glowH"
         if mat == "core": return "soulW" if glow else "soul"
+        if mat == "lid": return "iron"
         return mat
     return f
 
@@ -226,6 +233,34 @@ def main():
             ys = [y for y in range(CONFIG["H"]) if [int(v) for v in im[y, x, :3]] in steel and im[y, x, 3]]
             for n, y in enumerate(ys):
                 im[y, x, :3] = lit if n < 2 else base
+    # round 5 hand clean-up from klad check (pixels by colour and place, same on every turret):
+    # foot: the steel ring's base row under its lit row joins the lit row (one 2 px shape, not a 1 px band); the foot's lit top row keeps
+    # only its left half (a highlight on the light side, not a band across the whole foot)
+    # barrel: the outline pixel where the barrel's top / bottom outline meets the body's (an L, "doubled corner") takes the barrel's
+    # neighbouring tone, so the outline steps diagonally
+    C_ = {k: hexrgb(v) for k, v in (("slit", RAMP["steel"][3]), ("sb", RAMP["steel"][2]), ("il", RAMP["iron"][3]), ("ib", RAMP["iron"][2]))}
+    for k, im in S.items():
+        cx = CONFIG["W"] // 2
+        for y in range(24, CONFIG["H"]):
+            for x in range(CONFIG["W"]):
+                px_ = [int(v) for v in im[y, x, :3]]
+                if px_ == C_["sb"] and [int(v) for v in im[y - 1, x, :3]] == C_["slit"]:
+                    im[y, x, :3] = C_["slit"]
+                if px_ == C_["il"] and x > cx and [int(v) for v in im[y - 1, x, :3]] != C_["il"]:
+                    im[y, x, :3] = C_["ib"]
+        aim = int(k.split("_")[2])
+        if aim in (1, 3):
+            oc = hexrgb(OUTLINE[k.split("_")[1]])
+            for y in range(1, CONFIG["H"] - 1):
+                for x in range(1, CONFIG["W"] - 1):
+                    if [int(v) for v in im[y, x, :3]] != oc: continue
+                    sx = 1 if aim == 1 else -1
+                    hor = [int(v) for v in im[y, x + sx, :3]] == oc and im[y, x + sx, 3]
+                    ver_up = [int(v) for v in im[y - 1, x, :3]] == oc and im[y - 1, x, 3]
+                    ver_dn = [int(v) for v in im[y + 1, x, :3]] == oc and im[y + 1, x, 3]
+                    inner = im[y, x - sx, 3] > 0 and [int(v) for v in im[y, x - sx, :3]] != oc
+                    if hor and (ver_up != ver_dn) and inner:
+                        im[y, x, :3] = im[y + (1 if ver_up else -1), x + sx, :3] if im[y + (1 if ver_up else -1), x + sx, 3] else im[y, x - sx, :3]
     for g in (0, 1):
         S["lantern%d" % g] = render(lantern(g), side_map("yours", g), OUTLINE["yours"])
     keys = list(S); W, H = CONFIG["W"], CONFIG["H"]

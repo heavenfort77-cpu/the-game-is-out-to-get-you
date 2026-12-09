@@ -1,5 +1,17 @@
 # Art pass 1 (2026-12-09): look audit, trap redraw sample, baked light sample. WAITING for owner approval
 
+## Round 5 (owner 18:45 quoted round 4's weak spots back = fix them)
+- traps3d.py (round 4 kept in art/traps/round4/): his gold ramp lifted (deep #7a4a1c, shade #c98a2e), dark iron lid, body 20 px tall
+  (was 18), an iron ring half way along each barrel, no rim on the iron foot; hand clean-up by colour and place: the foot's steel ring
+  is one 2 px lit shape, the foot's lit top keeps its left half, the outline L where barrel meets body steps diagonally.
+- Study numbers: turret 20 px (in range), 11-12 colours, isolated 5.0-9.9%, run 2.16-2.31 (aim 1 at rest 2.31: 0.01 over); lantern
+  25 px, 11 colours, run 1.76, isolated 2.7% (0.2 under: the post lost its rim).
+- klad check: turrets 1-2 places each (was 2-6): a 1 px tone row along the foot (13,28) and the body's base (13,25), on aim 2 the
+  muzzle (14,19), one corner on aim 2; lantern 3: the two cage bars (meant, 1 px bars) and one corner at the foot.
+- Samples docs/art1/round5: art9_round5_6x.png (today / round 4 / round 5 beside the skeleton), art10_phone_today_round5_warn.png
+  (phone 844 x 390: today, round 5 at rest, at the warning). The purple circle on the lantern at rest is the game's lantern ring
+  effect, not the sprite.
+
 ## Round 4 (owner 18:41 "go" on the 16:20 review: round 3 turret read as a ball with an eye and sank into the dark at rest; the bake's
 ## wall bands read as grime at phone size; slashes / shots / muzzle flashes join item 1)
 - art/traps/traps3d.py (round 3 kept as art/traps/round3/traps3d_round3.py): band cuts 0.05 / 0.24 / 0.6 (were 0.38 / 0.78), a rim pass

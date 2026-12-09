@@ -34,7 +34,7 @@ fs.mkdirSync(OUT, { recursive: true });
     const spots = [[4, 9, 'yours', 0], [6, 9, 'yours', 1], [8, 9, 'yours', 2], [10, 9, 'yours', 3], [12, 9, 'yours', 4], [19, 4, 'hero', 1], [19, 8, 'hero', 2]];
     let ti = 0; for (const [x, y, o, d] of spots) { const tu = c.turrets[ti++]; tu.on = true; tu.x = x * 16 + 8; tu.y = y * 16 + 8; tu.owner = o; tu.dir = d - 1; tu.phase = o === 'hero' ? cfg.COUNTER_OFFSET : 0; tu.spd = 1; }
     // one Soul Lantern at col 15 row 3 (round 4 sample)
-    if (c.lanterns && c.lanterns[7]) { const L = c.lanterns[7]; L.on = true; L.x = 15 * 16 + 8; L.y = 3 * 16 + 8; L.k = cfg.LANTERN_R; }
+    if (c.lanterns && c.lanterns[7]) { const L = c.lanterns[7]; L.on = true; L.x = 15 * 16 + 8; L.y = 3 * 16 + 8; L.k = 0; }
     c.player.x = c.player.px = 2.5 * 16; c.player.y = c.player.py = 6.5 * 16; c.player.inv = 0;
     const find = (f) => { for (let t = 0.01; t < 6; t += 0.01) if (f(t)) return +(t + 0.02).toFixed(2); return -1; };
     return { tTell: find((t) => c.spikeState(t, 0) === 1), tUpA: find((t) => c.spikeState(t, 0) === 2), tUpB: find((t) => c.spikeState(t, cfg.COUNTER_OFFSET) === 2), haz: n, rebuild: !!c.rebuildRoomLayer, bake: g.bake ? g.bake() : null };
