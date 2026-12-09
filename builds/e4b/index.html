@@ -687,7 +687,8 @@ const CONFIG = {
     CORNER: 2,
     // gate corners, route dots (only while the room has a red piece), red-piece frame, ghost corners ok / bad
     GATE: '#f0b848', ROUTE: '#a898b4', BAD: '#ff3355', OK: '#5ee08a', NOFIT: '#b8b2c4',
-    // teach1 fitShow: tint on every tile the picked piece fits on (a 3x3 piece: its centre tiles)
+    // teach1 fitShow: tint on every tile the picked piece fits on (a 3x3 piece: its centre tiles); T1 hitTint (owner 2026-12-09): the same
+    // tint, only on the tiles where the picked trap would hit his path
     FIT: 'rgba(94, 224, 138, 0.18)',
     // category colours (Kaymuse crimson, Myst violet, Tech teal); the strip names Kaymuse pieces in the lighter crimson
     CAT_COL: ['#c0283a', '#8a4dff', '#3ad1c4'],
@@ -833,7 +834,7 @@ const CONFIG = {
   // tutBoxWarm = her first build line's box drawn and uploaded in title idle time
   // T1 batch 1 (owner 2026-12-09 grill: "don't know what's left", "just want next/prev", "players don't read"): roomStep = two steady stone
   // buttons < > flanking the room tabs step to the previous / next room and wrap round (owner: "they may not build full room"); keys Q / R
-  FEATURES: { nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -1771,6 +1772,31 @@ function createGame(cfg, text, seed) {
       if (!buildable(L, c, r) || occupiedBy(L, c, r) !== -1 || (tool !== 'pillar' && !fits(L, tool, c, r))) continue;
       out[r * COLS + c] = 1; n++;
     }
+    return n;
+  }
+  // T1 hit tint (owner 2026-12-09, approved with the T1 decisions: "Hit tint (tiles where the picked trap would hit his path) replaces the
+  // fits-here tint"): the tiles of fitMap where the picked trap, placed, would count as hitting him under the threat rule (his route after
+  // the placement, or a gate tile; turret / laser / saw in any facing, as aimTurret turns them; a placement that blocks him: none).
+  // Pillars hit nothing: they keep fitMap. Event time (grid, tool, room or budget changed)
+  const hitP = { type: '', c: 0, r: 0, dir: 0 }, hitRoute = new Uint8Array(COLS * ROWS), hitWarm = new Uint8Array(COLS * ROWS);
+  function hitIn(p, L, rm) { markThreat(p); for (let i = 0; i < threat.length; i++) if (threat[i] && (rm[i] || (cfg.LEGAL_GATES && L.gate[i]))) return true; return false; }
+  function hitMap(L, tool, out) {
+    const n0 = fitMap(L, tool, out);
+    if (!n0 || tool === 'pillar') return n0;
+    const solid = !!SOLIDP[tool], dirs = DIRECTED[tool] ? 4 : 1;
+    let n = 0;
+    layoutScratch(L);
+    hitP.type = tool;
+    for (let k = 0; k < out.length; k++) {
+      if (!out[k]) continue;
+      hitP.c = k % COLS; hitP.r = (k / COLS) | 0;
+      let rm = L.route, ok = false;
+      if (solid) { scratch[k] = 1; rm = findRoute(hitRoute) ? hitRoute : null; }
+      if (rm) for (let d = 0; d < dirs && !ok; d++) { hitP.dir = d; ok = hitIn(hitP, L, rm); }
+      if (solid) scratch[k] = 0;
+      if (ok) n++; else out[k] = 0;
+    }
+    if (solid) evalLayout(L);
     return n;
   }
   // a tile of the piece's patch is not buildable floor (wall, doorway, outside the grid)
@@ -2920,6 +2946,9 @@ function createGame(cfg, text, seed) {
     i--;
     if (i < G.nRooms) { warmPieces(i); return true; }
     i -= G.nRooms;
+    // T1 hitTint: the hit map once per kind (area, aimed + solid), so the build entry's tint never runs it cold
+    if (i === 0) { hitMap(layouts[0], 'spike', hitWarm); hitMap(layouts[0], 'turret', hitWarm); hitMap(layouts[0], 'lantern', hitWarm); evalLayout(layouts[0]); return true; }
+    i--;
     if (i === 0) { lockBuild(); return true; }
     if (i === 1) { relocate(layouts[0], climbL); applyLayout(climbL); return true; }
     i -= 2;
@@ -3762,7 +3791,7 @@ function createGame(cfg, text, seed) {
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
-    bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TUT_ALL, SFX_EVENTS
+    hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TUT_ALL, SFX_EVENTS
   };
 }
 /*CORE-END*/
@@ -5832,7 +5861,8 @@ const GLX = (function () {
     const full = uiS.pVer !== G.uiVersion || uiS.pTool !== G.tool || uiS.pRoom !== G.buildRoom;
     uiS.pVer = G.uiVersion; uiS.pTool = G.tool; uiS.pRoom = G.buildRoom;
     // teach1: where the picked piece fits, worked out again only when the grid, tool, room or budget changed (all bump uiVersion)
-    if (full) { fitTilesN = cfg.FEATURES.fitShow ? core.fitMap(L, t, fitTiles) : 0; arrTile(L); }
+    // T1 hitTint (owner 2026-12-09): the tint shows where the picked trap would hit his path (replaces fitShow's "fits here")
+    if (full) { fitTilesN = cfg.FEATURES.hitTint ? core.hitMap(L, t, fitTiles) : cfg.FEATURES.fitShow ? core.fitMap(L, t, fitTiles) : 0; arrTile(L); }
     uiPv.type = ''; uiPv.c = G.hc; uiPv.r = G.hr; uiPv.ok = G.ghostOk; uiPv.on = G.ghostOn; uiPv.gt = G.ghostT;
     const gt = G.ghostT || t, gcat = uiCatOf(gt);
     if (G.hc >= 0 && G.ghostOn && gcat >= 0) {
@@ -6830,7 +6860,7 @@ const GLX = (function () {
 
   // ---------- T1 next-step arrow (owner 2026-12-09): one bobbing gold arrow; its tile is picked when the preview is worked out ----------
   const AR = cfg.ARROW, arr = { t: 0, c: -1, r: -1, can: null, dx: 0, dy: 0, dc: -1 };
-  // the floor tile for the arrow (Room 1 empty, first build): a route tile where the picked trap fits (route only when nothing fits),
+  // the floor tile for the arrow (Room 1 empty, first build): a route tile in the tint (where the picked trap hits him; route only without),
   // in the grid view, clear of her bark box when one is; the one nearest the grid's middle column
   function arrTile(L) {
     const BT = cfg.BUILD_TILE, gx = core.ui.grid.ox, gy = core.ui.grid.oy, COLS = cfg.COLS, mid = cfg.BUILD_C0 + (cfg.BUILD_COLS >> 1);
