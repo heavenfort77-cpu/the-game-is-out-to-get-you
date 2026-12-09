@@ -1,4 +1,28 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 08:xx UTC+8)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~09:3x UTC+8, T1 batch 1)
+
+## START HERE: T1 batch 1 (room stepper) DONE on main; next = T1 batch 2 (next-step arrow + jam1/jam2 change), then the rest of T1
+main = this commit. Game index.html a5ca6b68c666 (commit 235c3a4; tests 38bf03a). Writer slot FREE. Backup game_before_rs1.html (= 1a3d52cc, untracked).
+- Owner 2026-12-09 grill (08:0x-08:21, "so build"): players "don't know what's left", "just want next/prev", "players don't read".
+  Room stepper = FEATURES.roomStep: steady stone < > flanking the room tabs (never gold, never bobbing), wraps round (owner: "they may not
+  build full room"), keys Q / R. Inside T1. Panel claude/PANEL_ROOMSTEP_2026-12-09.md; glossary "Room stepper" (Project claude/GLOSSARY.md).
+- Confirmed by "so build" (my recommendations 1-3): (1) < > alone carry "what's left"; the bobbing arrow does NOT point at untouched rooms;
+  (2) cycle 1 "next room" step: the bobbing arrow points at >, not the room 2 tab; (3) the jam1 every-unopened-tab pulse stops in the first
+  build too (arrow on > covers it). (2) and (3) are NOT built: they go with the arrow (T1 batch 2); dropping the pulse before the arrow
+  exists would leave new players no cue.
+- Layout: < x 2, tabs from x 28; > right after the last tab; 24 px (45 CSS px on 844x390). 6 rooms: tabs 36 px, gap 1 (UI.TAB_W6 / TAB_GAP6),
+  gem low right beside n/8: at 40 + 3 the > sat under the BRUTAL header (header from x 291 on C6, 281 worst case C10+; > now ends at 275).
+- FINAL on a5ca6b68: run.js 92/93 (balance only, owner-accepted; docs/rs1/run_a5ca6b68.txt), browser.js 166/167 (docs/rs1/browser_a5ca6b68.txt).
+  The 1 = c1 desktop "corrupted laser warns" (his warn px 0). Pre-existing intermittent, not rs1: standalone on game_before_rs1 (1a3d52cc)
+  FAIL 1 of 2, on a5ca6b68 FAIL 1 of 3 (+ the suite run). Cause not named (open, next round: profile the warn step, rule 28).
+  New checks: rs1_checks.js (run.js; FAILs on 1a3d52cc and on a no-wrap mutant), rs1_browser_checks.js (browser.js 5/5).
+- Playtest zip "The Game Is Out To Get You playtest (a5ca6b68).zip" (41 files): served nested play_check 8/8, 23 requests 200, 0 errors;
+  journey new: tut lines + scene 0, returning: no tut, scene 0, 0 errors (docs/rs1). No FIELD TEST zip made this batch (owner 08:01 objected
+  to a test build being sent as if to ship; the field-data ask is dropped until the owner picks a way). No ship zip: upload build still c7431ee0.
+- T1 remaining (as queued below): arrow (bobbing, one at a time; cycle 1 tile > TEST > > (stepper) > LOCK; later builds new-room tab until
+  opened else LOCK), steady highlights, text v2 barks, Tap/Click, hit tint, msgFixRed bug, betrayal -> Hero taunt barks, VFX passes,
+  fresh-player test.
+
+## PREVIOUS START HERE (2026-12-09 08:xx, J3 done)
 
 ## START HERE: J3 DONE (owner 2026-12-09 "Close J3 on this"), merged; next = T1 (queued below), then J4
 main = this commit. Game index.html 1a3d52cc34ce (J3 batch 1 + batch 2 + option B; merge 9267a32). Branch j3 merged (keep or delete).

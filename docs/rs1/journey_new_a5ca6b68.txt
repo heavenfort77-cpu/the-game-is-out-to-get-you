@@ -1,0 +1,23 @@
+pieces in room 1: 1
+after lock: {"s":"card","m":0,"tut":-1,"sc":-1,"ready":true}
+NEW player, /games/tgiootgy/index.html
+0.2s title | tut -1 | scene -1 | loader loading
+0.5s title | tut -1 | scene -1 | loader prep
+1.1s title | tut -1 | scene -1 | loader ready
+5.3s build | tut 0 | scene -1 | loader ready
+5.8s build | tut 1 | scene -1 | loader ready
+6.7s build | tut 2 | scene -1 | loader ready
+7.6s build | tut 4 | scene -1 | loader ready
+8.5s build | tut 5 | scene -1 | loader ready
+9.4s build | tut 6 | scene -1 | loader ready
+10.3s build | tut 7 | scene -1 | loader ready
+11.2s build | tut -1 | scene -1 | loader ready
+12.5s card | tut -1 | scene -1 | loader ready
+13.7s card | tut -1 | scene 0 | loader ready
+26.4s card | tut -1 | scene -1 | loader ready
+27.7s room | tut 8 | scene -1 | loader ready
+29.0s room | tut 9 | scene -1 | loader ready
+30.2s room | tut 10 | scene -1 | loader ready
+31.4s room | tut 11 | scene -1 | loader ready
+32.6s room | tut 12 | scene -1 | loader ready
+page errors 0
