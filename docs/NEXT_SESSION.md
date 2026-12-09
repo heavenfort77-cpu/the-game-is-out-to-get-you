@@ -1,8 +1,31 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~15:xx UTC+8, T1 batch 3)
 
-## START HERE (new session): art pass item 1 integration batch (every new trap and effect sprite into the game)
-Owner 2026-12-09 20:02: "new session and use the updated turret as standard"; 20:21 "go with all skill need"; 21:06 "go, and let klad
-touch up". Approved asset and its rules: art/approved/hellfire_turret_2026-12-09/. Branch vfx1; main unchanged (game c2b696f7, upload c7431ee0).
+## START HERE (new session): finish the art pass (owner 2026-12-09 21:15 "open new session finish it", on the 21:13 weak list)
+Approved standard and its rules: art/approved/hellfire_turret_2026-12-09/. Branch vfx1 (d2673f4 + this handoff); main unchanged (game
+c2b696f7, upload c7431ee0). Taken as this order (one writer, one scope per batch, the team judges each sample and goes on, owner 19:52):
+
+A. Weak spots in the new art (same scripts; rerun gates, numbers, klad check + tools/vfx1/klad_touchup.py after each):
+   1. Laser Tripwire "a bit plain" (traps3d.py laser()): more construction (vents / a lens ring / a cable), still 9-13 colours.
+   2. Saw: 14.6% isolated (teeth) -> <= 10.9% (fewer, bigger teeth or one tooth tone), run <= 2.3 (saw()).
+   3. Tesla Coil: 14 colours -> <= 13 (tesla(): drop one tone, e.g. the steel collar onto iron).
+   4. Your back needles: only 4 px above the tile -> 6-8 px (floor3d.py spikes("yours"); keep the front pair 2 px shorter).
+   5. His spikes and the risen ring: 10 colours with the plate -> <= 9 (drop one tone; the gates' CAP16 8 per sprite must still pass).
+   6. Tar: 3 variants repeat in a small pool -> swells that run across tile edges (seamless) and/or more variants (the game picks
+      (hash >>> 10) % 3: more variants change that line, so it goes with the integration batch).
+   7. Sparks: 4 x 4 has no room for an outline -> 6 x 6 cell with outline (draw offset s.x - 3 in the integration batch).
+B. Audit items 2-8 (docs/art1/NOTES.md audit list), each a sample at play size, panel verdict in NOTES:
+   1. Walls: one flat brick texture, as bright far from the path as next to it (the bake was dropped as drawn; owner 16:20: if light
+      comes back, wall-base shade + door glow only) -> wall variety and a darkening with distance from the floor drawn into the tiles.
+   2. Floor: almost no props -> bones, chains, rubble, cracks around traps (decals in the static room layer, built once).
+   3. Shield Wall Sidekicks: a column of blue balls (the weakest thing in play) -> figures in the turret / figures standard.
+   4. Exit door: a small flat slab -> frame, depth and its own light (door glow).
+   5. Climb top band: taunt box + banner line stack over the room's top rows -> one strip.
+   6. Throne room: one floor tile repeated, flat light -> its own floor and light.
+C. Integration batch (all new art at once): atlases (traps32 + floor24 + floor16 + fx + the B pieces), draw offsets (standing: feet
+   6 px below the tile centre in artTurrets / artLanterns / artLasers / artTeslasSaws; floor: y - 8 in buildRoomPart and artHazards;
+   sparks 6 x 6), build-screen icons, the cmp_copy switch-off, a check (sizes, feet row, warn variants), full run.js + browser.js +
+   perf gate on the default tier in the heaviest scene, phone run, playtest zip with screenshots from the build; VFX 1-3 with it.
+D. Fresh-player test (T1).
 
 Owner decisions 2026-12-09 (art pass): pixel sprites, not 3D models; redo all 8 audit items in order (docs/art1/NOTES.md audit list);
 baked light dropped as drawn (if it comes back: wall-base shade + door glow only); slashes, shots, muzzle flashes join item 1; 19:52
