@@ -1,6 +1,15 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~15:xx UTC+8, T1 batch 3)
 
-## START HERE: T1 batch 4 (Hero taunts + chamber 1 ring) DONE on main; next = VFX passes (tells above decoration, betrayal throw / pit fall, throne retake), then fresh-player test
+## START HERE: T1 VFX passes 1-3 samples on branch vfx1 (33972ccc), WAITING for owner approval; then browser.js, merge, playtest zip
+Main unchanged (c2b696f7). Branch vfx1: FEATURES.tellTop (tells drawn after the light pool / embers / grade), throwFx (ambush throw
+afterimages, trapdoor leaves + dust, pit gulp, shut thud), retakeFx (return scene ring, torch flare, embers). Notes: docs/vfx1/NOTES.md.
+- Cause pass 1: decoration cut warn contrast to 42-46%; with tellTop 96-97%, same draws per frame.
+- Checks: vfx1_browser_checks 3/3 (0/3 on game_before_vfx1), run.js 99/100 (balance only, numbers unchanged), perf gate 24/24.
+  Full browser.js NOT run yet (after approval, once, on the final values).
+- Open as before: E4b UI draws-per-frame clock read; browser.js runner error once; E4b2 pixelfx blocked-atlas slash; E4c0b; ring colour.
+- T1 remaining after VFX: fresh-player test.
+
+## PREVIOUS: T1 batch 4 (Hero taunts + chamber 1 ring) DONE on main; next = VFX passes (tells above decoration, betrayal throw / pit fall, throne retake), then fresh-player test
 Game index.html c2b696f7c1c6 (commits cf2bff7, c612e5c; checks 20b1882, ac1d49d). Writer slot FREE. Notes and logs: docs/t1d/NOTES.md.
 - FEATURES.taunts: betrayal card's learned / imps / greed / corruption / fill lines -> the Hero's taunt barks (his name tag, his colour),
   each in the chamber it applies to; scene only (the climb starts as the ambush ends). Corruption lines moved too (assumed: owner to see).

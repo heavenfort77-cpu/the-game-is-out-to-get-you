@@ -310,6 +310,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./t1c_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // T1 batch 4 (owner 2026-12-09 "Betrayal: scene only"): no card after the ambush; Hero taunts fit his box (tests/t1d_browser_checks.js)
   await require('./t1d_browser_checks.js')({ errors, check, GAME: GAME_REAL });
+  // VFX passes 1-3 (T1, 2026-12-09): tells above the decoration, the betrayal throw and pit fall, the throne retake (tests/vfx1_browser_checks.js)
+  await require('./vfx1_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // c1 (owner 2026-12-05 22:0x): Mana Corruption drawn (a corrupted laser on his beat) (tests/c1_checks.js)
   await require('./c1_checks.js')({ errors, check, GAME: GAME_REAL });
   // c2 (owner 2026-12-05 22:0x): the Hero's Smite square drawn while it warns and burns (tests/c2_checks.js)
