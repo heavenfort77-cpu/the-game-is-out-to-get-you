@@ -1,5 +1,22 @@
 # Art pass 1 (2026-12-09): look audit, trap redraw sample, baked light sample. WAITING for owner approval
 
+## Round 3 (owner 15:31 "/cocolito /klad-headless-cli /turnaround-to-cutaway-and-game-model to redo all cheap item with all skill";
+## owner picks 15:3x: pixel sprites, not 3D models; all 8 items in order, each sampled and approved before the next)
+- Style study of the game's own approved art: art/style_study/Dungeon-Tilt20-Study.md (measure.py, measurements.json). Finding: traps
+  look cheap from size and detail budget, not construction (standing traps 10-15 px, 5-8 colours beside minions 23-31 px, 6-13 colours;
+  run / isolated numbers already in the figures' range). Standing traps move to the figures' 32 rung.
+- Turret round 3: art/traps/traps3d.py (cocolito method 2: small 3D model ray-cast one ray per pixel at 32 x 32, figures' camera and
+  light, side ramps, contact lines, outline outside). Against the study: height 20 (target 19-31), colours 12 (7-13), isolated 8.0-8.3%
+  on aims 1-4 (2.9-10.9), 12.3% on aim 0 and 11.7% on his aim 2 (off by about 1), mean run 2.38-2.40 on side aims (off: 1.7-2.3).
+- klad 1.0.2 (main 9fdce4c, built here; pixel art is on main now) check on all 20 turret sprites: banding on the side barrels found and
+  fixed in traps3d.py (barrel columns: 2 lit rows then base); left "to look at": one jagged step in the foot outline (22,25 / 9,25) on
+  aims 1, 3, 4 (the octagon foot's corner). klad output is not shipped (check only).
+- In the game (patched copy only): turrets drawn from a 32 px cell, feet 6 px below the tile centre (sample patch in artTurrets, not in
+  the game file). docs/art1/round3/art5_round3_in_game.png (today / warn / spikes up), art4_turret_rounds_6x.png (today, round 1-3 beside
+  the skeleton and imp at 6x).
+- turnaround-to-cutaway: owner chose pixel sprites, so its GLB / film stages are not used; Blender (bpy) installed for later checks.
+
+
 Owner 2026-12-09 14:56-14:58: "the art is lacking for the traps, it look shabby in comparison and can do lightmap bake?" then "do it and
 what else look cheap". Taken as: start the art pass now, ahead of the fresh-player test. Branch vfx1, game 7cfb9b9f (bakeLight OFF).
 
