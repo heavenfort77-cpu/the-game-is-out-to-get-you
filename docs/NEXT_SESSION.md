@@ -1,6 +1,14 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~15:xx UTC+8, T1 batch 3)
 
-## START HERE: art pass 1 samples (trap redraw, baked light) + VFX 1-3 samples on branch vfx1 (game 7cfb9b9f), WAITING for owner
+## START HERE: art pass round 3 (style study + turret at the 32 rung) on branch vfx1 318163d, WAITING for owner approval
+Owner 15:3x: pixel sprites (not 3D models); redo all 8 audit items in order, each sampled and approved before the next.
+- docs/art1/NOTES.md "Round 3"; art/style_study/Dungeon-Tilt20-Study.md; art/traps/traps3d.py; samples docs/art1/round3.
+- Tools built this session: klad 1.0.2 at /home/claude/tools/klad (target/linux/release/klad, pixel art on main), Blender bpy 5.3.1
+  in ~/bpyenv. Both are session-only: rebuild next session (klad 17 min detached).
+- Still waiting: VFX 1-3 samples, round 2 traps / bake samples (superseded for turrets by round 3).
+- After turret approval: the other 11 trap kinds the same way, the spike plate at the 16 rung, then items 2-8.
+
+## PREVIOUS: art pass 1 samples (trap redraw, baked light) + VFX 1-3 samples on branch vfx1 (game 7cfb9b9f), WAITING for owner
 Owner 2026-12-09 14:58 "do it and what else look cheap": art pass runs now, ahead of the fresh-player test. Main unchanged (c2b696f7).
 - Art notes: docs/art1/NOTES.md (audit list of 8, trap sprites art/traps/traps_px.py, bake ART.BAKE). bakeLight OFF: 20-30 ms bake must
   move to idle / lock time before it is on. Trap sprites only in a patched copy (atlases unchanged in the game).
