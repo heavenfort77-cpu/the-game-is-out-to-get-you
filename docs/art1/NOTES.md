@@ -1,5 +1,20 @@
 # Art pass 1 (2026-12-09): look audit, trap redraw sample, baked light sample. WAITING for owner approval
 
+## Round 4 (owner 18:41 "go" on the 16:20 review: round 3 turret read as a ball with an eye and sank into the dark at rest; the bake's
+## wall bands read as grime at phone size; slashes / shots / muzzle flashes join item 1)
+- art/traps/traps3d.py (round 3 kept as art/traps/round3/traps3d_round3.py): band cuts 0.05 / 0.24 / 0.6 (were 0.38 / 0.78), a rim pass
+  (pixels with open space above or left take the lit tone), turret = drum body with a flat steel cap, steel band, thick barrel with a
+  muzzle ring, port only on the wind-up; Soul Lantern = iron post, caged ghost-light core, warn ramp on the wind-up.
+- Against the study: turret 18 px tall (off: 19-31), 10-12 colours, isolated 3.4-10.9%, run 2.63-2.78 on side aims (off: 1.7-2.3);
+  lantern 25 px, 11 colours, 4.2%, run 1.74 (all in range).
+- klad check on the 22 sprites: 1 clean, 21 with 1-6 places to look at, mostly 1 px banding along the rim (the rim light, meant) and a
+  few corners / jags on the foot; hand clean-up waits until the look is approved.
+- Bake: off in the samples (owner 16:20 review: dropped as drawn; only wall-base shade + door glow if it comes back).
+- Samples (docs/art1/round4): art6_round4_6x.png (today / round 3 / round 4 beside the skeleton, clean floor tile; round 3's white
+  columns were floor_tiles_1x.png separators cropped on a 16 grid), art7_phone_today_round4_warn.png (844 x 390 at 3x: today, round 4
+  at rest, round 4 at the warning), art8_desktop_round4.png. The lantern's purple circle at rest is its ring at the sample's set size,
+  not the sprite.
+
 ## Round 3 (owner 15:31 "/cocolito /klad-headless-cli /turnaround-to-cutaway-and-game-model to redo all cheap item with all skill";
 ## owner picks 15:3x: pixel sprites, not 3D models; all 8 items in order, each sampled and approved before the next)
 - Style study of the game's own approved art: art/style_study/Dungeon-Tilt20-Study.md (measure.py, measurements.json). Finding: traps

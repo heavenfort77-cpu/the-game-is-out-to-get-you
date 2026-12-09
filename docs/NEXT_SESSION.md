@@ -1,6 +1,9 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~15:xx UTC+8, T1 batch 3)
 
-## START HERE: art pass round 3 (style study + turret at the 32 rung) on branch vfx1 318163d, WAITING for owner approval
+## START HERE: art pass round 4 (turret + Soul Lantern at the 32 rung, spike plate round 2, bake off), WAITING for owner approval
+Samples docs/art1/round4; notes docs/art1/NOTES.md "Round 4". Branch vfx1; main unchanged (c2b696f7).
+
+## PREVIOUS: art pass round 3 (style study + turret at the 32 rung) on branch vfx1 318163d, WAITING for owner approval
 Owner 15:3x: pixel sprites (not 3D models); redo all 8 audit items in order, each sampled and approved before the next.
 - docs/art1/NOTES.md "Round 3"; art/style_study/Dungeon-Tilt20-Study.md; art/traps/traps3d.py; samples docs/art1/round3.
 - Tools built this session: klad 1.0.2 at /home/claude/tools/klad (target/linux/release/klad, pixel art on main), Blender bpy 5.3.1
