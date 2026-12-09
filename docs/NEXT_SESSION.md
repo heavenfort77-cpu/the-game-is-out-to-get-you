@@ -1,6 +1,15 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~15:xx UTC+8, T1 batch 3)
 
-## START HERE: T1 VFX passes 1-3 samples on branch vfx1 (33972ccc), WAITING for owner approval; then browser.js, merge, playtest zip
+## START HERE: art pass 1 samples (trap redraw, baked light) + VFX 1-3 samples on branch vfx1 (game 7cfb9b9f), WAITING for owner
+Owner 2026-12-09 14:58 "do it and what else look cheap": art pass runs now, ahead of the fresh-player test. Main unchanged (c2b696f7).
+- Art notes: docs/art1/NOTES.md (audit list of 8, trap sprites art/traps/traps_px.py, bake ART.BAKE). bakeLight OFF: 20-30 ms bake must
+  move to idle / lock time before it is on. Trap sprites only in a patched copy (atlases unchanged in the game).
+- VFX notes: docs/vfx1/NOTES.md (tellTop, throwFx, retakeFx on; samples sent 14:5x, no verdict yet).
+- run.js 99/100 on 7cfb9b9f (balance only); browser.js not run (after approval, once).
+- Next after approval: trap redraw for the other 10 kinds, bake moved off the entry frame + its check, retake via bake lights, then
+  browser.js, merge, playtest zip; then the fresh-player test.
+
+## PREVIOUS: T1 VFX passes 1-3 samples on branch vfx1 (33972ccc), WAITING for owner approval; then browser.js, merge, playtest zip
 Main unchanged (c2b696f7). Branch vfx1: FEATURES.tellTop (tells drawn after the light pool / embers / grade), throwFx (ambush throw
 afterimages, trapdoor leaves + dust, pit gulp, shut thud), retakeFx (return scene ring, torch flare, embers). Notes: docs/vfx1/NOTES.md.
 - Cause pass 1: decoration cut warn contrast to 42-46%; with tellTop 96-97%, same draws per frame.
