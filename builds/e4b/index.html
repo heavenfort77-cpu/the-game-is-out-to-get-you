@@ -834,7 +834,13 @@ const CONFIG = {
   // tutBoxWarm = her first build line's box drawn and uploaded in title idle time
   // T1 batch 1 (owner 2026-12-09 grill: "don't know what's left", "just want next/prev", "players don't read"): roomStep = two steady stone
   // buttons < > flanking the room tabs step to the previous / next room and wrap round (owner: "they may not build full room"); keys Q / R
-  FEATURES: { hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: {
+    // T1 batch 4 (owner 2026-12-09 "Betrayal: scene only"): the betrayal card's learned / imps / greed / corruption / fill lines become the
+    // Hero's taunt barks in the climb, each in the chamber it applies to (false = those lines on the card as before)
+    taunts: true,
+    // T1 batch 4: cycle 1 chamber 1, a pulse ring on the first glowing trap tile ahead of her, with its bark (tut11)
+    ring1: true,
+    hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -888,6 +894,9 @@ const CONFIG = {
     MIN_SHOW: 1.2,
     // chamber barks tut10 / tut11: a monster or shot / a trap within this many px of her counts as near, px
     NEAR: 64,
+    // T1 batch 4 ring1: ring colour (warm red: a danger tile, apart from the pale-yellow flash frame on the key she names), ring
+    // thickness px, how far the beat pulse ring stands out from the tile, px
+    RING_COL: '#ff6a4a', RING_W: 2, RING_OUT: 3,
     // hunt 2026-12-03 (e4d flake): Kaymuse takes no damage in the first MIN_SHOW s of one of her chamber lines, so a new player cannot
     // die while the line starts; lead decision 2026-12-03 03:10 after the bug hunt (false = the E4e1 behaviour)
     SAFE: true
@@ -1480,7 +1489,7 @@ function createGame(cfg, text, seed) {
     // tutorial bark up (-1 none), its time, switched on by the shell, parts done (1 build, 2 chamber, 4 guard line); T1: barks fired
     // (bit per line) and waiting; the next-step arrow (ARR_*), its room tab, Test on Hero run this build
     sfx: null,
-    seenMask: 0, seenKey: '', cardQ: [], scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutOn: false, removeHinted: false, tutDone: 0, barkSeen: 0, barkPend: 0, arrow: 0, arrowRoom: 0, testRan: false, bannerN: 0, hitStop: 0, hsBuf: 0,
+    seenMask: 0, seenKey: '', cardQ: [], scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutOn: false, removeHinted: false, tutDone: 0, barkSeen: 0, barkPend: 0, tauntTx: ['', '', '', '', '', '', '', '', '', '', '', ''], tauntVer: 0, ringC: -1, ringR: -1, arrow: 0, arrowRoom: 0, testRan: false, bannerN: 0, hitStop: 0, hsBuf: 0,
     stats: { moved: 0, damage: 0, rooms: 0, cycles: 0, bossDeaths: 0, kills: 0, deaths: 0, hazHits: 0, hazKills: 0, grabs: 0, herds: 0, wallPushes: 0, wallBreaks: 0, rips: 0, charms: 0 }
   };
 
@@ -1962,7 +1971,7 @@ function createGame(cfg, text, seed) {
   // room at a time (lockRoom), then greed, chambers and the card lines (lockFinish). With the ambush on, the fill runs one room per logic
   // step under the scene (lockStep from updateScene; E4d entry gate: the Lock & Arm frame took 4.1-5.0 ms with the fill in it); the same
   // calls run in the same order as one call did, so the random draws and the result are unchanged. Without it, all in one call as before.
-  const lockFill = [];
+  const lockFill = [], lockFillRoom = [];
   let lockI = 0;
   // ask1 (owner 2026-12-03 14:28): players pressed the flashing LOCK & ARM at once and climbed with 1 turret; both buttons ask first.
   // Lock shows what is spent and which rooms the Hero will fill, and starts on KEEP BUILDING (a masher stays in the build); test starts on START.
@@ -2013,7 +2022,7 @@ function createGame(cfg, text, seed) {
     if (G.tut >= 0 && G.tut < TUT_BUILD) G.tut = -1;
     G.barkPend &= ~0xff; G.arrow = 0;
     const amb = sceneFor(G.cycle);
-    lockFill.length = 0; lockI = 0;
+    lockFill.length = 0; lockFillRoom.length = 0; lockI = 0; G.ringC = -1;
     if (amb < 0) { while (lockI < G.nRooms) lockRoom(lockI++); lockFinish(false); return; }
     showCard([text.noFill], 'climb');
     startScene(amb);
@@ -2024,7 +2033,7 @@ function createGame(cfg, text, seed) {
     while (L.np < cfg.MIN_PIECES) {
       const type = bagDraw(fillBag);
       if (!heroPlace(L, type)) break;
-      lockFill.push(text.names[type] + ' (' + text.room + ' ' + (i + 1) + ')');
+      lockFill.push(text.names[type] + ' (' + text.room + ' ' + (i + 1) + ')'); lockFillRoom.push(i);
     }
   }
   // one part per logic step while the ambush plays (and all that is left when the scene or the card is left early)
@@ -2076,11 +2085,14 @@ function createGame(cfg, text, seed) {
       lines.splice(1, 0, multiverse() ? text.rollCallMulti[ranger.i] : text.rollCall[ranger.i]);
       if (G.cycle > 5) lines.splice(2, 0, text.rollAgain);
     }
-    if (ll) lines.push(text.learnLead, ll);
-    if (!underScene || cfg.FEATURES.imps) lines.push(cfg.FEATURES.imps ? text.impReveal : '');
-    if (greedN > 0) lines.push(text.greedLine + ' ' + text.names[greedK] + ' +' + greedN);
-    if (G.corrupt) lines.push(text.corruptLine.replace('{p}', text.names[G.corrupt]), text.corruptWhat[cfg.CORRUPT_KIND[G.corrupt]]);
-    if (filled.length) { lines.push(text.fillLead); for (let i = 0; i < filled.length; i += 3) lines.push(filled.slice(i, i + 3).join(', ')); } else lines.push(text.noFill);
+    if (cfg.FEATURES.taunts) tauntMake(ll, greedK, greedN);
+    else {
+      if (ll) lines.push(text.learnLead, ll);
+      if (!underScene || cfg.FEATURES.imps) lines.push(cfg.FEATURES.imps ? text.impReveal : '');
+      if (greedN > 0) lines.push(text.greedLine + ' ' + text.names[greedK] + ' +' + greedN);
+      if (G.corrupt) lines.push(text.corruptLine.replace('{p}', text.names[G.corrupt]), text.corruptWhat[cfg.CORRUPT_KIND[G.corrupt]]);
+      if (filled.length) { lines.push(text.fillLead); for (let i = 0; i < filled.length; i += 3) lines.push(filled.slice(i, i + 3).join(', ')); } else lines.push(text.noFill);
+    }
     emit('lock', filled.length);
     // kid1: the same lines in up to 3 short cards: story (+ roll call), then the pit (+ imps), then what he learned / filled
     if (cfg.FEATURES.splitCards) {
@@ -2096,6 +2108,22 @@ function createGame(cfg, text, seed) {
     if (underScene) { G.cardLines = lines; G.uiVersion++; } else showCard(lines, 'climb');
   }
 
+  // T1 batch 4 (event time, the lock): the Hero's taunt lines for this climb, his words without the card's quote marks; a room's fill
+  // names only the pieces he put in that room; every taunt of the last climb is unseen again
+  function tauntMake(ll, greedK, greedN) {
+    const tx = G.tauntTx, q = /"/g;
+    for (let k = 0; k < TAUNT_N; k++) tx[k] = '';
+    if (ll) tx[T_LEARN - TAUNT0] = (text.learnLead + ' ' + ll).replace(q, '');
+    if (cfg.FEATURES.imps) tx[T_IMP - TAUNT0] = text.impReveal;
+    if (greedN > 0) tx[T_GREED - TAUNT0] = (text.greedLine + ' ' + text.names[greedK] + ' +' + greedN).replace(q, '');
+    if (G.corrupt) { tx[T_COR - TAUNT0] = text.corruptLine.replace('{p}', text.names[G.corrupt]).replace(q, ''); tx[T_CORW - TAUNT0] = text.corruptWhat[cfg.CORRUPT_KIND[G.corrupt]]; }
+    if (!lockFill.length) tx[T_NOFILL - TAUNT0] = text.noFill.replace(q, '');
+    for (let j = 0; j < lockFill.length; j++) {
+      const k = T_FILL - TAUNT0 + lockFillRoom[j], nm = lockFill[j].slice(0, lockFill[j].lastIndexOf(' ('));
+      tx[k] = tx[k] ? tx[k] + ', ' + nm : text.fillLead.replace(q, '') + ' ' + nm;
+    }
+    G.barkSeen &= ~TAUNT_MASK; G.barkPend &= ~TAUNT_MASK; G.tauntVer++;
+  }
   // 7c item 7: the reveal after the pact is sealed
   function showPactReveal() {
     G.pact |= G.pactSel;
@@ -2162,12 +2190,17 @@ function createGame(cfg, text, seed) {
   function startScene(i) { G.scene = i; G.sceneT = 0; G.sceneTap = 0; G.sceneN++; }
   // tutorial barks (T1, owner 2026-12-09): TUT_ALL lines; 0-7 build screen, 8-12 climb, 13 the guard line (E4e1, once); each fires on
   // its event (bark), waits in barkPend, shows TUT.BARK_SHOW s and never holds game time (parts done: bit 1 build, 2 climb, 4 guard)
-  const TUT_N = 13, TUT_BUILD = 8, TUT_GUARD = 13, TUT_ALL = 14, BARK_ROOM = 0x1f00;
+  const TUT_N = 13, TUT_BUILD = 8, TUT_GUARD = 13, TUT_ALL = 14, BARK_ROOM = 0x1f00, TUT_MASK = (1 << TUT_ALL) - 1;
+  // T1 batch 4: the Hero's taunt barks (G.tauntTx, made at the lock): learned, imps, greed, corruption and what it does now, no fill,
+  // then the fill of room 0-5; a taunt counts as seen when it shows (a death before then lets the retry fire it again)
+  const TAUNT0 = 14, T_LEARN = 14, T_IMP = 15, T_GREED = 16, T_COR = 17, T_CORW = 18, T_NOFILL = 19, T_FILL = 20, TAUNT_N = 12,
+    TAUNT_MASK = ((1 << TAUNT_N) - 1) << TAUNT0;
   // the guard line is due: a plain or remix chamber whose exit is shut until its guards die
   function tutGuardDue() {
     return (room.kind === 'plain' || room.kind === 'remix') && room.guards > 0 && !room.exitOpen;
   }
   function bark(i) {
+    if (i >= TAUNT0) { if (cfg.FEATURES.taunts && G.tauntTx[i - TAUNT0] && !(G.barkSeen & (1 << i))) G.barkPend |= 1 << i; return; }
     if (!G.tutOn || !cfg.FEATURES.tutorial || (G.barkSeen & (1 << i))) return;
     if (i < TUT_BUILD ? (G.tutDone & 1) || G.cycle !== 1 : i < TUT_N ? (G.tutDone & 2) || G.cycle !== 1 : (G.tutDone & 4)) return;
     G.barkSeen |= 1 << i; G.barkPend |= 1 << i;
@@ -2179,8 +2212,9 @@ function createGame(cfg, text, seed) {
     let i = 0;
     while (!(G.barkPend & (1 << i))) i++;
     G.barkPend &= ~(1 << i); G.tut = i; G.tutT = 0;
+    if (i >= TAUNT0) G.barkSeen |= 1 << i;
     if (i === TUT_GUARD) G.tutDone |= 4;
-    if ((G.barkSeen & BARK_ROOM) === BARK_ROOM && !G.barkPend) G.tutDone |= 2;
+    if ((G.barkSeen & BARK_ROOM) === BARK_ROOM && !(G.barkPend & TUT_MASK)) G.tutDone |= 2;
   }
   // build-screen events: first trap (tut3), second trap (tut2), a red ghost (tut4), cruelty past half (tut5); arrow moves: arrowStep
   function barkBuild() {
@@ -2203,10 +2237,17 @@ function createGame(cfg, text, seed) {
     }
     if (!(G.barkSeen & 1024)) for (let k = 0; k < climbL.np; k++) {
       const p = climbL.pieces[k], px = (p.c + 0.5) * cfg.TILE, py = (p.r + 0.5) * cfg.TILE;
-      if (px >= x && (px - x) * (px - x) + (py - y) * (py - y) < nr) { bark(10); break; }
+      if (px >= x && (px - x) * (px - x) + (py - y) * (py - y) < nr) { bark(10); if (cfg.FEATURES.ring1 && G.ci === 0) { G.ringC = p.c; G.ringR = p.r; } break; }
     }
     if (fireCol(room.t) >= 0) bark(11);
     if (room.exitOpen && room.doorOpen) bark(12);
+  }
+  // T1 batch 4: climb events for the Hero's taunts (any cycle): the imps line when one of her Imps is first near her
+  function tauntRoom() {
+    const b = 1 << T_IMP;
+    if (!cfg.FEATURES.taunts || !G.tauntTx[T_IMP - TAUNT0] || (G.barkSeen & b) || (G.barkPend & b)) return;
+    const nr = cfg.TUT.NEAR * cfg.TUT.NEAR, x = player.x, y = player.y;
+    for (let k = 0; k < enemies.length; k++) { const e = enemies[k]; if (e.on && e.type === 'imp' && (e.x - x) * (e.x - x) + (e.y - y) * (e.y - y) < nr) { bark(T_IMP); return; } }
   }
   // T1 next-step arrow (owner 2026-12-09): one at a time. Cycle 1 with the build part of the tutorial due: Room 1 floor tile > TEST ON
   // HERO > the > stepper > LOCK & ARM. Other builds: the room tab new this cycle until opened, else LOCK & ARM once nothing is left
@@ -2914,6 +2955,15 @@ function createGame(cfg, text, seed) {
     G.tut = -1; G.barkPend = 0;
     if (i === 0 && ch.kind === 'plain') bark(TUT_BUILD);
     if (tutGuardDue()) bark(TUT_GUARD);
+    // T1 batch 4: the Hero's taunts where they apply: what he learned and an empty fill in the first chamber, a room's fill in its plain
+    // chamber, greed in the first remix chamber (the counters), corruption in the takeover chamber; no ring outside chamber 1
+    if (i !== 0) G.ringC = -1;
+    if (cfg.FEATURES.taunts) {
+      if (i === 0) { bark(T_LEARN); bark(T_NOFILL); }
+      if (ch.kind === 'plain' && ch.room >= 0) bark(T_FILL + ch.room);
+      if (ch.kind === 'remix') bark(T_GREED);
+      if (G.ctRoom === i) { bark(T_COR); bark(T_CORW); }
+    }
     G.state = 'room';
     room.version++;
     G.uiVersion++;
@@ -3027,7 +3077,7 @@ function createGame(cfg, text, seed) {
   function hurt(owner, name, tell) {
     const p = player;
     if (p.inv > 0 || p.dashInv > 0 || (G.state !== 'room' && G.state !== 'test')) return false;
-    if (G.tut >= TUT_BUILD && G.tutT < cfg.TUT.MIN_SHOW && G.state === 'room' && cfg.TUT.SAFE) return false;
+    if (G.tut >= TUT_BUILD && G.tut < TAUNT0 && G.tutT < cfg.TUT.MIN_SHOW && G.state === 'room' && cfg.TUT.SAFE) return false;
     // exploit sweep 2026-12-03 (dash spammer hit by a saw 0.27 s after entry): nothing hurts in a room's first ENTRY_GRACE s (fairness: >= 0.4 s to see it)
     if (G.state === 'room' && room.t < (cfg.FEATURES.safeStart && G.cycle === 1 && G.ci === 0 ? cfg.SAFE_START : cfg.ENTRY_GRACE)) return false;
     if (G.state === 'test') { G.testHits++; p.inv = 0.6; burst(p.x, p.y, true, 6); G.uiVersion++; sfx(X_HIT); return true; }
@@ -3151,7 +3201,7 @@ function createGame(cfg, text, seed) {
       if (G.cardNext === 'choice') updateChoice();
       else if (G.cardNext === 'pact') updatePact();
       else if ((input.tap || input.confirm) && G.cardT >= cardMin()) { sfx(X_UI_OK); goNext(G.cardNext); }
-    } else if (G.state === 'room') { roomStep(dt); if (G.state === 'room') { barkRoom(); barkStep(dt); } }
+    } else if (G.state === 'room') { roomStep(dt); if (G.state === 'room') { barkRoom(); tauntRoom(); barkStep(dt); } }
     else if (G.state === 'test') updateTest(dt);
     clearEdges();
   }
@@ -3170,6 +3220,8 @@ function createGame(cfg, text, seed) {
     while (G.lockPend) lockStep();
     scn.seen |= bit; G.scene = -1; G.sceneT = 0; G.cardT = 0; G.uiVersion++;
     emit('sceneEnd', i);
+    // T1 batch 4 ("Betrayal: scene only"): with the taunts on, the ambush leaves no lines under it, so the climb starts as the scene ends
+    if (cfg.FEATURES.taunts && G.state === 'card' && !G.cardLines.length) goNext(G.cardNext);
   }
   // ending card: 1 / left picks GO ON, 2 / right picks END HERE, Enter confirms; a tap or click on a button confirms it
   // E4f: a saved continue point met on the title: CONTINUE (paid if it was armed) or NEW RUN
@@ -3794,7 +3846,7 @@ function createGame(cfg, text, seed) {
     heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
-    hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TUT_ALL, SFX_EVENTS
+    hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TAUNT0, TAUNT_N, T_LEARN, T_IMP, T_GREED, T_COR, T_CORW, T_NOFILL, T_FILL, TUT_ALL, SFX_EVENTS
   };
 }
 /*CORE-END*/
@@ -6598,7 +6650,7 @@ const GLX = (function () {
   const keyCapX = new Int16Array(7);
   const sc = { trapSeen: 0, state: 'off', failed: '', json: null, sit: null, sitImg: null, sitTry: 0, timer: 0, part: 0, ask: false, seen0: 0, seenSaved: -1,
     cur: -1, tapSeen: 0, fullSay: -1, sayOn: -1, sayNl: 1, sayTot: 0, capSeen: 0, frames: 0, last: -1, lastCap: 0, fit: 0, cps: 45, walk: 38, run: 80,
-    wfps: 6, tutSaved: -1, tutLine: -1, tutBoxY: 0, names: null, ending: -1, ret: -1, cutT: -1, cutN: 0, cutTot: 0, prevT: 0, fps: 12, picKey: -1, puts: 0, curN: -1 };
+    wfps: 6, tutSaved: -1, tutLine: -1, tutVer: -1, tutBoxY: 0, names: null, ending: -1, ret: -1, cutT: -1, cutN: 0, cutTot: 0, prevT: 0, fps: 12, picKey: -1, puts: 0, curN: -1 };
   const SC_N = 16, SC_S = 24, SC_SAY = 64, SC_LN = 128;
   // step kinds and effects (ambush.py names, in this order)
   const SC_KIND = ['', 'walk', 'run', 'say', 'effect', 'hit', 'slide', 'arc', 'float', 'wander', 'kaywalk', 'stand', 'trap', 'drop', 'jump', 'sit',
@@ -6932,14 +6984,26 @@ const GLX = (function () {
       tutA[i] = a; tutB[i] = words.slice(k).join(' ');
     }
   }
-  // her box for line i (event time: the line changed)
+  // T1 batch 4: a taunt line (made at the lock) wrapped into slot i the same way (event time: it is about to show)
+  function tauntWrap(i) {
+    const words = G.tauntTx[i - core.TAUNT0].split(' ');
+    let a = '', k = 0;
+    while (k < words.length && uiTw(a ? a + ' ' + words[k] : words[k]) <= TU.TEXT_W) { a = a ? a + ' ' + words[k] : words[k]; k++; }
+    tutA[i] = a; tutB[i] = words.slice(k).join(' ');
+  }
+  // the box on screen is out of date: another line, or a taunt slot whose text the last lock made anew
+  function tutStale() { return sc.tutLine !== G.tut || (G.tut >= core.TAUNT0 && sc.tutVer !== G.tauntVer); }
+  // her box for line i (event time: the line changed); T1 batch 4: a taunt is the Hero's, his name tag in his colour
   function tutRender(i) {
+    const hero = i >= core.TAUNT0;
+    if (hero) tauntWrap(i);
     const B = FE.BOX_COL, x0 = FE.BOX_X, w = FE.BOX_W, nl = tutB[i] ? 2 : 1, h = 14 + 15 * nl, y0 = 8, g = tutCan.getContext('2d');
     g.clearRect(0, 0, W, 64);
     uiR(g, x0, y0, w, h, B[0]); uiR(g, x0 + 1, y0 + 1, w - 2, h - 2, B[1]); uiR(g, x0 + 2, y0 + 2, w - 4, h - 4, B[2]); uiR(g, x0 + 2, y0 + 2, w - 4, 2, B[3]);
-    const nw = uiTw(TEXT.introName) + 10;
+    const who = hero ? TEXT.rangers[core.ranger.i] : TEXT.introName, nw = uiTw(who) + 10;
     uiR(g, x0 + 8, y0 - 8, nw, 13, B[0]); uiR(g, x0 + 9, y0 - 7, nw - 2, 11, B[4]);
-    uiText(g, TEXT.introName, x0 + 13, y0 - 10, B[5], 'left');
+    uiText(g, who, x0 + 13, y0 - 10, hero ? UI.NAME_COL[core.ranger.i] : B[5], 'left');
+    sc.tutVer = G.tauntVer;
     uiText(g, tutA[i], x0 + 10, y0 + 3, B[6], 'left');
     if (tutB[i]) uiText(g, tutB[i], x0 + 10, y0 + 18, B[6], 'left');
     sc.tutLine = i;
@@ -8162,7 +8226,7 @@ const GLX = (function () {
     }
     if (!uiS.on) return false;
     // gate1: her line's box is rendered in its own slice before the draw (it was rendered inside the first draw: 0.29-0.48 ms of it)
-    if ((s === 'room' || s === 'build') && G.tut >= 0 && sc.tutLine !== G.tut && tutCan) { if (sliceOut()) return true; tutRender(G.tut); ctx.upload(tutCan); refreshed = true; }
+    if ((s === 'room' || s === 'build') && G.tut >= 0 && tutStale() && tutCan) { if (sliceOut()) return true; tutRender(G.tut); ctx.upload(tutCan); refreshed = true; }
     if (s === 'build') {
       if (core.ui.cats[0].w !== UI.CAT_W[0]) uiCatRects();
       // E4c0b: the build screen in its three parts, each its own slice (a done set or a newer uiVersion starts again at part 0)
@@ -8830,6 +8894,7 @@ const GLX = (function () {
   // chamber lines: the stick / W A S D caps, the SLASH disc / E cap, the DASH disc / Space cap, the bonfire strip, the exit stairs (lines
   // 13 and the guard line)
   function tutRoomRect(i) {
+    if (i >= core.TAUNT0) return 0;
     const c = TU.CAP, h = c >> 1, sx = UI.STICK[0], sy = UI.STICK[1], R2 = UI.BTN_R;
     if (i === 8) return touchUsed ? tutSet(sx - cfg.STICK_R, sy - cfg.STICK_R, cfg.STICK_R * 2, cfg.STICK_R * 2) : tutSet(sx - h - c - 1, sy - h - c - 1, 3 * c + 2, 2 * c + 1);
     if (i === 9 || i === 10) {
@@ -8841,14 +8906,27 @@ const GLX = (function () {
   }
   function drawTut() {
     const i = G.tut, room = i >= core.TUT_BUILD;
-    if (sc.tutLine !== i) tutRender(i);
+    if (tutStale()) tutRender(i);
     if (room && !touchUsed && i <= 10) tutCaps(i);
     sc.tutBoxY = room ? TU.BOX_ROOM : TU.BOX_LOW;
     ctx.drawImage(tutCan, 0, sc.tutBoxY - 8); drawCount++;
+    if (i === 10 && G.ringC >= 0) drawRing1();
     if (!room || Math.floor(G.tutT * TU.FLASH_RATE) % 2 !== 0 || !tutRoomRect(i)) return;
     const f = TU.FLASH_W, col = TU.FLASH_COL;
     R(tutR[0] - f, tutR[1] - f, tutR[2] + 2 * f, f, col); R(tutR[0] - f, tutR[1] + tutR[3], tutR[2] + 2 * f, f, col);
     R(tutR[0] - f, tutR[1], f, tutR[3], col); R(tutR[0] + tutR[2], tutR[1], f, tutR[3], col);
+  }
+  // T1 batch 4 ring1 (per frame while tut11 is up in chamber 1): a ring on the trap tile that fired it, and an outer ring while the beat
+  // warns (the tile glows), so the ring pulses with the glow it points at
+  function drawRing1() {
+    const f = TU.RING_W, col = TU.RING_COL, x = G.ringC * T, y = OY + G.ringR * T;
+    let o = 0;
+    for (let k = 0; k < 2; k++) {
+      R(x - o - f, y - o - f, T + 2 * (o + f), f, col); R(x - o - f, y + T + o, T + 2 * (o + f), f, col);
+      R(x - o - f, y - o, f, T + 2 * o, col); R(x + T + o, y - o, f, T + 2 * o, col);
+      if (core.beatPh(core.room.t, 0) >= cfg.SPIKE_WARN) return;
+      o = TU.RING_OUT + f;
+    }
   }
   // pixels the arrow has bobbed now (0..BOB_PX), from the shell clock
   function arrBob() { return Math.round(AR.BOB_PX * (0.5 - 0.5 * Math.cos(arr.t / AR.BOB_S * 6.283185307179586))); }
