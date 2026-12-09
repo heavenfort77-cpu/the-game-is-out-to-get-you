@@ -9,22 +9,8 @@ const PHONE = { viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isM
 const DESK = { viewport: { width: 1248, height: 624 } };
 const TYPES = { '.html': 'text/html', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.js': 'text/javascript' };
 const LIMIT = 4;
-// the 13 approved lines (owner 12:09), verbatim; it1 (owner 2026-12-04 08:51 "replace all it with other words"): tut3/4/6/7/11/13 reworded without "it"
-const TUT = ['Four rooms. Four chances for the Hero to trip on something I paid for.',
-  'Spikes, minions, machines. Pick one. Choice is an illusion, but go on.',
-  'He walks this line. Put the pain there. Anywhere else is interior decorating.',
-  // teach1 (owner 2026-12-06 20:0x "change" -> the rewrite): red is a piece that walls off his path
-  'Red ghost: that piece walls off his path. No path, no pain.',
-  "Cruelty has a budget. I'm evil, not made of money.",
-  'The tiles flash where the pain lands. Memorise them. Someone will need to.',
-  "Test the room on a dummy Hero. He won't complain. The real one never shuts up.",
-  'Lock and Arm. Then he arrives, and everything goes perfectly. Ha.',
-  "My own dungeon. Fine. I'll walk.",
-  // owner 2026-12-03 00:50 (E4e1): 'projectiles'
-  'Slash. Works on minions, projectiles and my last shred of dignity.',
-  'Dash through the worst of the traps. Gracefully. Mostly.',
-  "The fire doesn't care who built the place. Neither do I. Keep moving.",
-  'The door opens on the beat. Miss the beat, wait for the next one. Story of my life.'];
+// T1 text v2 (owner 2026-12-09, Project claude/PANEL_TUTORIAL_TEXT_2026-12-09.md), verbatim; tut4 / tut12 / tut13 lose an "it" (it1 rule)
+const TUT = ["Tap the floor to place a trap. Four rooms. Four chances for the Hero to trip on something I paid for.", "Pick a trap on the right. Choice is fake, but go on.", "Put traps on his dotted path. Anywhere else is just decorating.", "Red means that trap blocks his path. Tap Remove. No path, no pain.", "Traps cost Cruelty. I'm evil, not made of money.", "Tiles flash where traps hit. Remember them. Someone will need to.", "Tap TEST ON HERO to try a fake Hero. He won't complain. The real one never shuts up.", "Done? Tap LOCK & ARM. Then he comes, and everything goes perfectly. Ha.", "Walk to the door. My own dungeon. Fine. I'll walk.", "Press SLASH to hit monsters, shots and my last bit of pride.", "Press DASH to rush through the worst traps. With style. Mostly.", "Fire comes from behind. Fire doesn't care who built this place. Neither do I. Keep moving.", "The door opens on the beat. Miss the beat, wait for the next one. Story of my life.", "The door is locked. Of course. Kill the monsters, then the door."];
 // per frame callback: ms, scene index, state (entry gate and scene windows); preallocated, no garbage per frame
 const REC = `(function () {
   var N = 30000, R = window.__sR = { n: 0, ms: new Float64Array(N), sc: new Int8Array(N), st: new Int8Array(N), hurtOnLine: 0, lineOff: 0, ex: '', hp: -1, tu: -1, gs: '' };
@@ -32,11 +18,11 @@ const REC = `(function () {
   window.requestAnimationFrame = function (cb) { if (cb.name !== 'frame') return o(cb); return o(function (ts) { var t0 = performance.now(); cb(ts);
     var g = window.__game; if (!g || R.n >= N) return; R.ms[R.n] = performance.now() - t0; R.sc[R.n] = g.core.G.scene === undefined ? -2 : g.core.G.scene;
     R.st[R.n] = g.core.G.state === 'card' ? 1 : g.core.G.state === 'build' ? 2 : 0; R.n++;
-    // hunt 2026-12-03 invariants (every frame, every page): no heart lost while a chamber line was up; no chamber line up outside the room (build lines may stay up over the test card)
+    // hunt 2026-12-03 invariants (every frame, every page): no heart lost in the first MIN_SHOW s of a chamber line (T1 SAFE window); no chamber line up outside the room (build lines may stay up over the test card)
     var G = g.core.G, s = G.state;
-    if (R.tu >= 0 && R.gs === 'room' && G.hearts < R.hp) { R.hurtOnLine++; if (!R.ex) R.ex = 'heart lost on line ' + R.tu + ' at room.t ' + g.core.room.t.toFixed(2); }
+    if (R.tu >= 0 && R.gs === 'room' && R.tt < g.core.cfg.TUT.MIN_SHOW && G.hearts < R.hp) { R.hurtOnLine++; if (!R.ex) R.ex = 'heart lost on line ' + R.tu + ' at room.t ' + g.core.room.t.toFixed(2); }
     if (G.tut >= g.core.TUT_BUILD && s !== 'room') { R.lineOff++; if (!R.ex) R.ex = 'chamber line ' + G.tut + ' up in state ' + s; }
-    R.hp = G.hearts; R.tu = G.tut; R.gs = s; }); };
+    R.hp = G.hearts; R.tu = G.tut; R.tt = G.tutT; R.gs = s; }); };
 })();`;
 
 function serve(dir) {
@@ -110,133 +96,145 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
   }
   const inside = (r, x, y, w, h) => !!r && x >= r[0] - 0.01 && y >= r[1] - 0.01 && x + w <= r[0] + r[2] + 0.01 && y + h <= r[1] + r[3] + 0.01;
 
-  // 1. her 13 lines: TEXT keys tut1..tut13 verbatim, each in her box (at most 2 lines of at most 380 px)
+  // 1. her 14 lines (T1 text v2, owner 2026-12-09): TEXT keys tut1..tut14 verbatim, each in her box (at most 2 lines of at most 380 px)
   await safe('tutorial texts', 1, async () => {
     const { pg, ctx, errs } = await open();
     const t = await tut(pg);
     const bad = [];
-    for (let i = 0; i < 13; i++) {
+    for (let i = 0; i < TUT.length; i++) {
       if (TEXT['tut' + (i + 1)] !== TUT[i]) bad.push('TEXT.tut' + (i + 1) + ' missing or changed');
       if (!t || (t.a[i] + (t.b[i] ? ' ' + t.b[i] : '')) !== TUT[i]) bad.push('box ' + (i + 1) + ' text');
       if (!t || !(t.w[i] <= 380)) bad.push('line ' + (i + 1) + ' width ' + (t && t.w[i]));
     }
-    check('E4d tutorial: the 13 TEXT keys tut1-tut13 hold the approved lines verbatim and each fits her box (2 lines of 380 px; widest ' + (t ? Math.max(...t.w) : '-') + ' px)', bad.length === 0, bad.slice(0, 4).join(' | '));
+    check('E4d tutorial: the 14 TEXT keys tut1-tut14 hold the v2 lines verbatim and each fits her box (2 lines of 380 px; widest ' + (t ? Math.max(...t.w) : '-') + ' px)', bad.length === 0, bad.slice(0, 4).join(' | '));
     errors.push(...errs); await ctx.close();
   });
 
-  // 2-5. new player, desktop: each line flashes what it names (rectangle + frame pixels), advances on the action, a skipped red line,
-  // the first chamber's fire held while a line is up
-  await safe('tutorial lines, actions and the held fire', 4, async () => {
+  // 2-5. T1 (owner 2026-12-09) new player, desktop, real input: the next-step arrow (one on screen, at its target, in order), TEST ON
+  // HERO gold only on its step, no tab pulse, barks fired by events (her box click hushes one, places nothing; Enter still asks LOCK &
+  // ARM), Tap -> Click after a mouse move, chamber 1 time runs while a bark is up, the fire bark
+  await safe('T1 arrow and barks', 4, async () => {
     const { pg, ctx, errs } = await open();
-    const rectBad = [], actBad = [], seq = [];
-    // E4e3: the new shapes leave no tile where a piece threatens nothing (no red frame line); the reference room is the pre-E4e3 Zigzag
-    await ev(pg, () => { window.__game.core.goNext('build'); (function (k) { const m = k.shapeMask[0]; m.fill(0); [[8, 1, 9, 7], [16, 4, 17, 10]].forEach(function (q) { for (let r = q[1]; r <= q[3]; r++) for (let x = q[0]; x <= q[2]; x++) m[r * 26 + x] = 1; }); for (let i = 0; i < 6; i++) k.setShape(i, 0); })(window.__game.core); });
+    const arrBad = [], barkBad = [], seen = [];
+    const A = await ev(pg, () => { const c = window.__game.core; return { TILE: c.ARR_TILE, TAB: c.ARR_TAB, TEST: c.ARR_TEST, STEP: c.ARR_STEP, LOCK: c.ARR_LOCK }; });
+    await ev(pg, () => { const c = window.__game.core; c.goNext('build'); for (let i = 0; i < 6; i++) c.setShape(i, 0); });
     await pg.waitForTimeout(300);
-    const exp = await ev(pg, () => { const u = window.__game.core.ui; return { tabs: u.tabs, cats: u.cats, test: u.test, lock: u.lock, grid: u.grid }; });
-    const rectOk = async (i, test) => { const t = await tut(pg); const ok = !!t && t.line === i && test(t.rect) && await flashAt(pg, t.rect); if (!ok) rectBad.push('line ' + (i + 1) + ' ' + JSON.stringify(t && t.rect) + ' line ' + (t && t.line)); seq.push(t && t.line); return t; };
-    // line 1: the room tabs (all four), then a click on Room 2 moves her on
-    await rectOk(0, (r) => [0, 1, 2, 3].every((j) => inside(r, exp.tabs[j].x, exp.tabs[j].y, exp.tabs[j].w, exp.tabs[j].h)));
-    await click(pg, exp.tabs[1].x + 20, exp.tabs[1].y + 12);
-    let s = await ev(pg, () => ({ line: window.__game.core.G.tut, room: window.__game.core.G.buildRoom }));
-    if (s.line !== 1 || s.room !== 1) actBad.push('tab click: line ' + s.line + ' room ' + s.room);
-    // line 2: the category tabs; key 8 (Myst) moves her on
-    await rectOk(1, (r) => [0, 1, 2].every((j) => inside(r, exp.cats[j].x, exp.cats[j].y, exp.cats[j].w, exp.cats[j].h)));
-    await key(pg, 'Digit8');
-    s = await ev(pg, () => ({ line: window.__game.core.G.tut, cat: window.__game.core.G.cat }));
-    if (s.line !== 2 || s.cat !== 1) actBad.push('key 8: line ' + s.line + ' cat ' + s.cat);
-    // line 3: the route (every route tile in the grid view inside); a piece that threatens nothing is placed (her action: a piece)
-    const route = await ev(pg, () => { const c = window.__game.core, L = c.layouts[c.G.buildRoom], g = c.ui.grid, BT = c.cfg.BUILD_TILE, o = [];
-      for (let k = 0; k < L.route.length; k++) if (L.route[k]) { const x = g.ox + (k % 26) * BT, y = g.oy + Math.floor(k / 26) * BT; if (x >= g.x && y >= g.y && x + BT <= g.x + g.w && y + BT <= g.y + g.h) o.push([x, y, BT]); } return o; });
-    await rectOk(2, (r) => route.length > 0 && route.every((q) => inside(r, q[0], q[1], q[2], q[2])));
-    await pg.screenshot({ path: path.join(dir, 'shots', 'e4d_tut_build_line3.png') });
-    // path1: the red-frame line needs a red piece, which exists only with the threat rule (LEGAL_ANY off); this tutorial run checks that path
-    const red = await ev(pg, () => { const c = window.__game.core, G = c.G, L = c.layouts[G.buildRoom]; c.cfg.LEGAL_ANY = false;
-      for (let r = 1; r < 11; r++) for (let cc = 3; cc < 23; cc++) { if (c.placeAt(G.buildRoom, 'drone', cc, r) !== '') continue; if (!L.pieces[L.np - 1].ok) return [cc, r]; c.placeAt(G.buildRoom, 'erase', cc, r); }
-      return null; });
-    await pg.waitForTimeout(150);
-    s = await ev(pg, () => ({ line: window.__game.core.G.tut }));
-    if (!red || s.line !== 3) actBad.push('red piece ' + JSON.stringify(red) + ': line ' + s.line);
-    // line 4: the red piece
-    const rp = await ev(pg, () => { const c = window.__game.core, L = c.layouts[c.G.buildRoom], k = c.redPiece(); if (k < 0) return null; const p = L.pieces[k], BT = c.cfg.BUILD_TILE; return [c.ui.grid.ox + p.c * BT, c.ui.grid.oy + p.r * BT, BT]; });
-    await rectOk(3, (r) => !!rp && inside(r, rp[0], rp[1], rp[2], rp[2]));
-    await key(pg, 'Enter');
-    // line 5: the cruelty bar (bar under the header, W - 4 - 90 .. W - 4, y 18-22)
-    await rectOk(4, (r) => inside(r, 322, 18, 90, 4));
-    await key(pg, 'Enter');
-    // line 6: the pattern strip; line 7: Test on Hero (its click moves her on); line 8: Lock & Arm
-    await rectOk(5, (r) => inside(r, 106, 171, 204, 35));
-    // the red piece goes (Test on Hero needs a legal room); this line has no action of its own, so it stays up
-    await ev(pg, (rr) => { const c = window.__game.core; if (rr) c.placeAt(c.G.buildRoom, 'erase', rr[0], rr[1]); }, red);
-    await pg.waitForTimeout(100);
-    await key(pg, 'Enter');
-    await rectOk(6, (r) => inside(r, exp.test.x, exp.test.y, exp.test.w, exp.test.h));
-    await click(pg, exp.test.x + 50, exp.test.y + 15);
-    // ask1: the click opens the confirm window (her line waits); START TEST runs the test and moves her on
-    const askT = await ev(pg, () => window.__game.core.G.choiceKind + ' ' + window.__game.core.G.tut);
-    if (askT !== 'test 6') actBad.push('test click: window ' + askT);
+    const u = await ev(pg, () => { const x = window.__game.core.ui; return { tabs: x.tabs, test: x.test, lock: x.lock, stepR: x.stepR, grid: x.grid }; });
+    const GOLD = U.GOLD.map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    const AC = BASE.CONFIG.ARROW.COL, ACOL = [parseInt(AC.slice(1, 3), 16), parseInt(AC.slice(3, 5), 16), parseInt(AC.slice(5, 7), 16)];
+    // pixels of the given colours in a game-space rect (whole screen when r is null)
+    const px = (r, cols) => ev(pg, (q) => {
+      const c = document.getElementById('c'), g = c.getContext('2d'), kk = window.__game.k(), rr = q.r || [0, 0, 416, 208];
+      const x0 = Math.max(0, Math.floor(rr[0] * kk)), y0 = Math.max(0, Math.floor(rr[1] * kk));
+      const w = Math.min(c.width - x0, Math.ceil(rr[2] * kk)), h = Math.min(c.height - y0, Math.ceil(rr[3] * kk));
+      const d = g.getImageData(x0, y0, w, h).data;
+      let n = 0; for (let i = 0; i < d.length; i += 4) for (const k of q.cols) if (d[i] === k[0] && d[i + 1] === k[1] && d[i + 2] === k[2]) { n++; break; }
+      return { n, kk };
+    }, { r, cols });
+    // the arrow: its kind, and the screen holds exactly one arrow's worth of arrow-gold pixels, all inside the arrow's last drawn cell
+    const ARR_PX = 37;
+    const arrowAt = async (want, label) => {
+      await pg.waitForTimeout(120);
+      // the hook and both pixel counts in one task (no frame between them: the arrow bobs)
+      const q = await ev(pg, (col) => {
+        const a = window.__game.arrow(), c = document.getElementById('c'), g = c.getContext('2d'), kk = window.__game.k();
+        const d = g.getImageData(0, 0, c.width, c.height).data, cw = a.cell === 2 ? 10 : 11, chh = a.cell === 2 ? 11 : 10;
+        let n = 0, own = 0;
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) if (d[i] === col[0] && d[i + 1] === col[1] && d[i + 2] === col[2]) {
+          n++; const x = (p % c.width) / kk, y = Math.floor(p / c.width) / kk;
+          if (x >= a.x - 0.01 && x < a.x + cw + 0.01 && y >= a.y - 0.01 && y < a.y + chh + 0.01) own++;
+        }
+        return { a, n, own, kk };
+      }, ACOL);
+      const a = q.a, all = { n: q.n, kk: q.kk }, own = { n: q.own }, one = Math.round(ARR_PX * q.kk * q.kk);
+      seen.push(label + ':' + a.kind);
+      if (a.kind !== want) arrBad.push(label + ': arrow ' + a.kind + ' want ' + want);
+      else if (Math.abs(all.n - one) > one * 0.25 || own.n !== all.n) arrBad.push(label + ': arrow px on screen ' + all.n + ' (one arrow ' + one + ', in its cell ' + own.n + ')');
+      return a;
+    };
+    const testGold = async () => (await px([u.test.x, u.test.y, u.test.w, u.test.h], GOLD)).n;
+    // Tap before any mouse use, her first bark up at the build's start
+    const t0 = await tut(pg), w0 = await ev(pg, () => window.__game.arrow().click);
+    if (!t0 || t0.line !== 0 || !/^Tap the floor/.test(t0.a[0]) || w0) barkBad.push('start: line ' + (t0 && t0.line) + ' text ' + (t0 && t0.a[0]) + ' click ' + w0);
+    // the arrow on a Room 1 floor tile; Test on Hero not gold; unopened tabs never pulse (over a whole beat)
+    const a0 = await arrowAt(A.TILE, 'start');
+    if (a0.c < 0) arrBad.push('no tile for the arrow');
+    const g0 = await testGold();
+    let pulse = 0;
+    for (let k = 0; k < 6; k++) { for (let j = 1; j < 4; j++) pulse += (await px([u.tabs[j].x, u.tabs[j].y, u.tabs[j].w, u.tabs[j].h], [GOLD[1]])).n; await pg.waitForTimeout(420); }
+    if (g0) arrBad.push('TEST ON HERO gold before its step (' + g0 + ' px)');
+    if (pulse) arrBad.push('unopened tabs pulse (' + pulse + ' gold px)');
+    // a mouse move: Tap reads Click in her lines and messages
+    const b = await pg.locator('canvas').boundingBox();
+    await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 3); await pg.waitForTimeout(150);
+    const t1 = await tut(pg), cw = await ev(pg, () => window.__game.arrow().click);
+    if (!t1 || !/^Click the floor/.test(t1.a[0]) || !cw) barkBad.push('after a mouse move: ' + (t1 && t1.a[0]) + ' click ' + cw);
+    // a click on her box hushes the bark and places nothing
+    const boxY = t1.boxY;
+    await click(pg, 200, boxY + 10);
+    const h = await ev(pg, () => ({ line: window.__game.core.G.tut, np: window.__game.core.layouts[0].np }));
+    if (h.line !== -1 || h.np !== 0) barkBad.push('box click: line ' + h.line + ' pieces ' + h.np);
+    // a click on the arrow's tile places a trap: the arrow moves to TEST ON HERO, which turns gold
+    const BT = BASE.CONFIG.BUILD_TILE;
+    await click(pg, u.grid.ox + a0.c * BT + BT / 2, u.grid.oy + a0.r * BT + BT / 2);
+    const np1 = await ev(pg, () => window.__game.core.layouts[0].np);
+    if (np1 !== 1) arrBad.push('click on the arrow tile placed ' + np1);
+    await arrowAt(A.TEST, 'trap');
+    await pg.waitForTimeout(200);
+    if (!(await testGold())) arrBad.push('TEST ON HERO not gold on its step');
+    // TEST ON HERO: window, START TEST, Enter ends the run, Enter past the card: the arrow on the > stepper
+    await click(pg, u.test.x + 50, u.test.y + 15);
     await pg.waitForTimeout(500);
     { const ch = await ev(pg, () => window.__game.core.ui.choice[0]); await click(pg, ch.x + 60, ch.y + 15); }
-    s = await ev(pg, () => ({ line: window.__game.core.G.tut, st: window.__game.core.G.state }));
-    if (s.line !== 7 || s.st !== 'test') actBad.push('test click: line ' + s.line + ' state ' + s.st);
-    // Enter ends the test run (its result card), Enter again (after CARD_MIN) back to the build screen: her Lock & Arm line is still up
     await key(pg, 'Enter', 100);
     await pg.waitForFunction(() => window.__game.core.G.state === 'card' && window.__game.core.G.cardT >= window.__game.core.cfg.CARD_MIN, null, { timeout: 5000 }).catch(() => {});
     await key(pg, 'Enter', 300);
-    await rectOk(7, (r) => inside(r, exp.lock.x, exp.lock.y, exp.lock.w, exp.lock.h));
-    const lockSt = await ev(pg, () => window.__game.core.G.state);
-    await key(pg, 'Enter');
-    s = await ev(pg, () => ({ line: window.__game.core.G.tut, done: window.__game.core.G.tutDone, st: window.__game.core.G.state }));
-    if (s.line !== -1 || s.done !== 1 || s.st !== 'build' || lockSt !== 'build') actBad.push('Enter on line 8: line ' + s.line + ' done ' + s.done + ' state ' + s.st + ' (Enter must not lock while she talks)');
+    await arrowAt(A.STEP, 'tested');
+    if (await testGold()) arrBad.push('TEST ON HERO still gold after its step');
+    await click(pg, u.stepR.x + u.stepR.w / 2, u.stepR.y + 12);
+    await arrowAt(A.LOCK, 'room 2');
+    // the build barks shown so far (each event's line, NEXT_MIN apart): wait for the lock line
+    await pg.waitForFunction(() => window.__game.core.G.tut === 7 || (window.__game.core.G.barkSeen & 128 && window.__game.core.G.barkPend === 0), null, { timeout: 15000 }).catch(() => {});
+    const bs = await ev(pg, () => window.__game.core.G.barkSeen);
+    for (const i of [0, 2, 6, 7]) if (!(bs & (1 << i))) barkBad.push('build line ' + i + ' never fired');
+    // Enter while a bark is up: the LOCK & ARM window (never eaten)
+    await ev(pg, () => { const G = window.__game.core.G; if (G.tut < 0) { G.tut = 7; G.tutT = 0; } });
+    await key(pg, 'Enter', 300);
+    const ask = await ev(pg, () => window.__game.core.G.choiceKind + ' ' + window.__game.core.G.state);
+    if (ask !== 'lock card') barkBad.push('Enter with a bark up: ' + ask);
+    await ev(pg, () => { const c = window.__game.core; c.G.state = 'build'; c.G.choiceKind = ''; c.lockBuild(); });
+    // the shell stores the parts on its next frame (game condition, not a fixed wait)
+    await pg.waitForFunction(() => { try { return localStorage.getItem('tgiootgy.tut') === '1'; } catch (e) { return true; } }, null, { timeout: 3000 }).catch(() => {});
     const stored = await ev(pg, () => { try { return localStorage.getItem('tgiootgy.tut'); } catch (e) { return 'err'; } });
-    // first chamber (desktop: key caps): move / J / K / bonfire / exit; the fire is held while a line is up
-    await ev(pg, () => { const c = window.__game.core; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); c.goNext('climb'); });
-    await pg.waitForTimeout(300);
-    const r0 = await ev(pg, () => ({ t: window.__game.core.room.t, line: window.__game.core.G.tut, fire: window.__game.core.fireCol(window.__game.core.room.t), x: window.__game.core.player.x }));
-    await rectOk(8, (r) => inside(r, U.STICK[0] - 20, U.STICK[1] - 19, 40, 26));
+    // chamber 1: tut9 with the W A S D caps flashing, and the room's time runs while it is up
+    await ev(pg, () => { const c = window.__game.core; c.G.scene = -1; c.goNext('climb'); c.player.inv = 99; });
+    await pg.waitForTimeout(250);
+    const r0 = await ev(pg, () => ({ t: window.__game.core.room.t, line: window.__game.core.G.tut }));
+    const t9 = await tut(pg), f9 = t9 && t9.rect ? await flashAt(pg, t9.rect) : false;
+    if (r0.line !== 8 || !t9 || !inside(t9.rect, U.STICK[0] - 20, U.STICK[1] - 19, 40, 26) || !f9) barkBad.push('chamber 1 line ' + r0.line + ' caps rect ' + JSON.stringify(t9 && t9.rect) + ' flash ' + f9);
     await pg.waitForTimeout(1500);
-    const r1 = await ev(pg, () => ({ t: window.__game.core.room.t, line: window.__game.core.G.tut, tt: window.__game.core.G.tutT, fire: window.__game.core.fireCol(window.__game.core.room.t) }));
-    await pg.keyboard.down('KeyD'); await pg.waitForTimeout(150); await pg.keyboard.up('KeyD'); await pg.waitForTimeout(100);
-    s = await ev(pg, () => ({ line: window.__game.core.G.tut }));
-    if (s.line !== 9) actBad.push('walk (D): line ' + s.line);
-    await rectOk(9, (r) => inside(r, ...capR(U.SLASH_AT)));
-    await pg.screenshot({ path: path.join(dir, 'shots', 'e4d_tut_chamber_slash.png') });
-    // E4e1 fix 3 (game changed on purpose): after her action a line stays up until it has shown TUT.MIN_SHOW s, so wait for the next line
-    const nextLine = (i) => pg.waitForFunction((ii) => window.__game.core.G.tut !== ii, i, { timeout: 2500 }).catch(() => {});
-    await key(pg, 'KeyE'); await nextLine(9);
-    s = await ev(pg, () => ({ line: window.__game.core.G.tut }));
-    if (s.line !== 10) actBad.push('slash (E, owner 23:41: E instead of J): line ' + s.line);
-    await rectOk(10, (r) => inside(r, ...capR(U.DASH_AT)));
-    await key(pg, 'KeyK'); await nextLine(10);
-    s = await ev(pg, () => ({ line: window.__game.core.G.tut }));
-    if (s.line !== 11) actBad.push('dash (K): line ' + s.line);
-    await rectOk(11, (r) => r[0] === 0 && inside(r, 0, 16, 16, 192));
-    await click(pg, 300, 60); await nextLine(11);
-    await rectOk(12, (r) => inside(r, 400, 96, 16, 32));
-    // E4e1: play ran between her action and the next line; a line with no action yet holds the time again (r2 -> r2b)
-    const r2 = await ev(pg, () => ({ t: window.__game.core.room.t }));
-    await pg.waitForTimeout(500);
-    const r2b = await ev(pg, () => ({ t: window.__game.core.room.t, line: window.__game.core.G.tut }));
-    await key(pg, 'Enter'); await nextLine(12);
-    // E4e1 (owner 00:50): a chamber whose exit waits for its guards adds her guard line once (part bit 4)
-    const guardLine = await ev(pg, () => window.__game.core.G.tut === 13);
-    if (guardLine) { await key(pg, 'Enter'); await nextLine(13); }
-    await pg.waitForTimeout(800);
-    const r3 = await ev(pg, () => ({ t: window.__game.core.room.t, line: window.__game.core.G.tut, done: window.__game.core.G.tutDone }));
-    check('E4d tutorial: each of the 13 lines flashes what it names (rectangle holds the target and #fff2a8 frame pixels are on screen; lines seen ' + seq.join(',') + ')',
-      rectBad.length === 0 && seq.length === 13, rectBad.slice(0, 4).join(' | '));
-    check('E4d tutorial: a line moves on with her action (tab click, key 8, a piece, Test on Hero, walking, J, K) or tap / Enter; Enter never locks while she talks; parts stored (' + stored + ', then ' + r3.done + ')',
-      actBad.length === 0 && stored === '1' && r3.line === -1 && r3.done === (guardLine ? 7 : 3), actBad.join(' | ') + ' | stored ' + stored + ' end ' + JSON.stringify(r3));
-    check('E4d tutorial: the first chamber holds its game time while a line is up (room.t ' + r0.t.toFixed(3) + ' -> ' + r1.t.toFixed(3) + ' -> ' + r2.t.toFixed(3) + ' over ' + r1.tt.toFixed(2) + ' s of her line; fire column ' + r0.fire + ' -> ' + r1.fire + '), and runs after her last line (' + r3.t.toFixed(2) + ')',
-      r0.line === 8 && r0.t === r1.t && r2b.line === 12 && r2.t === r2b.t && r0.fire === r1.fire && r1.tt > 1.2 && r3.t > 0.4, JSON.stringify({ r0, r1, r2, r2b, r3 }));
+    const r1 = await ev(pg, () => ({ t: window.__game.core.room.t, line: window.__game.core.G.tut, tt: window.__game.core.G.tutT }));
+    // the fire bark: game time jumped to just before the fire (her shield on), the line comes within a few seconds
+    await ev(pg, () => { const c = window.__game.core; c.player.inv = 99; c.room.t = c.cfg.FIRE_DELAY - 0.3; });
+    await pg.waitForFunction(() => window.__game.core.G.tut === 11 || !(window.__game.core.G.state === 'room'), null, { timeout: 8000 }).catch(() => {});
+    const r2 = await ev(pg, () => ({ line: window.__game.core.G.tut, seen: window.__game.core.G.barkSeen, st: window.__game.core.G.state }));
+    if (r2.line !== 11) barkBad.push('fire line: up ' + r2.line + ' state ' + r2.st + ' seen ' + r2.seen);
+    await pg.screenshot({ path: path.join(dir, 'shots', 't1b_chamber_fire_bark.png') });
+    check('T1 arrow on screen (desktop, real clicks): one arrow at a time at its target, tile > TEST ON HERO > stepper > LOCK & ARM; TEST ON HERO gold only on its step; unopened tabs never pulse (' + seen.join(' ') + ')',
+      arrBad.length === 0, arrBad.join(' | '));
+    check('T1 barks (desktop, real input): tut1 at the build start reads Tap, then Click after a mouse move; a click on her box hushes it and places nothing; the event lines fire (tut3, tut7, tut8); Enter with a bark up opens LOCK & ARM; build part stored (' + stored + ')',
+      barkBad.filter((x) => !/^chamber|^fire/.test(x)).length === 0 && stored === '1', barkBad.join(' | ') + ' | stored ' + stored);
+    check('T1 barks: chamber 1 opens with tut9 (caps flash) and its time runs while the bark is up (room.t ' + r0.t.toFixed(2) + ' -> ' + r1.t.toFixed(2) + ', line ' + r1.line + ' up ' + r1.tt.toFixed(2) + ' s); the fire line comes when the fire is lit',
+      r0.line === 8 && r1.t - r0.t > 1.0 && barkBad.filter((x) => /^chamber|^fire/.test(x)).length === 0, JSON.stringify({ r0, r1, r2 }) + ' ' + barkBad.join(' | '));
     const mon = await ev(pg, () => ({ hurt: window.__sR.hurtOnLine, off: window.__sR.lineOff, ex: window.__sR.ex, state: window.__game.core.G.state, hearts: window.__game.core.G.hearts }));
-    check('E4d tutorial invariant (every frame of the new-player run): no heart lost while one of her chamber lines is up (' + mon.hurt + ') and no chamber line up outside the room (' + mon.off + ')',
+    check('E4d tutorial invariant (every frame of the new-player run): no heart lost in the first TUT.MIN_SHOW s of one of her chamber lines (' + mon.hurt + ') and no chamber line up outside the room (' + mon.off + ')',
       mon.hurt === 0 && mon.off === 0, JSON.stringify(mon));
     errors.push(...errs); await ctx.close();
   });
-  // hunt 2026-12-03 (the guard-line flake, 1 run in 3): Kaymuse died in the guard line's MIN_SHOW play window (the fire reaches her
-  // column at FIRE_DELAY + FIRE_COL_TIME s of room time) and the line stayed up on the death card. State jump: first chamber, guard line up,
-  // one heart, no i-frames, the fire already over her column; Enter starts the play window. (a) TUT.SAFE on: no damage, the line goes
-  // after MIN_SHOW; (b) TUT.SAFE off: she dies and the line ends with the room. Waits on game time (room.t) or the state, 10 s real cap.
+  // hunt 2026-12-03 (the guard-line flake, 1 run in 3): Kaymuse died in the guard line's MIN_SHOW play window and the line stayed up on
+  // the death card. T1: barks never hold the room, SAFE covers the first TUT.MIN_SHOW s of a chamber bark. State jump: first chamber,
+  // guard line just up, one heart, no i-frames, the fire already over her column. (a) TUT.SAFE on: no damage through MIN_SHOW;
+  // (b) TUT.SAFE off: she dies and the line ends with the room. Stepped in the page on game time (rule 18), no frames
   await safe('tutorial line safety', 2, async () => {
     const { pg, ctx, errs } = await open();
     await ev(pg, () => window.__game.core.goNext('build'));
@@ -245,42 +243,38 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
       for (let r = 0; r < c.G.nRooms; r++) { const L = c.layouts[r]; for (let i = L.np - 1; i >= 0; i--) if (!L.pieces[i].ok) c.placeAt(r, 'erase', L.pieces[i].c, L.pieces[i].r); }
       c.lockBuild(); c.goNext('climb'); });
     await pg.waitForTimeout(300);
+    await ev(pg, () => window.__game.setTimeScale(0));
     const arm = (safeOn) => ev(pg, (sOn) => { const c = window.__game.core, G = c.G, cfg = c.cfg, p = c.player; cfg.TUT.SAFE = sOn;
-      G.tut = c.TUT_GUARD; G.tutT = 0; G.tutGo = false; G.hearts = 1; p.inv = 0; p.dashInv = 0; p.x = p.px = 1.5 * cfg.TILE;
+      G.tut = c.TUT_GUARD; G.tutT = 0; G.barkPend = 0; G.hearts = 1; p.inv = 0; p.dashInv = 0; p.x = p.px = 1.5 * cfg.TILE;
       c.room.t = cfg.FIRE_DELAY + 2 * cfg.FIRE_COL_TIME; window.__t0 = c.room.t; return { kind: c.room.kind, fire: c.fireCol(c.room.t), state: G.state }; }, safeOn);
     const read = () => ev(pg, () => { const c = window.__game.core; return { state: c.G.state, line: c.G.tut, hearts: c.G.hearts, dt: +(c.room.t - window.__t0).toFixed(2) }; });
+    const step = () => ev(pg, () => { const c = window.__game.core; for (let k = 0; k < 400; k++) { if (c.G.state !== 'room' || c.room.t - window.__t0 >= c.cfg.TUT.MIN_SHOW - c.cfg.STEP / 2) break; c.update(c.cfg.STEP); } });
+    const a0 = await arm(true); await step(); const a = await read();
+    check('E4d tutorial safety: with TUT.SAFE on, standing in the fire through the first MIN_SHOW s of the guard line costs no heart, and the room time runs (' + JSON.stringify(a) + ')',
+      a0.state === 'room' && a0.fire >= 1 && a.state === 'room' && a.hearts === 1 && a.line === 13 && a.dt >= 1.1, JSON.stringify({ a0, a }));
+    const b0 = await arm(false); await step(); const bb = await read();
     await ev(pg, () => window.__game.setTimeScale(1));
-    // audit1 (2 of 4 full runs on 2026-12-04 failed here, 0 of 3 standalone: a loaded frame ran the step that ended her line and the fire's
-    // step before the poll froze time): the play window is stepped in the page one logic step at a time (game time, rule 18), no frames
-    const step = () => ev(pg, () => { const c = window.__game.core; for (let k = 0; k < 200; k++) { if (c.G.state !== 'room' || c.G.tut !== c.TUT_GUARD || c.room.t - window.__t0 > 1.5) break; c.update(c.cfg.STEP); } });
-    const a0 = await arm(true); await ev(pg, () => window.__game.setTimeScale(0)); await key(pg, 'Enter'); await step(); const a = await read();
-    check('E4d tutorial safety: with TUT.SAFE on, standing in the fire through the guard line\'s play window costs no heart and the line goes after MIN_SHOW (' + JSON.stringify(a) + ')',
-      a0.state === 'room' && a0.fire >= 1 && a.state === 'room' && a.hearts === 1 && a.line === -1, JSON.stringify({ a0, a }));
-    // fix1 (cause: full run 2026-12-05 b0 {"state":"over"} from arm(false), which changes no state: at time scale 1 between (a) and (b) real
-    // frames ran with her in the fire, line over, so no TUT.SAFE, 1 heart / removed by: time stays frozen from (a) through arm(false))
-    const b0 = await arm(false); await ev(pg, () => window.__game.setTimeScale(0)); await key(pg, 'Enter'); await step(); const b = await read();
-    await ev(pg, () => window.__game.setTimeScale(1));
-    check('E4d tutorial safety: with TUT.SAFE off she dies in the fire and the guard line ends with the room (' + JSON.stringify(b) + ')',
-      b0.state === 'room' && b.state !== 'room' && b.line === -1, JSON.stringify({ b0, b }));
+    check('E4d tutorial safety: with TUT.SAFE off she dies in the fire and the guard line ends with the room (' + JSON.stringify(bb) + ')',
+      b0.state === 'room' && bb.state !== 'room' && bb.line === -1, JSON.stringify({ b0, b: bb }));
     errors.push(...errs); await ctx.close();
   });
-  // 6. no red piece on the screen: her red-frame line is skipped (3 -> 5); phone: the stick and the discs flash (touch)
-  await safe('tutorial red skip and touch targets', 1, async () => {
+  // 6. phone (touch only): Tap stays in her lines, the arrow shows on its tile; the chamber barks flash the stick ring and the SLASH disc
+  await safe('tutorial phone', 1, async () => {
     const { pg, ctx, errs } = await open(PHONE);
-    await ev(pg, () => window.__game.core.goNext('build')); await pg.waitForTimeout(200);
-    const lines = [];
-    for (let i = 0; i < 3; i++) { lines.push((await tut(pg)).line); await ev(pg, () => window.__game.core.queueTap(200, 190)); await pg.waitForTimeout(150); }
-    lines.push((await tut(pg)).line);
-    await ev(pg, () => { const c = window.__game.core; for (let i = 0; i < 6; i++) c.setShape(i, 0); for (let r = 0; r < c.G.nRooms; r++) { const L = c.layouts[r]; for (let i = L.np - 1; i >= 0; i--) if (!L.pieces[i].ok) c.placeAt(r, 'erase', L.pieces[i].c, L.pieces[i].r); } c.G.tut = -1; c.G.tutDone = 1; c.lockBuild(); c.goNext('climb'); });
+    await ev(pg, () => { const c = window.__game.core; c.goNext('build'); for (let i = 0; i < 6; i++) c.setShape(i, 0); }); await pg.waitForTimeout(300);
     const b = await pg.locator('canvas').boundingBox();
+    // a touch on the header (no button there) marks touch use
+    await pg.touchscreen.tap(b.x + b.width * 380 / 416, b.y + b.height * 10 / 208); await pg.waitForTimeout(200);
+    const tb = await tut(pg), ar = await ev(pg, () => window.__game.arrow());
+    await ev(pg, () => { const c = window.__game.core; c.G.tut = -1; c.G.tutDone = 1; c.lockBuild(); c.G.scene = -1; c.goNext('climb'); });
     await pg.touchscreen.tap(b.x + 5, b.y + b.height - 5); await pg.waitForTimeout(100);
-    await ev(pg, () => { const c = window.__game.core; c.G.tut = 8; c.G.tutT = 0; });
+    await ev(pg, () => { const c = window.__game.core; c.G.tut = 8; c.G.tutT = 0; c.player.inv = 99; });
     await pg.waitForTimeout(150);
     const t8 = await tut(pg), f8 = t8 && t8.rect ? await flashAt(pg, t8.rect) : false;
-    await ev(pg, () => { window.__game.core.G.tut = 9; }); await pg.waitForTimeout(150);
+    await ev(pg, () => { window.__game.core.G.tut = 9; window.__game.core.G.tutT = 0; }); await pg.waitForTimeout(150);
     const t9 = await tut(pg), f9 = t9 && t9.rect ? await flashAt(pg, t9.rect) : false;
-    check('E4d tutorial: without a red piece her red-frame line is skipped (lines ' + lines.join(' -> ') + '); on a phone the stick ring and the SLASH disc flash (' + JSON.stringify(t8 && t8.rect) + ', ' + JSON.stringify(t9 && t9.rect) + ')',
-      lines.join(',') === '0,1,2,4' && !!t8 && t8.touch && inside(t8.rect, U.STICK[0] - SR, U.STICK[1] - SR, 2 * SR, 2 * SR) && f8 && !!t9 && inside(t9.rect, U.SLASH_AT[0] - U.BTN_R, U.SLASH_AT[1] - U.BTN_R, 2 * U.BTN_R, 2 * U.BTN_R) && f9, JSON.stringify({ lines, t8: t8 && t8.rect, t9: t9 && t9.rect, f8, f9 }));
+    check('E4d tutorial phone: Tap stays in her lines (' + (tb && tb.a[0]) + '), the arrow is on a tile (' + ar.kind + '), the stick ring and the SLASH disc flash (' + JSON.stringify(t8 && t8.rect) + ', ' + JSON.stringify(t9 && t9.rect) + ')',
+      !!tb && /^Tap the floor/.test(tb.a[0]) && !ar.click && ar.kind === 1 && !!t8 && t8.touch && inside(t8.rect, U.STICK[0] - SR, U.STICK[1] - SR, 2 * SR, 2 * SR) && f8 && !!t9 && inside(t9.rect, U.SLASH_AT[0] - U.BTN_R, U.SLASH_AT[1] - U.BTN_R, 2 * U.BTN_R, 2 * U.BTN_R) && f9, JSON.stringify({ a: tb && tb.a[0], ar, t8: t8 && t8.rect, t9: t9 && t9.rect, f8, f9 }));
     errors.push(...errs); await ctx.close();
   });
   // 7. returning player (intro seen, tutorial done): START skips the intro and no tutorial line comes up on the build screen or in the chamber

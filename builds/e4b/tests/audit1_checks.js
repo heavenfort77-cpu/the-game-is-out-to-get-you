@@ -9,7 +9,7 @@ require('./gl_harness.js'); // 3js1: the GL harness first (tests/gl_harness.js)
 //   6 phone: in a full room no ghost over empty floor (the tap moves on); a blocking pillar's ghost is red
 //   7 desktop: press LOCK & ARM, release on the grid: nothing; press the grid, release on LOCK & ARM: nothing; right click: nothing, no menu
 //   8 desktop: Esc and P end Test on Hero; its banner says so while it runs
-//   9 phone and desktop (front end on, http): a tap on her text box moves her on and does nothing under it
+//   9 phone and desktop (front end on, http): a tap on her text box puts her bark away (T1) and does nothing under it
 // Fails on game_before_audit1.html. Called from tests/browser.js; standalone: node tests/audit1_checks.js [game.html]
 const path = require('path'), http = require('http'), fs = require('fs');
 const { chromium } = require(process.env.PW || 'playwright');
@@ -85,7 +85,8 @@ module.exports = async function audit1Checks({ errors, check, GAME }) {
         tk.push(k + ' ' + ban + ' -> ' + await ev(pg, () => window.__game.core.G.state));
       }
       res.test = tk.join('; ');
-      res.testOk = tk.every((s) => /test:testStop:Tap or Esc/.test(s) && / -> card$/.test(s));
+      // T1 clickWords (owner 2026-12-09, game changed on purpose): after a mouse is used the banner reads Click
+      res.testOk = tk.every((s) => /test:testStop:Click or Esc/.test(s) && / -> card$/.test(s));
       errors.push(...D.errs); await D.ctx.close();
     }
     // ---- phone ----
@@ -166,7 +167,8 @@ module.exports = async function audit1Checks({ errors, check, GAME }) {
       errors.push(...F.errs); await F.ctx.close();
     }
     res.box = box.join('; ');
-    res.boxOk = box.every((s) => / line 1 -> 2, pieces 0,0,0,0, msg ""$/.test(s));
+    // T1 barks (owner 2026-12-09, game changed on purpose): a tap on her box puts the bark away (no next line), still nothing under it
+    res.boxOk = box.every((s) => / line 1 -> 0, pieces 0,0,0,0, msg ""$/.test(s));
   } catch (e) { res.err = String(e.message || e).split('\n')[0]; }
   await browser.close(); srv.close();
   const hoverOk = !!res.hover && res.hover.split('; ').every((s) => / hover 0, click 1$/.test(s));
@@ -179,7 +181,7 @@ module.exports = async function audit1Checks({ errors, check, GAME }) {
   check('audit1 phone: no ghost over empty floor in a full room (the tap moves on); red only for a pillar that blocks the route (' + (res.ghost || res.err) + ')', !!res.ghostOk, JSON.stringify(res));
   check('audit1 desktop: press and release must be on the same thing; right click builds nothing and opens no menu (' + (res.press || res.err) + ')', !!res.pressOk, JSON.stringify(res));
   check('audit1 desktop: Esc and P end Test on Hero; its banner says how while it runs (' + (res.test || res.err) + ')', !!res.testOk, JSON.stringify(res));
-  check('audit1 phone + desktop: a tap on her text box moves her on and does nothing under it (' + (res.box || res.err) + ')', !!res.boxOk, JSON.stringify(res));
+  check('audit1 phone + desktop: a tap on her text box puts her bark away and does nothing under it (' + (res.box || res.err) + ')', !!res.boxOk, JSON.stringify(res));
 };
 if (require.main === module) {
   const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html')), errors = [];

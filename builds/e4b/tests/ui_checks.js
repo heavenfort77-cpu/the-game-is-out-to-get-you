@@ -289,8 +289,12 @@ async function e4b2Checks(o, src, tmp, idx) {
   const rows = [];
   const UIc = await d.evaluate(() => window.__game.core.cfg.UI);
   const box = (x0, x1, y0, y1) => [x0 * 3, y0 * 3, x1 * 3, y1 * 3];
+  // T1b (suite 2026-12-09, chamber row hud.mid '' once): the room entry is sliced over up to UI.HOLD_MAX held vsyncs (J3 option B), so a
+  // fixed 3 frames can read the HUD before its slice ran; wait for this room's HUD label (a condition, 3 s cap), then 3 drawn frames
+  const MID = { chamber: '^C1 Chamber 1/', boss1: '^C1 Midway Boss$', boss2: '^C1 Throne Room$' };
   async function hudAt(tag, go) {
     await d.evaluate(go);
+    await d.waitForFunction((re) => { const u = window.__game.ui && window.__game.ui(); return !!u && !!u.hud && new RegExp(re).test(u.hud.mid); }, MID[tag], { timeout: 3000 }).catch(() => {});
     await d.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
     const u = await d.evaluate(() => window.__game.ui ? window.__game.ui() : null);
     const shot = await d.locator('canvas').screenshot();
@@ -412,7 +416,11 @@ async function e4b3Checks(o) {
     const lk = await colorCounts(browser, shot, bx(u.lock), off.concat([UIc.LOCK_FACE[1], UIc.GOLD[2], UIc.TXT_LOCK]));
     const ts = await colorCounts(browser, shot, bx(u.test), off.concat([UIc.TEST_FACE[1], UIc.GOLD[2], UIc.TXT_TEST]));
     const lit = (n) => n[0] === 0 && n[2] === 0 && n[3] > 0 && n[4] > 0 && n[5] > 0, dim = (n) => n[0] > 0 && n[1] > 0 && n[2] > 0 && n[3] === 0 && n[4] === 0 && n[5] === 0;
-    return { G: u.G, lock: lk, test: ts, lockLit: lit(lk), testLit: lit(ts), lockDim: dim(lk), testDim: dim(ts), rect: u.test };
+    // T1 (owner 2026-12-09, game changed on purpose): TEST ON HERO is gold only on the next-step arrow's step, else a live stone button
+    // (idle rim, no dim text, no gold)
+    const live = (n) => n[1] > 0 && n[2] === 0 && n[3] === 0 && n[4] === 0 && n[5] === 0;
+    const onArrow = await d.evaluate(() => window.__game.core.G.arrow === window.__game.core.ARR_TEST);
+    return { G: u.G, lock: lk, test: ts, lockLit: lit(lk), testLit: onArrow ? lit(ts) : live(ts), lockDim: dim(lk), testDim: dim(ts), rect: u.test, onArrow };
   };
   let a1 = null, a2 = null, clk = null;
   if (red) {
@@ -427,7 +435,7 @@ async function e4b3Checks(o) {
   }
   const okT = !!a1 && !!a2 && a1.G.lockOk === false && a1.G.testOk === false && a1.lockDim && a1.testDim && clk.s === 'build' && clk.msg === 'msgFixRed' && !clk.err &&
     a2.G.lockOk === true && a2.G.testOk === true && a2.lockLit && a2.testLit;
-  check('E4b3 Test on Hero (m1): red piece -> greyed exactly like Lock & Arm (stone face, idle rim, dim text) and a click shows msgFixRed; fixed -> both lit (' +
+  check('E4b3 Test on Hero (m1): red piece -> greyed exactly like Lock & Arm (stone face, idle rim, dim text) and a click shows msgFixRed; fixed -> both live (Test gold only on the arrow step) (' +
     (a1 ? 'red ' + a1.G.lockOk + '/' + a1.G.testOk + ', click ' + (clk && clk.msg) + ', fixed ' + a2.G.lockOk + '/' + a2.G.testOk : 'no red turret') + ')',
     okT, JSON.stringify({ red, a1, clk, a2 }));
   await d.context().close();

@@ -23,18 +23,21 @@ const TYPES = { '.html': 'text/html', '.png': 'image/png', '.json': 'application
     await pg.goto('http://127.0.0.1:' + srv.address().port + URLP);
     await pg.waitForFunction(() => window.__game && window.__game.fe && window.__game.fe().mode === 2, null, { timeout: 40000 });
     for (let i = 0; i < 120; i++) { const g = await st(); if (g.s === 'build') break; await pg.waitForTimeout(500); await pg.keyboard.press('Enter'); }
-    // build: tutorial lines move on with Enter; place one spike by a real click once lines allow it
-    for (let i = 0; i < 40; i++) { const g = await st(); if (g.tut < 0 || g.s !== 'build') break; await pg.waitForTimeout(900); await pg.keyboard.press('Enter'); }
+    // build (T1 barks: never pressed on, they go by themselves; Enter would ask LOCK & ARM): see the first bark, place one spike by a real click
+    for (let i = 0; i < 20; i++) { const g = await st(); if (g.tut >= 0 || g.s !== 'build') break; await pg.waitForTimeout(200); }
+    await pg.waitForTimeout(1500);
     const spot = await pg.evaluate(() => { const c = window.__game.core, L = c.layouts[0];
       for (let y = 2; y < 11; y++) for (let x = 4; x < 23; x++) { if (c.placeAt(0, 'spike', x, y)) { c.placeAt(0, 'erase', x, y); const g = c.ui.grid, B = c.cfg.BUILD_TILE; return { x: g.ox + x * B, y: g.oy + y * B, w: B, h: B }; } } return null; });
     await pg.keyboard.press('1'); if (spot) await click(spot); await pg.waitForTimeout(300);
     const np = await pg.evaluate(() => { const c = window.__game.core, L = c.layouts[0]; if (!L.np) for (let y = 2; y < 11 && !L.np; y++) for (let x = 4; x < 23 && !L.np; x++) c.placeAt(0, 'spike', x, y); return L.np; }); console.log('pieces in room 1: ' + np);
-    for (let i = 0; i < 20; i++) { const g = await st(); if (g.tut < 0) break; await pg.waitForTimeout(900); await pg.keyboard.press('Enter'); }
+    for (let i = 0; i < 40; i++) { const g = await st(); if (g.tut < 0) break; await pg.waitForTimeout(500); }
     await click(await pg.evaluate(() => window.__game.core.ui.lock)); await pg.waitForTimeout(1200); console.log('after lock: ' + JSON.stringify(await st()));
     await click(await pg.evaluate(() => window.__game.core.ui.choice[0]));
     // cards / cutscene: never press while a cutscene is on show (first view must play out by itself)
     for (let i = 0; i < 400; i++) { const g = await st(); if (g.s === 'room') break; await pg.waitForTimeout(150); if (g.sc < 0 && g.ready) await pg.keyboard.press('Enter'); }
-    for (let i = 0; i < 30; i++) { const g = await st(); if (g.tut < 0) break; await pg.waitForTimeout(1500); await pg.keyboard.press('Enter'); }
+    // chamber 1: barks never hold the room; watch them come and go (her shield on: this logs lines, not the fight)
+    for (let i = 0; i < 60; i++) { await pg.evaluate(() => { window.__game.core.player.inv = 99; }); const g = await st(); if (g.s !== 'room') break; await pg.waitForTimeout(250); if (i > 8 && g.tut < 0) break; }
+    await pg.waitForTimeout(3000);
   } catch (e) { console.log('stopped: ' + String(e.message).split('\n')[0]); }
   console.log((RET ? 'RETURNING' : 'NEW') + ' player, ' + URLP); console.log((await pg.evaluate(() => window.__pl)).join('\n'));
   console.log('page errors ' + errs.length + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

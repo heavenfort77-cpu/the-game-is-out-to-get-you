@@ -1893,7 +1893,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     }
   }
   if (typeof T.msgWall !== 'string' || !T.msgWall || T.msgWall === T.msgArea) fails.push('TEXT.msgWall missing');
-  if (!/turn/.test(T.msgFixRed)) fails.push('msgFixRed does not say how to turn: ' + T.msgFixRed);
+  // T1 (owner 2026-12-09, game changed on purpose): red means a blocked path (LEGAL_ANY), so msgFixRed names the path and the way out (Remove)
+  if (!/path/.test(T.msgFixRed) || !/Remove/.test(T.msgFixRed)) fails.push('msgFixRed does not say the path is blocked and how to fix it: ' + T.msgFixRed);
   // m1: a red turret in the shown room -> Lock & Arm and Test on Hero both off; a tap on Test shows msgFixRed and stays in build
   const t2 = BASE.createGame(freshCfg(), BASE.TEXT, 9), G2 = t2.G;
   t2.startBuild(); pin(t2);
@@ -1909,7 +1910,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     seen.push('fixed ' + G2.lockOk + '/' + G2.testOk);
     if (!tu.ok || !G2.lockOk || !G2.testOk) fails.push('turret fixed: ok ' + tu.ok + ' lock ' + G2.lockOk + ' test ' + G2.testOk);
   } else fails.push('no red turret facing found');
-  check('E4b3 build messages and Test state: wall tap = msgWall, doorway tap = msgArea on all ' + core.SHAPES.length + ' shapes (' + walls + ' wall / ' + doors + ' doorway taps); msgFixRed says how to turn; red piece -> Lock & Arm and Test on Hero off, Test tap refused with msgFixRed (' + seen.join(', ') + ')',
+  check('E4b3 build messages and Test state: wall tap = msgWall, doorway tap = msgArea on all ' + core.SHAPES.length + ' shapes (' + walls + ' wall / ' + doors + ' doorway taps); msgFixRed names the blocked path and Remove; red piece -> Lock & Arm and Test on Hero off, Test tap refused with msgFixRed (' + seen.join(', ') + ')',
     fails.length === 0 && walls > 0 && doors > 0, fails.slice(0, 6).join('; '));
 })();
 (function targets() {
@@ -2773,7 +2774,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   const NAME = 'tune2: a refused 3x3 tap names the piece and the 3x3 rule and flashes the 3x3 outline for NOFIT_FLASH s; a placing tap does not';
   const S = 1 / 60, C = BASE.CONFIG, T = BASE.TEXT, bad = [], rows = [];
   try {
-    const want = { spike: 'msgNoFitSpike', tar: 'msgNoFitTar', glyph: 'msgNoFitGlyph' }, word = { spike: 'Spike Grid', tar: 'Tar Pit', glyph: 'Curse Glyph' };
+    const want = { spike: 'msgNoFitSpike', tar: 'msgNoFitTar', glyph: 'msgNoFitGlyph' }, word = { spike: 'Spikes', tar: 'Tar Pit', glyph: 'Glyph' }; // T1 text v2 (owner 2026-12-09): the name as the tool shows it
     for (const t of Object.keys(want)) {
       const core = BASE.createGame(freshCfg(), T, 3), G = core.G; core.startBuild(); pinFix(core); const L = core.layouts[0];
       let spot = null; for (let r = 1; r < 12 && !spot; r++) for (let x = 3; x < 23 && !spot; x++) if (core.buildable(L, x, r) && !core.buildable(L, x, r - 1) && core.occupiedBy(L, x, r) === -1) spot = [x, r];
@@ -2911,6 +2912,22 @@ require('./c4_checks.js')(html, check, makeBot);
 require('./inbuf_checks.js')(html, check);
 // T1 batch 1 (owner 2026-12-09 grill): room stepper < > (tests/rs1_checks.js)
 require('./rs1_checks.js')(html, check);
+// T1 batch 2 (owner 2026-12-09): next-step arrow and barks (tests/t1b_checks.js), and its mutants: each must FAIL there
+require('./t1b_checks.js')(html, check);
+{
+  const M = {
+    'a bark holds the chamber': (x) => x.replace("roomStep(dt); if (G.state === 'room') { barkRoom(); barkStep(dt); }", "if (G.tut < 0) roomStep(dt); if (G.state === 'room') { barkRoom(); barkStep(dt); }"),
+    'a bark fires again': (x) => x.replace('G.barkSeen |= 1 << i; G.barkPend |= 1 << i;', 'G.barkPend |= 1 << i;'),
+    'the arrow skips TEST': (x) => x.replace('if (!G.testRan) return G.testOk ? ARR_TEST : 0;', '')
+  };
+  const caught = [];
+  for (const k in M) {
+    let fails = 0;
+    require('./t1b_checks.js')(html, (n, ok) => { if (!ok) fails++; }, (x) => { const y = M[k](x); if (y === x) throw new Error('mutant ' + k + ' did not apply'); return y; });
+    caught.push(k + ': ' + (fails ? 'caught' : 'MISSED'));
+  }
+  check('T1 mutants: the arrow / bark checks FAIL on ' + Object.keys(M).length + ' mutants (' + caught.join('; ') + ')', caught.every((c) => / caught$/.test(c)), caught.join('; '));
+}
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
 console.log('\nSWEEP (finish rate to cycle 2 build): ' + ['good', 'mid', 'weak'].map(s => s + ' ' + sweep[s].filter(r => r.finished).length + '/6').join(', '));

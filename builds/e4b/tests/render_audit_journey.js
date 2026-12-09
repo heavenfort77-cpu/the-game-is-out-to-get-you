@@ -43,19 +43,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await waitFor((s) => s.s === 'build', 150000, async () => { await key('Enter', 600); });
   await L('build (tutorial)'); await sleep(1500);
   const ui = await ev(() => { const u = window.__game.core.ui; return { tabs: u.tabs, cats: u.cats, test: u.test, lock: u.lock, grid: u.grid, tools: u.tools }; });
-  // tutorial build lines as a new player: tab click, key 8, a piece, Enter on the rest, Test on Hero
+  // tutorial build barks as a new player: tab click, key 8, pieces, Test on Hero (T1: barks go by themselves; Enter would ask LOCK & ARM)
   await click(ui.tabs[1].x + 20, ui.tabs[1].y + 12); await sleep(800);
   await key('Digit8', 800);
   const g = ui.grid, BT = 14;
   for (const [c, r] of [[6, 3], [10, 7], [14, 4]]) { await hoverTo(g.ox + c * BT + 7, g.oy + r * BT + 7); await click(g.ox + c * BT + 7, g.oy + r * BT + 7); await sleep(500); }
-  for (let i = 0; i < 4; i++) { const s = await st(); if (s.tut < 0 || s.tut >= 6) break; await key('Enter', 700); }
+  await sleep(2800);
   await eraseRed(); await sleep(300); await L('before test');
   await click(ui.test.x + 50, ui.test.y + 15);
   await waitFor((s) => s.s === 'test', 3000); await L('test'); await sleep(4000);
   await key('Enter', 300);
   await waitFor((s) => s.s === 'card', 8000); await sleep(1200); await L('test card'); await key('Enter', 600);
   await waitFor((s) => s.s === 'build', 3000); await sleep(800);
-  for (let i = 0; i < 3; i++) { const s = await st(); if (s.tut < 0) break; await key('Enter', 700); }
+  await sleep(1500);
   await L('build after tutorial');
   // more building on the second room tab: tools, hover, taps
   await click(ui.tools[1].x + ui.tools[1].w / 2, ui.tools[1].y + ui.tools[1].h / 2);
@@ -68,7 +68,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sleep(2500); await L('ambush');
   await waitFor((s) => s.s === 'room', 60000, async (s) => { await key('Enter', 900); });
   await L('chamber 1 (tutorial)');
-  await waitFor((s) => s.tut < 0, 30000, async () => { await key('Enter', 1400); });
+  // T1: chamber barks never hold the room, so the bot plays at once
   await ev(() => { window.__botOn = true; }); await sleep(8000); await L('plain played');
   const jump = (k) => ev((k) => { const c = window.__game.core; c.G.state = 'room'; let i = 0; while (i < c.G.chamberCount && c.chambers[i].kind !== k) i++; c.G.ci = i - 1; c.goNext('next'); return c.room.kind; }, k);
   for (const k of ['remix', 'boss1', 'boss2']) {

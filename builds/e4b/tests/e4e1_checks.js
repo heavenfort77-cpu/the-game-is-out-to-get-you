@@ -9,7 +9,7 @@ const PHONE = { viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isM
 const DESK = { viewport: { width: 1248, height: 624 } };
 const TYPES = { '.html': 'text/html', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.js': 'text/javascript' };
 // owner 2026-12-03 00:50, verbatim
-const GUARD_BANNER = 'Guards first. Then the door.', GUARD_LINE = 'Locked. Of course. Kill the help, then the door.';
+const GUARD_BANNER = 'Guards first. Then the door.', GUARD_LINE = 'The door is locked. Of course. Kill the monsters, then the door.'; // T1 text v2 (owner 2026-12-09)
 
 // the paths the server answered 404 (the browser's own /favicon.ico request is not a Playwright page event)
 const served404 = [];
@@ -140,12 +140,14 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
     const exitR = [(BASE.CONFIG.COLS - 1) * 16, 16 + 5 * 16, 16, 32];
     const fl = !!t1 && !!t1.rect && await flashAt(pg, t1.rect);
     const rectOk = !!t1 && !!t1.rect && t1.rect[0] === exitR[0] && t1.rect[1] === exitR[1] && t1.rect[2] === exitR[2] && t1.rect[3] === exitR[3];
-    await key(pg, 'Enter', 1500);
-    const after = await ev(pg, () => ({ line: window.__game.core.G.tut, done: window.__game.core.G.tutDone }));
     // the entry banner, then the guard banner (game time, not wall time)
     await pg.waitForFunction(() => { const u = window.__game.ui(); return u.banner.shown && u.banner.text === 'Guards first. Then the door.'; }, null, { timeout: 6000 }).catch(() => {});
     const ban = await ev(pg, () => { const u = window.__game.ui(); return { shown: u.banner.shown, text: u.banner.text, fit: u.fit ? u.fit.bad : null, guards: window.__game.core.room.guards }; });
     await pg.screenshot({ path: path.join(dir, 'shots', 'e4e1_guard_banner.png') });
+    // T1 barks (owner 2026-12-09, game changed on purpose): the line goes by itself after TUT.BARK_SHOW s of game time (no Enter)
+    await ev(pg, () => { window.__game.core.player.inv = 99; });
+    await pg.waitForFunction(() => window.__game.core.G.tut === -1, null, { timeout: 9000 }).catch(() => {});
+    const after = await ev(pg, () => ({ line: window.__game.core.G.tut, done: window.__game.core.G.tutDone }));
     // the next guard chamber: no line (plays once); a new page with the stored parts: no line either
     const again = await ev(pg, () => { const c = window.__game.core;
       for (let n = 0; n < 8; n++) { let i = c.G.ci + 1; while (i < c.chambers.length - 1 && c.chambers[i].kind !== 'plain' && c.chambers[i].kind !== 'remix') i++; c.G.ci = i - 1; c.goNext('next');
@@ -156,8 +158,8 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
     errors.push(...errs); await ctx.close();
     check('E4e1 guard chamber banner (owner 00:50): a chamber whose exit waits for the guards shows "' + GUARD_BANNER + '" after its entry banner (' + JSON.stringify(ban) + ', chamber ' + s0.kind + ' guards ' + s0.guards + ')',
       s0.guards > 0 && !s0.exit && ban.shown && ban.text === GUARD_BANNER && TEXT.guardBanner === GUARD_BANNER && !!ban.fit && ban.fit.length === 0, JSON.stringify({ s0, ban }));
-    check('E4e1 guard line (owner 00:50): her line "' + GUARD_LINE + '" comes up once in the first guard chamber, flashes the exit (' + JSON.stringify(t1 && t1.rect) + ' frame ' + fl + '), ends on Enter, never comes back (next guard chamber line ' + again.line + ', stored ' + stored + ')',
-      s0.line === 13 && s0.before.every((l) => l === -1) && text1 === GUARD_LINE && TEXT.tut14 === GUARD_LINE && rectOk && fl && after.line === -1 && (after.done & 4) === 4 && again.guards > 0 && again.line === -1 && stored === '7',
+    check('E4e1 guard line (owner 00:50): her line "' + GUARD_LINE + '" comes up once in the first guard chamber, flashes the exit (' + JSON.stringify(t1 && t1.rect) + ' frame ' + fl + '), goes after BARK_SHOW s, never comes back (next guard chamber line ' + again.line + ', stored ' + stored + ')',
+      !!t1 && t1.line === 13 && s0.before.every((l) => l === -1) && text1 === GUARD_LINE && TEXT.tut14 === GUARD_LINE && rectOk && fl && after.line === -1 && (after.done & 4) === 4 && again.guards > 0 && again.line === -1 && stored === '7',
       JSON.stringify({ s0, text1, rect: t1 && t1.rect, fl, after, again, stored }));
   });
   // 2b. returning player with the parts stored (also from the previous release, '3'): no guard line
@@ -180,84 +182,62 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
       res.every((r) => r.on === true && r.guards > 0 && r.line === -1 && r.done === 7), JSON.stringify(res));
   });
 
-  // 3. chamber lines stay up at least TUT.MIN_SHOW (1.2 s game time) after they appear, even when you act at once; play resumes at once
-  await safe('chamber line minimum time', 1, async () => {
+  // 3. T1 barks (owner 2026-12-09 "never hold game time"): chamber 1 of a new player, walking at once: the room time moves on every logic
+  // step with a bark up; a bark replaced by a waiting one had been up at least TUT.NEXT_MIN, one that ends with none waiting TUT.BARK_SHOW
+  await safe('chamber bark times', 1, async () => {
     const { pg, ctx, errs } = await open(DESK);
     await ev(pg, () => window.__game.core.goNext('build')); await pg.waitForTimeout(200);
     await ev(pg, () => { const c = window.__game.core; c.G.tut = -1; c.G.tutDone = 1; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); c.G.scene = -1; c.goNext('climb'); });
-    await pg.waitForFunction(() => window.__game.core.G.tut === 8, null, { timeout: 3000 }).catch(() => {});
-    // per-frame record of the line, its time and room time from the action: D at once on the walk line, E at once on the slash line
-    // audit1 (2026-12-04, failed once in a loaded full run: a frame that ran several steps hid the line's last step): one record per logic
-    // step: the line up during the step, how long it had been up at the step's end (before a change resets it), room time after the step
-    await ev(pg, () => { const c = window.__game.core, o = window.__rec = [], u = c.update; c.update = function (dt) { const l = c.G.tut, t = c.G.tutT; u(dt); if (o.length < 240) o.push([l, l >= 0 && c.G.state === 'room' ? t + dt : 0, c.room.t]); }; });
+    // one record per logic step: the line up after the step, how long it has been up, room time before and after; her shield on (times, not the fight)
+    await ev(pg, () => { const c = window.__game.core, o = window.__rec = [], u = c.update; c.update = function (dt) { c.player.inv = 99; const t0 = c.room.t, st = c.G.state, hs = c.G.hitStop > 1e-6; u(dt); if (o.length < 900 && st === 'room' && c.G.state === 'room' && !hs) o.push([c.G.tut, c.G.tutT, t0, c.room.t, dt]); }; });
     await pg.keyboard.down('KeyD');
-    await pg.waitForFunction(() => window.__game.core.G.tut === 9, null, { timeout: 4000 }).catch(() => {});
+    await pg.waitForFunction(() => window.__rec.length >= 900, null, { timeout: 25000 }).catch(() => {});
     await pg.keyboard.up('KeyD');
-    await key(pg, 'KeyE');
-    await pg.waitForFunction(() => window.__rec.length >= 240, null, { timeout: 8000 }).catch(() => {});
     const rec = await ev(pg, () => window.__rec);
     errors.push(...errs); await ctx.close();
-    const shown = {}, resumed = {};
-    for (let i = 1; i < rec.length; i++) {
-      const [l, tt, rt] = rec[i];
-      if (l < 0) continue;
-      shown[l] = Math.max(shown[l] || 0, tt);
-      if (rec[i - 1][0] === l && rt > rec[i - 1][2]) resumed[l] = true;
+    const C = BASE.CONFIG.TUT, bad = [], lines = [];
+    let held = 0, up = 0;
+    for (let i = 0; i < rec.length; i++) {
+      const [l, , t0, t1, dt] = rec[i];
+      if (l >= 0) { up++; if (Math.abs(t1 - t0 - dt) > 1e-9) held++; if (lines[lines.length - 1] !== l) lines.push(l); }
+      if (i === 0) continue;
+      const [pl, ptt] = rec[i - 1];
+      if (pl >= 0 && l !== pl) {
+        if (l >= 0 && ptt < C.NEXT_MIN - 1 / 60) bad.push('line ' + pl + ' replaced by ' + l + ' after ' + ptt.toFixed(2) + ' s');
+        if (l < 0 && ptt < C.BARK_SHOW - 1 / 60) bad.push('line ' + pl + ' gone after ' + ptt.toFixed(2) + ' s');
+      }
     }
-    const l8 = shown[8] || 0, l9 = shown[9] || 0;
-    check('E4e1 chamber lines: acting at once, the walk and slash lines still stay up at least ' + BASE.CONFIG.TUT.MIN_SHOW + ' s of game time (walk ' + l8.toFixed(2) + ' s, slash ' + l9.toFixed(2) + ' s) while play resumes at the action (' + JSON.stringify(resumed) + ')',
-      BASE.CONFIG.TUT.MIN_SHOW === 1.2 && l8 >= 1.2 - 1 / 60 && l9 >= 1.2 - 1 / 60 && resumed[8] && resumed[9] && rec.some((r) => r[0] === 10), JSON.stringify({ l8, l9, resumed, last: rec[rec.length - 1] }));
+    check('E4e1 chamber barks (T1): the room time runs on every step with a bark up (' + held + ' held of ' + up + '); a replaced bark was up >= ' + C.NEXT_MIN + ' s, an ending one ' + C.BARK_SHOW + ' s (lines ' + lines.join(',') + ', ' + rec.length + ' steps)',
+      rec.length >= 600 && up > 0 && held === 0 && bad.length === 0 && lines[0] === 8, bad.slice(0, 4).join(' | ') + ' rec ' + rec.length);
   });
 
-  // 4. build lines: her box never covers the target she names (with its 2 px frame) or the room / category tabs, every line, 7 shapes,
-  // red pieces high, middle and low in the grid, desktop and phone
+  // 4. T1 build barks (no target: the arrow points): her box (name tag included) sits at TUT.BOX_LOW on every build line, clear of the
+  // room and category tabs, TEST ON HERO and LOCK & ARM, on screen; desktop and phone
   await safe('build line box placement', 1, async () => {
     const bad = [], seen = [];
     for (const [label, opts] of [['desktop', DESK], ['phone', PHONE]]) {
       const { pg, ctx, errs } = await open(opts);
       await ev(pg, () => window.__game.core.goNext('build')); await pg.waitForTimeout(200);
-      const lay = await ev(pg, () => { const u = window.__game.core.ui; return { tabs: u.tabs.map((t) => [t.x, t.y, t.w, t.h]), cats: u.cats.map((t) => [t.x, t.y, t.w, t.h]) }; });
-      const tabs = lay.tabs.concat(lay.cats);
-      const cases = [];
-      for (const i of [0, 1, 4, 5, 6, 7]) cases.push({ i });
-      for (let sh = 0; sh < 7; sh++) cases.push({ i: 2, sh });
-      for (const r of [2, 5, 9]) cases.push({ i: 3, red: r });
-      for (const cs of cases) {
-        const got = await ev(pg, (q) => {
-          const c = window.__game.core, G = c.G, L = c.layouts[G.buildRoom];
-          if (q.sh !== undefined) c.setShape(G.buildRoom, q.sh);
-          if (q.red !== undefined) {
-            // path1: red pieces exist only with the threat rule (LEGAL_ANY off)
-            c.cfg.LEGAL_ANY = false;
-            // E4e3: red pieces need a tile that threatens nothing; the single-route shapes have almost none, so the pre-E4e3 Zigzag
-            const m0 = c.shapeMask[0]; m0.fill(0); [[8, 1, 9, 7], [16, 4, 17, 10]].forEach(function (z) { for (let r = z[1]; r <= z[3]; r++) for (let x = z[0]; x <= z[2]; x++) m0[r * 26 + x] = 1; });
-            c.setShape(G.buildRoom, 0);
-            for (let i = L.np - 1; i >= 0; i--) c.placeAt(G.buildRoom, 'erase', L.pieces[i].c, L.pieces[i].r);
-            let put = null;
-            for (let cc = 3; cc < 23 && !put; cc++) { if (c.placeAt(G.buildRoom, 'drone', cc, q.red) !== '') continue; if (!L.pieces[L.np - 1].ok) put = [cc, q.red]; else c.placeAt(G.buildRoom, 'erase', cc, q.red); }
-          }
-          // her line i up, its action reference as the game sets it (room tab, category, pieces placed, cruelty; else 0)
-          let np = 0;
-          for (let r = 0; r < G.nRooms; r++) np += c.layouts[r].np;
-          G.tut = q.i; G.tutT = 0; G.tutRef = q.i === 0 ? G.buildRoom : q.i === 1 ? G.cat : q.i === 4 ? G.cruelty : q.i === 2 ? np : 0;
-          return true;
-        }, cs);
+      const lay = await ev(pg, () => { const u = window.__game.core.ui; return { tabs: u.tabs.slice(0, 4).map((t) => [t.x, t.y, t.w, t.h]), cats: u.cats.map((t) => [t.x, t.y, t.w, t.h]), test: [u.test.x, u.test.y, u.test.w, u.test.h], lock: [u.lock.x, u.lock.y, u.lock.w, u.lock.h] }; });
+      const keep = lay.tabs.concat(lay.cats, [lay.test, lay.lock]);
+      for (let i = 0; i < 8; i++) {
+        await ev(pg, (q) => { const G = window.__game.core.G; G.tut = q; G.tutT = 0; G.barkPend = 0; }, i);
         await pg.waitForTimeout(120);
         const t = await tut(pg);
-        if (!got || !t || t.line !== cs.i) { bad.push(label + ' line ' + (cs.i + 1) + ' not up'); continue; }
-        if (!t.rect) { if (cs.i !== 3) bad.push(label + ' line ' + (cs.i + 1) + ' no target'); continue; }
-        const h = 14 + 15 * (t.b[cs.i] ? 2 : 1), box = [8, t.boxY - 8, 400, h + 8], tg = [t.rect[0] - 2, t.rect[1] - 2, t.rect[2] + 4, t.rect[3] + 4];
+        if (!t || t.line !== i) { bad.push(label + ' line ' + (i + 1) + ' not up'); continue; }
+        const h = 14 + 15 * (t.b[i] ? 2 : 1), box = [8, t.boxY - 8, 400, h + 8];
         const ov = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-        seen.push(label[0] + (cs.i + 1) + (cs.sh !== undefined ? 's' + cs.sh : '') + (cs.red !== undefined ? 'r' + cs.red : '') + '@' + t.boxY);
-        if (ov(box, tg)) bad.push(label + ' line ' + (cs.i + 1) + JSON.stringify(cs) + ' box ' + JSON.stringify(box) + ' covers target ' + JSON.stringify(tg));
-        if (tabs.some((r) => ov(box, r))) bad.push(label + ' line ' + (cs.i + 1) + JSON.stringify(cs) + ' box ' + JSON.stringify(box) + ' covers a tab');
-        if (box[1] + box[3] > 208) bad.push(label + ' line ' + (cs.i + 1) + ' box off screen');
-        if (label === 'phone' && cs.i === 4) await pg.screenshot({ path: path.join(dir, 'shots', 'e4e1_build_line5.png') });
+        seen.push(label[0] + (i + 1) + '@' + t.boxY);
+        if (t.boxY !== BASE.CONFIG.TUT.BOX_LOW) bad.push(label + ' line ' + (i + 1) + ' box at ' + t.boxY);
+        if (t.rect) bad.push(label + ' line ' + (i + 1) + ' has a target ' + JSON.stringify(t.rect));
+        if (keep.some((r) => ov(box, r))) bad.push(label + ' line ' + (i + 1) + ' box ' + JSON.stringify(box) + ' covers a tab or button');
+        if (box[1] + box[3] > 208) bad.push(label + ' line ' + (i + 1) + ' box off screen');
+        if (label === 'phone' && i === 4) await pg.screenshot({ path: path.join(dir, 'shots', 'e4e1_build_line5.png') });
       }
       errors.push(...errs); await ctx.close();
     }
-    check('E4e1 build lines: her box (name tag included) clears the flashed target and the room and category tabs on every build line (lines 1-8, route on 7 shapes, red piece high / mid / low; desktop and phone: ' + seen.length + ' cases)',
-      bad.length === 0 && seen.length >= 30, bad.slice(0, 4).join(' | '));
+    check('E4e1 build barks (T1): her box (name tag included) sits at BOX_LOW with no target on every build line, clear of the room and category tabs, TEST ON HERO and LOCK & ARM (desktop and phone: ' + seen.length + ' cases)',
+      bad.length === 0 && seen.length === 16, bad.slice(0, 4).join(' | '));
   });
 
   // 5. the pause bar names Esc too and fits (label-fit check)
