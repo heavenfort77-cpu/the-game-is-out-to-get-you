@@ -1,5 +1,18 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~12:xx UTC+8, T1 batch 2)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-09 ~15:xx UTC+8, T1 batch 3)
 
+## START HERE: T1 batch 3 (hit tint) DONE on main; next = T1 batch 4 (betrayal lines -> Hero taunt barks), then VFX passes, fresh player
+main = this commit. Game index.html 04ff1cf36c0f (commits b06ba6c + a4ecd4b; tests 90e56a3). Writer slot FREE. Backup game_before_t1c.html
+(= a682c7bf, untracked). Notes, causes and logs: docs/t1c/NOTES.md.
+- FEATURES.hitTint: the build tint shows only where the picked trap would hit his path (core.hitMap = a real tap's ok on every tile);
+  Pillar keeps the fit tint. The arrow's tile comes from it.
+- FINAL on 04ff1cf3: run.js 97/98 (balance only), browser.js 167/168: the 1 = E4b2 pixelfx blocked-atlas "slashes 0" (standalone
+  tools/j1/e4b2_x10.js 10/10; NOT PROVEN). Playtest zip "(04ff1cf3)" sent: play_check 8/8, 23 x 200, 0 errors; journeys new + returning ok.
+- Open: E4b2 pixelfx blocked-atlas slash (suite only, again); render audit "uiF[i] over" once on 167acc33 (2/2 standalone pass); E4c0b
+  one unexplained FAIL in 7 standalone; c1 desktop corrupted laser warns (pre-existing).
+- T1 remaining: betrayal -> Hero taunt barks (fill / greed / learned / imp lines move to climb barks; chamber 1 pulse ring on the first
+  glowing tile + bark), VFX passes (tells above decoration, betrayal throw / pit fall, throne retake), fresh-player test.
+
+## PREVIOUS START HERE (2026-12-09 ~12:xx, T1 batch 2)
 ## START HERE: T1 batch 2 (arrow + barks + text v2) DONE on main; next = T1 batch 3 (hit tint), then betrayal taunts, VFX, fresh player
 main = this commit. Game index.html a682c7bf19af (commit 322addc; tests 4d80fe9). Writer slot FREE. Backup game_before_t1b.html (= a5ca6b68,
 untracked). Notes, causes and logs: docs/t1b/NOTES.md.
