@@ -15,6 +15,19 @@ const CB = `(function () { var N = 4096, R = window.__cb = { i: 0, ms: new Float
   window.requestAnimationFrame = function (cb) { if (cb.name !== 'frame') return o(cb); return o(function (ts) { var t0 = performance.now(); cb(ts); R.ms[R.i++ & (N - 1)] = performance.now() - t0; }); };
   try { new PerformanceObserver(function (l) { R.lt += l.getEntries().length; }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
 })();`;
+// probe1 (owner 2026-12-11 "probe and find it", the 530 ms frame of run 67): every WebGL upload, shader compile and link, audio start and
+// JS heap size, counted per frame, so a frame over LONG_MS can be logged with what happened in the frames before it (lesson: log every
+// frame over 100 ms with the 200 ms before it). Counts only: the calls themselves are passed through unchanged.
+const LONG_MS = +(process.env.LONG_MS || 100);
+const SPY = `(function () { var S = window.__spy = { up: 0, sub: 0, px: 0, comp: 0, link: 0, snd: 0 };
+  function wrap(P, n, f) { var o = P && P[n]; if (!o) return; P[n] = function () { f(arguments); return o.apply(this, arguments); }; }
+  function px(a, i) { var s = a[a.length - 1]; if (s && s.width) return s.width * s.height; return (a[i] | 0) * (a[i + 1] | 0); }
+  [window.WebGL2RenderingContext, window.WebGLRenderingContext].forEach(function (C) { if (!C) return; var P = C.prototype;
+    wrap(P, 'texImage2D', function (a) { S.up++; S.px += px(a, 3); }); wrap(P, 'texSubImage2D', function (a) { S.sub++; S.px += px(a, 4); });
+    wrap(P, 'texStorage2D', function (a) { S.up++; S.px += (a[3] | 0) * (a[4] | 0); });
+    wrap(P, 'compileShader', function () { S.comp++; }); wrap(P, 'linkProgram', function () { S.link++; }); });
+  if (window.AudioScheduledSourceNode) wrap(AudioScheduledSourceNode.prototype, 'start', function () { S.snd++; });
+})();`;
 // a reference page with the game's backing store (k=2: 832 x 416), drawn every frame, CSS-scaled to the window like the game
 const REF2 = '<!doctype html><canvas id=c width=832 height=416 style="width:100vw;height:50vw;image-rendering:pixelated"></canvas><script>var g=c.getContext("2d"),i=0;function f(){requestAnimationFrame(f);g.fillStyle=i++%2?"#111":"#222";g.fillRect(0,0,832,416);}requestAnimationFrame(f);</script>';
 // control: a page that only asks for frames and draws nothing (how Chrome paces rAF when nothing changes)
@@ -38,8 +51,21 @@ function serve() {
 // frame intervals over MEASURE ms in the page, plus the game's draws and longest frames
 const MEASURE_FN = (ms) => new Promise((res) => {
   const dts = []; let last = 0, maxR = 0, drew0 = window.__game ? window.__game.stats.draws : 0; const end = performance.now() + ms;
-  const C = window.__cb, i0 = C ? C.i : 0, lt0 = C ? C.lt : 0;
+  const C = window.__cb, i0 = C ? C.i : 0, lt0 = C ? C.lt : 0, SP = window.__spy, LONG = window.__LONG_MS || 100, ring = [], long = [];
+  let after = null;
+  // one row per frame: time, interval, the game's last frame() ms, uploads, sub-uploads, pixels uploaded, compiles, links, sounds started,
+  // JS heap MB (a drop = a GC), game state, room time, hit-stop, her hurt time, the line shown, live minions, live shots
+  function row(now, dt) {
+    const g = window.__game, c = g && g.core, G = c && c.G, m = performance.memory;
+    let en = 0, sh = 0; if (c) { for (const e of c.enemies) if (e.on) en++; for (const s of c.shots) if (s.on) sh++; }
+    return [+now.toFixed(1), +dt.toFixed(1), C && C.i ? +C.ms[(C.i - 1) & 4095].toFixed(2) : -1, SP ? SP.up : 0, SP ? SP.sub : 0, SP ? SP.px : 0, SP ? SP.comp : 0, SP ? SP.link : 0, SP ? SP.snd : 0,
+      m ? +(m.usedJSHeapSize / 1048576).toFixed(2) : -1, G ? G.state : '', c ? +c.room.t.toFixed(2) : -1, G ? +G.hitStop.toFixed(3) : 0, c ? +c.player.inv.toFixed(2) : 0, G ? G.tut : -2, en, sh];
+  }
   function f(now) {
+    const dt = last ? now - last : 0, rw = row(now, dt);
+    if (after) { after.next.push(rw); if (after.next.length >= 3) after = null; }
+    if (last && dt > LONG && long.length < 12) { after = { dt: +dt.toFixed(1), before: ring.slice(-14), at: rw, next: [] }; long.push(after); }
+    ring.push(rw); if (ring.length > 14) ring.shift();
     if (last) dts.push(now - last); last = now;
     if (window.__game && window.__game.stats.rects > maxR) maxR = window.__game.stats.rects;
     if (now < end) requestAnimationFrame(f);
@@ -49,7 +75,7 @@ const MEASURE_FN = (ms) => new Promise((res) => {
         cb: C ? (function () { const n = Math.min(C.i - i0, 4096), a = []; for (let k = 0; k < n; k++) a.push(C.ms[(C.i - 1 - k) & 4095]); a.sort((x, y) => x - y); return { n, p50: +(a[n >> 1] || 0).toFixed(2), p95: +(a[Math.floor(n * 0.95)] || 0).toFixed(2), max: +(a[n - 1] || 0).toFixed(2) }; })() : null,
         longTasks: C ? C.lt - lt0 : 0,
         over20: dts.filter((d) => d > 20).length, over50: dts.filter((d) => d > 50).length, maxDraws: maxR,
-        gameDraws: window.__game ? window.__game.stats.draws - drew0 : 0, cap: window.__game && window.__game.frameCap ? window.__game.frameCap() : null });
+        gameDraws: window.__game ? window.__game.stats.draws - drew0 : 0, cap: window.__game && window.__game.frameCap ? window.__game.frameCap() : null, long });
     }
   }
   requestAnimationFrame(f);
@@ -58,7 +84,7 @@ const MEASURE_FN = (ms) => new Promise((res) => {
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/';
-  const browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
+  const browser = await chromium.launch({ channel: 'chrome', headless: !!process.env.HEADLESS, args: ['--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
   const results = { when: new Date().toISOString(), build: fs.existsSync(path.join(DIR, 'index.html')) ? require('crypto').createHash('sha256').update(fs.readFileSync(path.join(DIR, 'index.html'))).digest('hex').slice(0, 12) : '?', runs: [] };
   for (const [dev, opts] of [['desktop', { viewport: { width: 1280, height: 720 } }], ['phone', { viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }]]) {
     const ctx = await browser.newContext(opts);
@@ -74,6 +100,7 @@ const MEASURE_FN = (ms) => new Promise((res) => {
     await pg.goto(base + 'ref0.html'); await pg.waitForTimeout(SETTLE);
     results.runs.push({ dev, scene: 'control: rAF only, nothing drawn', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
     await ctx.addInitScript({ content: CB });
+    await ctx.addInitScript({ content: SPY + 'window.__LONG_MS = ' + LONG_MS + ';' });
     // the game: cap locked at 60 for the raw numbers
     await ctx.addInitScript({ content: CAP(60) });
     await pg.goto(base + 'index.html');
@@ -130,5 +157,9 @@ const MEASURE_FN = (ms) => new Promise((res) => {
   const lines = ['# Real-GPU frame timing', 'build ' + results.build + ' at ' + results.when, '', '| device | scene | fps | p50 ms | p95 ms | worst ms | >20 ms | >50 ms | game frame() p50 / p95 / max ms | long tasks |', '|---|---|---|---|---|---|---|---|---|---|'];
   for (const r of results.runs) lines.push(`| ${r.dev} | ${r.scene}${r.at ? ' [' + r.at + ', ' + r.gameDraws + ' frames drawn, ' + r.maxDraws + ' draws max]' : ''}${r.gpu ? ' (GPU: ' + r.gpu + ')' : ''} | ${r.fps} | ${r.p50} | ${r.p95} | ${r.worst} | ${r.over20} | ${r.over50} | ${r.cb && r.cb.n ? r.cb.p50 + ' / ' + r.cb.p95 + ' / ' + r.cb.max : '-'} | ${r.longTasks} |`);
   fs.writeFileSync(path.join(OUT, 'summary.md'), lines.join('\n') + '\n');
-  console.log(lines.join('\n'));
+  // probe1: every frame over LONG_MS in the game's windows, with the frames before it (columns: see row() in MEASURE_FN)
+  const L = ['', '## Frames over ' + LONG_MS + ' ms (game windows)', 'row: t, dt, frame() ms, uploads, sub-uploads, px, compiles, links, sounds, heap MB, state, room t, hit-stop, her hurt, line, minions, shots'];
+  for (const r of results.runs) for (const g of (r.long || [])) { if (r.scene.indexOf('ref') === 0 || r.scene.indexOf('control') === 0) { L.push('- ' + r.dev + ' ' + r.scene + ': ' + g.dt + ' ms'); continue; } L.push('', '### ' + r.dev + ' ' + r.scene + ': ' + g.dt + ' ms'); for (const x of g.before.slice(-8)) L.push('    ' + x.join(' ')); L.push('  > ' + g.at.join(' ')); for (const x of g.next) L.push('    ' + x.join(' ')); }
+  fs.appendFileSync(path.join(OUT, 'summary.md'), L.join('\n') + '\n');
+  console.log(lines.join('\n') + L.join('\n'));
 })().catch((e) => { console.error('PERF RUNNER ERROR', e); process.exit(2); });
