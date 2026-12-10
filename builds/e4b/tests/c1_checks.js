@@ -53,7 +53,8 @@ module.exports = async function c1Checks({ errors, check, GAME }) {
         if (c.spikeState(c.room.t, OFF) === want && c.spikeState(c.room.t, 0) === 0) return c.room.t; }
       return -1;
     }, want);
-    const frame = async () => { const f0 = await pg.evaluate(() => window.__game.stats.frames); await pg.waitForFunction((f) => window.__game.stats.frames - f > 2, f0, { timeout: 10000 }); };
+    // counts DRAWN frames (cause of this check's 2-in-4 failures: loop frames pass while the shell holds a draw, so the old picture was read; as tune2)
+    const frame = async () => { const d0 = await pg.evaluate(() => window.__game.stats.draws); await pg.waitForFunction((d) => window.__game.stats.draws - d > 2, d0, { timeout: 10000 }); };
     const count = () => pg.evaluate(([l, w, f]) => {
       const cv = document.querySelector('canvas'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let a = 0, b = 0;
       // beam px: C.laser or, on the strike's first 0.05 s (fx1 trap flash), C.laserFlash; the emitter sprite's own laser-red pixels are in both runs

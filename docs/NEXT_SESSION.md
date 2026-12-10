@@ -1,6 +1,15 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10 ~07:xx UTC+8, art pass done)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10 09:45 UTC+8, fp1 done)
 
-## START HERE: art pass A-D DONE on branch vfx1 (game efddda1ad5b2); main unchanged (c2b696f7, upload c7431ee0)
+## START HERE: fp1 (the owner's 10 complaints) DONE on branch vfx1 (game 8add94bebbbb); main unchanged (c2b696f7, upload c7431ee0)
+- What, cause, fix, proof per item and all results: docs/fp1/NOTES.md. Switches: tapFit, barkLow, arrowAll, remixFlip, riseAgain,
+  deathScore, crowd. Values: CONFIG.CROWD, REFUSE_T, LIFT_HOLD, TUT.BARK_BUILD. Before-copy: builds/e4b/game_before_f1.html (local only).
+- GitHub runners work again and the repo is public. Real GPU: dispatch perf.yml on vfx1 (REST), results on ci-out perf/<run>-<os>/.
+  Linux suite: f1_suite.yml; run.js passes there, browser.js is too slow there (docs/fp1/NOTES.md).
+- The session machine restarts about every 20 minutes at times: run browser.js as PART=1 and PART=2, detached.
+- GameFactory-3A (owner asked 2026-12-10): not for this 2D game; read notes proposed for the pixel-vfx skill.
+- Owner decides: merge vfx1 to main; is the new look approved; difficulty (balance check still under its targets).
+
+## BEFORE THAT: art pass A-D DONE on branch vfx1 (game efddda1ad5b2); main unchanged (c2b696f7, upload c7431ee0)
 Owner 2026-12-10 04:29 "Finish the art pass in that order ... Team judges each sample and goes on". Not merged to main: the owner has not
 been asked yet; the fresh-player list below waits on him.
 - A weak spots, B audit items 2-8, C integration (FEATURES.art2, oneStrip; VFX 1-3 on), D fresh-player test: docs/art1/NOTES.md rounds
