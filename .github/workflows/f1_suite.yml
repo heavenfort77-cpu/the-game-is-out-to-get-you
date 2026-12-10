@@ -1,0 +1,63 @@
+name: suite-vfx1
+# The full required suite on branch vfx1, split over Linux jobs (software GPU: correctness and counts only). Results on ci-out (suite/<run number>/).
+on:
+  workflow_dispatch:
+  push:
+    branches: [vfx1]
+    paths: ['builds/e4b/index.html', 'builds/e4b/tests/**', '.github/workflows/f1_suite.yml']
+permissions:
+  contents: write
+concurrency:
+  group: suite-vfx1
+  cancel-in-progress: false
+jobs:
+  route:
+    # proves the file-return route before the long jobs
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out && cd out && git init -q && git checkout -q -b ci-out
+          git config user.name "github-actions[bot]" && git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          (git fetch -q origin ci-out && git reset -q origin/ci-out) || true
+          D="suite/${{ github.run_number }}"; mkdir -p "$D" && echo "route ok sha ${{ github.sha }}" > "$D/route.txt"
+          git add "$D" && git commit -q -m "suite route ${{ github.run_number }}" && git push -q origin ci-out
+  test:
+    needs: route
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [run, browser1, browser2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: playwright and sharp
+        run: |
+          npm i --no-save playwright@1.63.0 sharp
+          sudo mkdir -p /opt/npm-tools && sudo ln -sfn "$PWD/node_modules" /opt/npm-tools/node_modules
+      - name: run
+        run: |
+          cd builds/e4b && L=/tmp/${{ matrix.part }}.txt
+          echo "commit ${{ github.sha }} game $(sha256sum index.html | cut -c1-12) part ${{ matrix.part }}" > $L
+          case "${{ matrix.part }}" in
+            run) node tests/run.js >> $L 2>&1; echo "exit $?" >> $L;;
+            browser1) PART=1 TRACE=1 NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright node tests/browser.js >> $L 2>&1; echo "exit $?" >> $L;;
+            browser2) PART=2 TRACE=1 NODE_PATH=/opt/npm-tools/node_modules PW=/opt/npm-tools/node_modules/playwright node tests/browser.js >> $L 2>&1; echo "exit $?" >> $L;;
+          esac
+          tail -3 $L
+      - name: push the log to ci-out
+        if: always()
+        run: |
+          for i in 1 2 3 4 5; do
+            rm -rf /tmp/res && mkdir /tmp/res && cd /tmp/res && git init -q && git checkout -q -b ci-out
+            git config user.name "github-actions[bot]" && git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+            git fetch -q --depth 1 origin ci-out && git reset -q origin/ci-out
+            D="suite/${{ github.run_number }}"; mkdir -p "$D" && cp /tmp/${{ matrix.part }}.txt "$D/"
+            git add "$D/${{ matrix.part }}.txt" && git commit -q -m "suite ${{ github.run_number }} ${{ matrix.part }}" && git push -q origin HEAD:ci-out && break
+            sleep $((RANDOM % 8 + 2))
+          done

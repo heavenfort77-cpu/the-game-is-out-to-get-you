@@ -60,7 +60,9 @@ module.exports = async function b1Checks({ errors, check, GAME }) {
       let after = r.st.s;
       if (r.st.s === 'over') {
         await pg.waitForFunction(() => { const c = window.__game.core; return c.G.cardT >= (c.cfg.OVER_MIN || c.cfg.CARD_MIN); }, null, { timeout: 5000 }).catch(() => {});
-        await pg.touchscreen.tap(box.x + SLASH.x * k, box.y + SLASH.y * k);
+        // f1 riseAgain (game changed on purpose): the card's RISE AGAIN button, not a tap anywhere
+        const rb = await pg.evaluate(() => window.__game.core.ui.choice[0]);
+        await pg.touchscreen.tap(box.x + (rb.x + rb.w / 2) * k, box.y + (rb.y + rb.h / 2) * k);
         await pg.waitForFunction(() => window.__game.core.G.state !== 'over', null, { timeout: 3000 }).catch(() => {});
         after = (await cardT(pg)).s;
       }

@@ -115,7 +115,7 @@ module.exports = async function art2Checks({ errors, check, GAME }) {
     }
     // ---------- 4. the switch off ----------
     {
-      const off = html.replace('FEATURES: { art2: true, oneStrip: true,', 'FEATURES: { art2: false, oneStrip: false,');
+      const off = html.replace(' art2: true, oneStrip: true,', ' art2: false, oneStrip: false,');
       const f = path.join(dir, '_art2_off.html'); fs.writeFileSync(f, off);
       try {
         const ctx = await browser.newContext({ viewport: { width: 1248, height: 624 } });
