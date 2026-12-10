@@ -225,10 +225,11 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
         await pg.waitForTimeout(120);
         const t = await tut(pg);
         if (!t || t.line !== i) { bad.push(label + ' line ' + (i + 1) + ' not up'); continue; }
-        const h = 14 + 15 * (t.b[i] ? 2 : 1), box = [8, t.boxY - 8, 400, h + 8];
+        // f1 barkLow (owner 2026-12-10 "The build talk box covers the lower map and trap buttons"): her box is the pattern strip
+        const box = await ev(pg, () => window.__game.barkFit().box);
         const ov = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
         seen.push(label[0] + (i + 1) + '@' + t.boxY);
-        if (t.boxY !== BASE.CONFIG.TUT.BOX_LOW) bad.push(label + ' line ' + (i + 1) + ' box at ' + t.boxY);
+        if (t.boxY !== box[1]) bad.push(label + ' line ' + (i + 1) + ' box at ' + t.boxY);
         if (t.rect) bad.push(label + ' line ' + (i + 1) + ' has a target ' + JSON.stringify(t.rect));
         if (keep.some((r) => ov(box, r))) bad.push(label + ' line ' + (i + 1) + ' box ' + JSON.stringify(box) + ' covers a tab or button');
         if (box[1] + box[3] > 208) bad.push(label + ' line ' + (i + 1) + ' box off screen');
@@ -236,7 +237,7 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
       }
       errors.push(...errs); await ctx.close();
     }
-    check('E4e1 build barks (T1): her box (name tag included) sits at BOX_LOW with no target on every build line, clear of the room and category tabs, TEST ON HERO and LOCK & ARM (desktop and phone: ' + seen.length + ' cases)',
+    check('E4e1 build barks (T1): her box (name tag included) is the pattern strip with no target on every build line, clear of the room and category tabs, TEST ON HERO and LOCK & ARM (desktop and phone: ' + seen.length + ' cases)',
       bad.length === 0 && seen.length === 16, bad.slice(0, 4).join(' | '));
   });
 

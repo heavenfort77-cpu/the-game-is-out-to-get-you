@@ -8686,10 +8686,11 @@ const GLX = (function () {
     }
     if (!uiS.on) return false;
     // gate1: her line's box is rendered in its own slice before the draw (it was rendered inside the first draw: 0.29-0.48 ms of it)
-    if ((s === 'room' || s === 'build') && G.tut >= 0 && tutStale() && tutCan) { if (sliceOut()) return true; tutRender(G.tut); ctx.upload(tutCan); refreshed = true; }
+    // f1: not while a build message has the strip (the bark would be painted and never shown)
+    if ((s === 'room' || s === 'build') && G.tut >= 0 && tutStale() && tutCan && !(tutLowOn() && G.buildMsg)) { if (sliceOut()) return true; tutRender(G.tut); ctx.upload(tutCan); refreshed = true; }
     if (s === 'build') {
       // f1: a refused tap's label, in its own slice
-      if (refSeen !== G.refSeq && refCan) { if (sliceOut()) return true; refSeen = G.refSeq; refRender(); ctx.upload(refCan); refreshed = true; }
+      if (refSeen !== G.refSeq && refCan && G.refT > 0) { if (sliceOut()) return true; refSeen = G.refSeq; refRender(); ctx.upload(refCan); refreshed = true; }
       if (core.ui.cats[0].w !== UI.CAT_W[0]) uiCatRects();
       // E4c0b: the build screen in its three parts, each its own slice (a done set or a newer uiVersion starts again at part 0)
       if (uiS.ver !== G.uiVersion) {
@@ -9478,7 +9479,7 @@ const GLX = (function () {
   }
   function drawTut() {
     const i = G.tut, room = i >= core.TUT_BUILD;
-    if (tutStale()) tutRender(i);
+    if (tutStale() && !(tutLowOn() && G.buildMsg)) tutRender(i);
     if (tutLowOn()) {
       const S = UI.STRIP;
       sc.tutBoxY = S[1]; sc.tutPage = tutLowPage();

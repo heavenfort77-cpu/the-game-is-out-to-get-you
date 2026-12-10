@@ -258,10 +258,14 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   // E4c0b item 7 gate (tests/e4c0b_checks.js): a frame-time measurement, so it runs last, with this suite's browser and its open pages
   // closed first (control /tmp/e4c0b/crowd.js: 7 other live game pages on this 2-core runner push entries to 4.2-5.5 ms, none 2.7 ms)
   await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]);
+  // PART=1 / PART=2 (a session that restarts every 20 minutes): the suite in two runs on the same build; unset = all of it
+  const PART = process.env.PART || '';
+  let e4c2Cpu = 'PART 2: not run';
+  if (PART !== '2') {
   // E4c2 front end and music (tests/e4c2_checks.js): its own browser, pages over http, without the __noFrontEnd flag
   await require('./e4c2_checks.js')({ errors, check, GAME });
   // gate4 (owner 2026-12-05 "keep it, add CPU line"): the same journey traced once more, reported beside the gate, not gated
-  const e4c2Cpu = await require('./e4c2_cpu.js')(GAME);
+  e4c2Cpu = await require('./e4c2_cpu.js')(GAME);
   // E4d tutorial, ambush scenes and ending (tests/e4d_checks.js): its own browser, pages over http, without the __noFrontEnd flag
   await require('./e4d_checks.js')({ errors, check, GAME });
   // E4e1 panel 3 fixes (tests/e4e1_checks.js): Test on Hero HUD, guard banner + line, line minimum time, her build box, pause text, end card, failed requests
@@ -274,6 +278,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./rebuild_checks.js')({ errors, check, GAME });
   // perf1 (audit 2026-12-05, owner 10:18): runtime perf gate in the throne fight as real play, desktop and phone (tests/perf_gate_checks.js)
   await require('./perf_gate_checks.js')({ errors, check, GAME: GAME_REAL });
+  }
+  if (PART !== '1') {
   // E4f continue (tests/cont_checks.js, owner 2026-12-03 12:21-12:23): device save, title resume, NEW RUN, malformed save, death-card buttons
   await require('./cont_checks.js')({ errors, check, GAME });
   // keys1 (tester 2026-12-03, keys dead on laptop): the game inside an itch-style cross-origin iframe (tests/iframe_checks.js)
@@ -329,6 +335,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   // 3js2: E4c0 frame cap, auto mode in real time: own browser, no other page open (tests/e4c0_checks.js frameCapAuto)
   await require('./e4c0_checks.js').frameCapAuto({ errors, check, GAME });
   await require('./e4c0b_checks.js')({ errors, check, GAME });
+  }
 
   check('no page errors or console errors in any run', errors.length === 0, errors.slice(0, 5).join(' | '));
   let pass = 0;
