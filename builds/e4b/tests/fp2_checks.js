@@ -71,17 +71,35 @@ module.exports = function fp2Checks(html, check) {
         if (here) {
           if (c.room.stN !== 1) errs.push('seed ' + seed + ' chamber ' + (ci + 1) + ': ' + c.room.stN + ' stains');
           else { const s = c.room.stK[0], d = Math.hypot(s % 26 - k0 % 26, Math.floor(s / 26) - Math.floor(k0 / 26)); if (d > 4.3 || (c.flagsAt(s % 26, Math.floor(s / 26)) & c.F.WALL)) errs.push('stain ' + d.toFixed(1) + ' tiles off or in a wall');
-            c.player.x = (s % 26 + 0.5) * 16; c.player.y = (Math.floor(s / 26) + 0.5) * 16; c.player.inv = 9; c.update(STEP); if (!((G.barkPend | G.barkSeen) & (1 << c.T_AGE)) || G.tauntTx[c.T_AGE - c.TAUNT0] !== c.text.ageOnce) errs.push('no line at the stain'); n++; }
+            c.player.x = (s % 26 + 0.5) * 16; c.player.y = (Math.floor(s / 26) + 0.5) * 16; c.player.inv = 9; c.update(STEP); if (!((G.barkPend | G.barkSeen) & (1 << c.T_AGE)) || G.tauntTx[c.T_AGE - c.TAUNT0] !== c.text.ages.once[0]) errs.push('no line at the stain: ' + G.tauntTx[c.T_AGE - c.TAUNT0]); n++; }
         } else if (c.room.stN) errs.push('a stain in chamber ' + (G.ci + 1) + ' from a death in ' + (ci + 1));
         if (G.ci === 3) break;
         c.goNext('next'); pass(c);
       }
       die(c); pick(c, 1); for (const a of c.ages) if (a.room >= 0) errs.push('GIVE UP left a stain');
     }
-    // the last 8 only: 20 deaths in one place are one stain and no overflow
-    { const c = mk(9, mut), G = c.G; climb(c, 0); for (let k = 0; k < 20; k++) { c.player.x = 100; c.player.y = 100; die(c); pick(c, 0); } if (c.room.stN !== 1 || G.tauntTx[c.T_AGE - c.TAUNT0] !== c.text.ageMore.replace('{n}', '8')) errs.push('20 deaths: ' + c.room.stN + ' stains, "' + G.tauntTx[c.T_AGE - c.TAUNT0] + '"'); }
+    // fp3: 20 deaths in one place are one stain with a tally of the ones kept; 12 remarks in a row, none twice while unsaid ones are left
+    { const c = mk(9, mut), G = c.G, said = []; climb(c, 0);
+      for (let k = 0; k < 20; k++) { c.player.x = 100; c.player.y = 100; die(c); pick(c, 0); said.push(G.tauntTx[c.T_AGE - c.TAUNT0].replace(/[0-9]+/g, '#')); }
+      if (c.room.stN !== 1 || c.room.stD[0] !== c.cfg.AGES.N) errs.push('20 deaths: ' + c.room.stN + ' stains, tally ' + c.room.stD[0]);
+      const first = said.slice(0, 1 + c.text.ages.many.length + c.text.ages.by.spike.length); if (new Set(first).size !== first.length) errs.push('a remark came twice: ' + first.join(' | ')); }
+    // fp3: each killer leaves its own mark and has its own remark; an earlier cycle is named
+    for (const by of Object.keys(B.TEXT.ages.by)) { const c = mk(3, mut), G = c.G; climb(c, 0); G.ageSaid = 1; c.player.x = 100; c.player.y = 100; G.hearts = 1; c.player.inv = 0; c.player.dashInv = 0; c.room.t = 9; c.hurt('yours', by, 1); pick(c, 0);
+      const ln = G.tauntTx[c.T_AGE - c.TAUNT0]; if (c.room.stN !== 1 || c.room.stC[0] !== (c.cfg.AGES.KIND[by] | 0) || B.TEXT.ages.by[by].indexOf(ln) < 0) errs.push(by + ': mark ' + c.room.stC[0] + ' "' + ln + '"'); }
+    { const c = mk(3, mut), G = c.G; climb(c, 0); c.player.x = 100; c.player.y = 100; die(c); pick(c, 0); c.goNext('cycle'); climb(c, 0); const ln = G.tauntTx[c.T_AGE - c.TAUNT0]; if (c.room.stN && ln.indexOf('1') < 0) errs.push('earlier cycle: "' + ln + '"'); }
     return { errs, say: n + ' stains' };
   });
+
+  // ---- 3b. fp3 remarks: every killer is a real one, no "it" (owner rule it1), short enough for the strip's two pages, none written twice
+  {
+    const A = B.TEXT.ages, errs = [], all = A.once.concat(A.many, A.old, ...Object.keys(A.by).map((k) => A.by[k]));
+    for (const k of Object.keys(A.by).concat(Object.keys(B.CONFIG.AGES.KIND))) if (!(k in B.TEXT.names)) errs.push('no such killer: ' + k);
+    for (const l of all) { if (/\bit('s)?\b/i.test(l)) errs.push('"it": ' + l); if (l.length > 62) errs.push(l.length + ' letters: ' + l); }
+    for (const l of A.many) if (l.indexOf('{n}') < 0) errs.push('no {n}: ' + l);
+    for (const l of A.old) if (l.indexOf('{c}') < 0) errs.push('no {c}: ' + l);
+    if (new Set(all).size !== all.length) errs.push('a line twice');
+    check('fp3 remarks where she died: ' + all.length + ' lines, ' + Object.keys(A.by).length + ' killers; real names, no "it", none twice', errs.length === 0 && all.length >= 40, errs.join('; '));
+  }
 
   // ---- 4. the revenge scene's script: the steps the player knows, her old two lines kept last
   {

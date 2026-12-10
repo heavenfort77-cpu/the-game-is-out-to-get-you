@@ -66,6 +66,17 @@ module.exports = async function fp2Browser({ errors, check, GAME }) {
     const noRim = await mode({ youRim: false }, ''), rimPx = diff(full, noRim, info.x - 20, info.y - 30, 40, 44);
     check('fp2 youRim: her pale rim shows with nobody near her (' + rimPx + ' px)', rimPx >= 50, String(rimPx));
     const st0 = await mode({ youRim: true, st: 0 }, ''), st1 = await mode({ st: 1 }, 'stain'), stPx = diff(st0, st1, info.x + 10, info.y - 24, 48, 40);
+    // fp3 (owner 2026-12-10 12:27): every remark fits one strip; the four kinds of remains differ, a tally shows from the second death
+    const wide = await pg.evaluate(async () => {
+      const g = window.__game, c = g.core, G = c.G, A = c.text.ages, all = A.once.concat(A.many, A.old, ...Object.values(A.by)), o = [];
+      for (const l of all) { G.tauntTx[c.T_AGE - c.TAUNT0] = l.replace('{n}', '16').replace('{c}', '12'); G.tauntVer++; G.tut = c.T_AGE; G.tutT = 0.1; const f = g.stats.frames; while (g.stats.frames - f < 3) await new Promise((q) => requestAnimationFrame(q)); const w = g.tut().w[c.T_AGE]; if (!(w <= g.strip().max)) o.push(l + ' ' + w); }
+      G.tut = -1; return { n: all.length, o };
+    });
+    check('fp3 remarks: all ' + wide.n + ' fit the strip (' + wide.o.length + ' too wide)', wide.n >= 40 && wide.o.length === 0, wide.o.slice(0, 4).join(' | '));
+    const kinds = []; for (let k = 0; k < 4; k++) { await pg.evaluate((k) => { const r = window.__game.core.room; r.stC[0] = k; r.stD[0] = 1; }, k); kinds.push(await mode({ st: 1 }, k ? 'remains' + k : '')); }
+    await pg.evaluate(() => { const r = window.__game.core.room; r.stC[0] = 0; r.stD[0] = 7; }); const tally = await mode({ st: 1 }, 'tally');
+    const kd = []; for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) kd.push(diff(kinds[a], kinds[b], info.x + 10, info.y - 24, 48, 40)); const ty = diff(kinds[0], tally, info.x + 10, info.y - 24, 48, 40);
+    check('fp3 remains: four kinds, each its own picture (' + kd.join(' ') + ' px apart), a tally from the second death (' + ty + ' px)', Math.min(...kd) >= 20 && ty >= 15, kd.join(' ') + ' / ' + ty);
     check('fp2 ages: a stain is drawn on its tile (' + stPx + ' px)', stPx >= 30 && stPx <= 200, String(stPx));
     // ---------- 1. the fallen throne floor ----------
     await pg.evaluate(() => {

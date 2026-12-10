@@ -653,8 +653,9 @@ const CONFIG = {
     // fp2 pits (owner 2026-12-10): the fallen throne floor: the slab's face, its seams, its lit lip, the ragged edges, embers far below;
     // the crack that warns of a fall (bright / dim, blinking)
     PIT: { FACE: '#4a3848', SEAM: '#2a1e2c', LIP: '#8a6a72', EDGE: '#241926', EMBER: '#7a2a1c', CRACK: ['#ffc040', '#b8541c'] },
-    // fp2 ages (owner 2026-12-10): the stain where she died: dried blood, its dark middle, the horn she snapped off
-    STAIN: ['#5c1626', '#34101c', '#c8b89a'],
+    // fp2 ages (owner 2026-12-10): what is left where she died, colours by number: 0 dried blood, 1 its dark middle, 2 horn and fang; fp3 (owner
+    // 12:27 "have more"): 3 scorch, 4 its middle, 5 ash, 6 a scrap of her cape, 7 her broken tiara, 8 curse, 9 its middle, 10 tally scratches
+    STAIN: ['#5c1626', '#34101c', '#c8b89a', '#1c1216', '#100a0e', '#6e6670', '#8a1e2e', '#9a8248', '#43235c', '#241232', '#9a90a4'],
     // gfx1: soft shadow under every figure's feet (switch footShadow): width, height px, alpha
     FOOT: [16, 5, 0.6],
     // b8 fire look (owner 2026-12-08 07:49 asked, 10:08 ok): spill past the front column px; embers off the front: count, life s
@@ -900,8 +901,10 @@ const CONFIG = {
   // the info box shows the slash number. ages = a stain where she died, and a word from her when she passes. pits = the fallen throne floor
   // drawn as broken slabs under everybody, its warning as amber cracks. brightRooms = the floor lifted once per room. youRim = her pale rim always
   FEATURES: { noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
-  // fp2 ages: stains kept (the oldest goes first); how near she must pass for her word, px; tiles searched for floor round the spot
-  AGES: { N: 8, NEAR: 30, REACH: 3 },
+  // fp2 ages: stains kept (the oldest goes first); how near she must pass for her word, px; tiles searched for floor round the spot.
+  // fp3: deaths this close (tiles) share one stain and its tally; what each killer leaves (0 blood and horn, 1 scorch and cape scrap, 2 burnt
+  // ring and tiara, 3 curse and fang; a killer not named leaves blood)
+  AGES: { N: 16, NEAR: 30, REACH: 3, JOIN: 1, KIND: { fire: 1, pincer: 1, fireball: 1, flamejet: 1, holy: 1, smite: 1, holybolt: 1, laser: 2, tesla: 2, rod: 2, drone: 2, prism: 2, prismball: 2, wraith: 3, lantern: 3, imp: 3, charm: 3 } },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -1297,10 +1300,32 @@ const TEXT = {
   // fp2 cruelBark: {d} = slash damage (after the betrayal only: the twist stays hidden)
   cruelBark: 'The crueller my dungeon, the harder I slash. Damage x{d}. Who is the monster now?',
   slashMult: 'Slash x{d}',
-  // fp2 ages: where she died: once, {n} times, in an earlier cycle {c}
-  ageOnce: 'I died right here. Nobody mopped.',
-  ageMore: 'I died here {n} times. Practically home.',
-  ageOld: 'Cycle {c}. I died here. Never again, I said.',
+  // fp2 ages: her remark as she passes where she died; fp3 (owner 2026-12-10 12:27 "have more"): by = what killed her there, once = one
+  // death there, many = {n} deaths in that chamber, old = in an earlier cycle {c}. The first remark of a run is once[0]
+  ages: {
+    once: ['I died right here. Nobody mopped.', 'My blood. My floor. My cleaning bill.', 'Mind the stain. I used to be that stain.',
+      'So this is where I stopped being undefeated.', 'Disqualified as a Demon Lord. On this very tile.', 'My memoirs will skip this tile.',
+      'Do not run away, I told myself. Terrible advice.', 'Congratulations, said nobody, while I died here.', 'I left half my dignity here. Keep the change.'],
+    many: ['I died here {n} times. Practically home.', '{n} deaths, one chamber. At least I am consistent.', '{n} of me died here. Not one left a warning.',
+      'Eternal return, stop number {n}. Same room, same idiot.', 'What kills me makes me stronger. {n} times now. Any day.', 'Would I live this again? {n} stains say yes.',
+      'I know this floor better than my own bed. {n} visits.'],
+    old: ['Cycle {c}. I died here. Never again, I said.', 'Still stained from Cycle {c}. So am I.', 'Cycle {c} me had such hopes. Look at the mess.',
+      'The room changed since Cycle {c}. I did not.', 'Dear Cycle {c} me: you were right to scream.'],
+    by: {
+      spike: ['My own spikes got me here. I picked the sharp ones.', 'Spikes. Excellent craftsmanship. Mine, sadly.'],
+      fireball: ['My own turret shot me here. Good aim. Fired.'],
+      skeleton: ['A skeleton I hired did this. No references, ever.'], bone: ['Killed by a thrown bone. Keep that off my tomb.'],
+      lantern: ['A lantern killed me here. Such mood lighting.'], wraith: ['A wraith hugged me to death here. My only hug this year.'],
+      laser: ['I walked into a laser here. I paid for that laser.'], tesla: ['A shocking end, right here. I chose the voltage.'],
+      saw: ['Half of me died here. The other half followed.'], drone: ['My drone shot me here. Employee of the month.'],
+      imp: ['My own imps did this. I fed them. Once.'],
+      fire: ['I burned here. Too slow, too proud, too flammable.'], pincer: ['Fire on both sides. He planned ahead. I hate that.'],
+      ispike: ["The Hero's spikes got me here. Mine look better."], prismball: ['Shot by my own shot. Returned to sender.'],
+      crusader: ['A crusader did this, for the greater good. Not mine.'], rod: ['Struck by lightning. Indoors. Only me.'], flamejet: ['Roasted right here. Medium rare.'],
+      holy: ['He dashed straight through me here. Posing all the way.'], ring: ['My own throne room bit me here. Rude.'],
+      crumble: ['The floor left me here. Everyone does.'], smite: ['Smitten, right here. Not the romantic kind.'], holybolt: ['Holy light found me here. I was hiding.']
+    }
+  },
   fellIn: 'Fell in chamber {n} of {m}',
   fellAt: 'Fell at',
   via: 'Put there by',
@@ -1580,7 +1605,7 @@ function createGame(cfg, text, seed) {
   let routeLen = 0;
   // c5: centres of this chamber's corrupted pieces (not monsters: they walk), count in room.corN
   const COR_MAX = 32, corX = new Float32Array(COR_MAX), corY = new Float32Array(COR_MAX);
-  const room = { stN: 0, stK: new Int16Array(cfg.AGES.N), corN: 0, flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
+  const room = { stN: 0, stK: new Int16Array(cfg.AGES.N), stC: new Int8Array(cfg.AGES.N), stD: new Int8Array(cfg.AGES.N), corN: 0, flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
     ctAt: -9, ctRoom: -1, ctDone: false, popT: 9, popC: 0, popR: 0, popRad: 0, kfAt: -9, kfI: -1, kfSeq: 0,
@@ -1600,7 +1625,7 @@ function createGame(cfg, text, seed) {
     // tutorial bark up (-1 none), its time, switched on by the shell, parts done (1 build, 2 chamber, 4 guard line); T1: barks fired
     // (bit per line) and waiting; the next-step arrow (ARR_*), its room tab, Test on Hero run this build
     sfx: null,
-    seenMask: 0, seenKey: '', cardQ: [], scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutOn: false, removeHinted: false, tutDone: 0, barkSeen: 0, barkPend: 0, ageN: 0, tauntTx: ['', '', '', '', '', '', '', '', '', '', '', '', '', ''], tauntVer: 0, ringC: -1, ringR: -1, arrow: 0, arrowRoom: 0, testRan: false, bannerN: 0, hitStop: 0, hsBuf: 0,
+    seenMask: 0, seenKey: '', cardQ: [], scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutOn: false, removeHinted: false, tutDone: 0, barkSeen: 0, barkPend: 0, ageN: 0, ageSaid: 0, tauntTx: ['', '', '', '', '', '', '', '', '', '', '', '', '', ''], tauntVer: 0, ringC: -1, ringR: -1, arrow: 0, arrowRoom: 0, testRan: false, bannerN: 0, hitStop: 0, hsBuf: 0,
     stats: { moved: 0, damage: 0, rooms: 0, cycles: 0, bossDeaths: 0, kills: 0, deaths: 0, hazHits: 0, hazKills: 0, grabs: 0, herds: 0, wallPushes: 0, wallBreaks: 0, rips: 0, charms: 0 }
   };
 
@@ -2265,12 +2290,12 @@ function createGame(cfg, text, seed) {
     G.barkSeen &= ~b; G.barkPend &= ~(b | 1 << T_CRUEL); G.tauntVer++;
   }
   // fp2 ages: a stain where she died (the last AGES.N, until the title); the chamber's own stains on floor tiles, set with the room
-  const ages = pool(cfg.AGES.N, function () { return { kind: '', room: -1, c: 0, r: 0, cycle: 0 }; });
-  function ageClear() { G.ageN = 0; for (let i = 0; i < ages.length; i++) ages[i].room = -2; }
+  const ages = pool(cfg.AGES.N, function () { return { kind: '', room: -1, c: 0, r: 0, cycle: 0, by: '', seq: 0 }; }), ageUsed = {};
+  function ageClear() { G.ageN = 0; G.ageSaid = 0; for (const k in ageUsed) delete ageUsed[k]; for (let i = 0; i < ages.length; i++) ages[i].room = -2; }
   function ageMark() {
     if (!cfg.FEATURES.ages) return;
     const m = ages[G.ageN++ % ages.length];
-    m.kind = room.kind; m.room = room.layout; m.c = Math.floor(player.x / T); m.r = Math.floor(player.y / T); m.cycle = G.cycle;
+    m.kind = room.kind; m.room = room.layout; m.c = Math.floor(player.x / T); m.r = Math.floor(player.y / T); m.cycle = G.cycle; m.by = G.lastName; m.seq = G.ageN;
   }
   // the floor tile nearest (c, r) within AGES.REACH, off the doorway columns; -1 when there is none
   function ageTile(c, r) {
@@ -2286,18 +2311,33 @@ function createGame(cfg, text, seed) {
   function agePlace() {
     room.stN = 0;
     if (!cfg.FEATURES.ages) return;
-    let n = 0, old = 0;
+    G.barkSeen &= ~(1 << T_AGE);
+    let n = 0, last = null;
     for (let i = 0; i < ages.length; i++) {
-      const m = ages[i];
-      if (m.room !== room.layout || m.kind !== room.kind) continue;
-      const k = ageTile(m.c, m.r);
+      const m = ages[i], k = m.room === room.layout && m.kind === room.kind ? ageTile(m.c, m.r) : -1;
       if (k < 0) continue;
-      n++; if (m.cycle !== G.cycle) old = m.cycle;
-      let on = false;
-      for (let j = 0; j < room.stN; j++) if (room.stK[j] === k) on = true;
-      if (!on) room.stK[room.stN++] = k;
+      n++; if (!last || m.seq > last.seq) last = m;
+      const j = ageJoin(k);
+      if (j === room.stN) { room.stK[j] = k; room.stD[j] = 0; room.stN++; }
+      room.stD[j]++; room.stC[j] = cfg.AGES.KIND[m.by] | 0;
     }
-    if (n) { G.tauntTx[T_AGE - TAUNT0] = old ? text.ageOld.replace('{c}', String(old)) : n === 1 ? text.ageOnce : text.ageMore.replace('{n}', String(n)); G.tauntVer++; }
+    if (last) { G.tauntTx[T_AGE - TAUNT0] = ageLine(last, n); G.tauntVer++; }
+  }
+  // the stain within AGES.JOIN tiles of tile k (stN = none: a new one)
+  function ageJoin(k) {
+    const c = k % COLS, r = Math.floor(k / COLS);
+    for (let j = 0; j < room.stN; j++) if (Math.abs(room.stK[j] % COLS - c) <= cfg.AGES.JOIN && Math.abs(Math.floor(room.stK[j] / COLS) - r) <= cfg.AGES.JOIN) return j;
+    return room.stN;
+  }
+  // her remark on the newest of the n deaths here: what killed her first, then the rest; none twice until all of them are said (no game
+  // random number is drawn: the climb plays the same with or without stains)
+  function ageLine(m, n) {
+    const A = text.ages, pool2 = (m.cycle !== G.cycle ? A.old : (A.by[m.by] || []).concat(n > 1 ? A.many : A.once));
+    let pick = G.ageSaid === 0 && n === 1 && m.cycle === G.cycle ? A.once[0] : '';
+    for (let i = 0; i < pool2.length && !pick; i++) if (!ageUsed[pool2[i]]) pick = pool2[i];
+    if (!pick) { for (let i = 0; i < pool2.length; i++) delete ageUsed[pool2[i]]; pick = pool2[G.ageSaid % pool2.length]; }
+    ageUsed[pick] = true; G.ageSaid++;
+    return pick.replace('{n}', String(n)).replace('{c}', String(m.cycle));
   }
   // per step in a chamber: she passes a stain
   function ageRoom() {
@@ -7559,14 +7599,33 @@ const GLX = (function () {
     octx.fillRect(x, y, T, T);
     octx.globalCompositeOperation = 'source-over'; octx.fillStyle = C.bg;
   }
-  // fp2 ages: the stains where she died, in the room layer: x, y, w, h, colour (rects of one 16 px tile)
-  const STAIN_PX = [3, 6, 10, 5, 0, 5, 4, 6, 9, 0, 1, 8, 3, 2, 0, 13, 5, 2, 2, 0, 12, 12, 2, 1, 0, 2, 3, 1, 1, 0, 6, 7, 5, 3, 1, 8, 5, 2, 1, 1, 9, 10, 4, 1, 2, 12, 9, 1, 1, 2, 13, 8, 1, 1, 2];
+  // fp2 ages: what is left where she died, in the room layer: x, y, w, h, colour number (rects of one 16 px tile). fp3: by what killed
+  // her (blood and her snapped horn / scorch, ash and a scrap of cape / a burnt ring and her tiara / a curse smear and a fang); more from
+  // the second and the third death there
+  const STAIN_PX = [
+    [3, 6, 10, 5, 0, 5, 4, 6, 9, 0, 1, 8, 3, 2, 0, 13, 5, 2, 2, 0, 12, 12, 2, 1, 0, 2, 3, 1, 1, 0, 6, 7, 5, 3, 1, 8, 5, 2, 1, 1, 9, 10, 4, 1, 2, 12, 9, 1, 1, 2, 13, 8, 1, 1, 2],
+    [2, 7, 12, 5, 3, 4, 5, 8, 8, 3, 6, 7, 5, 4, 4, 1, 6, 2, 1, 5, 12, 5, 2, 1, 5, 5, 12, 2, 1, 5, 9, 4, 1, 1, 5, 3, 9, 1, 1, 5, 8, 8, 4, 2, 6, 9, 10, 2, 1, 6, 12, 9, 1, 1, 6, 8, 11, 1, 1, 6],
+    [5, 3, 6, 1, 3, 3, 4, 2, 2, 3, 11, 4, 2, 2, 3, 2, 6, 1, 5, 3, 13, 6, 1, 5, 3, 3, 11, 2, 1, 3, 11, 11, 2, 1, 3, 5, 12, 6, 1, 3, 1, 8, 1, 1, 5, 14, 8, 1, 1, 5, 7, 1, 1, 2, 5, 8, 13, 1, 2, 5, 5, 9, 6, 1, 7, 5, 7, 1, 2, 7, 8, 6, 1, 3, 7, 10, 8, 1, 1, 7],
+    [6, 4, 3, 1, 8, 4, 5, 7, 2, 8, 2, 7, 11, 3, 8, 4, 10, 8, 1, 8, 8, 11, 5, 1, 8, 12, 5, 2, 1, 8, 1, 10, 1, 1, 8, 14, 11, 1, 1, 8, 3, 3, 1, 1, 8, 5, 7, 4, 2, 9, 8, 8, 3, 2, 9, 10, 6, 2, 1, 2, 11, 7, 1, 1, 2, 11, 8, 1, 1, 2]];
+  const STAIN_MORE = [0, 10, 2, 1, 14, 10, 1, 2, 3, 12, 2, 1, 1, 4, 2, 2, 13, 13, 2, 1, 10, 14, 3, 1], STAIN_INK = [0, 3, 3, 8];
   function layerStains() {
     for (let i = 0; i < room.stN; i++) {
-      const x = (room.stK[i] % cfg.COLS) * T, y = Math.floor(room.stK[i] / cfg.COLS) * T;
-      for (let k = 0; k < STAIN_PX.length; k += 5) { octx.fillStyle = cfg.ART.STAIN[STAIN_PX[k + 4]]; octx.fillRect(x + STAIN_PX[k], y + STAIN_PX[k + 1], STAIN_PX[k + 2], STAIN_PX[k + 3]); }
+      const x = (room.stK[i] % cfg.COLS) * T, y = Math.floor(room.stK[i] / cfg.COLS) * T, kd = room.stC[i], px2 = STAIN_PX[kd], more = Math.min(2, room.stD[i] - 1) * 12;
+      octx.fillStyle = cfg.ART.STAIN[STAIN_INK[kd]];
+      for (let k = 0; k < more; k += 4) octx.fillRect(x + STAIN_MORE[k], y + STAIN_MORE[k + 1], STAIN_MORE[k + 2], STAIN_MORE[k + 3]);
+      for (let k = 0; k < px2.length; k += 5) { octx.fillStyle = cfg.ART.STAIN[px2[k + 4]]; octx.fillRect(x + px2[k], y + px2[k + 1], px2[k + 2], px2[k + 3]); }
+      if (room.stD[i] > 1) stainTally(x, y, Math.min(10, room.stD[i]));
     }
     octx.fillStyle = C.bg;
+  }
+  // fp3: her tally scratched beside the stain, one stroke a death, the fifth across the four
+  function stainTally(x, y, n) {
+    octx.fillStyle = cfg.ART.STAIN[10];
+    for (let q = 0; q < n; q++) {
+      const g = x + Math.floor(q / 5) * 9;
+      if (q % 5 < 4) octx.fillRect(g + (q % 5) * 2, y, 1, 4);
+      else for (let k = 0; k < 8; k++) octx.fillRect(g - 1 + k, y + 3 - (k >> 1), 1, 1);
+    }
   }
   // ---------- art pass: baked light (bakeLight) ----------
   // On the bake grid (CELL px): wall coverage from the wall art test, three separable box blurs (floor occlusion, drop shadow, wall mass);
