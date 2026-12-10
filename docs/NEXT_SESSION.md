@@ -1,6 +1,14 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10, rangers batch)
 
-## START HERE: rangers batch on branch `rangers` (game 75b801784bd4), NOT merged (main = b00b65147dd7, uploads = its zips)
+## START HERE: hook1 batch on branch `hook1` (game 0ad23b1396d3), off `rangers`, NOT merged (main = b00b65147dd7, uploads = its zips)
+- The panel's five visual faults fixed (owner 2026-12-10 20:53): docs/hook1/NOTES.md. Switches hersLook, turnScene, moveArt, cardArt, roomArt.
+- A new asset file for the zips: assets/hook_atlas.png (art/hook1/hook_px.py -> tools/hook1/bake_hook.py).
+- A line added to FEATURES must also go into tests/cmp_copy.js (F0), or browser.js stops at once.
+- Playable test page (owner only): slug d8bccfb1-8def-49cf-a7ec-92f35d3d5f31.
+- Throne too easy: in 216 bot climbs (75b80178) all 57 that reached it won, 52 at the first try. Not touched.
+- Owner decides: the look of the five; merge `hook1` (it carries `rangers`) to main and new upload zips.
+
+## PREVIOUS: rangers batch on branch `rangers` (game 75b801784bd4), NOT merged (main = b00b65147dd7, uploads = its zips)
 - Take one back in the real game (12 powers), five unique ranger fights: docs/rangers/NOTES.md, docs/GDD.md. Owner 17:20 "blue should be blue. pink
   should not pop in": the guest at the midway boss is removed. The throne made hard again (RF.THRONE_HP, THRONE_PACE, BORED, POWER).
 - Switches: reclaim, rangerFights. Values: CONFIG.RECLAIM, CONFIG.RF. Checks: tests/rg_checks.js, tests/rg_browser_checks.js.
