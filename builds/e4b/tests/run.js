@@ -3011,6 +3011,8 @@ require('./fp2_checks.js')(html, check);
 require('./rg_checks.js')(html, check);
 // fix1 (owner 2026-12-10 22:52): her line before the Hero's off-beat spikes, her turret beside her (tests/fix1_checks.js)
 require('./fix1_checks.js')(html, check);
+// you1 (owner 2026-12-11 00:00): a mouse click slashes toward the pointer, E and touch the way she faces (tests/you1_checks.js)
+require('./you1_checks.js')(html, check);
 
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }

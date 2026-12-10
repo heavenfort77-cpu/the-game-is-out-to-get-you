@@ -1,6 +1,15 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-11, fix1 merged)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-11, you1 merged)
 
-## START HERE: `fix1` MERGED to main (owner 2026-12-11 00:00), game ccf905ead64c. Next batch: `you1` (owner 2026-12-11 00:00 "do this")
+## START HERE: `you1` MERGED to main (owner 2026-12-11 "yes"), game 7ca630cafbd9. No next batch picked yet: ask the owner
+Full notes: docs/you1/NOTES.md. itch and OpenGame hold c7431ee0 until the owner uploads. No new zips yet. Done in you1:
+1. **Kaymuse stands out: done** (owner picked LIGHT; FEATURES.youLight, CONFIG.YOU_LIGHT): a pool of pale light round her, under every trap.
+2. **A click slashes toward the mouse: done** (FEATURES.clickAim). E and touch unchanged.
+- Checks: run.js 124/125 (balance, known), browser.js PART=1 105/105, PART=2 135/135. Not run: real phone, a human player, real GPU, blind testers.
+- A line added to FEATURES must also go into tests/cmp_copy.js (F0). browser.js: PART=1 and PART=2 one after the other, nothing else running beside it.
+- Known failures: run.js balance; c5 "glyph none" now and then; VFX1 tellTop in about 1 room of 110 (main too).
+- Owner still to decide, do not nag: the throne is too easy; a cheap dungeon wins more (Project claude/PANEL_JUDGE_2026-12-10.md).
+
+## PREVIOUS: `fix1` MERGED to main (owner 2026-12-11 00:00), game ccf905ead64c. its next batch was `you1`
 itch and OpenGame hold c7431ee0 until the owner uploads. No new zips yet.
 Two jobs, one batch, branch `you1` off main, each with its own switch in CONFIG.FEATURES:
 1. **Kaymuse must stand out.** Both blind testers asked "which one is me?": a near-black cloak on a near-black floor beside bright blue sidekicks.
