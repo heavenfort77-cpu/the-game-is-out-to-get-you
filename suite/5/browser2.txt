@@ -1,0 +1,59 @@
+commit 74bbe1f2a43ee144752999a1a92d89f94cae3375 game b00b65147dd7 part browser2
+testing /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/index.html sha256 b00b65147dd7
+[0.0s] launch
+[6.8s] goto
+[7.8s] loaded
+[7.9s] enter
+[8.0s] build
+[8.4s] ok desktop: mouse places pieces and a pillar on the room grids 
+[9.7s] ok desktop: LOCK & ARM opens a confirm window on KEEP BUILDING 
+[12.1s] ok desktop: D key moves the Demon Lord right
+[12.6s] ok desktop: P pauses (room clock frozen)
+[51.4s] ok desktop (flow, hearts kept full): real page plays build > cl
+[77.6s] ok heaviest scene (throne, 3 rings, lantern-only dungeon so 8 l
+[77.6s] ok heaviest scene: JS heap flat over 20 s (growth under 256 KB 
+[77.6s] ok E4a art: heaviest scene drawn with the art (atlases loaded):
+[81.0s] ok E4b UI: heaviest scene with the UI on (throne HUD; then touc
+[81.1s] ok betrayal card (cycle 6, learned bag, greed line, Hero fill f
+[81.2s] goto
+[81.7s] loaded
+[83.2s] ok phone: touch builds 2 tar pits in each of 4 rooms
+[89.9s] ok phone 844x390 touch: lock, betrayal card, SLASH and DASH but
+[89.9s] ok phone: every touch target at least 44 CSS px
+[90.4s] ok phone portrait: game pauses and asks to turn the phone
+[91.5s] ok phone: beating Red (cycle 5) shows the ending choice and a t
+[95.7s] ok desktop keys: room Space=dash, E=slash, J=nothing, Shift=das
+[96.0s] goto
+[97.9s] loaded
+[100.6s] ok E4a art: all atlases load and a chamber, the midway boss and
+[126.3s] ok E4a art: switch off draws exactly what game_before_E4a.html 
+[132.0s] ok E4a art: one atlas blocked (tiles_c_atlas.png): retried, the
+[132.2s] goto
+[134.4s] loaded
+[135.8s] ok E4a art: figures drawn from the figures atlas in a chamber w
+[135.9s] goto
+[139.3s] loaded
+[140.5s] ok E4b UI: build screen draws with the UI on (font, UI atlas an
+[142.2s] ok E4b UI: attack-pattern preview tiles = the game's markThreat
+[160.4s] ok E4b UI: switch off draws exactly what game_before_E4b.html d
+[160.6s] goto
+[164.4s] loaded
+[164.7s] ok E4b UI: phone 844x390: every touch target at least 44 CSS px
+[177.2s] ok E4b UI: font or UI atlas blocked (font_ark10.png, ui_atlas.p
+[177.4s] ok E4b UI: effects atlas (and the font and UI atlas) have 0 sem
+[260.2s] ok E4b2 pixelfx: slash burst / SLASH press / DASH press drawn a
+[260.3s] goto
+[263.7s] loaded
+[280.9s] ok E4b2 HUD and labels: C<n> chamber label, Hero bar only in bo
+[281.1s] goto
+[286.2s] loaded
+[305.5s] goto
+[311.6s] loaded
+[331.5s] ok E4b3 banner (M1): chambers 1 and 2, desktop and phone 844x39
+[331.7s] goto
+[337.9s] loaded
+[341.5s] ok E4b3 Test on Hero (m1): red piece -> greyed exactly like Loc
+RUNNER ERROR page.waitForFunction: Timeout 30000ms exceeded.
+    at e4c0Checks (/home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/e4c0_checks.js:51:16)
+    at async uiChecks (/home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/ui_checks.js:215:3)
+    at async /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/browser.js:257:3
