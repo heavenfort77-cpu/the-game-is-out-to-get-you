@@ -40,9 +40,10 @@ module.exports = async function vfx1Checks({ errors, check, GAME }) {
       // per warn tile (spike A, not a wall): bright-dot luminance (top 60 px) over the dark socket (bottom 400 px), WCAG style; mean.
       // Read from a screenshot of the page (the test-mirror canvas is not the picture on screen); room top = HUD + the 16 px banner row
       const sharp = require('/opt/npm-tools/node_modules/sharp');
+      // fp2 (owner 2026-12-10, game changed on purpose: DARK_A 0.38 -> 0.2): measured under the old, harder darkness, so the limits stand
       const meas = async (deco, top) => {
         const info = await pg.evaluate(([t, d, tp]) => {
-          const c = window.__game.core, Fe = c.cfg.FEATURES, F = c.F; Fe.lightPool = d; Fe.embers = d; Fe.chamberGrade = d; Fe.tellTop = tp; c.room.t = t;
+          const c = window.__game.core, Fe = c.cfg.FEATURES, F = c.F; c.cfg.ART.LIGHT.DARK_A = 0.38; Fe.lightPool = d; Fe.embers = d; Fe.chamberGrade = d; Fe.tellTop = tp; c.room.t = t;
           const tiles = []; for (let y = 4; y < 7; y++) for (let x = 8; x < 11; x++) if (c.map[y * c.cfg.COLS + x] & F.SPA) tiles.push([x, y]);
           return { tiles, OY: c.cfg.HUD + 16 };
         }, [tA, deco, top]);
@@ -95,8 +96,10 @@ module.exports = async function vfx1Checks({ errors, check, GAME }) {
       };
       check('VFX2 throwFx (Blue): afterimages ' + B.smear + ' px, leaves ' + B.leaves + ', rim dust ' + B.rim + ', gulp ' + B.gulp + ', thud ' + B.thud + ' differ with the switch; at 3.0 s ' + B.still + ' (need 0)',
         okScene && B.smear >= 20 && B.leaves >= 20 && B.rim >= 6 && B.gulp >= 10 && B.thud >= 2000 && B.still === 0, JSON.stringify(B));
-      await play('return');
-      const R = { ring: await diff('retakeFx', 0.3, [0, 0, 416, 208]), flare: await diff('retakeFx', 0.2, [28, 16, 12, 14]), embers: await diff('retakeFx', 1.5, [160, 60, 96, 90]) };
+      // fp2 revenge (owner 2026-12-10, game changed on purpose): the scene after a win is 'retake'; these effects start as she sits
+      const t0 = await pg.evaluate(() => { const g = window.__game; return g.scene().names[g.core.scn.ret] === 'retake' ? g.core.cfg.SCENE.FX_RETAKE_T0 : 0; });
+      await play(t0 ? 'retake' : 'return');
+      const R = { ring: await diff('retakeFx', t0 + 0.3, [0, 0, 416, 208]), flare: await diff('retakeFx', t0 + 0.2, [28, 16, 12, 14]), embers: await diff('retakeFx', t0 + 1.5, [160, 60, 96, 90]) };
       await play('blue');
       R.other = await diff('retakeFx', 5.47, [0, 0, 416, 208]);
       check('VFX3 retakeFx (return scene): ring ' + R.ring + ' px, torch flare ' + R.flare + ', embers ' + R.embers + ' differ with the switch; in an ambush ' + R.other + ' (need 0)',

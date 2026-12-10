@@ -83,8 +83,9 @@ module.exports = function f1Checks(html, check) {
   });
 
   // ---- 4. rise again: straight back into chamber 1 with the same dungeon; rebuild: the build screen, no scene at its lock
-  both('f1 riseAgain: RISE AGAIN goes from the death card into chamber 1 of the same dungeon in one step, hearts full; REBUILD opens the build screen with the traps, and its lock plays no throne scene', 'riseAgain', (mut) => {
-    const errs = [];
+  both('f1 riseAgain: RISE AGAIN goes from the death card into chamber 1 of the same dungeon in one step, hearts full; REBUILD opens the build screen with the traps, and its lock plays no throne scene', 'riseAgain', (mut0) => {
+    // fp2 noRebuild (owner 2026-12-10 10:29, game changed on purpose: the second button is GIVE UP now, tests/fp2_checks.js): REBUILD is its off state
+    const errs = [], mut = (cf) => { cf.FEATURES.noRebuild = false; mut0(cf); };
     for (let seed = 1; seed <= 6; seed++) for (const pick of [0, 1]) {
       const c = mk(seed, mut), G = c.G;
       c.setScenes({ n: 1, end: [5], cap: [4], cyc: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], rot: [0, 0, 0], ending: 0, ret: 0 });

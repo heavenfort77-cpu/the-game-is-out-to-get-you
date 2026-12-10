@@ -893,6 +893,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     // E4f (game changed on purpose): past a retaken throne the death card offers CONTINUE / NEW RUN; this check wants the new run
     // b1: the death card's guard is OVER_MIN (game changed on purpose)
     G.cardT = Math.max(1, core.cfg.OVER_MIN); core.input.sel = 1; core.input.confirm = true; core.update(S);
+    // fp2 noRebuild (owner 2026-12-10 10:29, game changed on purpose): the second button is GIVE UP (the title); Enter there starts the new run
+    if (G.state === 'title') { core.input.confirm = true; core.update(S); }
     out.reset = over + ' ' + G.state + ' c' + G.cycle + ' ranger ' + core.ranger.i + ' ' + JSON.stringify(core.learnBag) + ' ' + JSON.stringify(core.learnHits);
     return out;
   }
@@ -1035,6 +1037,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     // E4f (game changed on purpose): past a retaken throne the death card offers CONTINUE / NEW RUN; this check wants the new run
     // b1: the death card's guard is OVER_MIN (game changed on purpose)
     G.cardT = Math.max(1, core.cfg.OVER_MIN); core.input.sel = 1; core.input.confirm = true; core.update(S);
+    // fp2 noRebuild (owner 2026-12-10 10:29, game changed on purpose): the second button is GIVE UP (the title); Enter there starts the new run
+    if (G.state === 'title') { core.input.confirm = true; core.update(S); }
     const back = core.cfg;
     if (!(G.state === 'build' && G.cycle === 1 && !G.brutal && back.HEARTS === normal.HEARTS && back.SKEL_HP === normal.SKEL_HP && back.HOLY_GAP === normal.HOLY_GAP && back.FIRE_COL_TIME === normal.FIRE_COL_TIME))
       bf.push('new run: ' + G.state + ' c' + G.cycle + ' brutal ' + G.brutal + ' hearts ' + back.HEARTS + ' skel ' + back.SKEL_HP);
@@ -2018,15 +2022,20 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     const c = fin[0].core, k0 = c.contGet(), pen = Math.round(k0.cruelPts * BASE.CONFIG.CONT_PENALTY);
     drive(c, (x) => x.G.state === 'over');
     const last = c.G.cardLines[c.G.cardLines.length - 1], want = BASE.TEXT.contCost.replace('{c}', '2').replace('{n}', String(pen));
-    if (c.G.state !== 'over' || !c.cont.armed || c.G.cardNext !== 'choice' || c.G.choiceKind !== 'cont' || last !== want) errs.push('cycle 2 death card: state ' + c.G.state + ' armed ' + c.cont.armed + ' next ' + c.G.cardNext + ' last "' + last + '"');
+    if (c.G.state !== 'over' || !c.cont.armed || c.G.cardNext !== 'choice' || c.G.choiceKind !== 'rise' || last !== want) errs.push('cycle 2 death card: state ' + c.G.state + ' armed ' + c.cont.armed + ' next ' + c.G.cardNext + ' last "' + last + '"');
     for (const key of c.LEARN_KEYS) c.learnBag[key] = 4;
+    const tr0 = c.layouts.slice(0, c.G.nRooms).map((L) => L.pieces.slice(0, L.np).filter((p) => !p.hero).map((p) => p.type + p.c + ',' + p.r).join(' ')).join('|');
     choose(c, 0);
-    let bagOk = true; for (const key of c.LEARN_KEYS) if (c.learnBag[key] !== (k0.bag[key] | 0) || c.learnHits[key] !== 0) bagOk = false;
-    if (c.G.state !== 'build' || c.G.cycle !== 2 || c.G.banked !== k0.banked - pen || c.G.cruelPts !== k0.cruelPts - pen || c.G.conts !== 1 || !bagOk || c.cont.armed || !c.cont.ok)
+    // fp2 noRebuild (owner 2026-12-10 10:29, game changed on purpose): RISE AGAIN pays the same price and climbs the same dungeon again; the
+    // lock it passes adds this dungeon's greed marbles to the throne's (never to the dead climb's)
+    let extra = 0, bagOk = true; for (const key of c.LEARN_KEYS) { const d = c.learnBag[key] - (k0.bag[key] | 0); extra += d; if (d < 0 || c.learnHits[key] !== 0) bagOk = false; }
+    if (extra > Math.floor(c.G.cruelty / BASE.CONFIG.GREED_STEP)) bagOk = false;
+    const tr1 = c.layouts.slice(0, c.G.nRooms).map((L) => L.pieces.slice(0, L.np).filter((p) => !p.hero).map((p) => p.type + p.c + ',' + p.r).join(' ')).join('|');
+    if (c.G.state !== 'room' || c.G.ci !== 0 || tr1 !== tr0 || c.G.cycle !== 2 || c.G.banked !== k0.banked - pen || c.G.cruelPts !== k0.cruelPts - pen || c.G.conts !== 1 || !bagOk || !c.cont.armed || !c.cont.ok)
       errs.push('after CONTINUE: ' + c.G.state + ' cycle ' + c.G.cycle + ' banked ' + c.G.banked + ' (want ' + (k0.banked - pen) + ') cruelPts ' + c.G.cruelPts + ' conts ' + c.G.conts + ' bag ' + bagOk);
     // d) NEW RUN wipes everything
     const n = fin[1].core;
-    drive(n, (x) => x.G.state === 'over'); choose(n, 1);
+    drive(n, (x) => x.G.state === 'over'); choose(n, 1); if (n.G.state === 'title') { n.input.sel = -1; n.input.confirm = true; n.update(step); }
     let zero = true; for (const key of n.LEARN_KEYS) if (n.learnBag[key] !== 0) zero = false;
     if (n.G.state !== 'build' || n.G.cycle !== 1 || n.G.banked !== 0 || n.G.cruelPts !== 0 || n.G.conts !== 0 || n.cont.ok || !zero) errs.push('after NEW RUN: ' + n.G.state + ' cycle ' + n.G.cycle + ' banked ' + n.G.banked + ' cont ' + n.cont.ok + ' bag zero ' + zero);
   }
@@ -2975,6 +2984,8 @@ require('./t1d_checks.js')(html, check);
 }
 // f1 (owner 2026-12-10 07:19): the fresh-player list, stacked characters, dead taps (tests/f1_checks.js; each with its switch off must fail)
 require('./f1_checks.js')(html, check);
+// fp2 (owner 2026-12-10 10:28, 10:29): no build after a death, her slash line, stains, the revenge script (tests/fp2_checks.js)
+require('./fp2_checks.js')(html, check);
 
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }

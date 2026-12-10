@@ -79,7 +79,8 @@ module.exports = async function art2Checks({ errors, check, GAME }) {
       const sum = [0, 0, 0], n = [0, 0, 0];
       for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (info.wall[r][c]) { const d = dist(c, r), t = d <= 1 ? 0 : d === 2 ? 1 : 2; sum[t] += lumTile(L, c, r); n[t]++; }
       const av = sum.map((v, i) => v / Math.max(1, n[i]));
-      await pg.evaluate(() => { const c = window.__game.core; c.G.state = 'room'; let i = 0; while (i < c.G.chamberCount && c.chambers[i].kind !== 'boss2') i++; c.G.ci = i - 1; c.goNext('next'); });
+      // fp2 brightRooms (owner 2026-12-10, game changed on purpose): the holes are read on the unlifted floor (their places are the check)
+      await pg.evaluate(() => { const c = window.__game.core; c.cfg.FEATURES.brightRooms = false; c.G.state = 'room'; let i = 0; while (i < c.G.chamberCount && c.chambers[i].kind !== 'boss2') i++; c.G.ci = i - 1; c.goNext('next'); });
       await frame(pg);
       const T = await layer(pg), kind = await pg.evaluate(() => window.__game.core.room.kind);
       // tiles of the runner with no boss piece on them (a spike plate, pad or drain covers the runner)

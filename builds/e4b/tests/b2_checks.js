@@ -72,8 +72,10 @@ module.exports = async function b2Checks({ errors, check, GAME }) {
     const farOn = await lum(...far), litOn = await lum(...lit);
     await sw('lightPool', false); await frame();
     const farOff2 = await lum(...far);
+    // fp2 (owner 2026-12-10, game changed on purpose: DARK_A 0.38 -> 0.2): at least half the configured darkness shows (0.38 wanted 0.85, now 0.81)
+    const darkA = await pg.evaluate(() => window.__game.core.cfg.ART.LIGHT.DARK_A);
     check('b2 light pool: far floor darker with it on (' + farOff.toFixed(1) + ' -> ' + farOn.toFixed(1) + '), lit floor at a lantern kept (' + litOff.toFixed(1) + ' -> ' + litOn.toFixed(1) + '), off again as before (' + farOff2.toFixed(1) + '); GL ' + setup.gl + ', lanterns ' + JSON.stringify(setup.lan) + ', far tile ' + JSON.stringify(setup.far) + ' ' + setup.farD + ' px from the nearest light',
-      setup.st === 'room' && setup.lan.length >= 1 && farOn <= farOff * 0.85 && litOn >= litOff * 0.85 && Math.abs(farOff2 - farOff) < 2);
+      setup.st === 'room' && setup.lan.length >= 1 && farOn <= farOff * (1 - darkA / 2) && litOn >= litOff * 0.85 && Math.abs(farOff2 - farOff) < 2);
     // repaint only on change: nothing moves, the flicker step held (time frozen): the darkness canvas version stays the same over 10 frames
     await sw('lightPool', true); await frame();
     const v0 = await pg.evaluate(() => { const cs = [...document.querySelectorAll('canvas')]; return window.__litV = (window.__game.litVersion ? window.__game.litVersion() : -1); });

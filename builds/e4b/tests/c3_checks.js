@@ -51,13 +51,16 @@ module.exports = async function c3Checks({ errors, check, GAME }) {
       }
       return { hole: -1, crack: -1 };
     });
-    const read = (k, border) => pg.evaluate(([k, hole, border]) => {
+    // fp2 pits (owner 2026-12-10 10:28, game changed on purpose): the holes lie on the floor under the light (off above), drawn as
+    // pits with a slab edge; the crack is amber (its two blink colours)
+    const AMBER = [[0xff, 0xc0, 0x40], [0xb8, 0x54, 0x1c]];
+    const read = (k, border) => pg.evaluate(([k, hole, border, amber]) => {
       const c = window.__game.core, cv = document.querySelector('canvas'), sc = cv.width / 416, x = (k % 26) * 16, y = c.cfg.HUD + ((k / 26) | 0) * 16;
       const d = cv.getContext('2d').getImageData(Math.round(x * sc), Math.round(y * sc), Math.round(16 * sc), Math.round(16 * sc)).data, w = Math.round(16 * sc); let n = 0;
       for (let j = 0; j < d.length; j += 4) { const q = j / 4, px = q % w, py = (q / w) | 0, edge = px < 2 * sc || py < 2 * sc || px >= w - 2 * sc || py >= w - 2 * sc;
-        if ((!border || edge) && d[j] === hole[0] && d[j + 1] === hole[1] && d[j + 2] === hole[2]) n++; }
+        if (border ? amber.some((q) => d[j] === q[0] && d[j + 1] === q[1] && d[j + 2] === q[2]) : (d[j] === hole[0] && d[j + 1] === hole[1] && d[j + 2] === hole[2])) n++; }
       return n / (sc * sc);
-    }, [k, HOLE, border]);
+    }, [k, HOLE, border, AMBER]);
     let holePx = 0, crackPx = 0;
     if (st.hole >= 0) {
       for (let i = 0; i < 6; i++) {
@@ -77,10 +80,10 @@ module.exports = async function c3Checks({ errors, check, GAME }) {
   try {
     const on = await one(true), off = await one(false);
     res.d = 'switch on: phase ' + on.ph.phase + ', hole tile ' + on.st.hole + ' px ' + on.holePx.toFixed(0) + ' of 256, crack tile ' + on.st.crack + ' frame px ' + on.crackPx.toFixed(0) + '; switch off: phase ' + off.ph.phase + ' (' + off.ph.state + '), hole px ' + off.floorHole;
-    res.ok = on.ph.phase === 3 && on.st.hole >= 0 && on.holePx >= 154 && on.crackPx >= 20 && off.ph.phase !== 3 && off.floorHole === 0;
+    res.ok = on.ph.phase === 3 && on.st.hole >= 0 && on.holePx >= 110 && on.crackPx >= 20 && off.ph.phase !== 3 && off.floorHole === 0;
   } catch (e) { res.d = 'error ' + String(e && e.message || e).slice(0, 200); }
   await browser.close(); srv.close();
-  check('c3 desktop: phase 3 draws fallen tiles as holes and cracks as blinking dark frames; none with the switch off (' + res.d + ')', !!res.ok, res.d);
+  check('c3 desktop: phase 3 draws fallen tiles as pits and cracks in amber; none with the switch off (' + res.d + ')', !!res.ok, res.d);
 };
 if (require.main === module) {
   const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html')), errors = [];

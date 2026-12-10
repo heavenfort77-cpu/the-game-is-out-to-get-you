@@ -1124,6 +1124,116 @@
      "for": 0.6
     }
    ]
+  },
+  "retake": {
+   "suit": "blue",
+   "name": "Blue Ranger",
+   "steps": [
+    {
+     "t": 0.0,
+     "do": "sit",
+     "who": "ranger"
+    },
+    {
+     "t": 0.0,
+     "do": "kayat",
+     "who": "kay",
+     "at": [
+      208,
+      214
+     ]
+    },
+    {
+     "t": 0.3,
+     "do": "say",
+     "who": "ranger",
+     "text": [
+      "Back already? I just got comfy."
+     ],
+     "for": 1.9
+    },
+    {
+     "t": 0.4,
+     "do": "kaywalk",
+     "who": "kay",
+     "to": "STOP",
+     "face": "N"
+    },
+    {
+     "t": 2.4,
+     "do": "say",
+     "who": "kay",
+     "text": [
+      "You're in my chair."
+     ],
+     "for": 1.3
+    },
+    {
+     "t": 3.7,
+     "do": "slide",
+     "who": "kay",
+     "to": "DAIS",
+     "dur": 0.18,
+     "face": "N"
+    },
+    {
+     "t": 3.8,
+     "do": "effect",
+     "name": "cutslash",
+     "for": 0.4
+    },
+    {
+     "t": 3.9,
+     "do": "throw",
+     "who": "ranger",
+     "dur": 0.5,
+     "at": [
+      208,
+      60
+     ]
+    },
+    {
+     "t": 4.4,
+     "do": "effect",
+     "name": "window",
+     "for": 6.7
+    },
+    {
+     "t": 5.6,
+     "do": "kaysit",
+     "who": "kay"
+    },
+    {
+     "t": 5.6,
+     "do": "push",
+     "z0": 1.0,
+     "z1": 1.3,
+     "dur": 5.0
+    },
+    {
+     "t": 6.0,
+     "do": "say",
+     "who": "kay",
+     "text": [
+      "Pesky Rangers."
+     ],
+     "for": 1.8
+    },
+    {
+     "t": 7.9,
+     "do": "say",
+     "who": "kay",
+     "text": [
+      "Never again, I said. I always say that."
+     ],
+     "for": 2.6
+    },
+    {
+     "t": 10.5,
+     "do": "hold",
+     "for": 0.6
+    }
+   ]
   }
  },
  "cycle_script": {

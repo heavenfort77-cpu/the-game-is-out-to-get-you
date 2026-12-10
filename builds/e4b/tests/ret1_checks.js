@@ -30,18 +30,19 @@ module.exports = async function ret1Checks({ errors, check, GAME }) {
       const h = c.hero, p = c.player;
       for (let k = 0; k < 600 && G.state === 'room'; k++) { for (const e of c.enemies) e.on = false; if (h.on) { h.hp = Math.min(h.hp, 0.001); p.x = h.x - 10; p.y = h.y; p.fx = 1; p.fy = 0; } p.inv = 99; if (p.slashCd <= 0) c.input.slash = true; c.update(S); }
       const sc = g.scene();
-      return { names: sc.names, cur: sc.cur, state: G.state, next: G.cardNext, scState: sc.state, fe: g.fe().mode };
+      return { ret: c.scn.ret, names: sc.names, cur: sc.cur, state: G.state, next: G.cardNext, scState: sc.state, fe: g.fe().mode };
     });
-    const ri = r.names.indexOf('return');
+    // fp2 revenge (owner 2026-12-10 10:28, game changed on purpose): the scene after a win is 'retake'; its last two lines are these
+    const ri = r.ret; if (['return', 'retake'].indexOf(r.names[ri]) < 0) throw new Error('the win scene is ' + r.names[ri]);
     // to the second line, draw, shoot
-    await pg.evaluate(() => { const c = window.__game.core; for (let k = 0; k < 4.2 * 60 && c.G.scene >= 0; k++) c.update(1 / 60); });
+    await pg.evaluate(() => { const c = window.__game.core; for (let k = 0; k < 8.9 * 60 && c.G.scene >= 0; k++) c.update(1 / 60); });
     const f0 = await pg.evaluate(() => window.__game.stats.frames); await pg.waitForFunction((f) => window.__game.stats.frames - f > 2, f0, { timeout: 10000 });
     const mid = await pg.evaluate(() => window.__game.scene().cur);
     await pg.screenshot({ path: path.join(dir, 'shots', 'ret1_return.png') });
     const after = await pg.evaluate(() => { const c = window.__game.core, G = c.G; let k = 0; while (G.scene >= 0 && k++ < 2000) c.update(1 / 60);
       const card = G.state === 'card' && G.cardNext === 'cycle', cyc = G.cycle; G.cardT = c.cfg.CARD_MIN; c.input.confirm = true; c.update(1 / 60);
       return { card, state: G.state, cycle: G.cycle, was: cyc }; });
-    res.d = 'scenes ' + r.scState + ', return index ' + ri + '; after the win: scene ' + r.cur + ' (still ' + mid + ' at 4.2 s), card under ' + r.next + '; scene end: victory card ' + after.card + ', then ' + after.state + ' cycle ' + after.cycle;
+    res.d = 'scenes ' + r.scState + ', return index ' + ri + '; after the win: scene ' + r.cur + ' (still ' + mid + ' at 8.9 s), card under ' + r.next + '; scene end: victory card ' + after.card + ', then ' + after.state + ' cycle ' + after.cycle;
     res.ok = r.fe === 0 && ri >= 0 && r.cur === ri && mid === ri && r.next === 'cycle' && after.card && after.state === 'build' && after.cycle === after.was + 1;
     await ctx.close();
   } catch (e) { res.d = 'error ' + String(e && e.message || e).slice(0, 200); }

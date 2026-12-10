@@ -62,6 +62,8 @@ module.exports = async function f1Checks({ errors, check, GAME }) {
     try {
       const { ctx, pg, errs } = await open(DEV[1][1]);
       await pg.evaluate(() => { const c = window.__game.core, G = c.G; G.tutOn = false; c.startBuild(); for (let i = 0; i < 6; i++) c.setShape(i, 0); G.tut = -1; c.lockBuild(); for (let k = 0; k < 60 && G.state === 'card'; k++) { G.cardT = 9; if (G.scene >= 0) G.sceneT = 1e3; c.input.confirm = true; c.update(1 / 60); }
+        // fp2 youRim (owner 2026-12-10 10:28, game changed on purpose): her rim is always on now; the near-only rim is its off state
+        c.cfg.FEATURES.youRim = false;
         G.tut = -1; window.__game.setTimeScale(0); for (const e of c.enemies) e.on = false; c.player.inv = 0; c.player.x = c.player.px = 60; c.player.y = c.player.py = 90; });
       const rim = async (near) => {
         await pg.evaluate((nr) => { const c = window.__game.core; for (const e of c.enemies) e.on = false; if (nr) { c.spawnEnemy('skeleton', 78, 90, true); for (const e of c.enemies) if (e.on) { e.x = e.px = 78; e.y = e.py = 90; } } }, near);

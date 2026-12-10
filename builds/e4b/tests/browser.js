@@ -330,6 +330,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./c3_checks.js')({ errors, check, GAME: GAME_REAL });
   // ret1 (owner 2026-12-06 00:56): Kaymuse back on her throne after each ranger, before the next build (tests/ret1_checks.js)
   await require('./ret1_checks.js')({ errors, check, GAME: GAME_REAL });
+  // fp2 (owner 2026-12-10 10:28): pits, lifted floor, rim, stains, slash number, the revenge scene (tests/fp2_browser_checks.js)
+  await require('./fp2_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // tune2 (owner 2026-12-06): a refused 3x3 tap says the rule and flashes the 3x3 frame (tests/tune2_checks.js)
   await require('./tune2_checks.js')({ errors, check, GAME: GAME_REAL });
   // 3js2: E4c0 frame cap, auto mode in real time: own browser, no other page open (tests/e4c0_checks.js frameCapAuto)

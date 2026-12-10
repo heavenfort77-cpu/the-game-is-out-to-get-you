@@ -630,12 +630,14 @@ const CONFIG = {
     // gfx1 (owner 2026-12-07 picks 1 + 2, approved 22:01 "do point 5", docs/design/similar_games_2026-12-07.md): the room's light pool, switch lightPool
     LIGHT: {
       // darkness over the room outside every light (alpha 0..1, colour)
-      DARK_A: 0.38,
+      // (owner 2026-12-10 10:28, sample approved: 0.38 -> 0.2)
+      DARK_A: 0.2,
       DARK: '8,6,16',
       // light radius, px: lantern, tesla, Kaymuse's aura, the bonfire's front
       R_LAN: 44,
       R_TES: 30,
-      R_YOU: 30,
+      // (owner 2026-12-10 10:28, sample approved: 30 -> 46)
+      R_YOU: 46,
       R_FIRE: 48,
       // light bands from the centre out (pixel steps, no smooth fade): share of the darkness removed in each band
       BANDS: [1, 0.8, 0.55, 0.3],
@@ -646,6 +648,13 @@ const CONFIG = {
       STEP_HZ: 8,
       FLICK: 0.06
     },
+    // fp2 brightRooms (owner 2026-12-10): the grey the floor is lifted with (colour dodge, once per room build; lighter grey = brighter floor)
+    LIFT: '#545454',
+    // fp2 pits (owner 2026-12-10): the fallen throne floor: the slab's face, its seams, its lit lip, the ragged edges, embers far below;
+    // the crack that warns of a fall (bright / dim, blinking)
+    PIT: { FACE: '#4a3848', SEAM: '#2a1e2c', LIP: '#8a6a72', EDGE: '#241926', EMBER: '#7a2a1c', CRACK: ['#ffc040', '#b8541c'] },
+    // fp2 ages (owner 2026-12-10): the stain where she died: dried blood, its dark middle, the horn she snapped off
+    STAIN: ['#5c1626', '#34101c', '#c8b89a'],
     // gfx1: soft shadow under every figure's feet (switch footShadow): width, height px, alpha
     FOOT: [16, 5, 0.6],
     // b8 fire look (owner 2026-12-08 07:49 asked, 10:08 ok): spill past the front column px; embers off the front: count, life s
@@ -884,7 +893,15 @@ const CONFIG = {
   // arrowAll = the arrow leads through every room and half the budget before LOCK & ARM. remixFlip = a remix chamber is its room upside
   // down. riseAgain = the death card offers RISE AGAIN (straight back into the climb with the same dungeon). deathScore = a death's score
   // counts how far the climb got. crowd = monsters keep apart and off her, drawn back to front, her pale rim while she is in a crowd
-  FEATURES: { tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // fp2 (owner 2026-12-10 10:28 "agree" on the panel's samples 2, 6, 7 and points 3, 8; 10:29 "if fail, should not go back to building"):
+  // noRebuild = no death leads to the build screen: RISE AGAIN climbs the same dungeon again in any cycle (past a retaken throne it costs
+  // what a continue costs), GIVE UP goes to the title. revenge = beating a ranger plays the 'retake' scene (he is on her throne, she puts him
+  // through the window) in place of 'return'. cruelBark = after the betrayal she says her Cruelty is her slash, and from the second build on
+  // the info box shows the slash number. ages = a stain where she died, and a word from her when she passes. pits = the fallen throne floor
+  // drawn as broken slabs under everybody, its warning as amber cracks. brightRooms = the floor lifted once per room. youRim = her pale rim always
+  FEATURES: { noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // fp2 ages: stains kept (the oldest goes first); how near she must pass for her word, px; tiles searched for floor round the spot
+  AGES: { N: 8, NEAR: 30, REACH: 3 },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -926,6 +943,14 @@ const CONFIG = {
     // embers off the dais (count, life s, rise px, colours by age; one every FX_MOTE_GAP s; 2 px tall for the first 60% of their life)
     FX_RING_T: 0.8, FX_RING_R: 170, FX_RING_COL: ['#fff6ee', '#ff3355', '#a01e32'],
     FX_FLARE_T: 1.4, FX_FLARE_ROWS: 4,
+    // fp2 revenge (owner 2026-12-10): her slash across the throne: life s, colours (edge, early, late)
+    FX_CUT_T: 0.3, FX_CUT_COL: ['#ffffff', '#ffc0b8', '#ff3355'],
+    // fp2: where the window breaks [x, y], the flash of the break s, glass: shards, life s, colours; the night in the hole, the cracks
+    FX_WIN: [208, 44], FX_BREAK_T: 0.1, FX_GLASS_N: 54, FX_GLASS_T: 1.3, FX_GLASS_COL: ['#9fd8ff', '#ffffff'], FX_HOLE_COL: '#140d22', FX_CRACK_COL: '#4a5a9a',
+    // fp2: him far below past the window: from s, for s
+    FX_FAR_T0: 0.25, FX_FAR_T: 1.25,
+    // fp2: the throne ring, torches and embers (retakeFx) start this far into the 'retake' scene, s (as she sits)
+    FX_RETAKE_T0: 5.6,
     FX_MOTE_N: 16, FX_MOTE_T: 2.2, FX_MOTE_H: 70, FX_MOTE_GAP: 0.14, FX_MOTE_COL: ['#ffd040', '#ff7a3c', '#c0283a']
   },
   // E4d tutorial (owner 2026-12-02 11:27): her box and the flashing frame on what she names
@@ -1267,6 +1292,15 @@ const TEXT = {
   // f1 riseAgain: the death card's buttons; how far the climb got
   riseGo: 'RISE AGAIN',
   riseBuild: 'REBUILD',
+  // fp2 noRebuild: the death card's way out (to the title)
+  riseQuit: 'GIVE UP',
+  // fp2 cruelBark: {d} = slash damage (after the betrayal only: the twist stays hidden)
+  cruelBark: 'The crueller my dungeon, the harder I slash. Damage x{d}. Who is the monster now?',
+  slashMult: 'Slash x{d}',
+  // fp2 ages: where she died: once, {n} times, in an earlier cycle {c}
+  ageOnce: 'I died right here. Nobody mopped.',
+  ageMore: 'I died here {n} times. Practically home.',
+  ageOld: 'Cycle {c}. I died here. Never again, I said.',
   fellIn: 'Fell in chamber {n} of {m}',
   fellAt: 'Fell at',
   via: 'Put there by',
@@ -1546,7 +1580,7 @@ function createGame(cfg, text, seed) {
   let routeLen = 0;
   // c5: centres of this chamber's corrupted pieces (not monsters: they walk), count in room.corN
   const COR_MAX = 32, corX = new Float32Array(COR_MAX), corY = new Float32Array(COR_MAX);
-  const room = { corN: 0, flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
+  const room = { stN: 0, stK: new Int16Array(cfg.AGES.N), corN: 0, flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
     ctAt: -9, ctRoom: -1, ctDone: false, popT: 9, popC: 0, popR: 0, popRad: 0, kfAt: -9, kfI: -1, kfSeq: 0,
@@ -1566,7 +1600,7 @@ function createGame(cfg, text, seed) {
     // tutorial bark up (-1 none), its time, switched on by the shell, parts done (1 build, 2 chamber, 4 guard line); T1: barks fired
     // (bit per line) and waiting; the next-step arrow (ARR_*), its room tab, Test on Hero run this build
     sfx: null,
-    seenMask: 0, seenKey: '', cardQ: [], scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutOn: false, removeHinted: false, tutDone: 0, barkSeen: 0, barkPend: 0, tauntTx: ['', '', '', '', '', '', '', '', '', '', '', ''], tauntVer: 0, ringC: -1, ringR: -1, arrow: 0, arrowRoom: 0, testRan: false, bannerN: 0, hitStop: 0, hsBuf: 0,
+    seenMask: 0, seenKey: '', cardQ: [], scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutOn: false, removeHinted: false, tutDone: 0, barkSeen: 0, barkPend: 0, ageN: 0, tauntTx: ['', '', '', '', '', '', '', '', '', '', '', '', '', ''], tauntVer: 0, ringC: -1, ringR: -1, arrow: 0, arrowRoom: 0, testRan: false, bannerN: 0, hitStop: 0, hsBuf: 0,
     stats: { moved: 0, damage: 0, rooms: 0, cycles: 0, bossDeaths: 0, kills: 0, deaths: 0, hazHits: 0, hazKills: 0, grabs: 0, herds: 0, wallPushes: 0, wallBreaks: 0, rips: 0, charms: 0 }
   };
 
@@ -2183,6 +2217,7 @@ function createGame(cfg, text, seed) {
       lines.splice(1, 0, multiverse() ? text.rollCallMulti[ranger.i] : text.rollCall[ranger.i]);
       if (G.cycle > 5) lines.splice(2, 0, text.rollAgain);
     }
+    kayMake();
     if (cfg.FEATURES.taunts) tauntMake(ll, greedK, greedN);
     else {
       if (ll) lines.push(text.learnLead, ll);
@@ -2222,6 +2257,56 @@ function createGame(cfg, text, seed) {
     }
     G.barkSeen &= ~TAUNT_MASK; G.barkPend &= ~TAUNT_MASK; G.tauntVer++;
   }
+  // fp2 (event time, the lock): her slash line for the first cycle's climb (cruelBark); a stain's line may show again this climb (ages)
+  function kayMake() {
+    const tx = G.tauntTx, b = 1 << T_AGE;
+    tx[T_CRUEL - TAUNT0] = cfg.FEATURES.cruelBark && G.cycle === 1 ? text.cruelBark.replace('{d}', slashDamage().toFixed(1)) : '';
+    tx[T_AGE - TAUNT0] = '';
+    G.barkSeen &= ~b; G.barkPend &= ~(b | 1 << T_CRUEL); G.tauntVer++;
+  }
+  // fp2 ages: a stain where she died (the last AGES.N, until the title); the chamber's own stains on floor tiles, set with the room
+  const ages = pool(cfg.AGES.N, function () { return { kind: '', room: -1, c: 0, r: 0, cycle: 0 }; });
+  function ageClear() { G.ageN = 0; for (let i = 0; i < ages.length; i++) ages[i].room = -2; }
+  function ageMark() {
+    if (!cfg.FEATURES.ages) return;
+    const m = ages[G.ageN++ % ages.length];
+    m.kind = room.kind; m.room = room.layout; m.c = Math.floor(player.x / T); m.r = Math.floor(player.y / T); m.cycle = G.cycle;
+  }
+  // the floor tile nearest (c, r) within AGES.REACH, off the doorway columns; -1 when there is none
+  function ageTile(c, r) {
+    const R0 = cfg.AGES.REACH;
+    let best = -1, bd = 99;
+    for (let dr = -R0; dr <= R0; dr++) for (let dc = -R0; dc <= R0; dc++) {
+      const q = c + dc, w = r + dr, d = dr * dr + dc * dc;
+      if (q < 2 || q > COLS - 3 || d >= bd || !floorAt(q, w)) continue;
+      bd = d; best = w * COLS + q;
+    }
+    return best;
+  }
+  function agePlace() {
+    room.stN = 0;
+    if (!cfg.FEATURES.ages) return;
+    let n = 0, old = 0;
+    for (let i = 0; i < ages.length; i++) {
+      const m = ages[i];
+      if (m.room !== room.layout || m.kind !== room.kind) continue;
+      const k = ageTile(m.c, m.r);
+      if (k < 0) continue;
+      n++; if (m.cycle !== G.cycle) old = m.cycle;
+      let on = false;
+      for (let j = 0; j < room.stN; j++) if (room.stK[j] === k) on = true;
+      if (!on) room.stK[room.stN++] = k;
+    }
+    if (n) { G.tauntTx[T_AGE - TAUNT0] = old ? text.ageOld.replace('{c}', String(old)) : n === 1 ? text.ageOnce : text.ageMore.replace('{n}', String(n)); G.tauntVer++; }
+  }
+  // per step in a chamber: she passes a stain
+  function ageRoom() {
+    const nr = cfg.AGES.NEAR * cfg.AGES.NEAR;
+    for (let i = 0; i < room.stN; i++) {
+      const x = (room.stK[i] % COLS + 0.5) * T - player.x, y = (Math.floor(room.stK[i] / COLS) + 0.5) * T - player.y;
+      if (x * x + y * y < nr) { bark(T_AGE); return; }
+    }
+  }
   // 7c item 7: the reveal after the pact is sealed
   function showPactReveal() {
     G.pact |= G.pactSel;
@@ -2256,7 +2341,7 @@ function createGame(cfg, text, seed) {
     else if (id === 'pact') { G.pactSel = 0; showCard([text.pactTitle, text.pactSub + cfg.PACT_MULT], 'pact'); }
     else if (id === 'pactSeal') showPactReveal();
     // f1: rise again: the run starts over with the same dungeon, straight into chamber 1 (a dungeon that no longer locks opens the build)
-    else if (id === 'rise') { G.choiceKind = ''; goNext('restart'); if (G.state === 'build' && allBuildOk() && !lockGuarded()) lockBuild(true); }
+    else if (id === 'rise') { G.choiceKind = ''; if (cfg.FEATURES.noRebuild && contReady()) { contUse(); restoreBuild(); } else goNext('restart'); if (G.state === 'build' && allBuildOk() && !lockGuarded()) lockBuild(true); }
     else if (id === 'restart') { G.choiceKind = ''; G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); startBuild(); if (cfg.FEATURES.keepBuild && snap.n) restoreBuild(); }
     else if (id === 'end') {
       const el = [text.endTitle, '', text.endLine1, text.endLine2, '', text.endRangers + ': ' + G.cycle, text.score + ': ' + G.banked];
@@ -2267,7 +2352,7 @@ function createGame(cfg, text, seed) {
       if (scn.ok && cfg.FEATURES.scenes && scn.ending >= 0) startScene(scn.ending);
       emit('ending', G.banked);
     }
-    else if (id === 'title') { G.climbDead = false; G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); G.state = 'title'; G.uiVersion++; }
+    else if (id === 'title') { G.climbDead = false; G.choiceKind = ''; ageClear(); G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); G.state = 'title'; G.uiVersion++; }
   }
 
   // ---------- E4d cutscenes and tutorial (logic; the shell draws them) ----------
@@ -2295,12 +2380,14 @@ function createGame(cfg, text, seed) {
   // then the fill of room 0-5; a taunt counts as seen when it shows (a death before then lets the retry fire it again)
   const TAUNT0 = 14, T_LEARN = 14, T_IMP = 15, T_GREED = 16, T_COR = 17, T_CORW = 18, T_NOFILL = 19, T_FILL = 20, TAUNT_N = 12,
     TAUNT_MASK = ((1 << TAUNT_N) - 1) << TAUNT0;
+  // fp2: after the taunts, two lines of her own made at run time: the slash line (26), the stain line (27)
+  const KAY0 = TAUNT0 + TAUNT_N, T_CRUEL = KAY0, T_AGE = KAY0 + 1;
   // the guard line is due: a plain or remix chamber whose exit is shut until its guards die
   function tutGuardDue() {
     return (room.kind === 'plain' || room.kind === 'remix') && room.guards > 0 && !room.exitOpen;
   }
   function bark(i) {
-    if (i >= TAUNT0) { if (cfg.FEATURES.taunts && G.tauntTx[i - TAUNT0] && !(G.barkSeen & (1 << i))) G.barkPend |= 1 << i; return; }
+    if (i >= TAUNT0) { if ((i >= KAY0 || cfg.FEATURES.taunts) && G.tauntTx[i - TAUNT0] && !(G.barkSeen & (1 << i))) G.barkPend |= 1 << i; return; }
     if (!G.tutOn || !cfg.FEATURES.tutorial || (G.barkSeen & (1 << i))) return;
     if (i < TUT_BUILD ? (G.tutDone & 1) || G.cycle !== 1 : i < TUT_N ? (G.tutDone & 2) || G.cycle !== 1 : (G.tutDone & 4)) return;
     G.barkSeen |= 1 << i; G.barkPend |= 1 << i;
@@ -2349,6 +2436,7 @@ function createGame(cfg, text, seed) {
   }
   // T1 batch 4: climb events for the Hero's taunts (any cycle): the imps line when one of her Imps is first near her
   function tauntRoom() {
+    ageRoom();
     const b = 1 << T_IMP;
     if (!cfg.FEATURES.taunts || !G.tauntTx[T_IMP - TAUNT0] || (G.barkSeen & b) || (G.barkPend & b)) return;
     const nr = cfg.TUT.NEAR * cfg.TUT.NEAR, x = player.x, y = player.y;
@@ -3045,6 +3133,7 @@ function createGame(cfg, text, seed) {
     let n = 0;
     for (let k = 0; k < map.length; k++) if (map[k] & (F_SPA | F_SPB | F_PAD | F_RING | F_JET | F_RIP | F_ROD)) hazList[n++] = k;
     room.hazCount = n;
+    agePlace();
     room.exitOpen = room.guards === 0 && !hero.on;
     seenScan();
     // E4e1 fix 2 (owner 2026-12-03 00:50): a chamber whose exit waits for the guards says so in the banner after its entry banner
@@ -3215,7 +3304,7 @@ function createGame(cfg, text, seed) {
   function die() {
     // hunt 2026-12-03: the room's bark ends with the room (scene-owned state); T1: a fired bark does not come back
     G.tut = -1; G.tutT = 0; G.barkPend = 0;
-    G.stats.deaths++; sfx(X_DEATH);
+    G.stats.deaths++; sfx(X_DEATH); ageMark();
     let outOfTries = false;
     if (room.kind === 'boss1' || room.kind === 'boss2') {
       G.bossDeaths++; G.stats.bossDeaths++;
@@ -3246,7 +3335,7 @@ function createGame(cfg, text, seed) {
     if (cfg.FEATURES.riseAgain && cfg.FEATURES.keepBuild && snap.n) { G.cardLines.pop(); G.cardNext = 'choice'; G.choiceKind = 'rise'; G.choice = 0; }
     G.climbDead = cfg.FEATURES.riseAgain;
     // E4f: past a retaken throne the last line offers the continue (CONTINUE / NEW RUN buttons) instead of "rise again"
-    if (contReady()) { if (G.choiceKind === 'rise') G.cardLines.push(''); G.cardLines[G.cardLines.length - 1] = text.contCost.replace('{c}', String(cont.cycle)).replace('{n}', String(contPen())); G.cardNext = 'choice'; G.choiceKind = 'cont'; G.choice = 0; }
+    if (contReady()) { if (G.choiceKind === 'rise') G.cardLines.push(''); G.cardLines[G.cardLines.length - 1] = text.contCost.replace('{c}', String(cont.cycle)).replace('{n}', String(contPen())); G.cardNext = 'choice'; if (!cfg.FEATURES.noRebuild || G.choiceKind !== 'rise') G.choiceKind = 'cont'; G.choice = 0; }
     G.cardT = 0; G.state = 'over'; G.uiVersion++;
     emit('over', score);
   }
@@ -3359,7 +3448,7 @@ function createGame(cfg, text, seed) {
     else if (input.mx > 0.5 && G.choice !== 1) { G.choice = 1; G.uiVersion++; sfx(X_UI_MOVE); }
     if (G.cardT < cardMin()) return;
     const k = G.choiceKind, ask = k === 'lock' || k === 'test';
-    const on = k === 'rise' ? 'rise' : k === 'cont' ? 'cont' : (k === 'lock' ? 'lockGo' : (k === 'test' ? 'testGo' : (cfg.FEATURES.pact ? 'pact' : 'cycle'))), off = k === 'cont' || k === 'rise' ? 'restart' : (ask ? 'backToBuild' : 'end');
+    const on = k === 'rise' ? 'rise' : k === 'cont' ? 'cont' : (k === 'lock' ? 'lockGo' : (k === 'test' ? 'testGo' : (cfg.FEATURES.pact ? 'pact' : 'cycle'))), off = k === 'rise' && cfg.FEATURES.noRebuild ? 'title' : k === 'cont' || k === 'rise' ? 'restart' : (ask ? 'backToBuild' : 'end');
     if (ask && input.pause) { input.pause = false; sfx(X_UI_OK); goNext(off); return; }
     if (input.tap) { if (inRect(ui.choice[0], input.tx, input.ty)) { sfx(X_UI_OK); goNext(on); } else if (inRect(ui.choice[1], input.tx, input.ty)) { sfx(X_UI_OK); goNext(off); } }
     else if (input.confirm) { sfx(X_UI_OK); goNext(G.choice === 0 ? on : off); }
@@ -3498,7 +3587,7 @@ function createGame(cfg, text, seed) {
         p.kbT = 0.12; p.kbVx = -p.fx * 130; p.kbVy = -p.fy * 130;
         continue;
       }
-      e.hp -= dmg; e.flash = 0.12; p.cursed = false; sfx(X_HIT); hitStop(cfg.HITSTOP_HIT);
+      e.hp -= dmg; e.flash = 0.12; p.cursed = false; sfx(X_HIT); hitStop(cfg.HITSTOP_HIT); bark(T_CRUEL);
       if (e.hp <= 0) killEnemy(e);
       // audit2 (owner 23:32): the slash shoves the minion away from her (a Shield Wall link stays put)
       else if (cfg.FEATURES.slashKb && e.type !== 'wall') {
@@ -4001,7 +4090,7 @@ function createGame(cfg, text, seed) {
     tapAt, tapSnap, snapped: function () { return [snC, snR]; }, heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
-    hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TAUNT0, TAUNT_N, T_LEARN, T_IMP, T_GREED, T_COR, T_CORW, T_NOFILL, T_FILL, TUT_ALL, SFX_EVENTS
+    hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TAUNT0, TAUNT_N, KAY0, T_CRUEL, T_AGE, ages, slashDamage, T_LEARN, T_IMP, T_GREED, T_COR, T_CORW, T_NOFILL, T_FILL, TUT_ALL, SFX_EVENTS
   };
 }
 /*CORE-END*/
@@ -4895,7 +4984,7 @@ const GLX = (function () {
       return c;
     }
     // path of rects (ctx.rect between beginPath and fill)
-    let path = new Float32Array(1024), pathN = 0;
+    let path = new Float32Array(4096), pathN = 0;
     // system-font text (only when the pixel font is off or failed): one cached canvas per string, font, colour and alignment
     const txtCache = new Map();
     function txtCan(s) {
@@ -6070,6 +6159,7 @@ const GLX = (function () {
     const s = TEXT.tools[t], sp = s.lastIndexOf(' ');
     uiText(g, cat >= 0 ? s.slice(0, sp) : s, x, S[1] + 2, cat >= 0 ? UI.CAT_NAME[cat] : UI.TXT_IDLE, 'left');
     uiText(g, TEXT.patterns[t], x, S[1] + 16, UI.TXT_BODY, 'left');
+    if (cfg.FEATURES.cruelBark && G.cycle > 1) uiText(g, TEXT.slashMult.replace('{d}', core.slashDamage().toFixed(1)), S[0] + S[2] - 6, S[1] + 2, UI.TXT_COST, 'right');
   }
   // word wrap of a strip build message in red, 14 px lines (E4b3: shared with the fit check, which passes g = null to count only);
   // returns the number of lines, the widest line's width goes to uiWrapW
@@ -6779,7 +6869,7 @@ const GLX = (function () {
   // failed or off), normally on the title; a sound not rendered yet is silent. The core counts events (core.G.sfx); sfxPump plays the
   // sound of each count that changed, once per frame; the shell plays the menu / options sounds and the ambush trapdoor directly
   const SFX_N = core.SFX_EVENTS.length, SX_UI_MOVE = core.SFX_EVENTS.indexOf('uiMove'), SX_UI_OK = core.SFX_EVENTS.indexOf('uiConfirm');
-  const SX_UI_BACK = core.SFX_EVENTS.indexOf('uiBack'), SX_AMBUSH = core.SFX_EVENTS.indexOf('ambush');
+  const SX_UI_BACK = core.SFX_EVENTS.indexOf('uiBack'), SX_AMBUSH = core.SFX_EVENTS.indexOf('ambush'), SX_CUT = core.SFX_EVENTS.indexOf('slash'), SX_GLASS = core.SFX_EVENTS.indexOf('deflect');
   const sfxS = { state: 'off', gain: null, ids: new Int16Array(SFX_N), seen: new Int32Array(SFX_N), win: new Float64Array(SFX_N), cnt: new Uint8Array(SFX_N),
     plays: new Int32Array(SFX_N), total: 0, frameCalls: 0, ms: 0 };
   function sfxStart() {
@@ -6833,14 +6923,16 @@ const GLX = (function () {
   const keyCapX = new Int16Array(7);
   const sc = { trapSeen: 0, tutPage: 0, state: 'off', failed: '', json: null, sit: null, sitImg: null, sitTry: 0, timer: 0, part: 0, ask: false, seen0: 0, seenSaved: -1,
     cur: -1, tapSeen: 0, fullSay: -1, sayOn: -1, sayNl: 1, sayTot: 0, capSeen: 0, frames: 0, last: -1, lastCap: 0, fit: 0, cps: 45, walk: 38, run: 80,
-    wfps: 6, tutSaved: -1, tutLine: -1, tutVer: -1, tutBoxY: 0, names: null, ending: -1, ret: -1, cutT: -1, cutN: 0, cutTot: 0, prevT: 0, fps: 12, picKey: -1, puts: 0, curN: -1 };
+    wfps: 6, tutSaved: -1, tutLine: -1, tutVer: -1, tutBoxY: 0, names: null, ending: -1, ret: -1, cutSeen: 0, retake: -1, cutT: -1, cutN: 0, cutTot: 0, prevT: 0, fps: 12, picKey: -1, puts: 0, curN: -1 };
   const SC_N = 16, SC_S = 24, SC_SAY = 64, SC_LN = 128;
   // step kinds and effects (ambush.py names, in this order)
   const SC_KIND = ['', 'walk', 'run', 'say', 'effect', 'hit', 'slide', 'arc', 'float', 'wander', 'kaywalk', 'stand', 'trap', 'drop', 'jump', 'sit',
-    'face', 'caption', 'gem', 'lever', 'bubble', 'dazed', 'kaylook', 'push', 'fade', 'cut', 'hold'];
+    'face', 'caption', 'gem', 'lever', 'bubble', 'dazed', 'kaylook', 'push', 'fade', 'cut', 'hold', 'kayat', 'kaysit', 'throw'];
   const KW = 1, KR = 2, KSAY = 3, KFX = 4, KHIT = 5, KSLIDE = 6, KARC = 7, KFLOAT = 8, KWANDER = 9, KKWALK = 10, KSTAND = 11, KTRAP = 12, KDROP = 13;
   const KJUMP = 14, KSIT = 15, KFACE = 16, KCAP = 17, KGEM = 18, KLEVER = 19, KBUB = 20, KDAZE = 21, KLOOK = 22, KPUSH = 23, KFADE = 24, KCUT = 25;
-  const SC_FX = ['riptide', 'charge', 'lightning', 'vines', 'throneVines', 'shake', 'flash', 'jets', 'jettell', 'yank', 'charm'];
+  const SC_FX = ['riptide', 'charge', 'lightning', 'vines', 'throneVines', 'shake', 'flash', 'jets', 'jettell', 'yank', 'charm', 'cutslash', 'window'];
+  // fp2 revenge: she stands at a point facing N, she sits down, he flies from the throne to a point; her slash, the broken window
+  const KAT = 27, KAYSIT = 28, KTHROW = 29, FX_CUT = 11, FX_WIN = 12, SC_SPIN = [0, 2, 1, 3];
   const FX_RIP = 0, FX_CHARGE = 1, FX_LIGHT = 2, FX_VINES = 3, FX_TVINES = 4, FX_SHAKE = 5, FX_FLASH = 6, FX_JETS = 7, FX_JTELL = 8, FX_YANK = 9, FX_CHARM = 10;
   // suits in the sprite atlas order (rows 2-6); stored faces S, N, E, W (dir8 2, 6, 0, 4)
   const SC_SUITS = ['red', 'blue', 'yellow', 'green', 'pink'], SC_FACES = 'SNEW', SC_D8 = [2, 6, 0, 4];
@@ -6882,8 +6974,8 @@ const GLX = (function () {
   const sayCum = new Int16Array(2 * SC_LN), sayLen = new Int16Array(2), capCum = new Int16Array(2 * SC_LN), capLen = new Int16Array(2), capX = new Int16Array(2);
   // the player's state at the time drawn (see scEval) and its scratch: effect starts, bolt and vine points, the random state
   const ss = { rx: 0, ry: 0, rf: 0, rfi: 0, rsit: 0, kx: 0, ky: 0, kmode: 0, kf: 0, kfi: 0, hop: 0, hit: -1, d0: -1, dd: 1, du: 0, bub: -1, pop: -1,
-    daze: 0, look: -1, trap: 0, lever: 0, gem: 0, say: -1, cap: -1, cut: 0, z: 1, f0: -1, fd: 1, mo: -1, tOpen: -1, tShut: -1 };
-  const fx0 = new Float32Array(11), boltX = new Float32Array(10), boltY = new Float32Array(10), vinX = new Float32Array(4), vinY = new Float32Array(4);
+    daze: 0, look: -1, trap: 0, lever: 0, gem: 0, say: -1, cap: -1, cut: 0, z: 1, f0: -1, fd: 1, mo: -1, tOpen: -1, tShut: -1, rgone: 0 };
+  const fx0 = new Float32Array(13), boltX = new Float32Array(10), boltY = new Float32Array(10), vinX = new Float32Array(4), vinY = new Float32Array(4);
   let rngS = 1;
   function hexPx(h) { return ((255 << 24) | (parseInt(h.slice(5, 7), 16) << 16) | (parseInt(h.slice(3, 5), 16) << 8) | parseInt(h.slice(1, 3), 16)) >>> 0; }
   function loadScenes() {
@@ -6932,7 +7024,8 @@ const GLX = (function () {
     sc.cps = C0.TYPE_CPS; sc.fps = C0.FPS; sc.walk = C0.WALK_SPEED; sc.run = C0.RUN_SPEED; sc.wfps = C0.WALK_FPS;
     let nSay = 0;
     for (let i = 0; i < names.length; i++) nSay = scParseOne(i, j.scripts[names[i]], C0, nSay);
-    sc.names = names; sc.ending = names.indexOf('ending'); sc.ret = names.indexOf('return');
+    sc.names = names; sc.ending = names.indexOf('ending'); sc.ret = names.indexOf('return'); sc.retake = cfg.FEATURES.revenge ? names.indexOf('retake') : -1;
+    if (sc.retake >= 0) sc.ret = sc.retake;
     sc.cyc = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1]; sc.rot = [-1, -1, -1];
     for (let c = 1; c <= 9; c++) sc.cyc[c] = names.indexOf(j.cycle_script[String(c)]);
     for (let i = 0; i < 3; i++) sc.rot[i] = names.indexOf(j.self_rotation[i]);
@@ -6946,7 +7039,7 @@ const GLX = (function () {
     for (let k = 0; k < st.length; k++) {
       const q = st[k], o = b + k, kind = SC_KIND.indexOf(q.do);
       if (kind < 1 || (kind === KFX && SC_FX.indexOf(q.name) < 0)) throw new Error('step ' + q.do + ' ' + (q.name || ''));
-      sK[o] = kind; sT[o] = q.t; sWho[o] = q.who === 'kay' ? 1 : 0; sLen[o] = q.for || q.dur || 0; sHt[o] = q.height || (kind === KJUMP ? 10 : 0);
+      sK[o] = kind; sT[o] = q.t; sWho[o] = q.who === 'kay' ? 1 : 0; if (q.at) { sX0[o] = q.at[0]; sY0[o] = q.at[1]; } sLen[o] = q.for || q.dur || 0; sHt[o] = q.height || (kind === KJUMP ? 10 : 0);
       sX[o] = q.to ? C0[q.to][0] : kind === KPUSH ? q.z0 : 0; sY[o] = q.to ? C0[q.to][1] : kind === KPUSH ? q.z1 : 0;
       sFace[o] = q.face ? SC_FACES.indexOf(q.face) : 0; sOn[o] = q.open || q.on || q.self ? 1 : 0; sFx[o] = kind === KFX ? SC_FX.indexOf(q.name) : -1;
       if (kind === KSAY) { if (nSay >= SC_SAY) throw new Error('says'); sayA[nSay] = q.text[0]; sayB[nSay] = q.text[1] || ''; sSay[o] = nSay++; }
@@ -6976,7 +7069,7 @@ const GLX = (function () {
       const o = b + sOrd[b + k], kind = sK[o];
       if (kind === KW || kind === KR) {
         sX0[o] = rx; sY0[o] = ry; sDur[o] = Math.hypot(sX[o] - rx, sY[o] - ry) / (kind === KR ? sc.run : sc.walk); rx = sX[o]; ry = sY[o];
-      } else if (kind === KSIT) { rx = scPos[P_SEAT]; ry = scPos[P_SEAT + 1]; }
+      } else if (kind === KSIT) { rx = scPos[P_SEAT]; ry = scPos[P_SEAT + 1]; } else if (kind === KAT) { kx = sX0[o]; ky = sY0[o]; }
       else if (kind >= KSLIDE && kind <= KKWALK) {
         sX0[o] = kx; sY0[o] = ky; sDur[o] = kind === KKWALK ? Math.hypot(sX[o] - kx, sY[o] - ky) / sc.walk : sLen[o]; kx = sX[o]; ky = sY[o];
       }
@@ -7022,6 +7115,14 @@ const GLX = (function () {
       kayHit[s * 1024 + k] = hexPx(H3[L < 0.08 ? 0 : L < 0.4 ? 1 : 2]);
     }
   }
+  // the seated ranger's recolour for script i (red to its suit, and the visor when multiverse)
+  function scSuitMap(i) {
+    let n = 0;
+    for (let k = 0; k < 3; k++) { scMap[i * 12 + n++] = suitC[k]; scMap[i * 12 + n++] = suitC[scSuit[i] * 3 + k]; }
+    if (scMv[i]) for (let k = 0; k < 6; k++) scMap[i * 12 + n++] = scVis[k];
+    scMapN[i] = n;
+  }
+  const cutC = new Uint32Array(3), glassC = new Uint32Array(4);
   // colours, recolour maps, the say and caption canvases, the core's scene table; storage gave the scripts seen
   function scDone() {
     const C0 = sc.json.config;
@@ -7036,11 +7137,11 @@ const GLX = (function () {
     const vis = Object.keys(C0.MV_VISOR);
     for (let k = 0; k < 3; k++) { scVis[k * 2] = hexPx(vis[k]); scVis[k * 2 + 1] = hexPx(C0.MV_VISOR[vis[k]]); }
     for (let i = 0; i < sc.names.length; i++) {
-      let n = 0;
-      for (let k = 0; k < 3; k++) { scMap[i * 12 + n++] = suitC[k]; scMap[i * 12 + n++] = suitC[scSuit[i] * 3 + k]; }
-      if (scMv[i]) for (let k = 0; k < 6; k++) scMap[i * 12 + n++] = scVis[k];
-      scMapN[i] = n;
+      scSuitMap(i);
     }
+    for (let k = 0; k < 3; k++) cutC[k] = hexPx(SC.FX_CUT_COL[k]);
+    for (let k = 0; k < 2; k++) glassC[k] = hexPx(SC.FX_GLASS_COL[k]);
+    glassC[2] = hexPx(SC.FX_HOLE_COL); glassC[3] = hexPx(SC.FX_CRACK_COL);
     sc.kayPlate = C0.KAY_PLATE; sc.fadeN = C0.FADE_STEPS;
     scTexts(C0);
   }
@@ -7226,8 +7327,8 @@ const GLX = (function () {
   function tutStale() { return sc.tutLine !== G.tut || (G.tut >= core.TAUNT0 && sc.tutVer !== G.tauntVer); }
   // her box for line i (event time: the line changed); T1 batch 4: a taunt is the Hero's, his name tag in his colour
   function tutRender(i) {
-    const hero = i >= core.TAUNT0;
-    if (hero) tauntWrap(i);
+    const hero = i >= core.TAUNT0 && i < core.KAY0;
+    if (i >= core.TAUNT0) tauntWrap(i);
     const B = FE.BOX_COL, x0 = FE.BOX_X, w = FE.BOX_W, nl = tutB[i] ? 2 : 1, h = 14 + 15 * nl, y0 = 8, g = tutCan.getContext('2d');
     g.clearRect(0, 0, W, 72);
     if (cfg.FEATURES.barkLow && i < core.TUT_BUILD) { tutLow(g, i); return; }
@@ -7446,10 +7547,26 @@ const GLX = (function () {
       if (art.on) buildRoomLayerArt(Math.round(i * cfg.ROWS / nb), Math.round((i + 1) * cfg.ROWS / nb));
       else if (i === 0) buildRoomLayerBoxes();
       if (art.on && i === nb - 1 && cfg.FEATURES.bakeLight) bakeLight();
+      if (art.on && i === nb - 1) layerStains();
       rasterNow(off);
     } else layerUp(off);
     roomPart = i + 1;
     if (i === nb) roomVer = roomPartVer;
+  }
+  // fp2 brightRooms: a floor tile lifted as it is laid, before the wall's face, the gate's glow and the stains (they keep their shade)
+  function liftTile(x, y) {
+    octx.globalCompositeOperation = 'color-dodge'; octx.fillStyle = cfg.ART.LIFT;
+    octx.fillRect(x, y, T, T);
+    octx.globalCompositeOperation = 'source-over'; octx.fillStyle = C.bg;
+  }
+  // fp2 ages: the stains where she died, in the room layer: x, y, w, h, colour (rects of one 16 px tile)
+  const STAIN_PX = [3, 6, 10, 5, 0, 5, 4, 6, 9, 0, 1, 8, 3, 2, 0, 13, 5, 2, 2, 0, 12, 12, 2, 1, 0, 2, 3, 1, 1, 0, 6, 7, 5, 3, 1, 8, 5, 2, 1, 1, 9, 10, 4, 1, 2, 12, 9, 1, 1, 2, 13, 8, 1, 1, 2];
+  function layerStains() {
+    for (let i = 0; i < room.stN; i++) {
+      const x = (room.stK[i] % cfg.COLS) * T, y = Math.floor(room.stK[i] / cfg.COLS) * T;
+      for (let k = 0; k < STAIN_PX.length; k += 5) { octx.fillStyle = cfg.ART.STAIN[STAIN_PX[k + 4]]; octx.fillRect(x + STAIN_PX[k], y + STAIN_PX[k + 1], STAIN_PX[k + 2], STAIN_PX[k + 3]); }
+    }
+    octx.fillStyle = C.bg;
   }
   // ---------- art pass: baked light (bakeLight) ----------
   // On the bake grid (CELL px): wall coverage from the wall art test, three separable box blurs (floor occlusion, drop shadow, wall mass);
@@ -7564,7 +7681,7 @@ const GLX = (function () {
       const f = map[r * COLS + c], x = c * T, y = r * T;
       if (isWallArt(c, r)) { octx.fillRect(x, y, T, T); wallTile(c, r, x, y, (isWallArt(c, r - 1) ? 1 : 0) | (isWallArt(c + 1, r) ? 2 : 0) | (isWallArt(c, r + 1) ? 4 : 0) | (isWallArt(c - 1, r) ? 8 : 0)); }
       else if (f & F.EXIT) { if (!(core.flagsAt(c, r - 1) & F.EXIT)) { const id = A_MISC[room.exitOpen ? M_EXIT_OPEN : M_EXIT_SHUT]; octx.fillRect(x, y, T, 2 * T); layerSpr(id, x, y); if (art2) gateGlow(x, y); } }
-      else { drawFloorTile(c, r, f, x, y); if (cfg.FEATURES.wallFace && isWallArt(c, r - 1)) wallFace(x, y); }
+      else { drawFloorTile(c, r, f, x, y); if (cfg.FEATURES.brightRooms) liftTile(x, y); if (cfg.FEATURES.wallFace && isWallArt(c, r - 1)) wallFace(x, y); }
     }
   }
   // art2 walls: a wall tile's tier = how far it is from the nearest floor (0 touches it, 1 next, 2 the dark mass; diagonals count)
@@ -7841,7 +7958,7 @@ const GLX = (function () {
     const k = G.choiceKind;
     if (k === 'lock') return i === 0 ? TEXT.lockGo : TEXT.lockBack;
     if (k === 'test') return i === 0 ? TEXT.testGo : TEXT.testBack;
-    if (k === 'rise') return i === 0 ? TEXT.riseGo : TEXT.riseBuild;
+    if (k === 'rise') return i === 0 ? TEXT.riseGo : cfg.FEATURES.noRebuild ? TEXT.riseQuit : TEXT.riseBuild;
     return k === 'cont' ? (i === 0 ? TEXT.contGo : TEXT.contNew) : (i === 0 ? TEXT.endGo : TEXT.endStop);
   }
   function cardTap() { return G.state === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact' && G.cardT >= cfg.CARD_MIN ? 1 : 0; }
@@ -8039,6 +8156,7 @@ const GLX = (function () {
       drawEnemyBox(e, x, y, t);
     }
     if (hero.on) {
+      pitHoles(t);
       crumbleTiles(t);
       smiteSquare(t);
       const x = lerp(hero.px, hero.x, alpha), y = OY + lerp(hero.py, hero.y, alpha);
@@ -8125,6 +8243,7 @@ const GLX = (function () {
     tellPh = cfg.FEATURES.tellTop ? 1 : 0;
     if (corOn && cfg.FEATURES.corruptCreep && ctx.creep) artCreep();
     if (corOn && corGL) artCorTiles();
+    pitHoles(t);
     artHazards(t, sa, sb, pd);
     artFire(t, sb);
     artExitBeat(t);
@@ -8568,8 +8687,41 @@ const GLX = (function () {
   }
   // c2: the Smite's 3x3 square: a blinking gold frame while it warns, filled while it burns (4 or 1 rects)
   // c3: cracked tiles blink a dark frame; fallen tiles are holes, one path filled once
+  // fp2 pits: one pass over the fallen floor in one fill. Kinds: 0 the dark, 1 the slab's face, 2 its seams, 3 its lit lip, 4 the ragged
+  // edges, 5 embers far below, 6 the cracks that warn. Holes are drawn on the floor, under everybody (tellTop had moved them over the
+  // characters); the cracks stay with the tells, on top
+  function pitPass(kind, col, t) {
+    const cr = core.crumble, N = cfg.COLS, want = kind === 6 ? 1 : 2;
+    let n = 0;
+    ctx.beginPath();
+    for (let k = 0; k < cr.length; k++) if (cr[k] === want) n += pitTile(kind, k, (k % N) * T, OY + Math.floor(k / N) * T, t);
+    if (n) { fillCol(col); ctx.fill(); drawCount++; }
+  }
+  function pitTile(kind, k, x, y, t) {
+    const cr = core.crumble, N = cfg.COLS, top = cr[k - N] !== 2;
+    if (kind === 0) { ctx.rect(x, y, T, T); return 1; }
+    if (kind === 1) { if (!top) return 0; ctx.rect(x, y, T, 5); ctx.rect(x + (k * 7) % 11, y + 5, 4, 1); return 1; }
+    if (kind === 2) { if (!top) return 0; ctx.rect(x, y + 3, T, 2); ctx.rect(x + (k * 5) % 12, y, 1, 5); ctx.rect(x + (k * 11 + 6) % 14, y, 1, 4); return 1; }
+    if (kind === 3) { if (!top) return 0; ctx.rect(x, y - 1, T, 1); return 1; }
+    if (kind === 4) {
+      if (cr[k - 1] !== 2) { ctx.rect(x, y, 1, T); ctx.rect(x + 1, y + 6 + (k * 3) % 6, 1, 3); }
+      if (cr[k + 1] !== 2) { ctx.rect(x + T - 1, y, 1, T); ctx.rect(x + T - 2, y + 5 + (k * 5) % 7, 1, 3); }
+      if (cr[k + N] !== 2) { ctx.rect(x, y + T - 1, T, 1); ctx.rect(x + 2 + (k * 7) % 9, y + T - 2, 3, 1); }
+      return 1;
+    }
+    if (kind === 5) { ctx.rect(x + 3 + (k * 5) % 9, y + 8 + (((t * 3) | 0) + k) % 5, 1, 1); return 1; }
+    ctx.rect(x + 2, y + 2, 2, 2); ctx.rect(x + 4, y + 4, 2, 2); ctx.rect(x + 6, y + 5, 3, 2); ctx.rect(x + 8, y + 7, 2, 3); ctx.rect(x + 10, y + 9, 3, 2);
+    ctx.rect(x + 12, y + 11, 2, 3); ctx.rect(x + 6, y + 9, 2, 2); ctx.rect(x + 4, y + 11, 2, 3); ctx.rect(x + 10, y + 3, 2, 3); ctx.rect(x + 12, y + 2, 2, 1);
+    return 1;
+  }
+  function pitHoles(t) {
+    if (!cfg.FEATURES.pits || !hero.on || hero.phase !== 3) return;
+    const P = cfg.ART.PIT;
+    pitPass(0, C.hole, t); pitPass(1, P.FACE, t); pitPass(2, P.SEAM, t); pitPass(3, P.LIP, t); pitPass(4, P.EDGE, t); pitPass(5, P.EMBER, t);
+  }
   function crumbleTiles(t) {
     if (hero.phase !== 3) return;
+    if (cfg.FEATURES.pits) { pitPass(6, cfg.ART.PIT.CRACK[((t * 10) | 0) % 2], t); return; }
     const cr = core.crumble, blink = ((t * 10) | 0) % 2 === 0;
     let holes = 0;
     ctx.beginPath();
@@ -8601,7 +8753,7 @@ const GLX = (function () {
       else {
         const hop = hitHop(age), red = age >= 0 && (age < HF.RED_SOLID || (age < HF.RED_END && ((age * HF.FLICKER_HZ * 2) | 0) % 2 === 0));
         if (hop > 0) R(px - HF.SHADOW_W / 2, feet - HF.SHADOW_H / 2, HF.SHADOW_W, HF.SHADOW_H, HF.SHADOW);
-        if (cfg.FEATURES.crowd && ctx.mark && !dim && crowdNear()) {
+        if (cfg.FEATURES.crowd && ctx.mark && !dim && (cfg.FEATURES.youRim || crowdNear())) {
           const sx = (d8 * 7 + fi) * 32, fy = feet - hop - groundK;
           ctx.mark(-6.5e7, cfg.CROWD.RIM_R, cfg.CROWD.RIM_G, cfg.CROWD.RIM_B);
           blit(IMG_SPR, sx, 0, 32, 32, px - 17, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 15, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy - 1); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy + 1);
@@ -9011,7 +9163,7 @@ const GLX = (function () {
   function scEval(i, t) {
     ss.rx = scPos[P_DOOR]; ss.ry = scPos[P_DOOR + 1]; ss.rf = 1; ss.rfi = 0; ss.rsit = 0; ss.kx = scPos[P_SEAT]; ss.ky = scPos[P_SEAT + 1]; ss.kmode = 0;
     ss.kf = 0; ss.kfi = 0; ss.hop = 0; ss.hit = -1; ss.d0 = -1; ss.bub = -1; ss.pop = -1; ss.daze = 0; ss.look = -1; ss.trap = 0; ss.lever = 0; ss.gem = 0;
-    ss.say = -1; ss.cap = -1; ss.cut = 0; ss.z = 1; ss.f0 = -1; ss.mo = -1; ss.tOpen = -1; ss.tShut = -1;
+    ss.say = -1; ss.cap = -1; ss.cut = 0; ss.z = 1; ss.f0 = -1; ss.mo = -1; ss.tOpen = -1; ss.tShut = -1; ss.rgone = 0;
     fx0.fill(-1);
     const b = i * SC_S, n = scN[i];
     for (let k = 0; k < n; k++) { const o = b + sOrd[b + k]; if (sT[o] > t) break; scApply(o, t); }
@@ -9026,6 +9178,9 @@ const GLX = (function () {
         break;
       }
       case KFACE: ss.rf = sFace[o]; break;
+      case KAT: ss.kmode = 1; ss.kx = sX0[o]; ss.ky = sY0[o]; ss.kf = 1; ss.kfi = 0; break;
+      case KAYSIT: ss.kmode = 0; ss.kx = scPos[P_SEAT]; ss.ky = scPos[P_SEAT + 1]; ss.hop = 0; break;
+      case KTHROW: scThrow(o, t); break;
       case KSIT: ss.rsit = 1; ss.rx = scPos[P_SEAT]; ss.ry = scPos[P_SEAT + 1]; break;
       case KHIT: ss.hit = t0; if (ss.kmode === 0) ss.kmode = 1; break;
       case KSTAND: if (ss.kmode === 0) ss.kmode = 1; break;
@@ -9046,11 +9201,23 @@ const GLX = (function () {
       default: break;
     }
   }
+  // fp2 revenge: he leaves the throne spinning (SC_SPIN faces), hops to the window and is gone
+  function scThrow(o, t) {
+    const u = Math.min(1, (t - sT[o]) / sLen[o]);
+    ss.rsit = 0; ss.rx = scPos[P_SEAT]; ss.ry = lerp(scPos[P_SEAT + 1], sY0[o], u) - Math.sin(u * Math.PI) * 10;
+    ss.rf = SC_SPIN[Math.floor(u * 8) % 4]; ss.rfi = 3; ss.rgone = u >= 1 ? 1 : 0;
+  }
+  // fp2 revenge (event time, the scene starts): the scene's ranger is the one she just beat
+  function scRetakeSuit(i) {
+    const ri = core.ranger.i, mv = cfg.FEATURES.multiverse && G.cycle > 5;
+    scSuit[i] = (ri + 1) % 5; scMv[i] = mv ? 1 : 0; scName[i] = (mv ? TEXT.rangersMulti : TEXT.rangers)[ri];
+    scSuitMap(i); sc.sayOn = -1;
+  }
   // her motions: slide (ease u^2), arc (hop sin(u pi) * height), float (smoothstep, hop 10 + 2 sin 6t), wander (x + sin 9u * 22 (1 - u)),
   // kaywalk (walk speed, walk frames, facing S)
   function scKayMove(o, t) {
     const k = sK[o], d = sDur[o], u = d > 0 ? Math.min(1, (t - sT[o]) / d) : 1, e = k === KSLIDE ? u * u : k === KFLOAT ? u * u * (3 - 2 * u) : u;
-    ss.kmode = 1; ss.kx = lerp(sX0[o], sX[o], e); ss.ky = lerp(sY0[o], sY[o], e); ss.hop = 0; ss.kf = 0; ss.kfi = 0;
+    ss.kmode = 1; ss.kx = lerp(sX0[o], sX[o], e); ss.ky = lerp(sY0[o], sY[o], e); ss.hop = 0; ss.kf = sFace[o]; ss.kfi = 0;
     ss.mo = k === KSLIDE || k === KARC ? o : -1;
     if (k === KARC) ss.hop = Math.sin(u * Math.PI) * sHt[o];
     else if (k === KFLOAT) ss.hop = 10 + 2 * Math.sin(6 * t);
@@ -9059,7 +9226,7 @@ const GLX = (function () {
   }
   function drawScene() {
     const i = G.scene, t = G.sceneT;
-    if (G.sceneN !== sc.curN) { sc.curN = G.sceneN; sc.cur = i; sc.tapSeen = 0; sc.fullSay = -1; sc.capSeen = 0; sc.frames = 0; sc.cutT = -1; sc.picKey = -1; sc.trapSeen = 0; }
+    if (G.sceneN !== sc.curN) { sc.curN = G.sceneN; sc.cur = i; sc.tapSeen = 0; sc.fullSay = -1; sc.capSeen = 0; sc.frames = 0; sc.cutT = -1; sc.picKey = -1; sc.trapSeen = 0; sc.cutSeen = 0; if (i === sc.retake) scRetakeSuit(i); }
     // the picture (room, effects, sprites) is the preview's: one per 1/FPS of game time (12 fps, ambush.py CONFIG FPS), painted and
     // uploaded only when that key changes; the push zoom, her typed line and the fade are cheap draws on every frame (cached canvases)
     const key = Math.floor(t * sc.fps);
@@ -9068,6 +9235,9 @@ const GLX = (function () {
     if (key !== sc.picKey && ss.cap < 0 && !ss.cut) { if (!scPic(i, key)) sc.picKey = key; scEval(i, t); }
     // E4e2: the ambush stinger as the trapdoor opens (edge)
     if (ss.trap !== sc.trapSeen) { if (ss.trap) sfxPlay(SX_AMBUSH); sc.trapSeen = ss.trap; }
+    // fp2 revenge: the slash, then the window (edges)
+    const cutN = fx0[FX_WIN] >= 0 ? 2 : fx0[FX_CUT] >= 0 ? 1 : 0;
+    if (cutN > sc.cutSeen) { sfxPlay(cutN === 2 ? SX_GLASS : SX_CUT); sc.cutSeen = cutN; }
     if (G.sceneTap !== sc.tapSeen) { sc.tapSeen = G.sceneTap; sc.fullSay = ss.say; }
     sc.frames++;
     if (ss.cap >= 0) { scCaption(t); sc.capSeen = 1; return; }
@@ -9118,13 +9288,16 @@ const GLX = (function () {
     if (fx0[FX_JETS] >= 0) scJets(t - fx0[FX_JETS], false);
     if (fx0[FX_JTELL] >= 0) scJets(t - fx0[FX_JTELL], true);
     if (fx0[FX_VINES] >= 0) scVines(t - fx0[FX_VINES]);
-    scKay(i, t);
-    if (scRng[i]) scRanger(i);
+    if (fx0[FX_WIN] >= 0) fxWindow(t - fx0[FX_WIN], scSuit[i]);
+    // fp2 revenge: he is behind her (nearer the window)
+    if (i === sc.retake) { if (!ss.rgone) scRanger(i); scKay(i, t); } else { scKay(i, t); if (scRng[i]) scRanger(i); }
+    if (fx0[FX_CUT] >= 0) fxCut(t - fx0[FX_CUT]);
     if (fx0[FX_LIGHT] >= 0) scLightning(t - fx0[FX_LIGHT], scSuit[i]);
     if (fx0[FX_CHARGE] >= 0) scCharge(t - fx0[FX_CHARGE], scSuit[i]);
     if (fx0[FX_CHARM] >= 0) scCharm(t - fx0[FX_CHARM]);
     if (cfg.FEATURES.throwFx) fxDust(t);
-    if (cfg.FEATURES.retakeFx && i === core.scn.ret) fxRetake(t);
+    const rt0 = i === sc.retake ? SC.FX_RETAKE_T0 : 0;
+    if (cfg.FEATURES.retakeFx && i === core.scn.ret && t >= rt0) fxRetake(t - rt0);
     if (fx0[FX_FLASH] >= 0) px.fill(SCC[t - fx0[FX_FLASH] < 0.1 ? C_FLASH0 : C_FLASH1]);
   }
   // ---------- VFX passes 2 and 3 (T1, 2026-12-09): pixels into the scene buffer, painted only on the 12 fps picture key ----------
@@ -9199,6 +9372,38 @@ const GLX = (function () {
     }
   }
   // the 'return' scene: a crimson ring out from the throne, the torches flaring, embers rising off the dais
+  // fp2 revenge: the window breaks: a ragged hole that stays, cracks, glass flying, and him, very small, falling past the moon
+  function fxWindow(a, suit) {
+    const cx = SC.FX_WIN[0], cy = SC.FX_WIN[1], N = SC.FX_GLASS_N;
+    for (let y = -24; y <= 22; y++) for (let x = -28; x <= 28; x++) {
+      const an = Math.atan2(y, x), d = Math.sqrt(x * x + y * y * 1.32), r = 17 + 5 * Math.sin(an * 7 + 1) + 3 * Math.sin(an * 13);
+      if (d < r) scPut(cx + x, cy + y, glassC[(x * 31 + y * 17) % 97 === 0 ? 1 : 2]); else if (d < r + 1.2) scPut(cx + x, cy + y, glassC[0]);
+    }
+    for (let k = 0; k < 9; k++) {
+      const an = k * 0.7 + 0.3;
+      for (let r = 20; r < 26 + (k * 5) % 9; r++) { const x = Math.round(cx + Math.cos(an) * r), y = Math.round(cy + Math.sin(an) * r * 0.9); if (x > 178 && x < 238 && y > 6 && y < 68) scPut(x, y, glassC[3]); }
+    }
+    if (a < SC.FX_GLASS_T) for (let k = 0; k < N; k++) {
+      const an = k * 2.39996, sp = 30 + (k * 37) % 70, x = Math.round(cx + Math.cos(an) * sp * a), y = Math.round(cy + Math.sin(an) * sp * a * 0.7 + 95 * a * a), c = glassC[k % 2];
+      if (y > 150 + (k * 13) % 40) continue;
+      scPut(x, y, c); scPut(x + 1, y, c); if (k % 3 === 0) scPut(x, y + 1, c);
+    }
+    const u = (a - SC.FX_FAR_T0) / SC.FX_FAR_T, fy = Math.round(30 + 30 * u * u);
+    if (u > 0 && u < 1 && fy < 60) {
+      const x = Math.round(206 + 10 * u), c = suitC[suit * 3 + 1];
+      scPut(x, fy, c); scPut(x + 1, fy, c); scPut(x, fy + 1, c); scPut(x + 1, fy + 1, c); scPut(x + (((a * 12) | 0) & 1 ? -1 : 2), fy - 1, glassC[1]);
+    }
+    if (a < SC.FX_BREAK_T) for (let k = 0; k < px.length; k++) if (((k % W) + ((k / W) | 0)) & 1) px[k] = glassC[1];
+  }
+  // fp2 revenge: her slash across the throne
+  function fxCut(a) {
+    const u = a / SC.FX_CUT_T, end = 2.6 * Math.min(1, u * 2);
+    if (u > 1) return;
+    for (let q = 0; q < end; q += 0.02) {
+      const thick = 10 * Math.sin(q / 2.6 * Math.PI), cs = Math.cos(3.4 + q), sn = Math.sin(3.4 + q);
+      for (let r = 15; r < 26 - 8 * u && r < 15 + thick; r++) scPut(Math.round(208 + cs * r * 1.25), Math.round(130 + sn * r), cutC[r > 20 ? 0 : u > 0.5 ? 2 : 1]);
+    }
+  }
   function fxRetake(t) {
     const sx = scPos[P_SEAT], sy = scPos[P_SEAT + 1] - 12;
     if (t < SC.FX_RING_T) {

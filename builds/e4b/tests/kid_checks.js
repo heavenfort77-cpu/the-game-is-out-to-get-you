@@ -42,16 +42,16 @@ module.exports = async function kidChecks({ errors, check, GAME }) {
     r.death = await ev(() => window.__game.core.G.state + ' | ' + window.__game.core.G.cardLines.join(' | '));
     // b1 (game changed on purpose: the death card ignores input for OVER_MIN): wait on the card's own guard (game time), not 600 ms wall clock
     await pg.waitForFunction(() => { const c = window.__game.core; return c.G.state !== 'over' || c.G.cardT >= (c.cfg.OVER_MIN || c.cfg.CARD_MIN); }, null, { timeout: 8000 }).catch(() => {});
-    // f1 riseAgain (game changed on purpose): the card has RISE AGAIN and REBUILD; REBUILD is the build screen with the pieces kept
-    await tap(ui.choice[1].x + ui.choice[1].w / 2, ui.choice[1].y + ui.choice[1].h / 2);
-    r.rebuild = await ev(() => { const c = window.__game.core; return c.G.state + ' ' + c.layouts.slice(0, 2).map((L) => L.pieces.slice(0, L.np).map((p) => p.type + p.c + ',' + p.r).join(' ')).join(' | '); });
+    // fp2 noRebuild (owner 2026-12-10 10:29, game changed on purpose): RISE AGAIN climbs again with the pieces kept; no build screen
+    await tap(ui.choice[0].x + ui.choice[0].w / 2, ui.choice[0].y + ui.choice[0].h / 2);
+    r.rebuild = await ev(() => { const c = window.__game.core; return c.G.state + ' ' + c.layouts.slice(0, 2).map((L) => L.pieces.slice(0, L.np).filter((p) => !p.hero).map((p) => p.type + p.c + ',' + p.r).join(' ')).join(' | '); });
     r.err = await ev(() => window.__game.getError());
     const t = await ev(() => window.__game.core.text);
     const cardsOk = r.cards.length >= 2 && r.cards.every((n) => n <= 5);
     const deathOk = r.death.startsWith('over') && r.death.indexOf(t.killedBy + ': ') >= 0 && r.death.indexOf(t.via) < 0 && r.death.indexOf(t.tally) < 0 && r.death.indexOf(t.reached) < 0;
     check('kid1 phone: SEND HIM IN -> the betrayal in ' + r.cards.length + ' short cards (lines ' + r.cards.join('/') + ') -> chamber 1 (' + r.room + ')', cardsOk && r.room.startsWith('room plain') && !r.err, JSON.stringify(r));
     check('kid1 phone: no damage in the safe start; a first-sight name banner (' + r.banner.split(':').slice(0, 2).join(' ') + ')', r.safe === false && r.banner.startsWith('seen:') && r.banner.split(':')[2] !== '' && !r.err, JSON.stringify(r));
-    check('kid1 phone: cycle-1 death card in plain words, then REBUILD keeps the pieces placed', deathOk && r.rebuild === 'build ' + r.placed && !r.err, JSON.stringify(r));
+    check('kid1 phone: cycle-1 death card in plain words, then RISE AGAIN climbs with the pieces placed', deathOk && r.rebuild === 'room ' + r.placed && !r.err, JSON.stringify(r));
   } catch (e) {
     check('kid1 phone: shipped settings end to end ran', false, String(e.message || e).split('\n')[0] + ' ' + JSON.stringify(r));
   }
