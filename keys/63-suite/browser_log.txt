@@ -1,0 +1,12 @@
+testing /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/index.html sha256 7ca630cafbd9
+  t1d: learn widest 311 tag 122; imp widest 237 tag 122; greed widest 322 tag 122; cor widest 305 tag 122; corw widest 155 tag 122; nofill widest 209 tag 122; fill widest 318 tag 122
+RUNNER ERROR Error: Cannot find module '/opt/npm-tools/node_modules/sharp'
+Require stack:
+- /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/vfx1_browser_checks.js
+- /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/browser.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+    at Module._load (node:internal/modules/cjs/loader:1038:27)
+    at Module.require (node:internal/modules/cjs/loader:1289:19)
+    at require (node:internal/modules/helpers:182:18)
+    at vfx1Checks (/home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/vfx1_browser_checks.js:42:21)
+    at async /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/browser.js:325:3
