@@ -942,7 +942,7 @@ const CONFIG = {
     // on a throne: his HP factor; what her taken-back powers do to a ranger, as a share
     THRONE_HP: 1.7, POWER: 0.5,
     // seconds of walking between moves, by ranger (Blue, Yellow, Green, Pink)
-    GAP: [0.8, 0.7, 0.8, 0.8],
+    GAP: [0.8, 0.7, 0.8, 0.5],
     // Blue, the Tide: the wave's tell; speed px/s; half thickness px; half of its gap px; seconds he lies there after the wave; jets: tell, number, spread radians, rest
     WAVE_WARN: 1.0, WAVE_SPEED: 115, WAVE_R: 8, WAVE_GAP: 26, WAVE_REST: 1.1, JET_WARN: 0.5, JETS: 3, JET_SPREAD: 0.3, JET_REST: 0.6,
     // Blue: the gap opens at most this many tiles above or below her
@@ -960,9 +960,9 @@ const CONFIG = {
     // Green: his flower: seconds between flowers, blows to cut, how near he must stand px, HP per second, the most he heals as a share of his HP, tiles away from her
     BLOOM_GAP: 7, BLOOM_HP: 2, BLOOM_R: 28, BLOOM_HEAL: 1, BLOOM_CAP: 0.2, BLOOM_FAR: 6,
     // Pink, the Idol: heart fan: tell, hearts, spread, speed factor, rest
-    HEART_WARN: 0.55, HEARTS: 5, HEART_SPREAD: 0.26, HEART_SPEED: 1, HEART_REST: 0.6,
+    HEART_WARN: 0.55, HEARTS: 7, HEART_SPREAD: 0.26, HEART_SPEED: 1.2, HEART_REST: 0.6,
     // Pink: three of her: tell; how long; how far from her px; seconds between volleys and their glow; hearts each midway and on the throne; seconds she is stunned when found
-    IDOL_WARN: 0.5, IDOL_TIME: 5, IDOL_R: 74, IDOL_VOL: 1.3, IDOL_GLOW: 0.5, IDOL_SHOTS: [2, 3], IDOL_STUN: 1.3,
+    IDOL_WARN: 0.5, IDOL_TIME: 3.5, IDOL_R: 74, IDOL_VOL: 1, IDOL_GLOW: 0.5, IDOL_SHOTS: [2, 3], IDOL_STUN: 0.8,
     // Pink: a wrong one slashed swells this long, then bursts into this many hearts
     POP_WARN: 0.5, POP_N: 6,
     // Red, the Protagonist: he gets up once, at this share of his HP (taken off his bar first: the total is the same); seconds nothing hurts him then; every Nth move is a wave
@@ -2632,7 +2632,7 @@ function createGame(cfg, text, seed) {
     setupRoom(G.ci);
   }
   // ---------- rg: take one back ----------
-  function rcReset() { rc.lv.fill(0); rc.any = 0; rc.swing = 0; rc.curse = false; }
+  function rcReset() { hero.lost = -1; rc.lv.fill(0); rc.any = 0; rc.swing = 0; rc.curse = false; }
   // how many of trap type k she built: in build room ri, or in all of them (ri < 0)
   function rcCount(k, ri) {
     let n = 0;
@@ -2690,6 +2690,8 @@ function createGame(cfg, text, seed) {
   }
   function startFight(phase) {
     const h = hero, on = cfg.FEATURES.rangerFights && cfg.FEATURES.rangers;
+    // she fell with Yellow still holding a power of hers: the retry gives the power back
+    if (h.lost >= 0) rc.lv[h.lost] = h.lostLv;
     h.kind = on ? ranger.i : -1; h.age = 0; h.mv = 0; h.late = 0; h.safe = 0; h.armor = 0; h.wOn = 0; h.mkN = 0; h.mkT = 0; h.lost = -1; h.lostHits = 0; h.lashT = 0; h.thMode = 0; h.thT = 0;
     h.blOn = false; h.blT = cfg.RF.BLOOM_GAP * 0.5; h.healed = 0; h.dcN = 0;
     if (!on) return;

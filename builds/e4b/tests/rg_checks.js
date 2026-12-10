@@ -54,6 +54,21 @@ module.exports = function rgChecks(html, check) {
     return { errs, say: n + ' cards taken' };
   });
 
+  // owner 2026-12-10 20:00 "if received, then the option is not shown. this should always depend on what was built", 20:01 "build nothing, nothing is offered"
+  { const errs = [], seen = new Set(); let none = 0;
+    const walk = (c, pick) => { const G = c.G; lock(c); go(c, 0); let n = 0;
+      for (let k = 0; k < 30 && G.ci < G.chamberCount - 1; k++) {
+        if (c.room.kind.indexOf('boss') === 0) { c.hero.on = false; c.goNext('next'); pass(c); continue; }
+        out(c); if (!(G.state === 'card' && G.cardNext === 'take')) continue;
+        n++; for (let i = 0; i < c.rc.optN; i++) { const o = c.rc.opt[i], T = c.TYPES[o]; if (c.rc.lv[o]) errs.push(T + ' offered again'); if (!c.rcCount(o, -1)) errs.push(T + ' offered, not built'); }
+        pick(c);
+      } return n; };
+    // nothing built (the Hero fills the rooms with his own): no card in the whole climb, no power, the plain slash
+    for (let seed = 1; seed <= 4; seed++) { const c = mk(seed), n = walk(c, () => {}); const his = c.layouts.slice(0, c.G.nRooms).reduce((s, L) => s + L.np, 0); none++; if (n || c.rc.any || c.slashDamage() !== c.cfg.SLASH_DMG) errs.push('nothing built, yet ' + n + ' cards, slash ' + c.slashDamage()); if (!his) errs.push('the Hero built nothing either (the check proves nothing)'); }
+    // each of the twelve, built alone: offered, taken, never offered again
+    for (let k = 0; k < 12; k++) { const c = mk(50 + k), T = c.TYPES[k]; for (let i = 0; i < c.G.nRooms; i++) put(c, i, T, 1); const n = walk(c, (c) => { if (c.rc.opt[0] === k) seen.add(T); c.rcTake(0); }); if (n !== 1) errs.push(T + ' alone: ' + n + ' cards'); }
+    if (seen.size !== 12) errs.push('offered only ' + [...seen]);
+    check('rg offers: only traps she built, each of the 12 once, never one she already has; nothing built = nothing offered and the plain slash (' + none + ' empty climbs)', errs.length === 0, [...new Set(errs)].slice(0, 5).join('; ')); }
   // ---- 2. every power works, and without the power nothing happens
   both('rg powers: each of the 12 does its own job in a fight and nothing without the power', 'reclaim', (mut) => {
     const errs = [], say = [], on = mk(1, mut).cfg.FEATURES.reclaim;
@@ -151,6 +166,10 @@ module.exports = function rgChecks(html, check) {
     if (h.lost !== -1 || c.rc.lv[8] !== 3) errs.push('not given back: ' + [...c.rc.lv]);
     c.rc.lv.fill(0); lash(); c.update(S); c.update(S); if (c.G.hearts !== 2) errs.push('with no powers the lash should cost a heart, hearts ' + c.G.hearts);
     c.rc.lv[3] = 1; lash(); c.update(S); c.update(S); h.hp = 0.1; c.woundHero(1); if (c.rc.lv[3] !== 1) errs.push('beaten with the loot still on him');
+    // she falls with the loot still on him: hers again on the retry; gone with a new climb
+    c.rc.lv.fill(0); c.G.state = 'room'; c.setupRoom(c.G.ci); c.rc.lv[8] = 3; c.rc.any = 1; lash(); c.update(S); c.update(S); if (h.lost !== 8) errs.push('second theft missed');
+    c.setupRoom(c.G.ci); if (c.rc.lv[8] !== 3 || h.lost !== -1) errs.push('on the retry the stolen level is ' + c.rc.lv[8]);
+    h.lost = 8; h.lostLv = 3; c.rc.lv[8] = 0; c.rcReset(); c.setupRoom(c.G.ci); if (c.rc.lv[8] !== 0) errs.push('a stolen power came back in a new climb');
     return { errs, say: 'laser taken and returned' };
   });
   both('rg Green: LATE s late to his throne (no hit lands, no hit from him) while his skeletons fight; his flower heals him up to BLOOM_CAP and a cut flower heals nothing', 'rangerFights', (mut) => {

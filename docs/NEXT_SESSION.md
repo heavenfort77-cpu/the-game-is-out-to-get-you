@@ -1,10 +1,11 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10, rangers batch)
 
-## START HERE: rangers batch on branch `rangers` (game aaa916e42d96), NOT merged (main = b00b65147dd7, uploads = its zips)
+## START HERE: rangers batch on branch `rangers` (game 75b801784bd4), NOT merged (main = b00b65147dd7, uploads = its zips)
 - Take one back in the real game (12 powers), five unique ranger fights: docs/rangers/NOTES.md, docs/GDD.md. Owner 17:20 "blue should be blue. pink
   should not pop in": the guest at the midway boss is removed. The throne made hard again (RF.THRONE_HP, THRONE_PACE, BORED, POWER).
 - Switches: reclaim, rangerFights. Values: CONFIG.RECLAIM, CONFIG.RF. Checks: tests/rg_checks.js, tests/rg_browser_checks.js.
-- Checks on aaa916e4: run.js 119/120 (balance only: boss restarts per run), browser.js 105/105 and 125/125. Real GPU: last run 62, on the version before (0a66354d).
+- Checks on 75b80178: run.js 120/121 (balance only: boss restarts per run), rg browser checks 2/2. Full browser suite 230/230 on aaa916e4, before
+  Pink's new numbers and the theft fix. Real GPU: last run 62, on the version before (0a66354d).
 - Playable test page (owner only): claude.ai/artifact/TmJ1LsmDdpZpyL2hU88n9e, slug d8bccfb1-8def-49cf-a7ec-92f35d3d5f31.
 - Owner decides: merge `rangers` to main and new upload zips. Not run: real phone, a human player.
 

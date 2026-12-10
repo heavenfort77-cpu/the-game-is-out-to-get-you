@@ -20,6 +20,20 @@
     let terr = 0, think = 0, mx = 0, my = 0, _r = -1, queue = [], lastRoom = -1, stuckT = 0, lastX = 0, lastProg = 0, bestD = 1e9, boldT = 0;
 
     function tileF(x, y) { return core.flagsAt(Math.floor(x / T), Math.floor(y / T)); }
+    const guess = { was: 6, n: 0, x: 0, y: 0 };
+    function idolGuess() {
+      const h = core.hero;
+      if (h.st !== 6 || !h.dcN || ((opts.skill || 'good') === 'good' && h.tm < cfg.RF.IDOL_TIME - 1.5)) { if (h.st !== 6) guess.was = 0; return h; }
+      // a new trick: the first try goes to one of the three (the seed and the tricks so far decide)
+      if (!guess.was) { guess.was = 1; guess.n = (seed + core.hero.mv) % 3; }
+      for (let k = 0; k < 3; k++) {
+        const i = (guess.n + k) % 3;
+        if (i === 2) return h;
+        if (h.dcOff[i] || h.dcP[i] > 0) continue;
+        guess.x = h.dcX[i]; guess.y = h.dcY[i]; return guess;
+      }
+      return h;
+    }
     function rangerDanger(h, x, y, look) {
       const R = cfg.RF;
       let d = 0;
@@ -124,7 +138,9 @@
     function target() {
       if (hero.on) {
         const dd = Math.hypot(hero.x - p.x, hero.y - p.y) || 1;
-        if (hero.st === 3 || hero.st === 6 || (hero.st === 0 && hero.gap > 0.9)) return [hero.x, hero.y, true];
+        // rg: which of Pink's three is real is not told to the bot: a good one sees the shadow after 1.5 s, the others try them in turn
+        if (hero.st === 6 && hero.dcN > 0) { const q = idolGuess(); return [q.x, q.y, true]; }
+        if (hero.st === 3 || (hero.st === 0 && hero.gap > 0.9)) return [hero.x, hero.y, true];
         return [hero.x + (p.x - hero.x) / dd * 60, hero.y + (p.y - hero.y) / dd * 60, false];
       }
       let best = null, bd = 1e9;
@@ -295,7 +311,8 @@
         const e = core.enemies[i];
         if (e.on && !(e.type === 'wraith' && e.st === 1) && Math.hypot(e.x - p.x, e.y - p.y) < cfg.SLASH_RANGE + 3) { tgt = e; break; }
       }
-      if (!tgt && hero.on && Math.hypot(hero.x - p.x, hero.y - p.y) < cfg.SLASH_RANGE + 4) tgt = hero;
+      const foe = hero.on ? idolGuess() : hero;
+      if (!tgt && hero.on && Math.hypot(foe.x - p.x, foe.y - p.y) < cfg.SLASH_RANGE + 4) tgt = foe;
       if (tgt && tgt.type === 'crusader') {
         let a = Math.atan2(p.y - tgt.y, p.x - tgt.x) - tgt.face;
         while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI;
