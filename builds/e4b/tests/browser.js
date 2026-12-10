@@ -183,7 +183,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
     // (their fit in his box: t1d_browser_checks); here they must all be said: learned, greed, and one fill taunt per filled room
     const tx = G.tauntTx || [], T0 = core.TAUNT0;
     const out = { n: nAll, cards: groups.length, sp, greed: G.greedN, widest: Math.round(widest), line, top, bottom, first: G.cardLines[0], second: G.cardLines[1], story: core.text.betrayalAgain, col: core.ranger.col,
-      taunts: core.cfg.FEATURES.taunts, learned: !!tx[core.T_LEARN - T0], greedT: !!tx[core.T_GREED - T0], fills: tx.slice(core.T_FILL - T0).filter(Boolean).length };
+      taunts: core.cfg.FEATURES.taunts, learned: !!tx[core.T_LEARN - T0], greedT: !!tx[core.T_GREED - T0], fills: tx.slice(core.T_FILL - T0, core.KAY0 - T0).filter(Boolean).length };
     for (const k of core.LEARN_KEYS) core.learnBag[k] = 0;
     return out;
   });
