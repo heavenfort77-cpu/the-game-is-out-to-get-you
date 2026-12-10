@@ -68,6 +68,11 @@ const URL = process.argv[2], OUT = process.argv[3];
     return [r.left + (g.ox + 12.5 * B) * k, r.top + (g.oy + 6.5 * B) * k]; });
   await pg.mouse.move(hov[0], hov[1]); await pg.waitForTimeout(700);
   await shot('03_build_screen.png');
+  // Test on Hero, spoiler-free: the dummy Hero as a trap gets him
+  await pg.evaluate(() => { window.__h0 = 0; window.__game.core.goNext('testGo'); });
+  await pg.waitForFunction(() => { const G = window.__game.core.G; return G.state !== 'test' || G.testHits > 0; }, null, { timeout: 15000, polling: 30 }).catch(() => log.push('no test hit'));
+  await freeze(); await pg.waitForTimeout(200); await shot('08_test_on_hero.png'); await run();
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(700); await pg.evaluate(() => { window.__game.core.G.cardT = 9; }); await pg.keyboard.press('Enter'); await pg.waitForTimeout(400);
   await pg.evaluate(() => window.__game.core.lockBuild());
   await pg.waitForFunction(() => window.__game.core.G.scene >= 0, null, { timeout: 8000 }).catch(() => log.push('no ambush scene'));
   await pg.waitForTimeout(5200);
