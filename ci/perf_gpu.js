@@ -111,7 +111,9 @@ const MEASURE_FN = (ms) => new Promise((res) => {
       }
       const bot = window.makeBot(core, { skill: 'good', seed: 1 }), orig = core.update;
       core.update = function (dt) { bot(dt); orig(dt); if (core.G.state === 'room') { core.G.hearts = core.cfg.HEARTS; core.hero.hp = 1e9; } };
-      core.hero.ringT = 0;
+      // rg: Red's throne (rings, waves, every move) with six powers on (the most a climb gives) = the heaviest real fight
+        if (core.setRangerTo) { core.setRangerTo(4); core.setupRoom(core.G.ci); for (let k = 0; k < 12; k += 2) core.rc.lv[k] = 3; core.rc.any = 6; }
+        core.hero.ringT = 0;
     });
     await pg.waitForTimeout(SETTLE);
     const heavy = await pg.evaluate(MEASURE_FN, MEASURE);

@@ -564,7 +564,8 @@ const CONFIG = {
     // largest texture side in px: bigger sources are split into pages of this size (rule 37: 1024 max, never shrunk)
     PAGE: 1024,
     // quads in the dynamic batch at start (doubles when a frame needs more)
-    QUADS: 1024,
+    // (rg: 1024 -> 2048: phase 3 with six powers passed 1024, and growing in the fight costs that frame; only the used part is uploaded)
+    QUADS: 2048,
     // pooled meshes at start, one per run of quads that share a texture (more are added when a frame needs them)
     RUNS: 32,
     // edges of rects at fractional positions (lantern and tesla ring dots) shaded by coverage as Canvas2D does; false = hard pixel edges
@@ -894,13 +895,80 @@ const CONFIG = {
   // arrowAll = the arrow leads through every room and half the budget before LOCK & ARM. remixFlip = a remix chamber is its room upside
   // down. riseAgain = the death card offers RISE AGAIN (straight back into the climb with the same dungeon). deathScore = a death's score
   // counts how far the climb got. crowd = monsters keep apart and off her, drawn back to front, her pale rim while she is in a crowd
+  // rg (owner 2026-12-10 15:24 "do it and add variety each ranger should be unique"): reclaim = after a trapped-again chamber she takes one of her
+  // traps back as a power for the rest of the climb (RECLAIM). rangerFights = each ranger fights their own way (RF). guest = the midway
+  // boss is another ranger. All three off = the game before this batch
   // fp2 (owner 2026-12-10 10:28 "agree" on the panel's samples 2, 6, 7 and points 3, 8; 10:29 "if fail, should not go back to building"):
   // noRebuild = no death leads to the build screen: RISE AGAIN climbs the same dungeon again in any cycle (past a retaken throne it costs
   // what a continue costs), GIVE UP goes to the title. revenge = beating a ranger plays the 'retake' scene (he is on her throne, she puts him
   // through the window) in place of 'return'. cruelBark = after the betrayal she says her Cruelty is her slash, and from the second build on
   // the info box shows the slash number. ages = a stain where she died, and a word from her when she passes. pits = the fallen throne floor
   // drawn as broken slabs under everybody, its warning as amber cracks. brightRooms = the floor lifted once per room. youRim = her pale rim always
-  FEATURES: { noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { reclaim: true, rangerFights: true, guest: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
+  RECLAIM: {
+    // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
+    MIN: 0.7,
+    // Spikes: tiles that stab out ahead of a slash; damage as a share of her slash; seconds they stay drawn; reach of a stab, px
+    SPIKE_TILES: [0, 2, 3, 4], SPIKE_DMG: [0, 0.6, 0.8, 1], SPIKE_SHOW: 0.22, SPIKE_R: 13,
+    // Turret: seconds between shots; range, px; damage as a share of her slash; shot speed, px/s
+    PET_GAP: [0, 1.3, 0.9, 0.6], PET_RANGE: 110, PET_DMG: 0.5, PET_SPEED: 190,
+    // Skeleton: seconds between its blows; damage as a share of her slash; walk speed, px/s; blow reach, px; how far it sees; how far behind it may fall, px
+    PAL_GAP: [0, 1.4, 1, 0.7], PAL_DMG: 0.6, PAL_SPEED: 78, PAL_REACH: 18, PAL_SEES: 130, PAL_LEASH: 170,
+    // Tar: seconds a dash's puddle lasts; its radius, px; the share of their walk foes keep in the puddle; damage per TAR_TICK s as a share of her slash
+    TAR_LIFE: [0, 3, 4.5, 6], TAR_R: 17, TAR_SLOW: 0.45, TAR_DMG: 0.15, TAR_TICK: 0.5,
+    // Lantern: seconds until the shield is back; the burst when the shield eats a hit: reach px, damage; seconds she cannot be hurt after
+    SHIELD_CD: [0, 10, 7, 4], SHIELD_R: 40, SHIELD_DMG: [0, 1, 2, 3], SHIELD_INV: 0.8,
+    // Glyph: every Nth slash is cursed; a cursed slash's damage factor
+    CURSE_EVERY: [0, 4, 3, 2], CURSE_X: 2,
+    // Wraith: damage to whoever a dash passes through, as a share of her slash; reach, px; dash cooldown factor
+    DASH_DMG: [0, 0.8, 1, 1.2], DASH_R: 15, DASH_CD: [1, 0.85, 0.75, 0.65],
+    // Summoner: damage of the skull a kill sends back, as a share of her slash; how far it looks, px; speed px/s; seconds between skulls in a fight with a ranger
+    SKULL_DMG: [0, 0.6, 0.8, 1], SKULL_SEES: 170, SKULL_SPEED: 120, SKULL_GAP: [0, 4, 3, 2],
+    // Laser: seconds between beams; damage as a share of her slash; half width, px; seconds drawn
+    BEAM_GAP: [0, 4, 3, 2], BEAM_DMG: 1, BEAM_R: 9, BEAM_SHOW: 0.18,
+    // Tesla: how many more foes one hit jumps to; how far, px; damage as a share of her slash; seconds drawn
+    ARC_N: [0, 1, 2, 3], ARC_R: 60, ARC_DMG: 0.5, ARC_SHOW: 0.16,
+    // Saw: seconds between cuts; orbit px; blade reach px; damage as a share of her slash; turns, radians per second
+    SAW_GAP: [0, 0.6, 0.45, 0.3], SAW_ORBIT: 26, SAW_R: 12, SAW_DMG: 0.3, SAW_TURN: 5,
+    // Drone: seconds between swats; reach, px
+    SWAT_GAP: [0, 3, 2.2, 1.4], SWAT_R: 42
+  },
+  // Ranger fights. Every move shows its tell for WARN seconds first
+  RF: {
+    // seconds of walking between moves, by ranger (Blue, Yellow, Green, Pink)
+    GAP: [1.1, 0.9, 1.0, 1.0],
+    // Blue, the Tide: the wave's tell; speed px/s; half thickness px; half of its gap px; seconds he lies there after the wave; jets: tell, number, spread radians, rest
+    WAVE_WARN: 1.0, WAVE_SPEED: 115, WAVE_R: 8, WAVE_GAP: 28, WAVE_REST: 1.4, JET_WARN: 0.5, JETS: 3, JET_SPREAD: 0.3, JET_REST: 0.6,
+    // Blue: the gap opens at most this many tiles above or below her
+    WAVE_NEAR: 4,
+    // Blue: below this share of his HP, or on his throne, a second wave comes back the other way
+    WAVE_TWICE: 0.5,
+    // Yellow, the Thief: lightning marks: tell, reach px, number midway and on the throne, how far from her the others land (min, max px), rest; seconds the strike is drawn
+    ZAP_WARN: 0.7, ZAP_R: 15, ZAPS: [3, 4], ZAP_NEAR: 34, ZAP_FAR: 76, ZAP_REST: 0.9, ZAP_SHOW: 0.2,
+    // Yellow: the lash: tell; the aim locks this long before the hit; length px; half width px; hits on him before he drops what he stole
+    LASH_WARN: 0.8, LASH_LOCK: 0.4, LASH_LEN: 150, LASH_R: 9, LOOT_HITS: 3,
+    // Green, the Gardener: seconds he is late to his own throne; skeletons he sends ahead
+    LATE: 5, LATE_HELP: 2,
+    // Green: thorn rows: tell; seconds they stay up; rest; rows apart in tiles
+    THORN_WARN: 0.85, THORN_UP: 0.35, THORN_REST: 0.8, THORN_STEP: 4,
+    // Green: his flower: seconds between flowers, blows to cut, how near he must stand px, HP per second, the most he heals as a share of his HP, tiles away from her
+    BLOOM_GAP: 7, BLOOM_HP: 2, BLOOM_R: 28, BLOOM_HEAL: 1, BLOOM_CAP: 0.2, BLOOM_FAR: 6,
+    // Pink, the Idol: heart fan: tell, hearts, spread, speed factor, rest
+    HEART_WARN: 0.55, HEARTS: 5, HEART_SPREAD: 0.26, HEART_SPEED: 0.8, HEART_REST: 0.7,
+    // Pink: three of her: tell; how long; how far from her px; seconds between volleys and their glow; hearts each midway and on the throne; seconds she is stunned when found
+    IDOL_WARN: 0.5, IDOL_TIME: 5, IDOL_R: 74, IDOL_VOL: 1.7, IDOL_GLOW: 0.5, IDOL_SHOTS: [1, 2], IDOL_STUN: 1.3,
+    // Pink: a wrong one slashed swells this long, then bursts into this many hearts
+    POP_WARN: 0.5, POP_N: 6,
+    // Red, the Protagonist: he gets up once, at this share of his HP (taken off his bar first: the total is the same); seconds nothing hurts him then; every Nth move is a wave
+    ARMOR: 0.2, ARMOR_T: 1.2, RED_WAVE: 3,
+    // the midway guest by cycle 1-5 (0 Blue, 1 Yellow, 2 Green, 3 Pink; never the ranger who holds the throne)
+    GUEST: [3, 2, 1, 0, 3],
+    // how long a fight's opening line stays, s
+    INTRO: 3.2,
+    // colours: wave (body, light, foam), lightning, thorns (leaf, flower), heart (body, light)
+    WAVE_COL: ['#1d4fc4', '#3a7bff', '#dff1ff'], ZAP_COL: ['#f2d23c', '#fff7c2'], THORN_COL: ['#2f9e4a', '#ff8fc0'], HEART_COL: ['#ff6fb5', '#ffe0f0']
+  },
   // fp2 ages: stains kept (the oldest goes first); how near she must pass for her word, px; tiles searched for floor round the spot.
   // fp3: deaths this close (tiles) share one stain and its tally; what each killer leaves (0 blood and horn, 1 scorch and cape scrap, 2 burnt
   // ring and tiara, 3 curse and fang; a killer not named leaves blood)
@@ -1194,6 +1262,16 @@ const TEXT = {
   // owner 2026-12-03 00:50 (E4e1 fix 2): the banner of a chamber whose exit waits for the guards
   guardBanner: 'Guards first. Then the door.',
   // c3 phase 3 banner (the throne room starts to fall)
+  // rg: Take one back (title, the line under, then one line per trap in TYPES order) and the rangers' own fights
+  takeTitle: 'TAKE ONE BACK',
+  takeSub: 'He kept the house. Nobody said he kept the furniture.',
+  take: ['Every slash stabs the floor ahead', 'A small turret follows you, shooting', 'One old employee quits and fights for you', 'Your dash leaves a puddle to wade through',
+    'A shield eats one hit, then burns the room', 'Every few slashes land cursed, twice as hard', 'Dash through people. They hate that', 'Whoever you kill comes back as your skull',
+    'Every few seconds your slash fires a beam', 'Your slash jumps to the next one along', 'A blade circles you. Stand close to people', 'Swats shots away and sends one back'],
+  fight: ['Blue, the Tide: "Stand where I surf. Or drown, dude."', 'Yellow, the Thief: "Mind the floor. And your pockets."', 'Green, the Gardener: "Cut my flowers and I cry."',
+    'Pink, the Idol: "Only the real me has a shadow!"', 'Red, the Protagonist: "You die in this episode."'],
+  fightBan: { fight: 'fight', late: 'Nobody here. He is running late.', sorry: 'Green: "Sorry. Traffic. Who stepped on my lawn?"', armor: 'Plot armour. Of course he gets up.', stole: 'He stole your {p}. Hit him and he drops the loot.', back: 'Yours again: {p}.' },
+  flee: ['"Tide goes out. Tide comes back. Later, dude."', '"Halfway there. I am keeping your spoons."', '"I have a thing. I am late for that too."', '"Kisses! The throne has better lighting."'],
   crumbleBanner: 'Fine. Down comes the roof. Last 20 s, or finish him.',
   // kid1: first-sight banners (once per climb), named as on the death card
   seen: { wall: 'Shield Wall: his Sidekicks. Slash one to break the wall.', grabber: 'Grabber: his Sidekick. Grabs you, slows you. Slash the Grabber.',
@@ -1353,6 +1431,12 @@ const TEXT = {
     imp: 'your Imps crouch before they hop. Step away from the crouch.',
     holy: 'he winds up before every Holy Dash. Step sideways, then punish.',
     smite: 'a gold square marks the Smite under you. Step out before the square burns.',
+    wave: 'the wave has one gap, and he surfs through the gap. Stand where he surfs.',
+    splash: 'three jets, straight ahead. Step across the fan, or slash the water.',
+    zap: 'every mark on the floor gets struck. Leave the marks.',
+    lash: 'the lash follows you, then locks. Step sideways on the lock.',
+    thorn: 'the floor shakes where the thorns come up. Stand between the rows.',
+    heart: 'only the real Pink has a shadow. Slash a fake and you eat hearts.',
     crumble: 'cracks show before a tile falls. Keep off the cracks and the holes.',
     holybolt: 'he glows before the Fan throw. Step across the fan, not along the bolts.',
     fireball: 'your turrets fire straight. Leave the line or slash the fireball.',
@@ -1366,6 +1450,7 @@ const TEXT = {
   dash: 'DASH',
   error: 'Something broke. Reload the page.',
   names: {
+    wave: 'The Tide', splash: 'Water Jet', zap: 'Lightning Mark', lash: 'Lightning Lash', thorn: 'Thorn Row', heart: 'Heart Shot',
     spike: 'Spike Grid', turret: 'Hellfire Turret', skeleton: 'Skeleton Guard', bone: 'Thrown Bone', tar: 'Tar Pit',
     ispike: 'Inverted Phase Spikes', prism: 'Prism Mirror Turret', crusader: 'Zealot Crusader', gust: 'Gust Repulsor Pad',
     lantern: 'Soul Lantern', glyph: 'Curse Glyph', wraith: 'Wraith', summoner: 'Bone Summoner',
@@ -1445,7 +1530,18 @@ function createGame(cfg, text, seed) {
   const sparks = pool(48, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, hero: false }));
   const orbs = pool(4, () => ({ on: false, x: 0, y: 0 }));
   const hero = { on: false, x: 0, y: 0, px: 0, py: 0, hp: 0, maxhp: 1, st: 0, tm: 0, dx: 1, dy: 0, gap: 0, phase: 1, flash: 0, ringT: 0, rings: 0, hitId: -1, chain: 0,
-    smT: 0, smOn: 0, smTm: 0, smC: 0, smR: 0, fanT: 0, sp: 0, spT: 0, fa: 0, p3T: 0, crT: 0 };
+    smT: 0, smOn: 0, smTm: 0, smC: 0, smR: 0, fanT: 0, sp: 0, spT: 0, fa: 0, p3T: 0, crT: 0,
+    // rg: the ranger's own fight (kind = ranger 0-4, -1 the old fight), its moves' state
+    kind: -1, mv: 0, late: 0, safe: 0, armor: 0, wOn: 0, wt: 0, wd: 1, wx: 0, wy: 0, mkX: new Float32Array(4), mkY: new Float32Array(4), mkN: 0, mkT: 0, lost: -1, lostWas: 0, lostLv: 0, lostHits: 0, lashT: 0,
+    thC: 0, thR: 0, thMode: 0, blOn: false, blX: 0, blY: 0, blT: 0, blHp: 0, blId: -1, healed: 0, vol: 0, dcN: 0, dcX: new Float32Array(2), dcY: new Float32Array(2), dcP: new Float32Array(2), dcOff: new Uint8Array(2) };
+  // rg reclaim: levels by TYPES index, the card's options, and the powers' own state (rcStep)
+  const R_SPIKE = 0, R_TURRET = 1, R_SKEL = 2, R_TAR = 3, R_LANTERN = 4, R_GLYPH = 5, R_WRAITH = 6, R_SUMMON = 7, R_LASER = 8, R_TESLA = 9, R_SAW = 10, R_DRONE = 11, HERO_T = 32;
+  const rc = { lv: new Uint8Array(12), opt: new Uint8Array(3), optN: 0, nav: 0, any: 0, swing: 0, curse: false, cd: 0, boom: 0, n: 0, t: 0, sx: new Float32Array(4), sy: new Float32Array(4),
+    px: 0, py: 0, gap: 0, skull: 0, beamCd: 0, beamT: 0, bx: 0, by: 0, bux: 0, buy: 0, arcN: 0, arcT: 0, ax: new Float32Array(16), sawA: 0, sawT: 0, sawX: 0, sawY: 0, swat: 0,
+    dash: 0, dashed: new Int32Array(33), tx: new Float32Array(6), ty: new Float32Array(6), tl: new Float32Array(6), tn: 0, tarT: 0 };
+  // the skeleton that changed sides: the fields the shell's figure drawing reads
+  rc.pal = { on: true, type: 'skeleton', owner: 'yours', x: 0, y: 0, px: 0, py: 0, st: 0, tm: 0, flash: 0, face: 0, aw: 0, cor: false, broken: false };
+  rc.b = pool(12, () => ({ on: false, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, life: 0, dmg: 0, home: false }));
   // c3: the throne room floor in phase 3: 0 whole, 1 cracked (crumT s to fall), 2 fallen (a hole)
   const crumble = new Uint8Array(COLS * ROWS), crumT = new Float32Array(COLS * ROWS);
   // c2: the Fan throw's gun (his bolts come from the shots pool through fire())
@@ -1475,6 +1571,8 @@ function createGame(cfg, text, seed) {
     // 7c item 7: pact card: 4 toggles (2 x 2) and SEAL (30 px tall = 56 CSS px on an 844x390 phone)
     pact: [{ x: 8, y: 66, w: 196, h: 30 }, { x: 212, y: 66, w: 196, h: 30 }, { x: 8, y: 102, w: 196, h: 30 }, { x: 212, y: 102, w: 196, h: 30 }],
     pactGo: { x: cfg.W / 2 - 70, y: 156, w: 140, h: 30 },
+    // rg: the take-one-back card: three rows (34 px tall)
+    take: [{ x: 28, y: 64, w: cfg.W - 56, h: 34 }, { x: 28, y: 106, w: cfg.W - 56, h: 34 }, { x: 28, y: 148, w: cfg.W - 56, h: 34 }],
     grid: { x: 0, y: 0, w: 0, h: 0, ox: 0, oy: 0 }
   };
   const scratch = new Uint8Array(COLS * ROWS), threat = new Uint8Array(COLS * ROWS), climbRoute = new Uint8Array(COLS * ROWS);
@@ -1498,7 +1596,7 @@ function createGame(cfg, text, seed) {
     cfg.BEAT = tempoBase.BEAT * f; cfg.SPIKE_UP = tempoBase.SPIKE_UP * f; cfg.COUNTER_OFFSET = tempoBase.COUNTER_OFFSET * f; room.tempo = f;
   }
   // the current Sentai ranger (index into TEXT.rangers / COL.rangers), set at each build
-  const ranger = { i: 0, col: cfg.COL.hero };
+  const ranger = { i: 0, col: cfg.COL.hero, home: -1 };
   // Brutal (7d1c): replaces the listed CONFIG values from BRUTAL_FROM on; the normal values are kept here and restored on a new run
   const normalVals = {};
   for (const k in cfg.BRUTAL) if (k !== 'x') normalVals[k] = cfg[k];
@@ -1522,7 +1620,8 @@ function createGame(cfg, text, seed) {
   }
   // after one full loop (GO ON at Red) the rangers come from other universes
   function multiverse() { return cfg.FEATURES.multiverse && G.cycle > 5; }
-  function setRanger() { ranger.i = (G.cycle - 1) % 5; ranger.col = cfg.FEATURES.rangers ? cfg.COL.rangers[ranger.i] : cfg.COL.hero; }
+  function setRanger() { ranger.home = -1; setRangerTo((G.cycle - 1) % 5); }
+  function setRangerTo(i) { ranger.i = i; ranger.col = cfg.FEATURES.rangers ? cfg.COL.rangers[ranger.i] : cfg.COL.hero; }
   function resetLearning() { for (let i = 0; i < LEARN_KEYS.length; i++) { learnHits[LEARN_KEYS[i]] = 0; learnBag[LEARN_KEYS[i]] = 0; } }
   // E4f continue point: taken when a retaken throne starts the next cycle; armed once that cycle's dungeon is locked (a death or a quit
   // after that pays the penalty); the Hero keeps the marbles he had learned at the throne
@@ -2020,6 +2119,7 @@ function createGame(cfg, text, seed) {
     G.state = 'build';
     setDifficulty(G.cycle >= cfg.BRUTAL_FROM);
     applyPact();
+    rcReset();
     G.nRooms = Math.min(G.cycle + 3, cfg.ROOM_CAP);
     G.budget = G.nRooms * cfg.BUDGET_PER_ROOM;
     setRanger();
@@ -2521,12 +2621,84 @@ function createGame(cfg, text, seed) {
   const SEEN_KINDS = ['wall', 'grabber', 'herder', 'imp'], SEEN_FIRE = 16;
   // which of SEEN_KINDS this room holds (set when the room is set up)
   function seenScan() { let m = 0; for (let i = 0; i < enemies.length; i++) { const e = enemies[i]; if (!e.on) continue; const k = SEEN_KINDS.indexOf(e.type); if (k >= 0) m |= 1 << k; } room.seenHas = m; }
-  function startClimb() { G.seenMask = 0; for (let i = 0; i < LEARN_KEYS.length; i++) learnHits[LEARN_KEYS[i]] = 0; G.climbHits[0] = G.climbHits[1] = G.climbHits[2] = 0; G.hearts = cfg.HEARTS; G.climbTime = 0; G.bossDeaths = 0; G.bossTry = 0; G.bossTryCi = -1; G.ci = 0; setupRoom(0); }
+  function startClimb() { rcReset(); G.seenMask = 0; for (let i = 0; i < LEARN_KEYS.length; i++) learnHits[LEARN_KEYS[i]] = 0; G.climbHits[0] = G.climbHits[1] = G.climbHits[2] = 0; G.hearts = cfg.HEARTS; G.climbTime = 0; G.bossDeaths = 0; G.bossTry = 0; G.bossTryCi = -1; G.ci = 0; setupRoom(0); }
   function nextChamber() {
     G.stats.rooms++;
     G.ci++;
     if (G.ci >= G.chamberCount) { G.ci = G.chamberCount - 1; return; }
     setupRoom(G.ci);
+  }
+  // ---------- rg: take one back ----------
+  function rcReset() { rc.lv.fill(0); rc.any = 0; rc.swing = 0; rc.curse = false; }
+  // how many of trap type k she built: in build room ri, or in all of them (ri < 0)
+  function rcCount(k, ri) {
+    let n = 0;
+    for (let i = 0; i < G.nRooms; i++) { if (ri >= 0 && i !== ri) continue; const L = layouts[i]; for (let j = 0; j < L.np; j++) if (!L.pieces[j].hero && L.pieces[j].type === TYPES[k]) n++; }
+    return n;
+  }
+  function rcPicked(k) { for (let i = 0; i < rc.optN; i++) if (rc.opt[i] === k) return true; return false; }
+  // up to three of her traps she has not taken yet, the room just climbed first, then the ones she built most of
+  function rcOffer() {
+    // (a check that jumps chambers may stand before the first one)
+    const ch = G.ci < 0 ? null : chambers[G.ci];
+    if (!cfg.FEATURES.reclaim || !ch || ch.kind !== 'remix') return false;
+    rc.optN = 0;
+    for (let n = 0; n < 3; n++) {
+      let best = -1, bs = 0;
+      for (let k = 0; k < 12; k++) {
+        const c = rc.lv[k] || rcPicked(k) ? 0 : rcCount(k, -1), s = c ? c + (rcCount(k, ch.room) ? 100 : 0) : 0;
+        if (s > bs) { bs = s; best = k; }
+      }
+      if (best >= 0) rc.opt[rc.optN++] = best;
+    }
+    if (!rc.optN) return false;
+    G.choice = 0; G.choiceKind = ''; rc.nav = 0;
+    showCard([text.takeTitle, text.takeSub], 'take');
+    return true;
+  }
+  function rcTake(i) {
+    const k = rc.opt[i];
+    rc.lv[k] = Math.min(3, rcCount(k, -1)); rc.any++;
+    sfx(X_LOCK); emit('take', TYPES[k]); goNext('next');
+  }
+  // the card: 1-3 or a tap takes that one, up / down and Enter too
+  function updateTake() {
+    const dir = input.my < -0.5 ? -1 : (input.my > 0.5 ? 1 : 0);
+    if (dir && dir !== rc.nav) { G.choice = (G.choice + dir + rc.optN) % rc.optN; G.uiVersion++; sfx(X_UI_MOVE); }
+    rc.nav = dir;
+    if (G.cardT < cfg.RECLAIM.MIN) return;
+    if (input.sel >= 0 && input.sel < rc.optN) { rcTake(input.sel); return; }
+    if (input.tap) { for (let i = 0; i < rc.optN; i++) if (inRect(ui.take[i], input.tx, input.ty)) { rcTake(i); return; } }
+    else if (input.confirm) rcTake(G.choice);
+  }
+  // a room starts: whatever the powers had in the air stays behind
+  function rcRoom() {
+    for (let i = 0; i < rc.b.length; i++) rc.b[i].on = false;
+    rc.tl.fill(0); rc.n = 0; rc.t = 0; rc.cd = 0; rc.boom = 0; rc.gap = 0; rc.skull = 0; rc.beamCd = 0; rc.beamT = 0; rc.arcN = 0; rc.arcT = 0; rc.swat = 0; rc.tarT = 0; rc.sawT = 0;
+    rc.px = player.x; rc.py = player.y; rc.pal.x = rc.pal.px = player.x; rc.pal.y = rc.pal.py = player.y + 10; rc.pal.tm = 0;
+  }
+  // ---------- rg: the midway guest and a fight's opening line ----------
+  function guestRanger(kind) {
+    if (ranger.home >= 0) setRangerTo(ranger.home);
+    ranger.home = -1;
+    if (kind !== 'boss1' || !cfg.FEATURES.guest || !cfg.FEATURES.rangers) return;
+    ranger.home = ranger.i; setRangerTo(cfg.RF.GUEST[ranger.i]);
+  }
+  function sayBanner(k, t) { G.banner = k; G.bannerT = t; G.bannerN++; }
+  // Green keeps her waiting on his throne and sends skeletons ahead
+  function startLate() {
+    const h = hero;
+    h.late = cfg.RF.LATE;
+    for (let i = 0; i < cfg.RF.LATE_HELP; i++) spawnEnemy('skeleton', 17 * T, (3.5 + 5 * i) * T, 'hero', cfg.SKEL_HP);
+  }
+  function startFight(phase) {
+    const h = hero, on = cfg.FEATURES.rangerFights && cfg.FEATURES.rangers;
+    h.kind = on ? ranger.i : -1; h.mv = 0; h.late = 0; h.safe = 0; h.armor = 0; h.wOn = 0; h.mkN = 0; h.mkT = 0; h.lost = -1; h.lostHits = 0; h.lashT = 0; h.thMode = 0; h.thT = 0;
+    h.blOn = false; h.blT = cfg.RF.BLOOM_GAP * 0.5; h.healed = 0; h.dcN = 0;
+    if (!on) return;
+    sayBanner('fight', cfg.RF.INTRO);
+    if (h.kind === 4 && phase === 2) { h.armor = h.maxhp * cfg.RF.ARMOR; h.maxhp -= h.armor; h.hp = h.maxhp; }
+    if (h.kind === 2 && phase === 2 && !(G.p3ck && cfg.FEATURES.phase3)) { startLate(); sayBanner('late', cfg.RF.INTRO); }
   }
   function chamberNumber(i) { let n = 0; for (let k = 0; k <= i; k++) if (chambers[k].kind === 'plain' || chambers[k].kind === 'remix') n++; return n; }
 
@@ -3140,6 +3312,7 @@ function createGame(cfg, text, seed) {
   }
   function setupRoom(i) {
     const ch = chambers[i];
+    guestRanger(ch.kind);
     applyTempo(ch);
     clearPools();
     map.fill(0); ringIdx.fill(0); crumble.fill(0);
@@ -3188,6 +3361,7 @@ function createGame(cfg, text, seed) {
     const p = player;
     p.x = p.px = 1.5 * T; p.y = p.py = 6 * T; p.fx = 1; p.fy = 0; p.inv = 0; p.dashT = 0; p.dashInv = 0; p.dashCd = 0;
     p.slashT = 0; p.slashCd = 0; p.kbT = 0; p.cursed = false; p.creditT = 0; p.held = 0; p.charmT = 0; p.slashBuf = 0; p.dashBuf = 0;
+    rcRoom();
     // E4d tutorial, chamber part: the first chamber of a new player's first climb (its game time is held while a line is up)
     G.tut = -1;
     // c5: the takeover plays once per corruption, in the first chamber holding corrupted pieces; a retry of it does not replay it
@@ -3222,12 +3396,13 @@ function createGame(cfg, text, seed) {
     // c2: new moves start clear, the first Smite and Fan after their gaps (staggered)
     h.smOn = 0; h.smT = cfg.SMITE_GAP; h.sp = 0; h.fanT = cfg.FAN_GAP * 0.75;
     // c3 checkpoint: a retry of a throne fight that reached phase 3 starts in phase 3
+    startFight(phase);
     if (phase === 2 && cfg.FEATURES.phase3 && G.cycle >= cfg.P3_FROM && G.p3ck) startPhase3();
   }
   // c3 phase 3 "Throne crumbles": fresh HP, the counter-spike rings go quiet, the floor starts to crack and fall
   function startPhase3() {
     const h = hero;
-    h.phase = 3; h.maxhp = cfg.HERO_HP_P3 * (cfg.FEATURES.rangers ? cfg.RANGER_HERO_HP[ranger.i] : 1); h.hp = h.maxhp; h.p3T = 0; h.crT = cfg.CRUMBLE_EVERY;
+    h.late = 0; h.phase = 3; h.maxhp = cfg.HERO_HP_P3 * (cfg.FEATURES.rangers ? cfg.RANGER_HERO_HP[ranger.i] : 1); h.hp = h.maxhp; h.p3T = 0; h.crT = cfg.CRUMBLE_EVERY;
     ringActive.fill(0); ringWarn.fill(0); h.rings = cfg.RING_MAX; crumble.fill(0);
     G.p3ck = true; G.banner = 'crumble'; G.bannerT = cfg.BANNER_TIME; G.bannerN++; G.uiVersion++; sfx(X_HOLY_WARN);
   }
@@ -3327,6 +3502,7 @@ function createGame(cfg, text, seed) {
     // exploit sweep 2026-12-03 (dash spammer hit by a saw 0.27 s after entry): nothing hurts in a room's first ENTRY_GRACE s (fairness: >= 0.4 s to see it)
     if (G.state === 'room' && room.t < (cfg.FEATURES.safeStart && G.cycle === 1 && G.ci === 0 ? cfg.SAFE_START : cfg.ENTRY_GRACE)) return false;
     if (G.state === 'test') { G.testHits++; p.inv = 0.6; burst(p.x, p.y, true, 6); G.uiVersion++; sfx(X_HIT); return true; }
+    if (rcBlock()) return true;
     G.lastCursed = p.cursed; sfx(p.cursed ? X_CURSED : X_HURT); hitStop(cfg.HITSTOP_HURT);
     G.hearts -= p.cursed ? 2 : 1; p.cursed = false; if (G.hearts < 0) G.hearts = 0; p.inv = cfg.HIT_IFRAMES; G.lastSrc = owner; G.lastName = name; G.stats.damage++;
     // batch 8a: what shoved, held or bewitched you into it (the learning credit window), and the climb tally by source
@@ -3407,7 +3583,7 @@ function createGame(cfg, text, seed) {
   function heroDefeated() {
     hero.on = false;
     if (hero.phase >= 2) G.p3ck = false;
-    if (hero.phase === 1) { showCard([text.heroFlee1, text.heroFlee2], 'next'); return; }
+    if (hero.phase === 1) { showCard([text.heroFlee1, hero.kind >= 0 && hero.kind < 4 ? text.flee[hero.kind] : text.heroFlee2], 'next'); return; }
     learnFromClimb(); sfx(X_VICTORY);
     const s = scoreCycle(G.hearts);
     G.banked += s; G.lastScore = s; G.stats.cycles++;
@@ -3453,6 +3629,7 @@ function createGame(cfg, text, seed) {
       G.cardT += dt;
       if (G.cardNext === 'choice') updateChoice();
       else if (G.cardNext === 'pact') updatePact();
+      else if (G.cardNext === 'take') updateTake();
       else if ((input.tap || input.confirm) && G.cardT >= cardMin()) { sfx(X_UI_OK); goNext(G.cardNext); }
     } else if (G.state === 'room') { roomStep(dt); if (G.state === 'room') { barkRoom(); tauntRoom(); barkStep(dt); } }
     else if (G.state === 'test') updateTest(dt);
@@ -3510,6 +3687,7 @@ function createGame(cfg, text, seed) {
     if (G.hitStop > 1e-6) { G.hitStop -= dt; if (input.slash) G.hsBuf |= 1; if (input.dash) G.hsBuf |= 2; return; }
     if (G.hsBuf) { if (G.hsBuf & 1) input.slash = true; if (G.hsBuf & 2) input.dash = true; G.hsBuf = 0; }
     updateRoom(dt);
+    if (rc.any && G.state === 'room') rcStep(dt);
   }
   function clearEdges() { input.slash = false; input.dash = false; input.confirm = false; input.tap = false; input.sel = -1; input.step = 0; input.hush = false; }
 
@@ -3571,7 +3749,7 @@ function createGame(cfg, text, seed) {
     sfxWorld();
     // 7c item 5: a player touching the open doorway is pulled through before it shuts
     if (room.doorOpen && player.x + cfg.PLAYER_SIZE / 2 > (COLS - 1) * T - 1 && player.y > 5 * T && player.y < 7 * T) player.x = (COLS - 1) * T + 3;
-    if (G.state === 'room' && player.x > (COLS - 1) * T + 2) nextChamber();
+    if (G.state === 'room' && player.x > (COLS - 1) * T + 2 && !rcOffer()) nextChamber();
   }
 
   function updatePlayer(dt) {
@@ -3594,9 +3772,10 @@ function createGame(cfg, text, seed) {
     if (cfg.FEATURES.inputBuf) { if (input.dash) p.dashBuf = cfg.INPUT_BUF; if (input.slash) p.slashBuf = cfg.INPUT_BUF; }
     if ((input.dash || p.dashBuf > 0) && p.dashCd <= 0 && p.kbT <= 0) {
       p.dashT = cfg.DASH_TIME; p.dashInv = cfg.DASH_TIME + cfg.DASH_GRACE; p.dashCd = cfg.DASH_COOLDOWN; p.dashBuf = 0; sfx(X_DASH);
+      if (rc.any) rcDash();
       p.dvx = p.fx * cfg.DASH_SPEED; p.dvy = p.fy * cfg.DASH_SPEED;
     }
-    if ((input.slash || p.slashBuf > 0) && p.slashCd <= 0) { p.slashT = cfg.SLASH_TIME; p.slashCd = cfg.SLASH_COOLDOWN; p.slashBuf = 0; p.slashId++; sfx(X_SLASH); }
+    if ((input.slash || p.slashBuf > 0) && p.slashCd <= 0) { p.slashT = cfg.SLASH_TIME; p.slashCd = cfg.SLASH_COOLDOWN; p.slashBuf = 0; p.slashId++; sfx(X_SLASH); if (rc.any) rcSlash(); }
     let vx, vy;
     if (p.kbT > 0) { p.kbT -= dt; vx = p.kbVx; vy = p.kbVy; }
     else if (p.dashT > 0) { p.dashT -= dt; vx = p.dvx * (p.held ? cfg.GRAB_SLOW : 1); vy = p.dvy * (p.held ? cfg.GRAB_SLOW : 1); }
@@ -3615,7 +3794,7 @@ function createGame(cfg, text, seed) {
   }
   function slashDamage() { return cfg.SLASH_DMG + G.cruelty * cfg.CRUELTY_DMG; }
   function applySlash() {
-    const p = player, dmg = slashDamage();
+    const p = player, dmg = slashDamage() * (rc.curse ? cfg.RECLAIM.CURSE_X : 1);
     for (let i = 0; i < shots.length; i++) { const s = shots[i]; if (s.on && inArc(s.x, s.y, cfg.SLASH_RANGE)) { s.on = false; p.cursed = false; burst(s.x, s.y, s.owner === 'hero', 3); sfx(X_DEFLECT); } }
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
@@ -3628,6 +3807,7 @@ function createGame(cfg, text, seed) {
         continue;
       }
       e.hp -= dmg; e.flash = 0.12; p.cursed = false; sfx(X_HIT); hitStop(cfg.HITSTOP_HIT); bark(T_CRUEL);
+      if (rc.lv[R_TESLA]) rcArc(e.x, e.y, i);
       if (e.hp <= 0) killEnemy(e);
       // audit2 (owner 23:32): the slash shoves the minion away from her (a Shield Wall link stays put)
       else if (cfg.FEATURES.slashKb && e.type !== 'wall') {
@@ -3637,10 +3817,12 @@ function createGame(cfg, text, seed) {
       }
     }
     const h = hero;
-    if (h.on && h.hitId !== p.slashId && inArc(h.x, h.y, cfg.SLASH_RANGE + 6)) {
-      h.hitId = p.slashId; h.hp -= dmg; h.flash = 0.12; p.cursed = false; burst(h.x, h.y, true, 4); sfx(X_HIT); hitStop(cfg.HITSTOP_HIT);
-      if (h.hp <= 0) { if (cfg.FEATURES.phase3 && G.cycle >= cfg.P3_FROM && h.phase === 2 && room.kind === 'boss2') startPhase3(); else heroDefeated(); }
-    }
+    if (!h.on || h.late > 0) return;
+    slashProps(h, p);
+    if (h.hitId === p.slashId || !inArc(h.x, h.y, cfg.SLASH_RANGE + 6)) return;
+    h.hitId = p.slashId; p.cursed = false; burst(h.x, h.y, true, 4); sfx(X_HIT); hitStop(cfg.HITSTOP_HIT);
+    if (rc.lv[R_TESLA]) rcArc(h.x, h.y, HERO_T);
+    woundHero(dmg);
   }
   // a hazard hits a monster: wraiths are immune while faded; the crusader's shield does not block hazards
   function hurtEnemy(e) {
@@ -3679,6 +3861,7 @@ function createGame(cfg, text, seed) {
     }
     if (e.parent >= 0 && enemies[e.parent].type === 'summoner') enemies[e.parent].kids--;
     burst(e.x, e.y, e.owner === 'hero', 6);
+    if (rc.lv[R_SUMMON] && e.type !== 'charm') rcSkull(e.x, e.y);
     if (e.type !== 'imp' && e.type !== 'charm' && (e.owner !== 'hero' || (e.type !== 'wall' && e.type !== 'grabber' && e.type !== 'herder'))) if (rnd() < cfg.ORB_CHANCE) for (let i = 0; i < orbs.length; i++) if (!orbs[i].on) { orbs[i].on = true; orbs[i].x = e.x; orbs[i].y = e.y; break; }
   }
   // fire front: highest burning column at time t (-1 = none yet)
@@ -3975,17 +4158,231 @@ function createGame(cfg, text, seed) {
       }
     }
   }
-  function updateHero(dt) {
-    const h = hero, p = player;
-    h.px = h.x; h.py = h.y;
-    if (h.flash > 0) h.flash -= dt;
-    const dx = p.x - h.x, dy = p.y - h.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+  // ===== rg reclaim: the powers (all from fixed pools and arrays) =====
+  // a target is an enemies slot, or HERO_T for the ranger
+  function heroUp() { return hero.on && hero.late <= 0; }
+  function rcOut(i) { if (i === HERO_T) return !heroUp(); const e = enemies[i]; return !e.on || (e.type === 'wraith' && e.st === 1); }
+  function rcX(i) { return i === HERO_T ? hero.x : enemies[i].x; }
+  function rcY(i) { return i === HERO_T ? hero.y : enemies[i].y; }
+  function rcNear(x, y, reach, sight) {
+    let best = -1, bd = reach * reach;
+    for (let i = 0; i <= HERO_T; i++) {
+      if (rcOut(i)) continue;
+      const dx = rcX(i) - x, dy = rcY(i) - y, d = dx * dx + dy * dy;
+      if (d < bd && (!sight || lineClear(x, y, rcX(i), rcY(i)))) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function rcHit(i, dmg) {
+    if (G.state !== 'room' || rcOut(i)) return;
+    sfx(X_HIT);
+    if (i === HERO_T) { burst(hero.x, hero.y, true, 2); woundHero(dmg); return; }
+    const e = enemies[i];
+    e.hp -= dmg; e.flash = 0.12;
+    if (e.hp <= 0) killEnemy(e);
+  }
+  function rcBlast(x, y, r, dmg) {
+    for (let i = 0; i <= HERO_T; i++) { if (rcOut(i)) continue; const dx = rcX(i) - x, dy = rcY(i) - y; if (dx * dx + dy * dy < r * r) rcHit(i, dmg); }
+  }
+  function rcBolt(x, y, i, speed, dmg, home) {
+    const dx = i < 0 ? 0 : rcX(i) - x, dy = i < 0 ? -1 : rcY(i) - y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    for (let n = 0; n < rc.b.length; n++) {
+      const o = rc.b[n];
+      if (o.on) continue;
+      o.on = true; o.x = o.px = x; o.y = o.py = y; o.vx = dx / d * speed; o.vy = dy / d * speed; o.life = home ? 3 : 0.9; o.dmg = dmg; o.home = home;
+      return;
+    }
+  }
+  // Lantern: the shield eats the hit
+  function rcBlock() {
+    const L = rc.lv[R_LANTERN], K = cfg.RECLAIM;
+    if (!L || rc.cd > 0 || G.state !== 'room') return false;
+    rc.cd = K.SHIELD_CD[L]; rc.boom = 0.3; player.inv = K.SHIELD_INV; player.cursed = false;
+    burst(player.x, player.y, false, 12); sfx(X_DEFLECT);
+    rcBlast(player.x, player.y, K.SHIELD_R, K.SHIELD_DMG[L]);
+    return true;
+  }
+  // a slash starts: the Glyph's count, the Spikes, the Laser
+  function rcSlash() {
+    const lv = rc.lv;
+    rc.swing++; rc.arcN = 0;
+    rc.curse = lv[R_GLYPH] > 0 && rc.swing % cfg.RECLAIM.CURSE_EVERY[lv[R_GLYPH]] === 0;
+    if (lv[R_SPIKE]) rcStab(cfg.RECLAIM, lv[R_SPIKE]);
+    if (lv[R_LASER] && rc.beamCd <= 0) rcBeam(cfg.RECLAIM, lv[R_LASER]);
+  }
+  function rcStab(K, L) {
+    const p = player, dmg = slashDamage() * K.SPIKE_DMG[L];
+    rc.n = 0; rc.t = K.SPIKE_SHOW;
+    for (let k = 0; k < K.SPIKE_TILES[L]; k++) {
+      const x = p.x + p.fx * (22 + k * T), y = p.y + p.fy * (22 + k * T);
+      if (!floorAt(Math.floor(x / T), Math.floor(y / T))) break;
+      rc.sx[rc.n] = x; rc.sy[rc.n] = y; rc.n++;
+    }
+    for (let i = 0; i <= HERO_T; i++) {
+      if (rcOut(i)) continue;
+      for (let k = 0; k < rc.n; k++) { const dx = rcX(i) - rc.sx[k], dy = rcY(i) - rc.sy[k]; if (dx * dx + dy * dy < K.SPIKE_R * K.SPIKE_R) { rcHit(i, dmg); break; } }
+    }
+  }
+  function rcBeam(K, L) {
+    const p = player, ux = p.fx, uy = p.fy, dmg = slashDamage() * K.BEAM_DMG;
+    let n = 0;
+    while (n < 420 && !solid(Math.floor((p.x + ux * n) / T), Math.floor((p.y + uy * n) / T))) n += 6;
+    rc.beamCd = K.BEAM_GAP[L]; rc.beamT = K.BEAM_SHOW; rc.bx = p.x; rc.by = p.y; rc.bux = ux; rc.buy = uy; rc.beamN = n; sfx(X_LASER);
+    for (let i = 0; i <= HERO_T; i++) {
+      if (rcOut(i)) continue;
+      const dx = rcX(i) - p.x, dy = rcY(i) - p.y, a = dx * ux + dy * uy;
+      if (a > 0 && a < n + 8 && Math.abs(dx * uy - dy * ux) < K.BEAM_R) rcHit(i, dmg);
+    }
+  }
+  // Tesla: a hit at (x, y) on target s jumps on
+  function rcArc(x, y, s) {
+    const K = cfg.RECLAIM, N = K.ARC_N[rc.lv[R_TESLA]];
+    for (let i = 0; i <= HERO_T && rc.arcN < N; i++) {
+      if (i === s || rcOut(i)) continue;
+      const dx = rcX(i) - x, dy = rcY(i) - y, o = rc.arcN * 4;
+      if (dx * dx + dy * dy > K.ARC_R * K.ARC_R) continue;
+      rc.ax[o] = x; rc.ax[o + 1] = y; rc.ax[o + 2] = rcX(i); rc.ax[o + 3] = rcY(i); rc.arcN++; rc.arcT = K.ARC_SHOW; sfx(X_TESLA);
+      rcHit(i, slashDamage() * K.ARC_DMG);
+    }
+  }
+  // a dash starts: Wraith (shorter wait, harms on the way) and Tar (a puddle where it began)
+  function rcDash() {
+    rc.dash++;
+    player.dashCd *= cfg.RECLAIM.DASH_CD[rc.lv[R_WRAITH]];
+    if (!rc.lv[R_TAR]) return;
+    rc.tx[rc.tn] = player.x; rc.ty[rc.tn] = player.y; rc.tl[rc.tn] = cfg.RECLAIM.TAR_LIFE[rc.lv[R_TAR]]; rc.tn = (rc.tn + 1) % rc.tl.length;
+  }
+  function rcDashHits(K) {
+    const p = player, dmg = slashDamage() * K.DASH_DMG[rc.lv[R_WRAITH]];
+    for (let i = 0; i <= HERO_T; i++) {
+      if (rc.dashed[i] === rc.dash || rcOut(i)) continue;
+      const dx = rcX(i) - p.x, dy = rcY(i) - p.y;
+      if (dx * dx + dy * dy < K.DASH_R * K.DASH_R) { rc.dashed[i] = rc.dash; rcHit(i, dmg); }
+    }
+  }
+  function rcTar(K, dt) {
+    rc.tarT -= dt;
+    const tick = rc.tarT <= 0, r2 = K.TAR_R * K.TAR_R;
+    if (tick) rc.tarT = K.TAR_TICK;
+    for (let n = 0; n < rc.tl.length; n++) {
+      if (rc.tl[n] <= 0) continue;
+      rc.tl[n] -= dt;
+      for (let i = 0; i <= HERO_T; i++) {
+        if (rcOut(i)) continue;
+        const o = i === HERO_T ? hero : enemies[i], dx = o.x - rc.tx[n], dy = o.y - rc.ty[n];
+        if (dx * dx + dy * dy > r2) continue;
+        if (i !== HERO_T || hero.st === 0) { o.x = o.px + (o.x - o.px) * K.TAR_SLOW; o.y = o.py + (o.y - o.py) * K.TAR_SLOW; }
+        if (tick) rcHit(i, slashDamage() * K.TAR_DMG);
+      }
+    }
+  }
+  function rcPet(K, L, dt) {
+    const p = player, k = Math.min(1, dt * 6);
+    rc.px += (p.x - p.fx * 14 - rc.px) * k; rc.py += (p.y - 10 - rc.py) * k;
+    rc.gap -= dt;
+    if (rc.gap > 0) return;
+    const i = rcNear(p.x, p.y, K.PET_RANGE, true);
+    if (i < 0) return;
+    rc.gap = K.PET_GAP[L];
+    rcBolt(p.x, p.y, i, K.PET_SPEED, slashDamage() * K.PET_DMG, false);
+  }
+  function rcPalStep(K, L, dt) {
+    const a = rc.pal, p = player, i = rcNear(a.x, a.y, K.PAL_SEES, true), tx = i < 0 ? p.x : rcX(i), ty = i < 0 ? p.y : rcY(i), dx = tx - a.x, dy = ty - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    a.px = a.x; a.py = a.y;
+    if (a.flash > 0) a.flash -= dt;
+    if (a.tm > 0) a.tm -= dt;
+    if (d > (i < 0 ? 22 : K.PAL_REACH - 3)) moveBox(a, 5, dx / d * K.PAL_SPEED * dt, dy / d * K.PAL_SPEED * dt);
+    if (i >= 0 && d < K.PAL_REACH && a.tm <= 0) { a.tm = K.PAL_GAP[L]; burst(tx, ty, false, 2); rcHit(i, slashDamage() * K.PAL_DMG); }
+    const qx = p.x - a.x, qy = p.y - a.y;
+    if (qx * qx + qy * qy > K.PAL_LEASH * K.PAL_LEASH) { a.x = a.px = p.x; a.y = a.py = p.y; }
+  }
+  function rcSkull(x, y) { rcBolt(x, y, rcNear(x, y, cfg.RECLAIM.SKULL_SEES, false), cfg.RECLAIM.SKULL_SPEED, slashDamage() * cfg.RECLAIM.SKULL_DMG[rc.lv[R_SUMMON]], true); }
+  // the Drone bats one hostile shot out of the air
+  function rcSwat(K, L) {
+    const p = player;
+    for (let i = 0; i < shots.length; i++) {
+      const s = shots[i], dx = s.x - p.x, dy = s.y - p.y;
+      if (!s.on || dx * dx + dy * dy > K.SWAT_R * K.SWAT_R) continue;
+      s.on = false; burst(s.x, s.y, false, 4); sfx(X_DEFLECT); rc.swat = K.SWAT_GAP[L];
+      const t = rcNear(p.x, p.y, K.SKULL_SEES, false);
+      if (t >= 0) rcBolt(s.x, s.y, t, K.PET_SPEED, slashDamage() * K.PET_DMG, false);
+      return;
+    }
+  }
+  function rcSaw(K, L, dt) {
+    rc.sawA += K.SAW_TURN * dt; rc.sawX = player.x + Math.cos(rc.sawA) * K.SAW_ORBIT; rc.sawY = player.y + Math.sin(rc.sawA) * K.SAW_ORBIT;
+    rc.sawT -= dt;
+    if (rc.sawT > 0 || rcNear(rc.sawX, rc.sawY, K.SAW_R, false) < 0) return;
+    rc.sawT = K.SAW_GAP[L]; rcBlast(rc.sawX, rc.sawY, K.SAW_R, slashDamage() * K.SAW_DMG);
+  }
+  function rcBolts(K, dt) {
+    for (let n = 0; n < rc.b.length; n++) {
+      const o = rc.b[n];
+      if (!o.on) continue;
+      if (o.home) rcSteer(K, o, dt);
+      o.px = o.x; o.py = o.y; o.x += o.vx * dt; o.y += o.vy * dt; o.life -= dt;
+      if (o.life <= 0 || solid(Math.floor(o.x / T), Math.floor(o.y / T))) { o.on = false; continue; }
+      const i = rcNear(o.x, o.y, 11, false);
+      if (i >= 0) { o.on = false; rcHit(i, o.dmg); }
+    }
+  }
+  function rcSteer(K, o, dt) {
+    const i = rcNear(o.x, o.y, K.SKULL_SEES, false);
+    if (i < 0) return;
+    const dx = rcX(i) - o.x, dy = rcY(i) - o.y, d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, dt * 5);
+    o.vx += (dx / d * K.SKULL_SPEED - o.vx) * k; o.vy += (dy / d * K.SKULL_SPEED - o.vy) * k;
+  }
+  function rcStep(dt) {
+    const K = cfg.RECLAIM, lv = rc.lv;
+    if (rc.cd > 0) rc.cd -= dt;
+    if (rc.boom > 0) rc.boom -= dt;
+    if (rc.t > 0) rc.t -= dt;
+    if (rc.beamCd > 0) rc.beamCd -= dt;
+    if (rc.beamT > 0) rc.beamT -= dt;
+    if (rc.arcT > 0) rc.arcT -= dt;
+    if (rc.swat > 0) rc.swat -= dt;
+    if (lv[R_TURRET]) rcPet(K, lv[R_TURRET], dt);
+    if (lv[R_SKEL]) rcPalStep(K, lv[R_SKEL], dt);
+    if (lv[R_TAR]) rcTar(K, dt);
+    if (lv[R_WRAITH] && player.dashT > 0) rcDashHits(K);
+    if (lv[R_SUMMON] && heroUp()) { rc.skull -= dt; if (rc.skull <= 0) { rc.skull = K.SKULL_GAP[lv[R_SUMMON]]; rcSkull(player.x, player.y - 8); } }
+    if (lv[R_SAW]) rcSaw(K, lv[R_SAW], dt);
+    if (lv[R_DRONE] && rc.swat <= 0) rcSwat(K, lv[R_DRONE]);
+    rcBolts(K, dt);
+  }
+  // ===== rg: what hurts a ranger goes through here =====
+  function woundHero(dmg) {
+    const h = hero;
+    if (h.safe > 0 || h.late > 0) return;
+    h.hp -= dmg; h.flash = 0.12;
+    if (h.lost >= 0 && ++h.lostHits >= cfg.RF.LOOT_HITS) giveBack(h);
+    if (h.dcN > 0) idolFound(h);
+    if (h.hp > 0) return;
+    if (h.armor > 0 && h.phase === 2) { h.hp = h.armor; h.maxhp = h.armor; h.armor = 0; h.safe = cfg.RF.ARMOR_T; h.st = 0; h.gap = cfg.RF.ARMOR_T; sayBanner('armor', cfg.BANNER_TIME); sfx(X_VICTORY); return; }
+    if (h.lost >= 0) giveBack(h);
+    if (cfg.FEATURES.phase3 && G.cycle >= cfg.P3_FROM && h.phase === 2 && room.kind === 'boss2') startPhase3(); else heroDefeated();
+  }
+  function heroWalk(h, dt, dx, dy, d) {
+    let mx = 0, my = 0;
+    if (d > 110) { mx = dx / d; my = dy / d; } else if (d < 70) { mx = -dx / d; my = -dy / d; } else { mx = -dy / d; my = dx / d; }
+    moveBox(h, 6, mx * cfg.HERO_SPEED * dt, my * cfg.HERO_SPEED * dt);
+    h.gap -= dt;
+    return h.gap <= 0 && h.sp === 0;
+  }
+  function heroRest(h, t) { h.st = 3; h.tm = t; }
+  function heroResting(h, dt, gap) { h.tm -= dt; if (h.tm <= 0) { h.st = 0; h.gap = gap; } }
+  // n shots of one kind from (x, y) round angle a, spread radians apart (2 PI over n = all round)
+  function heroFire(x, y, a, n, spread, name, speed, tell) {
+    hgun.x = x; hgun.y = y; hgun.shot = name; hgun.spd = speed;
+    for (let k = 0; k < n; k++) fire(hgun, a + (k - (n - 1) / 2) * spread, room.t - tell);
+    hgun.shot = 'holybolt'; hgun.spd = 1;
+  }
+  // ---- the Holy Dash (Red's; everyone's with rangerFights off) ----
+  function dashStep(h, p, dt, dx, dy, d) {
     if (h.st === 0) {
-      let mx = 0, my = 0;
-      if (d > 110) { mx = dx / d; my = dy / d; } else if (d < 70) { mx = -dx / d; my = -dy / d; } else { mx = -dy / d; my = dx / d; }
-      moveBox(h, 6, mx * cfg.HERO_SPEED * dt, my * cfg.HERO_SPEED * dt);
-      h.gap -= dt;
-      if (h.gap <= 0 && h.sp === 0) { h.st = 1; h.tm = cfg.HOLY_WARN; h.dx = dx / d; h.dy = dy / d; sfx(X_HOLY_WARN); }
+      if (!heroWalk(h, dt, dx, dy, d)) return;
+      if (h.kind === 4 && ++h.mv % cfg.RF.RED_WAVE === 0 && h.wOn === 0) { waveStart(h); h.gap = cfg.RF.WAVE_WARN; return; }
+      h.st = 1; h.tm = cfg.HOLY_WARN; h.dx = dx / d; h.dy = dy / d; sfx(X_HOLY_WARN);
     } else if (h.st === 1) {
       h.tm -= dt;
       if (h.tm > cfg.HOLY_LOCK) { h.dx = dx / d; h.dy = dy / d; }
@@ -3997,19 +4394,197 @@ function createGame(cfg, text, seed) {
       // 7c item 1: below HOLY_CHAIN_HP he chains a second dash with its own full tell
       if (h.tm <= 0 || blocked) {
         if (cfg.FEATURES.doubleDash && !h.chain && h.hp < h.maxhp * cfg.HOLY_CHAIN_HP) { h.chain = 1; h.st = 1; h.tm = cfg.HOLY_WARN; h.dx = dx / d; h.dy = dy / d; sfx(X_HOLY_WARN); }
-        else { h.chain = 0; h.st = 3; h.tm = cfg.HOLY_RECOVER; }
+        else { h.chain = 0; heroRest(h, cfg.HOLY_RECOVER); }
       }
-    } else {
+    } else heroResting(h, dt, cfg.HOLY_GAP * (cfg.FEATURES.rangers ? cfg.RANGER_HOLY_GAP[ranger.i] : 1));
+  }
+  // ---- Blue, the Tide: a wall of water with one gap; he surfs through the gap (st 4), then lies on the beach (st 3) ----
+  function waveStart(h) {
+    h.wOn = 1; h.wt = cfg.RF.WAVE_WARN; h.wd = h.x > COLS * T / 2 ? -1 : 1; h.wx = h.wd < 0 ? (COLS - 1) * T : T; h.wy = (Math.max(2, Math.min(ROWS - 3, Math.floor(player.y / T) + Math.floor((rnd() * 2 - 1) * (cfg.RF.WAVE_NEAR + 1)))) + 0.5) * T; sfx(X_HOLY_WARN);
+  }
+  function waveStep(h, p, dt) {
+    const R = cfg.RF;
+    if (h.wOn === 1) { h.wt -= dt; if (h.wt <= 0) { h.wOn = 2; sfx(X_HOLY); } return; }
+    h.wx += h.wd * R.WAVE_SPEED * dt;
+    if (Math.abs(p.x - h.wx) < R.WAVE_R && Math.abs(p.y - h.wy) > R.WAVE_GAP) hurt('hero', 'wave', R.WAVE_WARN);
+    if (h.wx < T || h.wx > (COLS - 1) * T) h.wOn = 0;
+  }
+  function tideStep(h, p, dt, dx, dy, d) {
+    const R = cfg.RF;
+    if (h.st === 0) {
+      if (!heroWalk(h, dt, dx, dy, d)) return;
+      h.mv++;
+      if (h.mv % 3 === 0) { h.st = 1; h.tm = R.JET_WARN; h.fa = Math.atan2(dy, dx); sfx(X_HOLY_WARN); } else { waveStart(h); h.st = 4; }
+    } else if (h.st === 1) {
       h.tm -= dt;
-      if (h.tm <= 0) { h.st = 0; h.gap = cfg.HOLY_GAP * (cfg.FEATURES.rangers ? cfg.RANGER_HOLY_GAP[ranger.i] : 1); }
+      if (h.tm <= 0) { heroFire(h.x, h.y, h.fa, R.JETS, R.JET_SPREAD, 'splash', 1, R.JET_WARN); heroRest(h, R.JET_REST); }
+    } else if (h.st === 4) tideRide(h, dt);
+    else heroResting(h, dt, R.GAP[0]);
+  }
+  function tideRide(h, dt) {
+    const k = Math.min(1, dt * 7), x = Math.max(1.5 * T, Math.min((COLS - 1.5) * T, h.wx));
+    h.y += (h.wy - h.y) * k;
+    if (h.wOn === 1) h.x += (x - h.x) * k; else h.x = x;
+    if (h.wOn > 0) return;
+    if (!h.chain && (h.phase >= 2 || h.hp < h.maxhp * cfg.RF.WAVE_TWICE)) { h.chain = 1; waveStart(h); return; }
+    h.chain = 0; heroRest(h, cfg.RF.WAVE_REST);
+  }
+  // ---- Yellow, the Thief: lightning marks he steps between (st 1), and a lash that takes one of her powers (st 5) ----
+  function thiefStep(h, p, dt, dx, dy, d) {
+    const R = cfg.RF;
+    if (h.mkT > 0) h.mkT -= dt;
+    if (h.lashT > 0) h.lashT -= dt;
+    if (h.st === 0) {
+      if (!heroWalk(h, dt, dx, dy, d)) return;
+      h.mv++; sfx(X_TESLA_WARN);
+      if (h.mv % 3 === 2 && h.lost < 0) { h.st = 5; h.tm = R.LASH_WARN; h.dx = dx / d; h.dy = dy / d; } else zapMark(h, p);
+    } else if (h.st === 1) { h.tm -= dt; if (h.tm <= 0) zapStrike(h, p); }
+    else if (h.st === 5) {
+      h.tm -= dt;
+      if (h.tm > R.LASH_LOCK) { h.dx = dx / d; h.dy = dy / d; }
+      if (h.tm <= 0) { h.lashT = R.ZAP_SHOW; sfx(X_TESLA); lashHit(h, dx, dy); heroRest(h, R.ZAP_REST); }
+    } else heroResting(h, dt, R.GAP[1]);
+  }
+  // marks: one under her, the rest round her on open floor; he steps out on the last one
+  function zapMark(h, p) {
+    const R = cfg.RF, want = R.ZAPS[h.phase >= 2 || h.lost >= 0 ? 1 : 0];
+    h.st = 1; h.tm = R.ZAP_WARN; h.mkX[0] = p.x; h.mkY[0] = p.y; h.mkN = 1;
+    for (let t = 0; t < 40 && h.mkN < want; t++) {
+      const a = rnd() * 6.283, q = R.ZAP_NEAR + rnd() * (R.ZAP_FAR - R.ZAP_NEAR), x = p.x + Math.cos(a) * q, y = p.y + Math.sin(a) * q;
+      if (!floorAt(Math.floor(x / T), Math.floor(y / T))) continue;
+      h.mkX[h.mkN] = x; h.mkY[h.mkN] = y; h.mkN++;
     }
+  }
+  function zapStrike(h, p) {
+    const R = cfg.RF, n = h.mkN - 1;
+    h.mkT = R.ZAP_SHOW; sfx(X_TESLA);
+    for (let i = 0; i < h.mkN; i++) { const x = p.x - h.mkX[i], y = p.y - h.mkY[i]; if (x * x + y * y < R.ZAP_R * R.ZAP_R) hurt('hero', 'zap', R.ZAP_WARN); }
+    h.x = h.px = (Math.floor(h.mkX[n] / T) + 0.5) * T; h.y = h.py = (Math.floor(h.mkY[n] / T) + 0.5) * T;
+    if (!h.chain && h.phase >= 2) { h.chain = 1; zapMark(h, p); return; }
+    h.chain = 0; heroRest(h, R.ZAP_REST);
+  }
+  function lashHit(h, dx, dy) {
+    const R = cfg.RF, a = dx * h.dx + dy * h.dy;
+    if (a < 0 || a > R.LASH_LEN || Math.abs(dx * h.dy - dy * h.dx) > R.LASH_R || player.dashInv > 0 || player.inv > 0) return;
+    let best = -1;
+    for (let k = 0; k < rc.lv.length; k++) if (rc.lv[k] && (best < 0 || rc.lv[k] > rc.lv[best])) best = k;
+    if (best < 0) { hurt('hero', 'lash', R.LASH_WARN); return; }
+    h.lost = best; h.lostLv = rc.lv[best]; h.lostHits = 0; rc.lv[best] = 0; burst(player.x, player.y, true, 8); sayBanner('stole', cfg.BANNER_TIME);
+  }
+  function giveBack(h) { rc.lv[h.lost] = h.lostLv; h.lostWas = h.lost; h.lost = -1; burst(h.x, h.y, false, 8); sfx(X_ORB); sayBanner('back', cfg.BANNER_TIME); }
+  // ---- Green, the Gardener: late, thorn rows through her tile (st 1 tell, st 2 up), and a flower that heals him until she cuts it ----
+  function lateStep(h, dt) {
+    h.late -= dt;
+    if (h.late > 0) return;
+    h.late = 0; burst(h.x, h.y, true, 12); sayBanner('sorry', cfg.BANNER_TIME);
+  }
+  function gardenStep(h, p, dt, dx, dy, d) {
+    const R = cfg.RF;
+    bloomStep(h, p, dt);
+    if (h.st === 0) {
+      const bx = h.blX - h.x, by = h.blY - h.y, bd = Math.sqrt(bx * bx + by * by) || 1, go = h.blOn && h.healed < h.maxhp * R.BLOOM_CAP && h.hp < h.maxhp;
+      let due = false;
+      if (go) { if (bd > R.BLOOM_R - 8) moveBox(h, 6, bx / bd * cfg.HERO_SPEED * dt, by / bd * cfg.HERO_SPEED * dt); h.gap -= dt; due = h.gap <= 0 && h.sp === 0; }
+      else due = heroWalk(h, dt, dx, dy, d);
+      if (!due) return;
+      h.mv++; h.st = 1; h.tm = R.THORN_WARN; h.thC = Math.floor(p.x / T); h.thR = Math.floor(p.y / T); h.thMode = h.phase >= 2 ? 3 : (h.mv % 2 ? 1 : 2); sfx(X_SPIKE_WARN);
+    } else if (h.st === 1) { h.tm -= dt; if (h.tm <= 0) { h.st = 2; h.tm = R.THORN_UP; sfx(X_SPIKE); } }
+    else if (h.st === 2) {
+      h.tm -= dt;
+      if (thornAt(Math.floor(p.x / T), Math.floor(p.y / T))) hurt('hero', 'thorn', R.THORN_WARN);
+      if (h.tm <= 0) heroRest(h, R.THORN_REST);
+    } else heroResting(h, dt, R.GAP[2]);
+  }
+  // do this move's thorns cover tile (c, r)
+  function thornAt(c, r) { const h = hero, n = cfg.RF.THORN_STEP; return ((h.thMode & 1) !== 0 && Math.abs(r - h.thR) % n === 0) || ((h.thMode & 2) !== 0 && Math.abs(c - h.thC) % n === 0); }
+  function bloomStep(h, p, dt) {
+    const R = cfg.RF;
+    if (h.blOn) {
+      const x = h.blX - h.x, y = h.blY - h.y;
+      if (x * x + y * y > R.BLOOM_R * R.BLOOM_R || h.hp >= h.maxhp || h.healed >= h.maxhp * R.BLOOM_CAP) return;
+      const q = Math.min(R.BLOOM_HEAL * dt, h.maxhp - h.hp);
+      h.hp += q; h.healed += q;
+      return;
+    }
+    h.blT -= dt;
+    if (h.blT > 0) return;
+    for (let t = 0; t < 30 && !h.blOn; t++) {
+      const c = 2 + Math.floor(rnd() * (COLS - 4)), r = 2 + Math.floor(rnd() * (ROWS - 4));
+      if (!floorAt(c, r) || Math.abs(c - p.x / T) < R.BLOOM_FAR) continue;
+      h.blOn = true; h.blX = (c + 0.5) * T; h.blY = (r + 0.5) * T; h.blHp = R.BLOOM_HP; h.blId = -1;
+    }
+    h.blT = R.BLOOM_GAP;
+  }
+  // ---- Pink, the Idol: a fan of hearts (st 1), then three of her (st 5 tell, st 6); only the real one has a shadow ----
+  function idolStep(h, p, dt, dx, dy, d) {
+    const R = cfg.RF;
+    popStep(h, dt);
+    if (h.st === 0) {
+      if (!heroWalk(h, dt, dx, dy, d)) return;
+      h.mv++; h.fa = Math.atan2(dy, dx); sfx(X_HOLY_WARN);
+      if (h.mv % 2) { h.st = 1; h.tm = R.HEART_WARN; } else { h.st = 5; h.tm = R.IDOL_WARN; }
+    } else if (h.st === 1) {
+      h.tm -= dt;
+      if (h.tm <= 0) { heroFire(h.x, h.y, h.fa, R.HEARTS, R.HEART_SPREAD, 'heart', R.HEART_SPEED, R.HEART_WARN); heroRest(h, R.HEART_REST); }
+    } else if (h.st === 5) { h.tm -= dt; if (h.tm <= 0) idolSplit(h, p); }
+    else if (h.st === 6) {
+      h.tm -= dt; h.vol -= dt;
+      if (h.vol <= 0) idolVolley(h, p);
+      if (h.tm <= 0) { h.dcN = 0; heroRest(h, R.HEART_REST); }
+    } else heroResting(h, dt, R.GAP[3]);
+  }
+  function idolSplit(h, p) {
+    const R = cfg.RF, real = Math.floor(rnd() * 3), a0 = rnd() * 6.283;
+    h.st = 6; h.tm = R.IDOL_TIME; h.vol = R.IDOL_VOL; h.dcN = 0;
+    for (let i = 0; i < 3; i++) {
+      const a = a0 + i * 2.0944, x = Math.max(1.5 * T, Math.min((COLS - 1.5) * T, p.x + Math.cos(a) * R.IDOL_R)), y = Math.max(1.5 * T, Math.min((ROWS - 1.5) * T, p.y + Math.sin(a) * R.IDOL_R));
+      if (i === real) { h.x = h.px = x; h.y = h.py = y; } else { h.dcX[h.dcN] = x; h.dcY[h.dcN] = y; h.dcP[h.dcN] = 0; h.dcOff[h.dcN] = 0; h.dcN++; }
+      burst(x, y, true, 6);
+    }
+    sfx(X_HOLY);
+  }
+  function idolVolley(h, p) {
+    const R = cfg.RF, n = R.IDOL_SHOTS[h.phase >= 2 ? 1 : 0];
+    h.vol = R.IDOL_VOL;
+    heroFire(h.x, h.y, Math.atan2(p.y - h.y, p.x - h.x), n, R.HEART_SPREAD, 'heart', R.HEART_SPEED, R.IDOL_GLOW);
+    for (let i = 0; i < h.dcN; i++) if (!h.dcOff[i] && h.dcP[i] <= 0) heroFire(h.dcX[i], h.dcY[i], Math.atan2(p.y - h.dcY[i], p.x - h.dcX[i]), n, R.HEART_SPREAD, 'heart', R.HEART_SPEED, R.IDOL_GLOW);
+  }
+  function popStep(h, dt) {
+    const R = cfg.RF;
+    for (let i = 0; i < h.dcN; i++) {
+      if (h.dcP[i] <= 0) continue;
+      h.dcP[i] -= dt;
+      if (h.dcP[i] > 0) continue;
+      h.dcOff[i] = 1; sfx(X_DIE); heroFire(h.dcX[i], h.dcY[i], 0, R.POP_N, 6.283 / R.POP_N, 'heart', R.HEART_SPEED, R.POP_WARN);
+    }
+  }
+  function idolFound(h) { for (let i = 0; i < h.dcN; i++) burst(h.dcX[i], h.dcY[i], true, 6); h.dcN = 0; heroRest(h, cfg.RF.IDOL_STUN); }
+  // her slash on a ranger's own things: the flower, the two that are not Pink
+  function slashProps(h, p) {
+    if (h.blOn && h.blId !== p.slashId && inArc(h.blX, h.blY, cfg.SLASH_RANGE + 6)) { h.blId = p.slashId; sfx(X_HIT); burst(h.blX, h.blY, true, 5); if (--h.blHp <= 0) { h.blOn = false; h.blT = cfg.RF.BLOOM_GAP; } }
+    for (let i = 0; i < h.dcN; i++) if (!h.dcOff[i] && h.dcP[i] <= 0 && inArc(h.dcX[i], h.dcY[i], cfg.SLASH_RANGE + 6)) { h.dcP[i] = cfg.RF.POP_WARN; sfx(X_HIT); }
+  }
+  function ringsStep(h, dt) {
+    h.ringT -= dt;
+    if (h.ringT <= 0 && h.rings < cfg.RING_MAX) { h.rings++; ringWarn[h.rings] = cfg.RING_WARN; h.ringT = cfg.RING_GAP; }
+    for (let k = 1; k <= cfg.RING_MAX; k++) if (ringWarn[k] > 0) { ringWarn[k] -= dt; if (ringWarn[k] <= 0) ringActive[k] = 1; }
+  }
+  function updateHero(dt) {
+    const h = hero, p = player;
+    h.px = h.x; h.py = h.y;
+    if (h.flash > 0) h.flash -= dt;
+    if (h.safe > 0) h.safe -= dt;
+    if (h.late > 0) { lateStep(h, dt); return; }
+    const dx = p.x - h.x, dy = p.y - h.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    if (h.kind === 0) tideStep(h, p, dt, dx, dy, d);
+    else if (h.kind === 1) thiefStep(h, p, dt, dx, dy, d);
+    else if (h.kind === 2) gardenStep(h, p, dt, dx, dy, d);
+    else if (h.kind === 3) idolStep(h, p, dt, dx, dy, d);
+    else dashStep(h, p, dt, dx, dy, d);
+    if (h.wOn) waveStep(h, p, dt);
     if (cfg.FEATURES.heroNewMoves) heroMoves(h, p, dt);
     if (h.phase === 3) { crumbleStep(h, p, dt); if (h.p3T >= cfg.CRUMBLE_SURVIVE) { heroDefeated(); return; } }
-    if (h.phase === 2) {
-      h.ringT -= dt;
-      if (h.ringT <= 0 && h.rings < cfg.RING_MAX) { h.rings++; ringWarn[h.rings] = cfg.RING_WARN; h.ringT = cfg.RING_GAP; }
-      for (let k = 1; k <= cfg.RING_MAX; k++) if (ringWarn[k] > 0) { ringWarn[k] -= dt; if (ringWarn[k] <= 0) ringActive[k] = 1; }
-    }
+    if (h.phase === 2 && (h.kind < 0 || h.kind === 4)) ringsStep(h, dt);
   }
   // c2 Hero new moves: Smite (from SMITE_FROM) and Fan throw (from FAN_FROM); Red gets both. Each starts only while he walks (no dash, no
   // other move's warning), with its own tell; the Smite square and his bolts hurt monsters too
@@ -4038,7 +4613,7 @@ function createGame(cfg, text, seed) {
     }
   }
   function heroMoves(h, p, dt) {
-    const red = cfg.FEATURES.rangers && ranger.i === cfg.ENDING_RANGER, smite = red || G.cycle >= cfg.SMITE_FROM, fan = red || G.cycle >= cfg.FAN_FROM;
+    const red = cfg.FEATURES.rangers && ranger.i === cfg.ENDING_RANGER, own = h.kind >= 0 && !red, pink = h.kind === 3 && h.phase >= 2, smite = red || pink || (!own && G.cycle >= cfg.SMITE_FROM), fan = red || !own && G.cycle >= cfg.FAN_FROM;
     if (smite) {
       if (h.smOn === 0) {
         h.smT -= dt;
@@ -4126,7 +4701,7 @@ function createGame(cfg, text, seed) {
     hazList, chambers, layouts, ui, fillBag, counterLog, distField, padDir, TOOLS,
     F: { WALL: F_WALL, EXIT: F_EXIT, SPA: F_SPA, SPB: F_SPB, TAR: F_TAR, PAD: F_PAD, RING: F_RING, GLYPH: F_GLYPH, SIDE: F_SIDE, JET: F_JET, RIP: F_RIP, ROD: F_ROD, VINE: F_VINE },
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
-    crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, corX, corY, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, killEnemy, placeAt, lockBuild, hover,
+    rc, rcCount, rcOffer, rcTake, rcReset, rcStep, rcSlash, rcDash, rcBlock, woundHero, startHero, setupRoom, setRangerTo, guestRanger, thornAt, crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, corX, corY, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, killEnemy, placeAt, lockBuild, hover,
     tapAt, tapSnap, snapped: function () { return [snC, snR]; }, heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
@@ -4859,6 +5434,9 @@ const GLX = (function () {
     let runs = 0, curT = null;
     const runT = [], runS = new Int32Array(4096), meshes = [];
     function attach(g) { g.setAttribute('pu', aPu); g.setAttribute('col', aCol); g.setAttribute('rc', aRc); g.setIndex(aIx); }
+    // rg: only the quads of this frame go to the GPU (the whole array went before); one kept range object per buffer
+    const upP = { start: 0, count: 0 }, upC = { start: 0, count: 0 }, upR = { start: 0, count: 0 };
+    function usedPart(a, u) { u.start = 0; u.count = n * 16; a.updateRanges.length = 0; a.updateRanges.push(u); a.needsUpdate = true; }
     function grow(to) {
       const oP = P, oC = Cc, oR = Rc;
       cap = to;
@@ -5000,7 +5578,7 @@ const GLX = (function () {
           me.geometry.setDrawRange(runS[j] * 6, (end - runS[j]) * 6);
         } else me.visible = false;
       }
-      if (n > 0) { aPu.needsUpdate = true; aCol.needsUpdate = true; aRc.needsUpdate = true; }
+      if (n > 0) { usedPart(aPu, upP); usedPart(aCol, upC); usedPart(aRc, upR); }
     }
     // J3: fully transparent 1 x 1 quads at 0, 0 switching texture each time until the batch has GC.RUNS - 2 runs (each run = one mesh)
     function padRuns() { while (runs < GC.RUNS - 2) quad(curT === white ? run2 : white, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0); }
@@ -5436,6 +6014,9 @@ const GLX = (function () {
   let boneCan = null;
   // fx1: the two raised-spike sprites (yours A_SPK[1], his A_SPK[3]) with TRAP_FLASH_MIX white laid over, side by side; built once at load
   let spkFl = null, spkW = 0, spkH = 0;
+  // rg: Green's thorns, baked once from the spike sprite: one tile, and a row of them across the room (THORN_N tiles)
+  const THORN_N = 24;
+  let thornCan = null;
   // gfx1: the light pool and foot shadow canvases, made once (title warm-up, warmMain); the per-frame draws only use them
   function litBake(rgb, aMul) {
     const L = cfg.ART.LIGHT, c = document.createElement('canvas'); c.width = 64; c.height = 64;
@@ -5544,7 +6125,19 @@ const GLX = (function () {
       fg.drawImage(artImg[sprImg[b]], sprX[b], sprY[b], sprW[b], sprH[b], spkW, 0, spkW, spkH);
       fg.globalCompositeOperation = 'source-atop'; fg.globalAlpha = cfg.TRAP_FLASH_MIX; fg.fillStyle = '#ffffff'; fg.fillRect(0, 0, spkW * 2, spkH);
     }
+    if (!thornCan) bakeThorns();
     groundK = ART_INDEX.spr.groundK; groundR = ART_INDEX.spr.groundR;
+  }
+  function bakeThorns() {
+    const id = A_SPK[3], w = sprW[id], h = sprH[id], one = document.createElement('canvas'), og = one.getContext('2d');
+    one.width = w; one.height = h;
+    const tint = (col) => { og.globalCompositeOperation = 'source-over'; og.clearRect(0, 0, w, h); og.drawImage(artImg[sprImg[id]], sprX[id], sprY[id], w, h, 0, 0, w, h); og.globalCompositeOperation = 'source-in'; og.fillStyle = col; og.fillRect(0, 0, w, h); };
+    thornCan = document.createElement('canvas'); thornCan.width = THORN_N * cfg.TILE; thornCan.height = h + 2;
+    const g = thornCan.getContext('2d'), put = (dx, dy) => { for (let i = 0; i < THORN_N; i++) g.drawImage(one, i * cfg.TILE + dx, dy + 1); };
+    tint('#124a24'); put(0, 1); put(1, 0);
+    tint(cfg.RF.THORN_COL[0]); put(0, 0);
+    // a lighter left edge on every thorn
+    tint('#7fe08a'); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.45; put(-2, 0);
   }
   // figures are optional per model: a model without its cells keeps its old box (figRow stays -1)
   function buildFigureTables() {
@@ -5613,6 +6206,8 @@ const GLX = (function () {
   // text colours: one tinted 16 px font row each, made at load (more are tinted on first use, event time)
   const uiTxtCols = [];
   // per-frame sprites: heart full / empty, stick ring, knob, pause slab (x, y, w, h in the UI atlas)
+  // rg: the twelve trap icons' places in the UI atlas (x, y, w, h)
+  const rcIc = new Int16Array(48);
   const U_HEART = 0, U_HEART0 = 1, U_RING = 2, U_KNOB = 3, U_PAUSE = 4;
   const U_KEYS = ['heart_full', 'heart_empty', 'stick_ring', 'stick_knob', 'pause'];
   const uX = new Int16Array(5), uY = new Int16Array(5), uW = new Int16Array(5), uH = new Int16Array(5);
@@ -5757,6 +6352,7 @@ const GLX = (function () {
     for (let i = 0; i < 2; i++) { uiF[i] = uiCanvas(W, H); uiFx[i] = uiF[i].getContext('2d'); }
     uiGrid = uiCanvas(W, H); uiGx = uiGrid.getContext('2d');
     uiH = uiCanvas(W, UI.HUD_H + 2); uiHx = uiH.getContext('2d');
+    for (let k = 0; k < 12; k++) { const r = UIX.atlas[uiIconKey(core.TYPES[k], 0)]; for (let j = 0; j < 4; j++) rcIc[k * 4 + j] = r[j]; }
     uiBan = uiCanvas(W, UI.BANNER_H); uiPau = uiCanvas(W, 30);
     uiCard = uiCanvas(W, H); uiCx = uiCard.getContext('2d');
     uiTch = uiCanvas(W, H); uiAt = uiCanvas(512, 256); uiAtx = uiAt.getContext('2d');
@@ -6390,10 +6986,10 @@ const GLX = (function () {
     }
     // text area in ink rows (a line centred at y has ink rows y - 4 .. y + 6 with its shadow)
     const n = cardTxt.length, pad = UI.CARD_PAD, u = core.ui;
-    const a = pad, b = next === 'choice' ? u.choice[0].y - 1 - pad : (next === 'pact' ? u.pact[0].y - 1 - pad : (tap ? H - UI.CARD_TAP_DY - 4 - 1 - pad : H - 1 - pad));
+    const a = pad, b = next === 'choice' ? u.choice[0].y - 1 - pad : (next === 'take' ? u.take[0].y - 1 - pad : next === 'pact' ? u.pact[0].y - 1 - pad : (tap ? H - UI.CARD_TAP_DY - 4 - 1 - pad : H - 1 - pad));
     let sp = UI.CARD_SP;
     if (n > 1 && (n - 1) * sp + 11 > b - a + 1) sp = Math.floor((b - a + 1 - 11) / (n - 1));
-    let y0 = next === 'pact' ? UI.CARD_PACT_Y : H / 2 - (n - 1) * sp / 2;
+    let y0 = next === 'pact' || next === 'take' ? UI.CARD_PACT_Y : H / 2 - (n - 1) * sp / 2;
     if (y0 + (n - 1) * sp + 6 > b) y0 = b - 6 - (n - 1) * sp;
     if (y0 - 4 < a) y0 = a + 4;
     cardS.n = n; cardS.sp = sp; cardS.y0 = y0; cardS.widest = widest; cardS.areaTop = a; cardS.areaBottom = b;
@@ -6418,7 +7014,7 @@ const GLX = (function () {
       return;
     }
     if (s !== 'card' && s !== 'over') return;
-    cardLayout(G.cardLines, G.cardNext, s === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact');
+    cardLayout(G.cardLines, G.cardNext, s === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact' && G.cardNext !== 'take');
     for (let i = 0; i < cardS.n; i++) if (cardTxt[i]) uiTextMid(g, cardTxt[i], W / 2, Math.round(cardS.y0 + i * cardS.sp), cardSrc[i] === 0 ? (s === 'over' ? C.you : C.hero) : C.text);
     if (G.cardNext === 'choice') {
       const b = core.ui.choice;
@@ -6439,11 +7035,23 @@ const GLX = (function () {
       }
       const p = core.ui.pactGo;
       uiR(g, p.x, p.y, p.w, p.h, C.you); uiTextMid(g, TEXT.pactGo, Math.round(p.x + p.w / 2), Math.round(p.y + p.h / 2), C.ivory);
-    } else if (cardS.tap) uiTextMid(g, cardTapText(), W / 2, H - UI.CARD_TAP_DY, C.dim);
+    } else if (s === 'card' && G.cardNext === 'take') takeRows(g);
+    else if (cardS.tap) uiTextMid(g, cardTapText(), W / 2, H - UI.CARD_TAP_DY, C.dim);
+  }
+  // rg: the take-one-back rows: the trap's icon, its name (with how many she built), what she gets
+  function takeName(k) { const n = Math.min(3, core.rcCount(k, -1)); return TEXT.names[core.TYPES[k]] + (n > 1 ? ' x' + n : ''); }
+  function takeRows(g) {
+    for (let i = 0; i < core.rc.optN; i++) {
+      const b = core.ui.take[i], k = core.rc.opt[i], o = k * 4, on = G.choice === i;
+      uiR(g, b.x, b.y, b.w, b.h, on ? C.btnOn : C.btn);
+      if (on) uiR(g, b.x, b.y + b.h - 2, b.w, 2, C.you);
+      g.drawImage(uiImg[UI_ATLAS], rcIc[o], rcIc[o + 1], rcIc[o + 2], rcIc[o + 3], b.x + 10, b.y + 10, rcIc[o + 2], rcIc[o + 3]);
+      uiText(g, takeName(k), b.x + 34, b.y + 3, C.hero, 'left'); uiText(g, TEXT.take[k], b.x + 34, b.y + 17, C.text, 'left');
+    }
   }
   // E4c0 read-only fit check of one card (hook): wrapped lines, spacing, ink rows inside the card's text area
   function cardFit(lines, next, state) {
-    const tap = state === 'card' && next !== 'choice' && next !== 'pact';
+    const tap = state === 'card' && next !== 'choice' && next !== 'pact' && next !== 'take';
     cardLayout(lines, next, tap);
     const bad = [];
     if (cardS.widest > UI.CARD_TEXT_W) bad.push('widest ' + cardS.widest + ' > ' + UI.CARD_TEXT_W);
@@ -6469,6 +7077,7 @@ const GLX = (function () {
     if (art.on) for (let i = 0; i < artImg.length; i++) { src.push(artImg[i]); names.push(ART_INDEX.files[i]); }
     if (art.on && boneCan) { src.push(boneCan); names.push('thrown bone'); }
     if (art.on && spkFl) { src.push(spkFl); names.push('spike flash'); }
+    if (art.on && thornCan) { src.push(thornCan); names.push('thorns'); }
     // gfx1: the light pool's darkness canvas and the foot shadow are made and first drawn here, not in the first room frame
     if (art.on && (cfg.FEATURES.lightPool || cfg.FEATURES.footShadow)) {
       if (litCan === null) litInit();
@@ -7865,13 +8474,19 @@ const GLX = (function () {
   function hudKey() { return (room.version * 64 + G.testHits) * 8 + (G.bannerN & 7); }
   // f1 remixFlip: a remix chamber's banner names its room (ci's room) and his new trap
   function remixText(rm, name) { return cfg.FEATURES.remixFlip ? TEXT.remixBan.replace('{n}', String(rm + 1)) + ' ' + name : TEXT.remix + ': ' + name; }
+  // rg: the banners of a ranger's own fight
+  function fightBanner() {
+    const b = G.banner;
+    if (b === 'fight') return TEXT.fight[core.ranger.i];
+    return b === 'stole' || b === 'back' ? TEXT.fightBan[b].replace('{p}', TEXT.names[core.TYPES[b === 'stole' ? core.hero.lost : core.hero.lostWas]] || '') : TEXT.fightBan[b];
+  }
   function refreshHud() {
     hud.key = hudKey();
     const kind = room.kind;
     hud.mid = kind === 'boss1' ? TEXT.midBoss : (kind === 'boss2' ? TEXT.throne : TEXT.chamber + ' ' + core.chamberNumber(G.ci) + '/' + (G.nRooms * 2));
     hud.left = TEXT.cycle + ' ' + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '');
     hud.right = TEXT.cruelty + ' ' + G.cruelty;
-    hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : G.banner === 'crumble' ? TEXT.crumbleBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? remixText(core.chambers[G.ci] ? core.chambers[G.ci].room : 0, TEXT.names[G.banner]) : '')));
+    hud.banner = G.banner && TEXT.fightBan[G.banner] ? fightBanner() : G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : G.banner === 'crumble' ? TEXT.crumbleBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? remixText(core.chambers[G.ci] ? core.chambers[G.ci].room : 0, TEXT.names[G.banner]) : '')));
     if (G.state === 'test') { hud.mid = TEXT.testHud + ': ' + G.testHits; hud.left = TEXT.shapes[core.layouts[G.buildRoom].shape]; }
     if (uiS.on) { refreshHudUi(); layerUp(uiH); ctx.upload(uiBan); }
   }
@@ -8020,7 +8635,7 @@ const GLX = (function () {
     if (k === 'rise') return i === 0 ? TEXT.riseGo : cfg.FEATURES.noRebuild ? TEXT.riseQuit : TEXT.riseBuild;
     return k === 'cont' ? (i === 0 ? TEXT.contGo : TEXT.contNew) : (i === 0 ? TEXT.endGo : TEXT.endStop);
   }
-  function cardTap() { return G.state === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact' && G.cardT >= cfg.CARD_MIN ? 1 : 0; }
+  function cardTap() { return G.state === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact' && G.cardNext !== 'take' && G.cardT >= cfg.CARD_MIN ? 1 : 0; }
   function cardStale() { return cardS.st !== G.state || cardS.ver !== G.uiVersion || cardS.tap !== cardTap() || cardS.rot !== (rotateNeeded ? 1 : 0); }
   function cardBlit() {
     if (cardStale()) refreshCardUi();
@@ -8059,6 +8674,8 @@ const GLX = (function () {
       }
       const g = core.ui.pactGo;
       R(g.x, g.y, g.w, g.h, C.you); txt(TEXT.pactGo, g.x + g.w / 2, g.y + g.h / 2, C.ivory, 'center');
+    } else if (G.state === 'card' && G.cardNext === 'take') {
+      for (let i = 0; i < core.rc.optN; i++) { const b = core.ui.take[i]; R(b.x, b.y, b.w, b.h, G.choice === i ? C.btnOn : C.btn); txt(TEXT.take[core.rc.opt[i]], W / 2, b.y + b.h / 2, C.text, 'center'); }
     } else if (G.state === 'card' && G.cardT >= cfg.CARD_MIN) txt(cardTapText(), W / 2, H - 14, C.dim, 'center');
   }
   function drawBuild() {
@@ -8314,18 +8931,23 @@ const GLX = (function () {
     if (corOn && corPh === 0) artTendrils();
     const orbs = core.orbs, of = ((t * cfg.ART.ORB_FPS) | 0) % 2;
     for (let i = 0; i < orbs.length; i++) if (orbs[i].on) S(A_ORB[of], orbs[i].x - 4, OY + orbs[i].y - 4);
+    if (core.rc.any) artTar();
+    if (core.rc.lv[2]) { const a = core.rc.pal; drawFigure(a, 0, lerp(a.px, a.x, alpha), OY + lerp(a.py, a.y, alpha), t, 32); }
     artEnemies(alpha, t);
     artHero(alpha, t);
     const shots = core.shots;
     for (let i = 0; i < shots.length; i++) {
       const s = shots[i];
       if (!s.on) continue;
+      if (s.name === 'heart') { artHeart(Math.round(lerp(s.px, s.x, alpha)), Math.round(OY + lerp(s.py, s.y, alpha))); continue; }
+      if (s.name === 'splash') { artSplash(lerp(s.px, s.x, alpha), OY + lerp(s.py, s.y, alpha), s); continue; }
       if (s.name === 'bone' && boneCan) { ctx.drawImage(boneCan, dir8(s.vx, s.vy) * 12, 0, 12, 12, Math.round(lerp(s.px, s.x, alpha) - 6), Math.round(OY + lerp(s.py, s.y, alpha) - 6), 12, 12); drawCount++; sprCount++; continue; }
       const kind = s.name === 'prismball' ? 1 : (s.name === 'drone' ? 2 : 0);
       S(A_BUL[kind * 16 + (s.owner === 'hero' ? 8 : 0) + dir8(s.vx, s.vy)], lerp(s.px, s.x, alpha) - 6, OY + lerp(s.py, s.y, alpha) - 6);
     }
     if (uiS.on) fxGhosts();
     artPlayer(alpha, t);
+    if (core.rc.any) artPowers(alpha, t);
     artCages(alpha);
     const sp = core.sparks;
     for (let i = 0; i < sp.length; i++) { const s = sp[i]; if (s.on) S(A_SPARK[s.hero ? 0 : 1], s.x - 2, OY + s.y - 2); }
@@ -8350,7 +8972,9 @@ const GLX = (function () {
     if (!hero.on) return;
     crumbleTiles(t);
     smiteSquare(t);
-    if (hero.st === 1) heroDashLine(lerp(hero.px, hero.x, alpha), OY + lerp(hero.py, hero.y, alpha));
+    const x = lerp(hero.px, hero.x, alpha), y = OY + lerp(hero.py, hero.y, alpha);
+    if (hero.st === 1 && (hero.kind < 0 || hero.kind === 4)) heroDashLine(x, y);
+    if (hero.kind >= 0) artFight(x, y, t);
   }
   function tellMark(e, m, x, y) {
     if (m === 0) R(x + Math.cos(e.ang) * 14 - 2, y + Math.sin(e.ang) * 14 - 2, 4, 4, C.youWarn);
@@ -8731,18 +9355,148 @@ const GLX = (function () {
   // the Hero boss as this cycle's ranger: warn rows while charging, flash rows when hit; dash line and HP bar as before
   function artHero(alpha, t) {
     if (!hero.on) return;
+    if (hero.late > 0) return;
     if (tellPh === 0) { crumbleTiles(t); smiteSquare(t); }
+    if (hero.blOn) artBloom(t);
+    if (hero.dcN) artDecoys(t, core.ranger.i);
     const x = lerp(hero.px, hero.x, alpha), y = OY + lerp(hero.py, hero.y, alpha), ri = core.ranger.i;
-    if (hero.st === 1 && tellPh === 0) heroDashLine(x, y);
+    if (hero.st === 1 && tellPh === 0 && (hero.kind < 0 || hero.kind === 4)) heroDashLine(x, y);
+    if (tellPh === 0 && hero.kind >= 0) artFight(x, y, t);
+    const bare = hero.safe > 0 && ((t * 16) | 0) % 2 === 0;
+    if (bare) ctx.globalAlpha = 0.4;
     const dx = hero.x - hero.px, dy = hero.y - hero.py, moving = Math.abs(dx) + Math.abs(dy) > cfg.ART.WALK_EPS;
     const d8 = moving ? dir8(dx, dy) : dir8(player.x - hero.x, player.y - hero.y), fi = walkFrame(dx, dy, t, 0), feet = y + cfg.ART.FEET_HERO;
     if (hero.flash > 0) charSpr(IMG_FX, 5 + RANGER_FX[ri], d8, fi, x, feet, groundR);
-    else if (hero.st === 1 || hero.sp === 2) charSpr(IMG_FX, RANGER_FX[ri], d8, fi, x, feet, groundR);
+    else if (hero.st === 1 || hero.st === 5 || hero.sp === 2 || (hero.dcN && hero.vol < cfg.RF.IDOL_GLOW)) charSpr(IMG_FX, RANGER_FX[ri], d8, fi, x, feet, groundR);
     else charSpr(IMG_SPR, RANGER_ROW[ri], d8, fi, x, feet, groundR);
+    if (bare) ctx.globalAlpha = 1;
     // with the UI on, his HP bar is in the HUD strip
     if (uiS.on) return;
     R(W / 2 - 60, OY + 4, 120, 4, C.btn);
     R(W / 2 - 60, OY + 4, 120 * (hero.hp > 0 ? hero.hp / hero.maxhp : 0), 4, core.ranger.col);
+  }
+  // ---------- rg: the rangers' own moves and the powers she took back ----------
+  function rowTicks(y, col) { for (let x = T + 2; x < W - T; x += 8) R(x, y, 4, 2, col); }
+  function colTicks(x, col) { for (let y = OY + T + 2; y < H - T; y += 8) R(x, y, 2, 4, col); }
+  function waveBar(y0, y1, t) {
+    const w = cfg.RF.WAVE_COL, x = Math.round(hero.wx), d = hero.wd, h = y1 - y0;
+    if (h <= 0) return;
+    R(x - 8, y0, 16, h, w[0]); R(x - 5, y0, 10, h, w[1]); R(d > 0 ? x + 6 : x - 9, y0, 3, h, w[2]);
+    for (let y = y0 + 1, n = 0; y < y1 - 2; y += 6, n++) R(x + d * (10 + (((t * 14) | 0) + n * 5) % 5) - 1, y, 2, 2, w[2]);
+    for (let y = y0 + 3, n = 0; y < y1 - 3; y += 10, n++) R(x - d * (11 + (((t * 9) | 0) + n * 3) % 6), y, 3, 1, w[1]);
+  }
+  function artWave(t) {
+    const g = cfg.RF.WAVE_GAP, w = cfg.RF.WAVE_COL, gy = Math.round(OY + hero.wy), a = Math.max(OY + T, gy - g), b = Math.min(H - T, gy + g);
+    if (hero.wOn === 2) { waveBar(OY + T, a, t); waveBar(b, H - T, t); return; }
+    const col = w[((t * 10) | 0) % 2 ? 1 : 2], x = hero.wd > 0 ? T + 2 : W - T - 6;
+    R(x, OY + T, 4, a - OY - T, col); R(x, b, 4, H - T - b, col);
+    for (let j = 0; j < 4; j++) { const q = x + hero.wd * (8 + j * 10 + ((t * 20) | 0) % 10); R(q, gy - 1, 5, 2, w[2]); }
+  }
+  function artZap(t) {
+    const z = cfg.RF.ZAP_COL, warn = hero.st === 1;
+    if (!warn && hero.mkT <= 0) return;
+    for (let i = 0; i < hero.mkN; i++) {
+      const x = Math.round(hero.mkX[i]), y = Math.round(OY + hero.mkY[i]);
+      if (!warn) { R(x - 3, OY, 6, y - OY, z[0]); R(x - 1, OY, 2, y - OY, z[1]); R(x - 12, y - 3, 24, 6, z[0]); R(x - 6, y - 6, 12, 12, z[1]); continue; }
+      const r = 6 + Math.round(8 * hero.tm / cfg.RF.ZAP_WARN), c = z[((t * 12) | 0) % 2];
+      R(x - r, y - r, 5, 2, c); R(x - r, y - r, 2, 5, c); R(x + r - 5, y - r, 5, 2, c); R(x + r - 2, y - r, 2, 5, c);
+      R(x - r, y + r - 2, 5, 2, c); R(x - r, y + r - 5, 2, 5, c); R(x + r - 5, y + r - 2, 5, 2, c); R(x + r - 2, y + r - 5, 2, 5, c); R(x - 1, y - 1, 3, 3, c);
+    }
+  }
+  function artLash(x, y, t) {
+    const z = cfg.RF.ZAP_COL, hit = hero.lashT > 0;
+    if (!hit && hero.st !== 5) return;
+    const s = hit ? 4 : 2, n = cfg.RF.LASH_LEN / 8, lock = hero.tm < cfg.RF.LASH_LOCK;
+    for (let j = 1; j <= n; j++) {
+      if (!hit && !lock && (j + ((t * 16) | 0)) % 2) continue;
+      const w = hit ? ((j * 7 + ((t * 30) | 0)) % 5) - 2 : 0;
+      R(x + hero.dx * j * 8 - hero.dy * w * 2 - s / 2, y + hero.dy * j * 8 + hero.dx * w * 2 - s / 2, s, s, z[hit || lock ? 1 : 0]);
+    }
+  }
+  function artThorn(x, y, n) { ctx.drawImage(thornCan, 0, 0, n * T, thornCan.height, x, y + sprOY[A_SPK[3]] - 1, n * T, thornCan.height); drawCount++; }
+  function artThorns(t) {
+    if (hero.st !== 1 && hero.st !== 2) return;
+    const n = cfg.RF.THORN_STEP, leaf = cfg.RF.THORN_COL[0], up = hero.st === 2, sh = up ? 0 : ((t * 20) | 0) % 2;
+    for (let r = 1; r < cfg.ROWS - 1; r++) if ((hero.thMode & 1) && Math.abs(r - hero.thR) % n === 0) { if (up) artThorn(T, OY + r * T, THORN_N); else rowTicks(OY + r * T + 6 + sh, leaf); }
+    for (let c = 1; c < cfg.COLS - 1; c++) if ((hero.thMode & 2) && Math.abs(c - hero.thC) % n === 0) { if (up) for (let r = 1; r < cfg.ROWS - 1; r++) artThorn(c * T, OY + r * T, 1); else colTicks(c * T + 6 + sh, leaf); }
+  }
+  function artBloom(t) {
+    const c = cfg.RF.THORN_COL, x = Math.round(hero.blX), y = Math.round(OY + hero.blY), b = ((t * 4) | 0) % 2;
+    R(x - 1, y, 2, 8, c[0]); R(x - 5, y + 4, 4, 2, c[0]); R(x + 1, y + 5, 4, 2, c[0]);
+    R(x - 6, y - 6 + b, 12, 6, c[1]); R(x - 3, y - 9 + b, 6, 12, c[1]); R(x - 2, y - 4 + b, 4, 4, '#fff3b0');
+    const dx = hero.x - hero.blX, dy = hero.y - hero.blY;
+    if (dx * dx + dy * dy < cfg.RF.BLOOM_R * cfg.RF.BLOOM_R && hero.hp < hero.maxhp) for (let j = 0; j < 3; j++) R(x + dx * ((t * 1.5 + j / 3) % 1), y + dy * ((t * 1.5 + j / 3) % 1) - 6, 2, 2, c[0]);
+  }
+  // the two that are not Pink: no shadow under them; a slashed one swells and blinks
+  function artDecoys(t, ri) {
+    for (let i = 0; i < hero.dcN; i++) {
+      if (hero.dcOff[i]) continue;
+      const x = hero.dcX[i], y = OY + hero.dcY[i] + cfg.ART.FEET_HERO, d8 = dir8(player.x - x, player.y - hero.dcY[i]), hot = hero.dcP[i] > 0 ? ((t * 16) | 0) % 2 === 0 : hero.vol < cfg.RF.IDOL_GLOW;
+      blit(hot ? IMG_FX : IMG_SPR, (d8 * 7) * 32, (hot ? RANGER_FX[ri] : RANGER_ROW[ri]) * 32, 32, 32, x - 16, y - groundR);
+    }
+  }
+  // the tells and hazards of a ranger's own fight, over everybody
+  function artFight(x, y, t) {
+    if (hero.late > 0) return;
+    if (hero.wOn) artWave(t);
+    if (hero.kind === 1) { artZap(t); artLash(x, y, t); }
+    else if (hero.kind === 2) artThorns(t);
+    if (hero.lost >= 0) uiIconAt(hero.lost, x - 7, y - 34);
+  }
+  function uiIconAt(k, x, y) { const o = k * 4; ctx.drawImage(uiImg[UI_ATLAS], rcIc[o], rcIc[o + 1], rcIc[o + 2], rcIc[o + 3], Math.round(x), Math.round(y), rcIc[o + 2], rcIc[o + 3]); drawCount++; }
+  function artHeart(x, y) { const c = cfg.RF.HEART_COL; R(x - 4, y - 3, 3, 4, c[0]); R(x + 1, y - 3, 3, 4, c[0]); R(x - 3, y - 2, 6, 4, c[0]); R(x - 2, y + 1, 4, 2, c[0]); R(x - 1, y + 3, 2, 1, c[0]); R(x - 3, y - 2, 1, 1, c[1]); }
+  function artSplash(x, y, s) { const c = cfg.RF.WAVE_COL; R(x - s.vx * 0.05 - 1, y - s.vy * 0.05 - 1, 3, 3, c[0]); R(x - 3, y - 3, 6, 6, c[1]); R(x - 2, y - 2, 2, 2, c[2]); }
+  // her powers: puddles (under everybody), then the rest
+  function artTar() {
+    const rc = core.rc;
+    for (let n = 0; n < rc.tl.length; n++) {
+      if (rc.tl[n] <= 0) continue;
+      const x = Math.round(rc.tx[n]), y = Math.round(OY + rc.ty[n]), q = Math.min(1, rc.tl[n]), w = Math.round(17 * q);
+      R(x - w, y - 5, w * 2, 12, '#17111d'); R(x - w + 4, y - 9, Math.max(0, w * 2 - 8), 20, '#17111d'); R(x - 6, y - 4, 4, 2, '#4a3a5c'); R(x + 4, y + 3, 3, 2, '#4a3a5c');
+    }
+  }
+  function artPowers(alpha, t) {
+    const rc = core.rc, lv = rc.lv, px = lerp(player.px, player.x, alpha), py = OY + lerp(player.py, player.y, alpha);
+    if (rc.t > 0) for (let k = 0; k < rc.n; k++) S(A_SPK[1], rc.sx[k] - 8, OY + rc.sy[k] - 8);
+    if (lv[1]) S(A_TUR[rc.gap < 0.2 ? 1 : 0], rc.px - 8, OY + rc.py - 12);
+    if (lv[4]) artShield(rc, px, py, t);
+    if (lv[5] && (rc.swing + 1) % cfg.RECLAIM.CURSE_EVERY[lv[5]] === 0) { const b = ((t * 6) | 0) % 2; R(px - 10, py - 4 + b, 2, 4, C.mystic); R(px + 8, py - 4 + b, 2, 4, C.mystic); }
+    if (lv[6] && player.dashT > 0) for (let j = 1; j <= 4; j++) R(px - player.dvx * 0.02 * j - 3, py - player.dvy * 0.02 * j - 6, 6, 12 - j * 2, C.mystic);
+    if (rc.beamT > 0) for (let n = 12; n < rc.beamN; n += 6) { const x = rc.bx + rc.bux * n, y = OY + rc.by + rc.buy * n; R(x - 3, y - 3, 6, 6, C.you); R(x - 1, y - 1, 3, 3, C.ivory); }
+    if (rc.arcT > 0) artArcs(rc, t);
+    if (lv[10]) S(A_SAW[((t * 12) | 0) % 2], rc.sawX - 8, OY + rc.sawY - 8);
+    if (lv[11]) artSwat(rc, px, py, t);
+    for (let i = 0; i < rc.b.length; i++) { const o = rc.b[i]; if (o.on) artBolt(o, lerp(o.px, o.x, alpha), OY + lerp(o.py, o.y, alpha), t); }
+  }
+  function artBolt(o, x, y, t) {
+    if (!o.home) { S(A_BUL[dir8(o.vx, o.vy)], x - 6, y - 6); return; }
+    const b = ((t * 8) | 0) % 2;
+    R(x - 4, y - 5, 8, 7, C.ivory); R(x - 2, y + 2, 4, 2 + b, C.ivory); R(x - 3, y - 3, 2, 3, C.mystic); R(x + 1, y - 3, 2, 3, C.mystic);
+  }
+  function artShield(rc, px, py, t) {
+    if (rc.boom > 0) { const r = cfg.RECLAIM.SHIELD_R * (1 - rc.boom / 0.3); for (let j = 0; j < 16; j++) R(px + Math.cos(j * 0.3927) * r - 2, py + Math.sin(j * 0.3927) * r - 2, 4, 4, '#7df0d0'); }
+    if (rc.cd > 0) return;
+    for (let j = 0; j < 8; j++) { const a = t * 1.6 + j * 0.7854; R(px + Math.cos(a) * 15 - 1, py + Math.sin(a) * 15 - 1, 2, 2, '#7df0d0'); }
+  }
+  function artArcs(rc, t) {
+    for (let n = 0; n < rc.arcN; n++) {
+      const o = n * 4, dx = rc.ax[o + 2] - rc.ax[o], dy = rc.ax[o + 3] - rc.ax[o + 1];
+      for (let j = 0; j <= 10; j++) { const w = ((j * 7 + ((t * 40) | 0)) % 5) - 2; R(rc.ax[o] + dx * j / 10 + w - 1, OY + rc.ax[o + 1] + dy * j / 10 - w - 1, 3, 3, '#9fe8ff'); }
+    }
+  }
+  function artSwat(rc, px, py, t) {
+    const x = Math.round(px + Math.cos(t * 1.3) * 16), y = Math.round(py - 20 + Math.sin(t * 2.6) * 3), b = ((t * 20) | 0) % 2;
+    R(x - 3, y - 2, 7, 5, '#4a4458'); R(x - 1, y, 3, 2, rc.swat > 0 ? C.dim : C.you); R(x - 6, y - 4 + b, 4, 1, C.ivory); R(x + 3, y - 4 + b, 4, 1, C.ivory);
+  }
+  // the powers she holds, at the right end of the top wall row; the Lantern's is dark until the shield is back
+  function artPowerIcons() {
+    const rc = core.rc;
+    for (let k = 0, x = W - T - 16; k < 12; k++) {
+      if (!rc.lv[k]) continue;
+      if (k === 4 && rc.cd > 0) ctx.globalAlpha = 0.35;
+      uiIconAt(k, x, OY + 1); ctx.globalAlpha = 1;
+      x -= 16;
+    }
   }
   // c2: the Smite's 3x3 square: a blinking gold frame while it warns, filled while it burns (4 or 1 rects)
   // c3: cracked tiles blink a dark frame; fallen tiles are holes, one path filled once
@@ -8990,6 +9744,7 @@ const GLX = (function () {
       const dw = Math.round(UI.DASH_W * (1 - player.dashCd / cfg.DASH_COOLDOWN));
       R(UI.DASH_X + 1, 7, UI.DASH_W, 3, UI.CRUEL_TRACK); R(UI.DASH_X + 1, 7, dw, 3, UI.DASH_FILL); R(UI.DASH_X + 1, 7, dw, 1, UI.DASH_HI);
     }
+    if (climb && core.rc.any) artPowerIcons();
     if (G.bannerT > 0 && G.banner) { ctx.drawImage(uiBan, 0, UI.BANNER_Y); drawCount++; }
     if (climb && touchUsed) drawTouchUi();
     if (G.paused) { ctx.drawImage(uiPau, 0, OY + 80); drawCount++; }

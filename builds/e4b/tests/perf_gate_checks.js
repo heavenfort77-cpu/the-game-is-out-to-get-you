@@ -78,10 +78,17 @@ module.exports = async function perfGateChecks({ errors, check, GAME }) {
         const watch = function () { if (window.__finite) return; let w = ''; if (!fin(inp.mx) || !fin(inp.my)) w = 'input'; else if (core.G.state === 'room' && (!fin(p.x) || !fin(p.y))) w = 'player'; else for (let i = 0; i < core.shots.length; i++) { const s = core.shots[i]; if (s.on && !(fin(s.vx) && fin(s.vy) && fin(s.x) && fin(s.y))) { w = 'shot ' + s.name; break; } } if (w) window.__finite = w + ' at room t ' + core.room.t.toFixed(2); };
         core.update = function (dt) { bot(dt); orig(dt); watch(); if (core.G.state === 'room') { core.G.hearts = core.cfg.HEARTS; core.hero.hp = 1e9; if (core.hero.phase === 3) core.hero.p3T = 0; } };
         // (tune2: phase 3's survive timer is held too, so the measured window stays in the fight)
+        // rg (the game changed on purpose: only Red raises rings): the throne fight of this cycle's ranger with the most powers a first climb
+        // gives (four); browser.js "heaviest scene" and ci/perf_gpu.js fight Red, rings up, with six
+        core.setupRoom(core.G.ci); core.rc.lv[0] = core.rc.lv[2] = core.rc.lv[9] = core.rc.lv[10] = 3; core.rc.any = 4;
         core.hero.ringT = 0; window.__game.setTimeScale(1);
       });
       if (ph === 3) await pg.evaluate(() => { const core = window.__game.core; if (core.startPhase3) core.startPhase3(); });
+      // rg: a ranger's moves come round every 10-15 s now, so the 6 s of settling play at 4x: every move has run before the window opens
+      // (cause: the first call of each move's code counted as allocation, 'heroRest' 0.29 KB/s for a function called 5 times in 20 s)
+      await pg.evaluate(() => window.__game.setTimeScale(4));
       await pg.waitForTimeout(LIM.SETTLE_MS);
+      await pg.evaluate(() => window.__game.setTimeScale(1));
       const pools = () => pg.evaluate(() => { const c = window.__game.core; return [c.enemies.length, c.shots.length, c.sparks.length, c.orbs.length, c.lanterns.length].join(','); });
       const cdp = await ctx.newCDPSession(pg);
       const p0 = await pools();
@@ -94,7 +101,7 @@ module.exports = async function perfGateChecks({ errors, check, GAME }) {
         window.__ccOn = false;
         const n = window.__FTn(), B = window.__FT, js = []; for (let i = a0.ft; i < n; i++) js.push(B[i]); js.sort((x, y) => x - y);
         const q = (p) => js.length ? js[Math.min(js.length - 1, Math.floor(p * js.length))] : -1, core = window.__game.core;
-        return { d: window.__game.stats.draws, f: window.__game.stats.frames, cc: JSON.stringify(window.__CC), sl: core.player.slashId, kind: core.room.kind, state: core.G.state, rings: core.hero.rings, phase: core.hero.phase, holes: core.crumble ? core.crumble.reduce((x, y) => x + (y === 2 ? 1 : 0), 0) : 0,
+        return { d: window.__game.stats.draws, f: window.__game.stats.frames, cc: JSON.stringify(window.__CC), sl: core.player.slashId, kind: core.room.kind, state: core.G.state, rings: core.hero.rings, kind2: core.hero.kind, phase: core.hero.phase, holes: core.crumble ? core.crumble.reduce((x, y) => x + (y === 2 ? 1 : 0), 0) : 0,
           lant: core.lanterns.filter((o) => o.on).length, err: window.__game.getError(), ft: { n: js.length, med: +q(0.5).toFixed(2), p95: +q(0.95).toFixed(2), p99: +q(0.99).toFixed(2), worst: js.length ? +js[js.length - 1].toFixed(2) : -1 } };
       }, a);
       const p1 = await pools();
@@ -128,9 +135,9 @@ module.exports = async function perfGateChecks({ errors, check, GAME }) {
       grow /= 1024;
       const growTop = keys.slice(0, 4).map((k) => k + ' ' + ((s2[k] - (s1[k] || 0)) / 1024).toFixed(1) + ' KB').join(', ');
       const endErr = await pg.evaluate(() => window.__game.getError()), finP = await pg.evaluate(() => window.__finite);
-      const scene = b.kind === 'boss2' && b.state === 'room' && b.lant === 8 && (ph === 2 ? b.rings === 3 : b.phase === 3 && b.holes > 0);
+      const scene = b.kind === 'boss2' && b.state === 'room' && b.lant === 8 && (ph === 2 ? b.kind2 === 0 : b.phase === 3 && b.holes > 0);
       const info = 'frame JS ms median ' + b.ft.med + ' p95 ' + b.ft.p95 + ' p99 ' + b.ft.p99 + ' worst ' + b.ft.worst + ' (not gated: no real GPU); loops ' + loops + ' draws ' + draws + ' in ' + secs + ' s';
-      ck('real play in the throne fight (boss2, ' + (ph === 2 ? '3 rings' : 'phase 3, ' + b.holes + ' holes') + ', 8 lanterns, bot slashing ' + (b.sl - a.sl) + ' times), no page errors, input / player / shots finite', scene && b.sl - a.sl > 0 && draws > 0 && !b.err && !endErr && errs.length === 0 && !finP,
+      ck('real play in the throne fight (boss2, ' + (ph === 2 ? 'the Tide' : 'phase 3, ' + b.holes + ' holes') + ', 8 lanterns, bot slashing ' + (b.sl - a.sl) + ' times), no page errors, input / player / shots finite', scene && b.sl - a.sl > 0 && draws > 0 && !b.err && !endErr && errs.length === 0 && !finP,
         JSON.stringify({ kind: b.kind, state: b.state, rings: b.rings, phase: b.phase, holes: b.holes, lant: b.lant, err: b.err || endErr, errs: errs.slice(0, 3), nonFinite: finP || 'none' }) + '; ' + info);
       ck('game-code allocation ' + kbps.toFixed(2) + ' KB/s <= ' + LIM.ALLOC_KBPS + ' (heap sampling)', scene && kbps <= LIM.ALLOC_KBPS, 'top sites KB/s: ' + (top || 'none'));
       ck('main canvas per drawn frame: no save/restore/text/gradient/pattern/shadow/filter', scene && draws > 0 && banned.length === 0, banned.length ? banned.join(', ') : 'none; ' + JSON.stringify(c1.main));

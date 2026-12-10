@@ -130,7 +130,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
     core.G.ci = i - 1; core.player.x = 26 * 16;
   });
   await d.waitForFunction(() => window.__game.core.room.kind === 'boss2');
-  await d.evaluate(() => { const h = window.__game.core.hero; h.ringT = 0; h.hp = 1e9; });
+  // rg: the heaviest throne fight is Red's (rings, waves, every move) with six powers on (the most a climb gives)
+  await d.evaluate(() => { const core = window.__game.core; core.setRangerTo(4); core.setupRoom(core.G.ci); for (let k = 0; k < 12; k += 2) core.rc.lv[k] = 3; core.rc.any = 6; const h = core.hero; h.armor = 0; h.ringT = 0; h.hp = 1e9; });
   await d.waitForTimeout(6000);
   const perf = await d.evaluate(() => new Promise(res => {
     if (window.gc) window.gc();
@@ -332,6 +333,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./ret1_checks.js')({ errors, check, GAME: GAME_REAL });
   // fp2 (owner 2026-12-10 10:28): pits, lifted floor, rim, stains, slash number, the revenge scene (tests/fp2_browser_checks.js)
   await require('./fp2_browser_checks.js')({ errors, check, GAME: GAME_REAL });
+  // rg (owner 2026-12-10 15:24): the take-one-back card on a phone, the rangers' fights drawn (tests/rg_browser_checks.js)
+  await require('./rg_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // tune2 (owner 2026-12-06): a refused 3x3 tap says the rule and flashes the 3x3 frame (tests/tune2_checks.js)
   await require('./tune2_checks.js')({ errors, check, GAME: GAME_REAL });
   // 3js2: E4c0 frame cap, auto mode in real time: own browser, no other page open (tests/e4c0_checks.js frameCapAuto)

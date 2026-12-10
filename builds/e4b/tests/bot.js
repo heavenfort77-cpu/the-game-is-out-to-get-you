@@ -20,6 +20,19 @@
     let terr = 0, think = 0, mx = 0, my = 0, _r = -1, queue = [], lastRoom = -1, stuckT = 0, lastX = 0, lastProg = 0, bestD = 1e9, boldT = 0;
 
     function tileF(x, y) { return core.flagsAt(Math.floor(x / T), Math.floor(y / T)); }
+    function rangerDanger(h, x, y, look) {
+      const R = cfg.RF;
+      let d = 0;
+      if (h.wOn === 2 && Math.abs(y - h.wy) > R.WAVE_GAP - 5) {
+        const far = (x - h.wx) * h.wd;
+        if (far > -R.WAVE_R - 2 && far < R.WAVE_R + 4 + R.WAVE_SPEED * look) d += 4 * (1 + look);
+        else if (far > 0) d += 0.8;
+      } else if (h.wOn === 1 && Math.abs(y - h.wy) > R.WAVE_GAP - 5) d += 0.8;
+      if (h.kind === 1 && h.st === 1) for (let i = 0; i < h.mkN; i++) if (Math.hypot(x - h.mkX[i], y - h.mkY[i]) < R.ZAP_R + 5) d += 3 * (1 + look);
+      if (h.kind === 1 && h.st === 5) { const dx = x - h.x, dy = y - h.y, a = dx * h.dx + dy * h.dy; if (a > 0 && a < R.LASH_LEN && Math.abs(dx * h.dy - dy * h.dx) < R.LASH_R + 5) d += 3 * (1 + look); }
+      if (h.kind === 2 && (h.st === 1 || h.st === 2) && core.thornAt(Math.floor(x / T), Math.floor(y / T))) d += 3 * (1 + look);
+      return d;
+    }
     function hazardAt(x, y, look, t0, noFoes) {
       const f = tileF(x, y), t = room.t + (t0 || 0) + terr, off = cfg.COUNTER_OFFSET;
       let d = 0;
@@ -38,6 +51,8 @@
       // it falls; a player sees it blink and walks over it. Cost only when it falls before this look ends (its age as the bot saw it)
       else if (core.crumble && core.crumble[ck] === 1 && (crAt[ck] < 0 || cfg.CRUMBLE_WARN - (room.t - crAt[ck]) < look + (t0 || 0) + 0.1)) d += 3 * (1 + look);
       if (hz && hz.on && hz.smOn && Math.abs(Math.floor(x / T) - hz.smC) <= 1 && Math.abs(Math.floor(y / T) - hz.smR) <= 1) d += 3 * (1 + look);
+      // rg (a player sees these): the rangers' own tells and hazards
+      if (hz && hz.on && hz.late <= 0 && hz.kind >= 0) d += rangerDanger(hz, x, y, look);
       for (let tau = 0; tau <= look; tau += 0.05) {
         const tt = t + tau, w = 1 + (look - tau);
         if ((f & F.SPA) && core.spikeState(tt, 0) === 2) d += 3 * w;
@@ -109,7 +124,7 @@
     function target() {
       if (hero.on) {
         const dd = Math.hypot(hero.x - p.x, hero.y - p.y) || 1;
-        if (hero.st === 3 || (hero.st === 0 && hero.gap > 0.9)) return [hero.x, hero.y, true];
+        if (hero.st === 3 || hero.st === 6 || (hero.st === 0 && hero.gap > 0.9)) return [hero.x, hero.y, true];
         return [hero.x + (p.x - hero.x) / dd * 60, hero.y + (p.y - hero.y) / dd * 60, false];
       }
       let best = null, bd = 1e9;

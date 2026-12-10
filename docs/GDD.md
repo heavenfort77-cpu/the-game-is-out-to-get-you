@@ -43,6 +43,15 @@ One loop is Blue, Yellow, Green, Pink, Red. Red comes last and is the strongest:
 - **Greed teaches the Hero**: at Lock & Arm every 15 Cruelty you placed (owner start 5, retuned for the 60 budget) adds 1 marble to the counter matching the piece type you spent most on (same cap); the card says "Greedy, aren't we? Your cruelty taught me: <counter> +N".
 - Switches: CONFIG.FEATURES.rangers, learning, greed, multiverse.
 
+### Five fights (owner 2026-12-10 15:24 "each ranger should be unique")
+Switch `rangerFights`, values `CONFIG.RF`. Every move shows at least 0.4 s of warning; total HP is unchanged.
+- **Blue, the Tide:** a wall of water crosses the room with one gap, and he surfs in the gap (stand where he surfs; a dash also goes through). Then he lies on the beach. Third move: three water jets. On his throne, or under half HP, the wave comes back.
+- **Yellow, the Thief:** lightning marks on the floor; he steps out of the last one. Every third move a lash steals her strongest taken-back power; three hits and he drops the loot. With nothing to steal the lash costs a heart.
+- **Green, the Gardener:** 5 s late to his own throne (his skeletons open the fight). Thorn rows through her tile; a flower heals him (20% of his HP at most) until she cuts the flower.
+- **Pink, the Idol:** heart fans; splits into three, only the real one has a shadow. A slashed fake bursts into hearts; finding the real one stuns her. Spotlight (the Smite square) on the throne.
+- **Red, the Protagonist:** keeps the Holy Dash, rings, Smite and Fan; every third move is Blue's wave; plot armour: beaten on his throne he gets up once (his last 20%).
+- **Guest** (switch `guest`): the midway boss is another ranger, by cycle: Pink, Green, Yellow, Blue, Pink. Never Red, never the one on the throne.
+
 ## Pieces in the climb
 Spike Grid (3×3, your beat) · Turret (fires straight on your beat) · Skeleton (wind-up cleave) · Tar (slow) · Soul Lantern (ring of ghost-fire on your beat) · Curse Glyph (3×3; next hit costs 2 hearts until you land a slash; its build-screen line speaks of the Hero, as the lie requires) · Wraith (drifts through walls, only hittable while solid, grab wind-up) · Bone Summoner (raises up to 3 weak skeletons) · Laser Tripwire (beam on your beat) · Tesla Coil (charge glow, then arc within 3 tiles) · Saw Rail (blade runs up to 5 tiles) · Sentry Drone (keeps distance, 3-shot bursts). Every hit has a tell of at least 0.4 s.
 
@@ -54,6 +63,10 @@ Each ranger's unique trap: a 5th counter only in his own bag, and always in both
 
 ## Sidekicks and Imps
 Sidekicks (Sentai minions, the ranger's colour): 2 per plain chamber, 3 per remix, 3 respawning in boss fights (owner 09:35); Shield Wall (blocks a gate, pushes on the counter beat), Grabber (half speed until slashed), Herder (shoves you toward your own hazards). Never damage, don't lock the exit. Imps (Kaymuse's own, hidden, free): 2 per chamber and boss fight; they turn on her; their hits count as her own creation. First sight of each kind is named in a banner (kid1).
+
+## Take one back (owner 2026-12-10 14:55 prototype, 15:24 "do it")
+After every trapped-again chamber a card offers up to three kinds of trap she built (that room's first). The one she takes is her power for the rest of the climb: kept on a boss retry, lost with a new climb or cycle. Level = how many of that trap she built, 3 at most, so a crueller dungeon arms her better. Switch `reclaim`, values `CONFIG.RECLAIM`.
+Spike Grid: slashes stab the floor ahead. Turret: a small one follows and shoots. Skeleton: one fights for her. Tar: dashes leave puddles. Lantern: a shield eats one hit and burns the room. Glyph: every few slashes hit twice as hard. Wraith: dashes hurt and come back sooner. Summoner: kills send back skulls. Laser: a slash fires a beam every few seconds. Tesla: hits jump on. Saw: a blade circles her. Drone: swats a shot and sends one back.
 
 ## Rewards, death, score
 Cruelty (player-placed only) raises Abyssal Slash damage and score. **3 hearts per climb, +1 at each boss door** (owner 07:37); Soul Orbs (chance 0.2) restore one. A chamber death ("Killed by your own creation" / "Killed by the Hero's remix") ends the run in cycle 1; rising again restores the locked build (kid1). Boss death restarts that fight at the boss door with full hearts, −500 (8 tries per fight). **The death card explains** (batch 8a): the fatal blow; what put you there; "Cursed: that hit cost 2 hearts" when it did; "Next time, <how to read that blow>"; and, on the chamber card only, "This climb you were hit by: ...". In cycle 1 the card is plain: killed by + tip + score (kid1). Switch: CONFIG.FEATURES.deathCard. Score per cycle: (cycle×1000 + Cruelty×250 + hearts×300 − 2/s − 500 per boss restart) × pact multiplier.

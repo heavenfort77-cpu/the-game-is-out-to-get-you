@@ -10,6 +10,8 @@ module.exports = function t1dChecks(html, check, mutate) {
   const raw = html.slice(html.indexOf('/*CORE-START*/'), html.indexOf('/*CORE-END*/'));
   const src = mutate ? mutate(raw) : raw;
   const B = new Function(src + '\nreturn { CONFIG, TEXT, createGame };')();
+  // rg: the taunts are checked without the take-one-back card between chambers (tests/rg_checks.js checks the card)
+  B.CONFIG.FEATURES.reclaim = false;
   const STEP = 1 / 60, TX = B.TEXT;
   const mk = (cycle, seed, mut) => {
     const cfg = JSON.parse(JSON.stringify(B.CONFIG)); cfg.STEP = STEP; if (mut) mut(cfg);

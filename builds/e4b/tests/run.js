@@ -46,7 +46,8 @@ function onPiece(core, type) { const L = core.climbL; for (let i = 0; i < L.np; 
 function legacyCfg(C0) { const c = JSON.parse(JSON.stringify(C0)); if ('LEGAL_ANY' in c) c.LEGAL_ANY = false; for (const k of ['safeStart', 'sideTag', 'seenBanner', 'splitCards', 'plainDeath', 'keepBuild']) if (k in c.FEATURES) c.FEATURES[k] = false; return c; }
 // audit1 (owner 2026-12-03 23:27, audit Q16 "fix them"): every check runs the SHIPPED settings unless it says otherwise. A check that tests
 // the rule the owner removed at 14:42 (threat rule, red pieces) or the pre-kid1 cards asks for it by name with oldRuleCfg
-function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.STEP = 1 / 60; if (mut) mut(c); return c; }
+let OLDFIGHT = false;
+function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.STEP = 1 / 60; if (OLDFIGHT) c.FEATURES.reclaim = c.FEATURES.rangerFights = c.FEATURES.guest = false; if (mut) mut(c); return c; }
 // audit1: confirm the card up (CARD_MIN passed); with the shipped split betrayal cards (kid1), on through the whole chain to the climb
 // b1: past the guard of the card on show (the death card's OVER_MIN is longer than the 1 s this used)
 function passCard(core, dt) { for (let i = 0; i < 8; i++) { const was = core.G.cardNext; core.G.cardT = Math.max(1, core.G.state === 'over' ? core.cfg.OVER_MIN || 0 : 0); core.input.confirm = true; core.update(dt || 1 / 60); if (was !== 'cardq' || core.G.state !== 'card') break; } }
@@ -809,6 +810,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 })();
 
 // ---------- 9j. Sentai rangers and learning (batch 7d1) ----------
+// rg: this block checks the game under the rangers' own fights and the take-one-back card (tests/rg_checks.js checks those)
+OLDFIGHT = true;
 (function rangers() {
   // audit1 (owner 23:27): shipped settings except: reads the betrayal card's lines
   const freshCfg = oneCardCfg;
@@ -1054,6 +1057,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     check('brutal: from cycle 6 (after one full loop) 3 hearts, no orbs, doubled monster and Hero HP, faster fire and Hero; Brutal line on the card; a new run restores every value; tells >= 0.4 s and safe windows >= 0.5 s still hold in Brutal climbs', bf.length === 0, bf.join('; '));
   })();
 })();
+OLDFIGHT = false;
 
 // ---------- 9m. Sidekicks: Shield Wall, Grabber, Herder (batch 7d2) ----------
 (function sidekicks() {
@@ -1292,6 +1296,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 })();
 
 // ---------- 9o. signature traps, one per ranger (batch 7d3) ----------
+// rg: this block checks the game under the rangers' own fights and the take-one-back card (tests/rg_checks.js checks those)
+OLDFIGHT = true;
 (function signature() {
   const S = 1 / 60, T16 = 16, C = BASE.CONFIG, SIG = C.SIG_OF, fails = [], rows = [];
   const tileXY = (k) => [((k % 26) + 0.5) * T16, (((k / 26) | 0) + 0.5) * T16];
@@ -1456,8 +1462,11 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   }
   check('signature traps: each ranger draws his own (1 of 5 marbles in an empty room, never another\'s; off with its switch); it appears in his remix chambers and both his boss fights; Flame Jet (2 columns) and Lightning Rod hit on the counter beat after >= 0.4 s and hurt monsters; Riptide shoves you back toward the entry; Vine Snare is far slower than tar; Charm Bubble reverses controls for 1.5 s after a >= 0.4 s swell, pops on a slash, respawns; every one credits the next hit to itself; safe windows >= 0.5 s (' + rows.join('; ') + ')', fails.length === 0, fails.join('\n'));
 })();
+OLDFIGHT = false;
 
 // ---------- 9p. boss fights with rangers (batch 7d4): every ranger's two boss fights carry his colour, Sidekicks and signature trap, and stay winnable ----------
+// rg: this block checks the game under the rangers' own fights and the take-one-back card (tests/rg_checks.js checks those)
+OLDFIGHT = true;
 (function rangerBosses() {
   const fails = [], rows = [];
   for (let ri = 0; ri < 5; ri++) {
@@ -1493,8 +1502,11 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   }
   check('boss fights with rangers: for all 5 rangers both boss fights show his colour, Sidekicks and signature trap (throne rings stay); the good bot wins both (flow, hearts kept full) in 2 of 2 seeds with tells, safe windows and pools clean (' + rows.join('; ') + ')', fails.length === 0, fails.slice(0, 8).join('\n'));
 })();
+OLDFIGHT = false;
 
 // ---------- 9q. 7c batch A: bosses (owner 2026-12-02 00:28, items 1 and 2) ----------
+// rg: this block checks the game under the rangers' own fights and the take-one-back card (tests/rg_checks.js checks those)
+OLDFIGHT = true;
 (function bossesA() {
   const S = 1 / 60, C = BASE.CONFIG, fails = [], rows = [];
   function toBoss(core, kind) { const G = core.G; let j = 0; while (core.chambers[j].kind !== kind) j++; G.ci = j - 1; core.player.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(S); }
@@ -1558,6 +1570,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (bad.length) fails.push('double dash: ' + bad.join(', ')); }
   check('bosses (7c items 1-2): 3 hearts, +1 at each boss door (cap 3), off with its switch; ' + C.BOSS_PIECES + ' of your placed pieces pop up in each arena, >= 3 tiles from the entry and the Hero, arena never cut, only types you placed, weighted by cruelty; below half HP the Hero chains a second Holy Dash with its own full tell (' + rows.join('; ') + ')', fails.length === 0, fails.join('\n'));
 })();
+OLDFIGHT = false;
 
 // ---------- 9r. 7c batch B: tempo, exit on the beat, pincer fire (owner 2026-12-02 00:28, items 3, 5, 6) ----------
 (function chambersB() {
@@ -1705,6 +1718,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 })();
 
 // ---------- 9t. Red is the strongest ranger of loop 1 (owner 2026-12-02 03:03: tougher boss and a double Flame Jet) ----------
+// rg: this block checks the game under the rangers' own fights and the take-one-back card (tests/rg_checks.js checks those)
+OLDFIGHT = true;
 (function redStrongest() {
   const S = 1 / 60, fails = [], rows = [];
   const hp = [], gaps = [];
@@ -1723,6 +1738,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   if (!(hp[4] > Math.max(...hp.slice(0, 4)) && gaps[4] > Math.max(...gaps.slice(0, 4)))) fails.push(rows[0]);
   check('Red is the strongest ranger of loop 1: tougher throne boss and more Holy Dashes than Blue to Pink (' + rows.join('; ') + ')', fails.length === 0, fails.join('\n'));
 })();
+OLDFIGHT = false;
 
 // ---------- 9u. death card that explains (batch 8a, panel review 2026-12-02 03:25) ----------
 (function deathCard() {
@@ -2605,6 +2621,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
 // Smite (a 3x3 square marked under her SMITE_WARN s, then burning SMITE_TIME s: hurts her inside with a tell >= 0.4, not outside, and a
 // monster inside); cycle 3 also the Fan throw (his glow FAN_WARN s with no Holy Dash starting, then FAN_N holy bolts from the shots pool);
 // Red in cycle 1 gets both; switch off in cycle 3: neither. Fails on 8ad30910 (no moves).
+// rg: this block checks the game under the rangers' own fights and the take-one-back card (tests/rg_checks.js checks those)
+OLDFIGHT = true;
 (function c2HeroMoves() {
   const NAME = 'c2: Hero Smite from cycle 2 and Fan throw from cycle 3 (Red both), each with its tell (>= 0.4 s), no Holy Dash in the Fan glow, Smite hurts inside the square only and hurts monsters; none in cycle 1 or with the switch off';
   const S = 1 / 60, C = BASE.CONFIG, bad = [], rows = [];
@@ -2650,6 +2668,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
   } catch (e) { check(NAME, false, 'threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
 })();
+OLDFIGHT = false;
 // c3 throne phase 3 "Throne crumbles" (owner 2026-12-05 22:0x): switch on, the throne Hero at 0 HP starts phase 3 (HERO_HP_P3 x ranger, rings
 // quiet, banner); every CRUMBLE_EVERY s a wave cracks floor (first crack within 2 tiles of her), a crack falls after CRUMBLE_WARN s, a hole
 // hurts her (tell >= 0.4) and never more than CRUMBLE_MAX of the floor falls; CRUMBLE_SURVIVE s in phase 3 wins the fight; a death in
@@ -2986,6 +3005,8 @@ require('./t1d_checks.js')(html, check);
 require('./f1_checks.js')(html, check);
 // fp2 (owner 2026-12-10 10:28, 10:29): no build after a death, her slash line, stains, the revenge script (tests/fp2_checks.js)
 require('./fp2_checks.js')(html, check);
+// rg (owner 2026-12-10 15:24): take one back, the five ranger fights, the midway guest (tests/rg_checks.js)
+require('./rg_checks.js')(html, check);
 
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
