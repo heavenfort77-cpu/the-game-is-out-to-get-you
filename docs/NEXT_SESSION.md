@@ -1,4 +1,19 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10, hook1 merged)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-11, fix1 merged)
+
+## START HERE: `fix1` MERGED to main (owner 2026-12-11 00:00, fast-forward), game ccf905ead64c. Next batch: `you1` (owner 2026-12-11 00:00 "do this")
+itch and OpenGame hold c7431ee0 until the owner uploads. No new zips yet.
+Two jobs, one batch, branch `you1` off main, each with its own switch in CONFIG.FEATURES:
+1. **Kaymuse must stand out.** Both blind testers asked "which one is me?": a near-black cloak on a near-black floor beside bright blue sidekicks.
+   Her art is approved: do not replace it. Make a SAMPLE at play size (options side by side, chamber 1 entry, desktop and phone) with the measured
+   contrast of her against the floor, before and for each option, and wait for the owner's choice. Her pale rim: CONFIG.CROWD.RIM, FEATURES.youRim;
+   the light round her: LIGHT.R_YOU; artPlayer in index.html.
+2. **A click slashes toward the mouse.** Now it slashes the way she faces: onDown in index.html, `if (e.pointerType !== 'touch') { input.slash = true`.
+   The aim has to reach the logic step (applySlash / inArc use p.fx, p.fy); E and touch stay as they are. Check: every click direction, while walking too,
+   hit-stop and the input buffer (inputBuf) included; with the switch off it must fail.
+- A line added to FEATURES must also go into tests/cmp_copy.js (F0). browser.js: PART=1 (20 min) and PART=2 (17 min), nothing else running beside it.
+- Last checks (ccf905ead64c): docs/fix1/NOTES.md. Known failures: run.js balance; c5 "glyph none" now and then.
+- Blind testers again after the batch: playtest/adapter.js; how, in docs/fix1/NOTES.md. Only if the owner asks: they cost usage.
+- Owner still to decide, do not nag: the throne is too easy; a cheap dungeon wins more (Project claude/PANEL_JUDGE_2026-12-10.md).
 
 ## START HERE: `hook1` MERGED to main (owner 2026-12-10 22:26, fast-forward, ad96437; game 0ad23b1396d3); itch / OpenGame still c7431ee0 until the owner uploads
 - On the merged commit: GitHub run.js 120/121 (balance only), keys in the itch frame 6/6 (Chromium, Firefox, WebKit), real GPU run 64: throne fight 57.8-60 fps.
