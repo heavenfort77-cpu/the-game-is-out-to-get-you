@@ -28,7 +28,7 @@ const uiChecks = require('./ui_checks.js');
 const results = [];
 const CAP_LOCK = 'window.__noFrontEnd = true; (function () { var t = setInterval(function () { if (window.__game) { if (window.__game.setFrameCap) window.__game.setFrameCap(60); clearInterval(t); } }, 0); })();';
 const T0 = Date.now();
-function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : detail }); if (process.env.TRACE) console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] ' + (ok ? 'ok ' : 'FAIL ') + name.slice(0, 60) + (ok ? '' : ' :: ' + String(detail).slice(0, 600))); }
+function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : detail }); if (process.env.TRACE) console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] ' + (ok ? 'ok ' : 'FAIL ') + name.slice(0, 60) + (ok ? '' : ' :: ' + String(detail).slice(0, 1500))); }
 
 (async () => {
   const tr = (m) => { if (process.env.TRACE) console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] ' + m); };
