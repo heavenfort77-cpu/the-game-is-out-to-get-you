@@ -44,14 +44,13 @@ jobs:
       - name: playwright
         # several suite modules require /opt/npm-tools/node_modules/playwright (the session machine's path): link it to this checkout's copy
         run: |
-          npm i --no-save playwright@1.63.0
+          npm i --no-save playwright@1.63.0 sharp@0.35.4
           sudo mkdir -p /opt/npm-tools && sudo ln -sfn "$PWD/node_modules" /opt/npm-tools/node_modules
       - name: run
         run: |
           cd builds/e4b && cp index.html thronefall.html && mkdir -p ../../out
           echo "sha $(sha256sum index.html | cut -c1-12)" | tee ../../out_log.txt
           (node tests/run.js index.html > ../../out/run_log.txt 2>&1; echo "run.js exit $?") | tee -a ../../out_log.txt
-          (node tests/browser.js index.html > ../../out/browser_log.txt 2>&1; echo "browser.js exit $?") | tee -a ../../out_log.txt
           echo "mutation control: iframe_checks on game_before_keys1.html (must FAIL)" | tee -a ../../out_log.txt
           node tests/iframe_checks.js game_before_keys1.html 2>&1 | tee -a ../../out_log.txt
           echo "mutation control: touch_checks on game_before_ask1.html (turn and erase must FAIL)" | tee -a ../../out_log.txt
@@ -62,6 +61,8 @@ jobs:
           node tests/run.js game_before_path1.html 2>&1 | grep -E 'path1|checks pass' | cut -c1-200 | tee -a ../../out_log.txt
           node ../../ci/shots_ask1.js index.html ../../out/shots 2>&1 | tee -a ../../out_log.txt
           node ../../ci/kid_play.js index.html ../../out/kid 2>&1 | tail -3 | tee -a ../../out_log.txt
+          # probe1: a check that did not run is not a pass. run.js failures other than the known balance check make the job red
+          grep -E '^(FAIL|RUNNER)' ../../out/run_log.txt | grep -v '^FAIL balance targets' | tee -a ../../out_log.txt | (! grep -q .)
       - name: push results to ci-out
         if: always()
         run: |
@@ -72,3 +73,38 @@ jobs:
           git fetch -q origin ci-out && git reset -q origin/ci-out || true
           D="keys/${{ github.run_number }}-suite"; mkdir -p "$D" && for f in *; do case "$f" in perf|route|keys) ;; *) mv "$f" "$D/";; esac; done
           git add "$D" && git commit -q -m "keys suite ${{ github.run_number }}" && (git push -q origin ci-out || (git fetch -q origin ci-out && git rebase -q origin/ci-out && git push -q origin ci-out))
+  browser:
+    # probe1 (owner 2026-12-11 "fixing browser.js on CI"): browser.js in its two halves, each on its own runner (nothing beside it), with the
+    # picture library its checks read screenshots with (sharp). Before: one job of both halves ran past the 45 min limit (run 62) or lost
+    # every result to one crash (60, 61, 63) and still showed green. TRACE prints each step and check as it happens
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: playwright and sharp
+        run: |
+          npm i --no-save playwright@1.63.0 sharp@0.35.4
+          sudo mkdir -p /opt/npm-tools && sudo ln -sfn "$PWD/node_modules" /opt/npm-tools/node_modules
+      - name: browser.js part ${{ matrix.part }}
+        run: |
+          cd builds/e4b && mkdir -p ../../out
+          echo "sha $(sha256sum index.html | cut -c1-12) part ${{ matrix.part }}" | tee ../../out_log.txt
+          set -o pipefail
+          PART=${{ matrix.part }} TRACE=1 node tests/browser.js index.html 2>&1 | tee ../../out/browser_log.txt | grep -E '^(PASS|FAIL|RUNNER)|checks pass' | tee -a ../../out_log.txt
+      - name: push results to ci-out
+        if: always()
+        run: |
+          mkdir -p res && cp -r out/* res/ 2>/dev/null || true; cp out_log.txt res/browser_summary.txt 2>/dev/null || true
+          cd res && git init -q && git checkout -q -b ci-out
+          git config user.name "github-actions[bot]" && git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch -q origin ci-out && git reset -q origin/ci-out || true
+          D="keys/${{ github.run_number }}-browser${{ matrix.part }}"; mkdir -p "$D" && for f in *; do case "$f" in perf|route|keys) ;; *) mv "$f" "$D/";; esac; done
+          git add "$D" && git commit -q -m "keys browser ${{ matrix.part }} ${{ github.run_number }}" && (git push -q origin ci-out || (git fetch -q origin ci-out && git rebase -q origin/ci-out && git push -q origin ci-out))

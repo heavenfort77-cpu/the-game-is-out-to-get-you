@@ -361,7 +361,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   process.exitCode = pass === results.length ? 0 : 1;
   await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]);
   process.exit(process.exitCode);
-})().catch(e => { console.error('RUNNER ERROR', e.stack); process.exit(2); });
+// probe1 (CI runs 60, 61, 63 printed 0 checks): a crash prints every check that already ran, then the error, and still exits 2
+})().catch(e => { for (const r of results) { console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail); } console.log(results.filter((r) => r.ok).length + ' of ' + results.length + ' browser checks passed before the crash'); console.error('RUNNER ERROR', e.stack); process.exit(2); });
 
 // ---- E4a art checks. Each fails cleanly on game_before_E4a.html (no __game.art hook, no FEATURES.art switch) ----
 const ART_PIECES = [['spike', 6, 5], ['turret', 14, 2], ['tar', 10, 8], ['lantern', 18, 4], ['skeleton', 12, 6], ['glyph', 20, 8], ['saw', 8, 9], ['laser', 16, 9]];
