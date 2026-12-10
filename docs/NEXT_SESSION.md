@@ -1,6 +1,14 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10 09:45 UTC+8, fp1 done)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10, fp2 done)
 
-## START HERE: fp1 (the owner's 10 complaints) DONE on branch vfx1 (game 8add94bebbbb); main unchanged (c2b696f7, upload c7431ee0)
+## START HERE: fp2 DONE on branch vfx1 (game 9c3ca75f3f96); main unchanged (c2b696f7, upload c7431ee0)
+- What, cause, fix, switches, checks changed on purpose: docs/fp2/NOTES.md. Panel list: Project claude/PANEL_LACKING_2026-12-10.md.
+- FINAL, one round on 9c3ca75f: run.js 108/109 (balance only, owner-accepted), browser.js part 1 105/105, part 2 121/121. Real GPU
+  (perf-gpu run 57, macos-15 and macos-latest): throne fight 59.9-60 fps against blank pages at 56.7-60 (phase 2 only; the phase 3 pits and
+  the revenge scene are not in that run). Run 56 failed: its ci-out push met the suite's; dispatch perf AFTER the suite's route job.
+- Part 1 takes about 20 min, part 2 about 17, run.js 3.5. docs/fp2/changes.png = the picture sheet.
+- Owner decides: merge vfx1 to main; the heart change (point 1, not picked); the art pass as a whole. Not run: real phone.
+
+## PREVIOUS: fp1 (the owner's 10 complaints) DONE on branch vfx1 (game 8add94bebbbb); main unchanged (c2b696f7, upload c7431ee0)
 - What, cause, fix, proof per item and all results: docs/fp1/NOTES.md. Switches: tapFit, barkLow, arrowAll, remixFlip, riseAgain,
   deathScore, crowd. Values: CONFIG.CROWD, REFUSE_T, LIFT_HOLD, TUT.BARK_BUILD. Before-copy: builds/e4b/game_before_f1.html (local only).
 - GitHub runners work again and the repo is public. Real GPU: dispatch perf.yml on vfx1 (REST), results on ci-out perf/<run>-<os>/.
