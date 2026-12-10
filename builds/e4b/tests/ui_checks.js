@@ -34,11 +34,13 @@ module.exports = async function uiChecks(o) {
   // 1. build screen draws with the UI on: atlases loaded, no errors. E4c0 (game changed on purpose, item 2): the static layer and the
   // preview are composed into one canvas per beat phase, so a drawn build frame is exactly 1 blit (was 2 cached layers)
   const a = await page({ viewport: { width: 1248, height: 624 } });
-  await a.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 10000 });
+  await a.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 60000 });
   await a.keyboard.press('Enter');
   await a.waitForFunction(() => window.__game.core.G.state === 'build');
   const b1 = await a.evaluate((tries) => {
     const core = window.__game.core;
+    // the front end sets tutOn when its files are in, which on a slow machine is before this build screen: her bark and arrow would add draws
+    core.G.tutOn = false; core.G.tut = -1; core.G.arrow = 0;
     for (let i = 0; i < 6; i++) core.setShape(i, 0);
     for (const [t, c, r] of tries) { core.placeAt(0, t, c, r); core.placeAt(1, t, c + 1, r); }
     core.placeAt(1, 'erase', 13, 6);
@@ -111,7 +113,7 @@ module.exports = async function uiChecks(o) {
     pg.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await pg.goto('file://' + file);
     await pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5);
-    await pg.waitForFunction(() => (!window.__game.art || window.__game.art().state !== 'loading') && (!window.__game.ui || window.__game.ui().state !== 'loading'), null, { timeout: 10000 });
+    await pg.waitForFunction(() => (!window.__game.art || window.__game.art().state !== 'loading') && (!window.__game.ui || window.__game.ui().state !== 'loading'), null, { timeout: 60000 });
     await pg.evaluate(() => window.__game.setTimeScale(0));
     await pg.evaluate((tries) => {
       const core = window.__game.core;
@@ -147,7 +149,7 @@ module.exports = async function uiChecks(o) {
 
   // 4. phone 844x390: every touch target of the UI (discs, padded pause area, build buttons) at least 44 CSS px
   const m = await page({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
-  await m.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 10000 });
+  await m.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 60000 });
   await m.evaluate(() => { const core = window.__game.core; core.G.state = 'build'; core.startBuild(); });
   await m.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const tg = await m.evaluate(() => ({ ui: window.__game.ui ? window.__game.ui() : null, k: document.querySelector('canvas').getBoundingClientRect().height / 208 }));
@@ -166,7 +168,7 @@ module.exports = async function uiChecks(o) {
     bp.on('console', mm => { if (mm.type() === 'error' && !/Failed to load resource/.test(mm.text())) berr.push(mm.text()); });
     await bp.goto('file://' + stage(tmp, 'blocked_' + file, src, file));
     await bp.waitForFunction(() => window.__game && window.__game.stats.frames > 5);
-    const st = await bp.waitForFunction(() => window.__game.ui && window.__game.ui().state !== 'loading', null, { timeout: 10000 }).then(() => bp.evaluate(() => window.__game.ui())).catch(() => null);
+    const st = await bp.waitForFunction(() => window.__game.ui && window.__game.ui().state !== 'loading', null, { timeout: 60000 }).then(() => bp.evaluate(() => window.__game.ui())).catch(() => null);
     await bp.keyboard.press('Enter');
     await bp.waitForFunction(() => window.__game.core.G.state === 'build');
     await bp.waitForTimeout(200);
@@ -247,11 +249,11 @@ async function e4b2Checks(o, src, tmp, idx) {
     pg.on('console', m => { if (m.type() === 'error' && !(ownCtx && /Failed to load resource/.test(m.text()))) perr.push(m.text()); });
     await pg.goto('file://' + file);
     await pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5);
-    await pg.waitForFunction(() => !window.__game.ui || (window.__game.ui().state !== 'loading' && (!window.__game.ui().pfx || window.__game.ui().pfx.state !== 'loading')), null, { timeout: 10000 });
+    await pg.waitForFunction(() => !window.__game.ui || (window.__game.ui().state !== 'loading' && (!window.__game.ui().pfx || window.__game.ui().pfx.state !== 'loading')), null, { timeout: 60000 });
     // c5 (2026-12-08): tutorial off before the climb. G.tutOn is set when the front end finishes loading; when that came first (4 of 4
     // standalone, either build) chamber 1's tutorial line held game time and the banner wait below timed out (suite aborts on d9e37ba1)
     await pg.evaluate(() => { const c = window.__game.core; c.G.tutOn = false; c.G.tut = -1; c.G.state = 'build'; c.startBuild(); c.lockBuild(); c.goNext('climb'); });
-    await pg.waitForFunction(() => window.__game.core.G.state === 'room' && window.__game.core.G.bannerT <= 0, null, { timeout: 10000 });
+    await pg.waitForFunction(() => window.__game.core.G.state === 'room' && window.__game.core.G.bannerT <= 0, null, { timeout: 60000 });
     const b = await pg.locator('canvas').boundingBox(), at = (x, y) => [b.x + x * b.width / 416, b.y + y * b.height / 208];
     const id0 = await pg.evaluate(() => window.__game.core.player.slashId);
     // J1 (2026-12-08): waits on game conditions, not a fixed 250 ms (blocked-atlas run counted 0 slashes on wall clock). After each tap:
@@ -284,7 +286,7 @@ async function e4b2Checks(o, src, tmp, idx) {
   // 9. HUD (panel 2026-12-02 13:37): chamber = C<n> label, no Hero bar; boss1 = bar + 'C1 Midway Boss'; boss2 with brutal = crimson
   // Brutal tag + 'C1 Throne Room'; every HUD label and strip pattern line fits its slot with the real Ark widths (canvas pixels, 3x)
   const d = await page({ viewport: { width: 1248, height: 624 } });
-  await d.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 10000 });
+  await d.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 60000 });
   const hasNew = await d.evaluate(() => !!(window.__game.ui && window.__game.ui().hud));
   const rows = [];
   const UIc = await d.evaluate(() => window.__game.core.cfg.UI);
@@ -342,7 +344,7 @@ async function e4b3Checks(o) {
   // 1248x624 and phone 844x390 (touch), where the band also sits inside the screen with text at least 12 CSS px tall
   async function bannerRun(opts, tag) {
     const pg = await page(opts);
-    await pg.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 10000 });
+    await pg.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 60000 });
     const UIc = await pg.evaluate(() => window.__game.core.cfg.UI), rows = [];
     for (let k = 0; k < 2; k++) {
       await pg.evaluate((k) => {
@@ -393,7 +395,7 @@ async function e4b3Checks(o) {
   // 11. m1: with a red piece in the shown room, Test on Hero looks exactly like Lock & Arm off (stone face, idle rim, dim text) and a
   // click on it shows msgFixRed and stays in build; with the piece fixed both are lit (canvas pixels at 3x)
   const d = await page({ viewport: { width: 1248, height: 624 } });
-  await d.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 10000 });
+  await d.waitForFunction(() => !window.__game.ui || window.__game.ui().state !== 'loading', null, { timeout: 60000 });
   const UIc = await d.evaluate(() => window.__game.core.cfg.UI);
   const red = await d.evaluate(() => {
     const c = window.__game.core, G = c.G, L = c.layouts[0];

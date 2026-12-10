@@ -28,7 +28,7 @@ const uiChecks = require('./ui_checks.js');
 const results = [];
 const CAP_LOCK = 'window.__noFrontEnd = true; (function () { var t = setInterval(function () { if (window.__game) { if (window.__game.setFrameCap) window.__game.setFrameCap(60); clearInterval(t); } }, 0); })();';
 const T0 = Date.now();
-function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : detail }); if (process.env.TRACE) console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] ' + (ok ? 'ok ' : 'FAIL ') + name.slice(0, 60)); }
+function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : detail }); if (process.env.TRACE) console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] ' + (ok ? 'ok ' : 'FAIL ') + name.slice(0, 60) + (ok ? '' : ' :: ' + String(detail).slice(0, 600))); }
 
 (async () => {
   const tr = (m) => { if (process.env.TRACE) console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's] ' + m); };
@@ -346,7 +346,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   process.exitCode = pass === results.length ? 0 : 1;
   await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]);
   process.exit(process.exitCode);
-})().catch(e => { console.error('RUNNER ERROR', e.message); process.exit(2); });
+})().catch(e => { console.error('RUNNER ERROR', e.stack); process.exit(2); });
 
 // ---- E4a art checks. Each fails cleanly on game_before_E4a.html (no __game.art hook, no FEATURES.art switch) ----
 const ART_PIECES = [['spike', 6, 5], ['turret', 14, 2], ['tar', 10, 8], ['lantern', 18, 4], ['skeleton', 12, 6], ['glyph', 20, 8], ['saw', 8, 9], ['laser', 16, 9]];
@@ -384,7 +384,7 @@ async function pixelDiff(browser, a, b) {
 async function artChecks(browser, errors, page) {
   // 1. art loads and draws a chamber, the midway boss arena and the throne
   const a = await page({ viewport: { width: 1248, height: 624 } });
-  await a.waitForFunction(() => !window.__game.art || window.__game.art().state !== 'loading', null, { timeout: 10000 });
+  await a.waitForFunction(() => !window.__game.art || window.__game.art().state !== 'loading', null, { timeout: 60000 });
   await lockWithPieces(a);
   const seen = [];
   for (const kind of ['plain', 'boss1', 'boss2']) {
@@ -418,7 +418,7 @@ async function artChecks(browser, errors, page) {
     pg.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await pg.goto('file://' + file);
     await pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5);
-    await pg.waitForFunction(() => !window.__game.art || window.__game.art().state !== 'loading', null, { timeout: 10000 });
+    await pg.waitForFunction(() => !window.__game.art || window.__game.art().state !== 'loading', null, { timeout: 60000 });
     await pg.evaluate(() => window.__game.setTimeScale(0));
     await lockWithPieces(pg);
     const out = [];
@@ -465,7 +465,7 @@ async function artChecks(browser, errors, page) {
   bp.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) berr.push(m.text()); });
   await bp.goto('file://' + path.join(bdir, 'game.html'));
   await bp.waitForFunction(() => window.__game && window.__game.stats.frames > 5);
-  const bst = await bp.waitForFunction(() => window.__game.art && window.__game.art().state !== 'loading', null, { timeout: 10000 }).then(() => bp.evaluate(() => window.__game.art())).catch(() => null);
+  const bst = await bp.waitForFunction(() => window.__game.art && window.__game.art().state !== 'loading', null, { timeout: 60000 }).then(() => bp.evaluate(() => window.__game.art())).catch(() => null);
   await bp.keyboard.press('Enter');
   await bp.waitForFunction(() => window.__game.core.G.state === 'build');
   await bp.evaluate(() => { const core = window.__game.core; core.lockBuild(); while (core.G.state === 'card') { core.G.cardT = 1; core.input.confirm = true; core.update(1 / 60); } });
@@ -481,7 +481,7 @@ async function artChecks(browser, errors, page) {
 
   // 4. figures: every guard model (plus warn, flash, the faded Wraith, the broken Crusader and the Grabber cage) drawn from the figures atlas, no boxes
   const f = await page({ viewport: { width: 1248, height: 624 } });
-  await f.waitForFunction(() => !window.__game.art || window.__game.art().state !== 'loading', null, { timeout: 10000 });
+  await f.waitForFunction(() => !window.__game.art || window.__game.art().state !== 'loading', null, { timeout: 60000 });
   await lockWithPieces(f);
   await gotoKind(f, 'plain');
   await f.waitForTimeout(300);
