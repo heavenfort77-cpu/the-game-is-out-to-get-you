@@ -1,0 +1,20 @@
+sha b00b65147dd7
+mutation control: iframe_checks on game_before_keys1.html (must FAIL)
+FAIL itch iframe: after one click on the game, keys reach it (5 of 5) :: keys reached 0 of 5 
+FAIL itch iframe: Enter alone takes the game from the title into play :: state title after 60 Enter 
+mutation control: touch_checks on game_before_ask1.html (turn and erase must FAIL)
+FAIL phone: touch turn / erase / place checks ran :: page.evaluate: TypeError: c.ghostEval is not a function
+mutation control: run.js on game_before_ask1.html (ask1 must FAIL)
+testing /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/game_before_ask1.html sha256 b04f46527f80
+mutation control: run.js on game_before_path1.html (path1 must FAIL)
+testing /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/game_before_path1.html sha256 a41fad1d49de
+legal room: turret@3,1 spike@4,2 laser@6,1 allOk true
+shot a1_build_clean.png
+blocking tile: null
+shot a2_blocking_ghost_red.png
+lock window: card lock | LOCK & ARM? After this you cannot build. |  | Cruelty spent: 5 of 60. | Unspent: 55. Spend every point. Mercy scores nothing. | Room 2, 3, 4: under 2 traps. He will walk right through.
+shot a3_lock_window.png
+game error: none
+   tap 208,104 (next)
+   tap 208,104 (next)
+   tap 208,104 (next)

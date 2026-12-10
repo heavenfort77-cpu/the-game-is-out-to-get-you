@@ -1,0 +1,5 @@
+testing /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/index.html sha256 b00b65147dd7
+RUNNER ERROR page.waitForFunction: Timeout 30000ms exceeded.
+    at e4c0Checks (/home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/e4c0_checks.js:51:16)
+    at async uiChecks (/home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/ui_checks.js:215:3)
+    at async /home/runner/work/the-game-is-out-to-get-you/the-game-is-out-to-get-you/builds/e4b/tests/browser.js:257:3
