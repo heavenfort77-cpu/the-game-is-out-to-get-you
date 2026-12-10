@@ -132,7 +132,11 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await d.waitForFunction(() => window.__game.core.room.kind === 'boss2');
   // rg: the heaviest throne fight is Red's (rings, waves, every move) with six powers on (the most a climb gives)
   await d.evaluate(() => { const core = window.__game.core; core.setRangerTo(4); core.setupRoom(core.G.ci); for (let k = 0; k < 12; k += 2) core.rc.lv[k] = 3; core.rc.any = 6; const h = core.hero; h.armor = 0; h.ringT = 0; h.hp = 1e9; });
+  // rg: the settling plays at 4x, so every move has run before the window (cause: V8 compiling each move's code in the window, 303 KB; the
+  // object-by-object growth in perf_gate_checks, code left out, is 17-25 KB over 30 s)
+  await d.evaluate(() => window.__game.setTimeScale(4));
   await d.waitForTimeout(6000);
+  await d.evaluate(() => window.__game.setTimeScale(1));
   const perf = await d.evaluate(() => new Promise(res => {
     if (window.gc) window.gc();
     const m0 = performance.memory ? performance.memory.usedJSHeapSize : 0;

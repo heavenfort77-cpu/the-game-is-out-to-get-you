@@ -1,6 +1,14 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10, fp3 done, ready to upload)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10, rangers batch)
 
-## START HERE: fp3 + ship prep DONE, vfx1 MERGED to main (owner 2026-12-10 13:49, fast-forward; game b00b65147dd7); itch / OpenGame still c7431ee0 until the owner uploads
+## START HERE: rangers batch on branch `rangers` (game 0a66354d7f61), NOT merged (main = b00b65147dd7, uploads = its zips)
+- Take one back in the real game (12 powers), five unique ranger fights, a guest at the midway boss: docs/rangers/NOTES.md, docs/GDD.md.
+- Switches: reclaim, rangerFights, guest. Values: CONFIG.RECLAIM, CONFIG.RF. New checks: tests/rg_checks.js, tests/rg_browser_checks.js.
+- Checks on 0a66354d: run.js 119/120 (balance only: boss restarts per run; the clears are now inside the owner's targets), browser.js part 1 103/105
+  and part 2 124/125: the three were check faults of this batch (heap window, old Smite), fixed and passing since. Real GPU run 62: 58-60 fps.
+- Playable test page (owner only): claude.ai/artifact/TmJ1LsmDdpZpyL2hU88n9e, slug d8bccfb1-8def-49cf-a7ec-92f35d3d5f31.
+- Owner decides: merge `rangers` to main and new upload zips. Not run: real phone, a human player.
+
+## PREVIOUS: fp3 + ship prep DONE, vfx1 MERGED to main (owner 2026-12-10 13:49, fast-forward; game b00b65147dd7); itch / OpenGame still c7431ee0 until the owner uploads
 - fp3 (owner 12:27 "have more"): 45 remarks where she died (TEXT.ages: by killer, once, many, old cycle), four kinds of remains by killer
   (CONFIG.AGES.KIND), her tally; deaths a tile apart share a stain. Notes: docs/fp2/NOTES.md, last part.
 - Ship prep (owner 12:28): zips "The Game Is Out To Get You (b00b6514) itch.zip" (42 files) and "... opengame.zip" (43), play_check 9 ok,

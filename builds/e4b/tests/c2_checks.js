@@ -32,6 +32,8 @@ module.exports = async function c2Checks({ errors, check, GAME }) {
     await pg.waitForFunction(() => window.__game.art().state !== 'loading', null, { timeout: 20000 });
     await pg.evaluate((on) => {
       const c = window.__game.core, G = c.G; window.__game.setTimeScale(0);
+      // rg (the game changed on purpose): the Smite is Red's and Pink's now; this one is checked in the fight every ranger had before
+      c.cfg.FEATURES.rangerFights = false;
       c.cfg.FEATURES.heroNewMoves = on; G.tutOn = false; G.tut = -1; G.cycle = c.cfg.SMITE_FROM;
       c.startBuild(); for (let i = 0; i < 6; i++) c.setShape(i, 0);
       c.lockBuild(); while (G.state === 'card') { G.cardT = c.cfg.CARD_MIN; c.input.confirm = true; c.update(1 / 60); }
