@@ -1,4 +1,4 @@
-// node cap.js <game> <outdir> opt... : chamber 1 entry, each option, desktop and phone landscape
+// node cap.js <game> <outdir> 0 A: chamber 1 entry without (0) and with (A) her light, desktop and phone landscape (B and C, the looks not picked: commit be5d974)
 require(process.cwd()+'/tests/gl_harness.js');
 const path=require('path'),fs=require('fs'),http=require('http');
 const {chromium,devices}=require('/opt/npm-tools/node_modules/playwright');
@@ -26,7 +26,7 @@ const TYPES={'.html':'text/html','.json':'application/json','.png':'image/png','
   const n=+(process.env.STEPS||30);
   await pg.evaluate((n)=>{const c=window.__game.core;for(let i=0;i<n;i++)c.update(1/60);},n);
   for(const o of OPTS){
-   await pg.evaluate(o=>{const cf=window.__game.core.cfg;window.__game.youInit();cf.FEATURES.youShow=o!=='0';const Y=cf.YOU_SHOW;Y.LIGHT=o.includes('A')?1:0;Y.RIM=o.includes('B')?1:0;Y.TAG=o.includes('C')?1:0;},o);
+   await pg.evaluate(o=>{const cf=window.__game.core.cfg;cf.FEATURES.youLight=o!=='0';},o);
    const f0=await pg.evaluate(()=>window.__game.stats.frames); await pg.waitForFunction(f=>window.__game.stats.frames-f>8,f0,{timeout:20000});
    fs.writeFileSync(path.join(OUT,nm+'_'+o+'.png'),await pg.screenshot());
    if(o==='0'){const inf=await pg.evaluate(()=>{const g=window.__game,c=g.core,p=c.player,b=[...document.querySelectorAll('canvas')].find(q=>q.style.left!=='').getBoundingClientRect();const solid=[];for(let k=0;k<c.cfg.COLS*c.cfg.ROWS;k++)solid.push(c.floorAt?+c.floorAt(k%c.cfg.COLS,(k/c.cfg.COLS)|0):1);return{you:g.ui?g.ui().you:null,fx:p.fx,fy:p.fy,x:p.x,y:p.y,l:b.left,t:b.top,k:b.width/c.cfg.W,dpr:devicePixelRatio,solid,hasFloor:!!c.floorAt,keys:Object.keys(g).filter(q=>/ui/i.test(q)),en:c.enemies.filter(e=>e.on).map(e=>[e.type,e.x,e.y])}});fs.writeFileSync(path.join(OUT,nm+'.json'),JSON.stringify(inf));}
