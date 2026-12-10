@@ -1,6 +1,17 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10, fp2 done)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10, fp3 done, ready to upload)
 
-## START HERE: fp2 DONE on branch vfx1 (game 9c3ca75f3f96); main unchanged (c2b696f7, upload c7431ee0)
+## START HERE: fp3 + ship prep DONE on branch vfx1 (game b00b65147dd7); main unchanged (c2b696f7); itch / OpenGame still c7431ee0
+- fp3 (owner 12:27 "have more"): 45 remarks where she died (TEXT.ages: by killer, once, many, old cycle), four kinds of remains by killer
+  (CONFIG.AGES.KIND), her tally; deaths a tile apart share a stain. Notes: docs/fp2/NOTES.md, last part.
+- Ship prep (owner 12:28): zips "The Game Is Out To Get You (b00b6514) itch.zip" (42 files) and "... opengame.zip" (43), play_check 9 ok,
+  24 requests 200, 0 errors each; cover unchanged; screenshots retaken (spoiler-free: 01, 02, 03, 08); devlog release/DEVLOG_b00b6514.md.
+  The owner uploads. Not merged to main: the owner has not answered.
+- Checks on b00b6514: run.js 109/110 (balance only, owner-accepted), browser.js 105/105 and 122/123: the one (c3) was a check fault (a trap
+  stood over the fallen tile), fixed, 5 of 5 since. Real GPU runs 58-60: throne fight 59.4-60 fps. One 160 ms frame of our own in run 59
+  (phone, plain chamber), not seen in runs 55, 57, 60 or in 6 local windows of 26 s: cause NOT PROVEN.
+- perf.yml jobs sometimes fail on "push results to ci-out" (collision with each other or the suite): dispatch again.
+
+## PREVIOUS: fp2 DONE on branch vfx1 (game 9c3ca75f3f96); main unchanged (c2b696f7, upload c7431ee0)
 - What, cause, fix, switches, checks changed on purpose: docs/fp2/NOTES.md. Panel list: Project claude/PANEL_LACKING_2026-12-10.md.
 - FINAL, one round on 9c3ca75f: run.js 108/109 (balance only, owner-accepted), browser.js part 1 105/105, part 2 121/121. Real GPU
   (perf-gpu run 57, macos-15 and macos-latest): throne fight 59.9-60 fps against blank pages at 56.7-60 (phase 2 only; the phase 3 pits and

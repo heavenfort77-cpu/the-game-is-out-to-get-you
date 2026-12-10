@@ -29,3 +29,8 @@ Checks changed because the game changed on purpose: continue, learning, brutal (
 - Real GPU (perf-gpu run 57): throne fight 59.9-60 fps, p95 17.7-18.9 ms, worst 21-59 ms; blank pages 56.7-60 fps. Phase 3 and the revenge
   scene are not in that run.
 - Not run: a real phone.
+
+# fp3: more where she died (owner 2026-12-10 12:27 "have more"), game b00b65147dd7
+- 45 remarks (TEXT.ages): what killed her first, then once / {n} deaths / an earlier cycle; none twice until all are said; one per stained
+  chamber per visit. No game random number is drawn, so the climb plays the same (balance identical).
+- Remains by killer: blood and horn / scorch and cape scrap / burnt ring and tiara / curse and fang; more from the 2nd and 3rd death; a tally.
