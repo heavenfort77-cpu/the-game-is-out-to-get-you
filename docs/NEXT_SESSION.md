@@ -1,11 +1,11 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10, fp3 done, ready to upload)
 
-## START HERE: fp3 + ship prep DONE on branch vfx1 (game b00b65147dd7); main unchanged (c2b696f7); itch / OpenGame still c7431ee0
+## START HERE: fp3 + ship prep DONE, vfx1 MERGED to main (owner 2026-12-10 13:49, fast-forward; game b00b65147dd7); itch / OpenGame still c7431ee0 until the owner uploads
 - fp3 (owner 12:27 "have more"): 45 remarks where she died (TEXT.ages: by killer, once, many, old cycle), four kinds of remains by killer
   (CONFIG.AGES.KIND), her tally; deaths a tile apart share a stain. Notes: docs/fp2/NOTES.md, last part.
 - Ship prep (owner 12:28): zips "The Game Is Out To Get You (b00b6514) itch.zip" (42 files) and "... opengame.zip" (43), play_check 9 ok,
   24 requests 200, 0 errors each; cover unchanged; screenshots retaken (spoiler-free: 01, 02, 03, 08); devlog release/DEVLOG_b00b6514.md.
-  The owner uploads. Not merged to main: the owner has not answered.
+  The owner uploads.
 - Checks on b00b6514: run.js 109/110 (balance only, owner-accepted), browser.js 105/105 and 122/123: the one (c3) was a check fault (a trap
   stood over the fallen tile), fixed, 5 of 5 since. Real GPU runs 58-60: throne fight 59.4-60 fps. One 160 ms frame of our own in run 59
   (phone, plain chamber), not seen in runs 55, 57, 60 or in 6 local windows of 26 s: cause NOT PROVEN.
