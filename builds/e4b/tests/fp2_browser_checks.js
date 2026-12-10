@@ -85,9 +85,13 @@ module.exports = async function fp2Browser({ errors, check, GAME }) {
       c.player.x = c.player.px = 10.5 * 16; c.player.y = c.player.py = 8.6 * 16; c.crumble.fill(0);
     });
     const floor = async (pits, v, tag) => { await pg.evaluate(([p, v]) => { const c = window.__game.core; c.cfg.FEATURES.pits = p; c.crumble.fill(0); for (let r = 6; r <= 9; r++) for (let q = 9; q <= 11; q++) c.crumble[r * 26 + q] = v; }, [pits, v]); return grab(pg, tag); };
-    // her own pixels: what changes when she stands elsewhere
+    // her own pixels: what changes when she stands elsewhere, without her light (you1, owner 2026-12-11 "light", game changed on purpose: it
+    // moves with her, and a hole in the lit floor is rightly dark); the holes are then judged with her light on, as players see them
+    const light = (on) => pg.evaluate((v) => { window.__game.core.cfg.FEATURES.youLight = v; }, on);
+    await light(false);
     await pg.evaluate(() => { const p = window.__game.core.player; p.x = p.px = 22.5 * 16; }); const gone = await floor(true, 0, ''); await pg.evaluate(() => { const p = window.__game.core.player; p.x = p.px = 10.5 * 16; });
-    const bare = await floor(true, 0, ''), holes = await floor(true, 2, 'pits'), old = await floor(false, 2, 'pits_off'), crack = await floor(true, 1, 'cracks'), oldCrack = await floor(false, 1, '');
+    const bare = await floor(true, 0, ''); await light(true);
+    const holes = await floor(true, 2, 'pits'), old = await floor(false, 2, 'pits_off'), crack = await floor(true, 1, 'cracks'), oldCrack = await floor(false, 1, '');
     const eaten = (a) => { let n = 0; for (let y = 130; y < 166; y++) for (let x = 154; x < 184; x++) { const i = y * 416 + x; if (lum(bare, i) > 70 && lum(gone, i) < 70 && lum(a, i) < 24) n++; } return n; };
     const amber = (a) => { let n = 0; for (let y = 16 + 96; y < 16 + 160; y++) for (let x = 144; x < 192; x++) { const i = (y * 416 + x) * 3; if (a[i] > 130 && a[i + 1] > 50 && a[i + 2] < 90 && a[i] > a[i + 2] * 2) n++; } return n; };
     check('fp2 pits: fallen tiles never cover her (' + eaten(holes) + ' of her bright px dark; the old way ' + eaten(old) + '); cracks are amber (' + amber(crack) + ' px, the old way ' + amber(oldCrack) + ', bare ' + amber(bare) + ')',

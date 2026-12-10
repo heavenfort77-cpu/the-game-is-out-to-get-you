@@ -1,13 +1,12 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-11, you1 on its branch)
 
-## START HERE: branch `you1` (off main 77c23a5), game f2db0eb79f2a, NOT merged. Waits for the owner's pick
+## START HERE: branch `you1` (off main 77c23a5), game 7ca630cafbd9, NOT merged: waits for the owner's word to merge
 Full notes: docs/you1/NOTES.md. main is still 77c23a5 (game ccf905ead64c); itch and OpenGame hold c7431ee0 until the owner uploads. No new zips.
-1. **Kaymuse stands out: SAMPLE ONLY, switched off** (FEATURES.youShow: false). docs/you1/sample_you1.png: 1 LIGHT, 2 RIM, 3 TAG (CONFIG.YOU_SHOW, they
-   stack). The owner picks; then set youShow true and his LIGHT / RIM / TAG to 1, say so in tests/cmp_copy.js (F0) and add a check that fails with it off.
-2. **A click slashes toward the mouse: done** (FEATURES.clickAim: true). E and touch unchanged. Checks: tests/you1_checks.js, tests/you1_browser_checks.js.
-- Checks: run.js 124/125 (balance, known), browser.js PART=1 105/105, PART=2 133/133. Not run: real phone, a human player, real GPU, blind testers.
+1. **Kaymuse stands out: done** (owner picked LIGHT; FEATURES.youLight, CONFIG.YOU_LIGHT): a pool of pale light round her, under every trap.
+2. **A click slashes toward the mouse: done** (FEATURES.clickAim). E and touch unchanged.
+- Checks: run.js 124/125 (balance, known), browser.js PART=1 105/105, PART=2 135/135. Not run: real phone, a human player, real GPU, blind testers.
 - A line added to FEATURES must also go into tests/cmp_copy.js (F0). browser.js: PART=1 and PART=2 one after the other, nothing else running beside it.
-- Known failures: run.js balance; c5 "glyph none" now and then.
+- Known failures: run.js balance; c5 "glyph none" now and then; VFX1 tellTop in about 1 room of 110 (main too).
 - Owner still to decide, do not nag: merge `you1`; the throne is too easy; a cheap dungeon wins more (Project claude/PANEL_JUDGE_2026-12-10.md).
 
 ## PREVIOUS: `fix1` MERGED to main (owner 2026-12-11 00:00), game ccf905ead64c. its next batch was `you1`
