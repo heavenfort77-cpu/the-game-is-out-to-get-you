@@ -1,0 +1,424 @@
+{
+ "when": "2026-12-10T03:46:31.762Z",
+ "build": "9c3ca75f3f96",
+ "runs": [
+  {
+   "dev": "desktop",
+   "scene": "reference",
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "frames": 1200,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 17.8,
+   "worst": 30.3,
+   "cb": null,
+   "longTasks": 0,
+   "over20": 7,
+   "over50": 0,
+   "maxDraws": 0,
+   "gameDraws": 0,
+   "cap": null
+  },
+  {
+   "dev": "desktop",
+   "scene": "reference at the game backing size",
+   "frames": 1199,
+   "fps": 59.9,
+   "p50": 16.7,
+   "p95": 17.7,
+   "worst": 34.5,
+   "cb": null,
+   "longTasks": 0,
+   "over20": 11,
+   "over50": 0,
+   "maxDraws": 0,
+   "gameDraws": 0,
+   "cap": null
+  },
+  {
+   "dev": "desktop",
+   "scene": "control: rAF only, nothing drawn",
+   "frames": 995,
+   "fps": 49.8,
+   "p50": 16.7,
+   "p95": 33.3,
+   "worst": 62.3,
+   "cb": null,
+   "longTasks": 0,
+   "over20": 230,
+   "over50": 1,
+   "maxDraws": 0,
+   "gameDraws": 0,
+   "cap": null
+  },
+  {
+   "dev": "desktop",
+   "scene": "menu",
+   "frames": 392,
+   "fps": 49,
+   "p50": 16.7,
+   "p95": 33.3,
+   "worst": 37.1,
+   "cb": {
+    "n": 393,
+    "p50": 0,
+    "p95": 0.1,
+    "max": 0.3
+   },
+   "longTasks": 0,
+   "over20": 96,
+   "over50": 0,
+   "maxDraws": 5,
+   "gameDraws": 0,
+   "cap": {
+    "mode": 60,
+    "half": false,
+    "p95": 0.20000000298023224,
+    "vs": 16.599999999998545
+   }
+  },
+  {
+   "dev": "desktop",
+   "scene": "intro",
+   "frames": 275,
+   "fps": 50,
+   "p50": 16.7,
+   "p95": 33.3,
+   "worst": 34.7,
+   "cb": {
+    "n": 276,
+    "p50": 0.1,
+    "p95": 0.3,
+    "max": 1.2
+   },
+   "longTasks": 0,
+   "over20": 61,
+   "over50": 0,
+   "maxDraws": 5,
+   "gameDraws": 48,
+   "cap": {
+    "mode": 60,
+    "half": false,
+    "p95": 0.4000000059604645,
+    "vs": 15.200000000000728
+   }
+  },
+  {
+   "dev": "desktop",
+   "scene": "build",
+   "frames": 418,
+   "fps": 52.3,
+   "p50": 16.7,
+   "p95": 33.4,
+   "worst": 34.7,
+   "cb": {
+    "n": 419,
+    "p50": 0.1,
+    "p95": 0.2,
+    "max": 1.1
+   },
+   "longTasks": 0,
+   "over20": 66,
+   "over50": 0,
+   "maxDraws": 3,
+   "gameDraws": 68,
+   "cap": {
+    "mode": 60,
+    "half": false,
+    "p95": 0.30000001192092896,
+    "vs": 15.299999999999272
+   }
+  },
+  {
+   "dev": "desktop",
+   "scene": "plain chamber",
+   "at": "room plain",
+   "frames": 1198,
+   "fps": 59.9,
+   "p50": 16.7,
+   "p95": 17.8,
+   "worst": 41,
+   "cb": {
+    "n": 1199,
+    "p50": 0.3,
+    "p95": 0.7,
+    "max": 22.8
+   },
+   "longTasks": 0,
+   "over20": 14,
+   "over50": 0,
+   "maxDraws": 63,
+   "gameDraws": 1199,
+   "cap": {
+    "mode": 60,
+    "half": false,
+    "p95": 0.6000000238418579,
+    "vs": 14.5
+   }
+  },
+  {
+   "dev": "desktop",
+   "scene": "heaviest (throne fight, bot playing)",
+   "at": "room boss2",
+   "frames": 1200,
+   "fps": 60,
+   "p50": 16.7,
+   "p95": 17.7,
+   "worst": 28.7,
+   "cb": {
+    "n": 1201,
+    "p50": 0.4,
+    "p95": 0.7,
+    "max": 3.3
+   },
+   "longTasks": 0,
+   "over20": 3,
+   "over50": 0,
+   "maxDraws": 208,
+   "gameDraws": 1201,
+   "cap": {
+    "mode": 60,
+    "half": false,
+    "p95": 0.800000011920929,
+    "vs": 15.30000000000291
+   }
+  },
+  {
+   "dev": "desktop",
+   "scene": "heaviest, auto cap (shipped default)",
+   "at": "room boss2",
+   "frames": 1198,
+   "fps": 59.9,
+   "p50": 16.7,
+   "p95": 17.8,
+   "worst": 32.1,
+   "cb": {
+    "n": 1199,
+    "p50": 0.4,
+    "p95": 0.8,
+    "max": 10.7
+   },
+   "longTasks": 0,
+   "over20": 18,
+   "over50": 0,
+   "maxDraws": 212,
+   "gameDraws": 1199,
+   "cap": {
+    "mode": "auto",
+    "half": false,
+    "p95": 18,
+    "vs": 9.60000000000582
+   },
+   "errors": []
+  },
+  {
+   "dev": "phone",
+   "scene": "reference",
+   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "frames": 1197,
+   "fps": 59.9,
+   "p50": 16.7,
+   "p95": 17.9,
+   "worst": 47.2,
+   "cb": null,
+   "longTasks": 0,
+   "over20": 10,
+   "over50": 0,
+   "maxDraws": 0,
+   "gameDraws": 0,
+   "cap": null
+  },
+  {
+   "dev": "phone",
+   "scene": "reference at the game backing size",
+   "frames": 1190,
+   "fps": 59.5,
+   "p50": 16.7,
+   "p95": 18.6,
+   "worst": 122.6,
+   "cb": null,
+   "longTasks": 0,
+   "over20": 14,
+   "over50": 1,
+   "maxDraws": 0,
+   "gameDraws": 0,
+   "cap": null
+  },
+  {
+   "dev": "phone",
+   "scene": "control: rAF only, nothing drawn",
+   "frames": 1013,
+   "fps": 50.6,
+   "p50": 16.7,
+   "p95": 33.3,
+   "worst": 38.8,
+   "cb": null,
+   "longTasks": 0,
+   "over20": 199,
+   "over50": 0,
+   "maxDraws": 0,
+   "gameDraws": 0,
+   "cap": null
+  },
+  {
+   "dev": "phone",
+   "scene": "menu",
+   "frames": 359,
+   "fps": 44.8,
+   "p50": 18,
+   "p95": 34.1,
+   "worst": 41,
+   "cb": {
+    "n": 360,
+    "p50": 0.1,
+    "p95": 0.2,
+    "max": 1
+   },
+   "longTasks": 0,
+   "over20": 141,
+   "over50": 0,
+   "maxDraws": 5,
+   "gameDraws": 0,
+   "cap": {
+    "mode": 60,
+    "half": false,
+    "p95": 0.20000000298023224,
+    "vs": 13.600000000000364
+   }
+  },
+  {
+   "dev": "phone",
+   "scene": "intro",
+   "frames": 264,
+   "fps": 48,
+   "p50": 17.1,
+   "p95": 33.6,
+   "worst": 40.4,
+   "cb": {
+    "n": 265,
+    "p50": 0.1,
+    "p95": 0.5,
+    "max": 3.5
+   },
+   "longTasks": 0,
+   "over20": 68,
+   "over50": 0,
+   "maxDraws": 5,
+   "gameDraws": 47,
+   "cap": {
+    "mode": 60,
+    "half": false,
+    "p95": 0.30000001192092896,
+    "vs": 14.799999999999272
+   }
+  },
+  {
+   "dev": "phone",
+   "scene": "build",
+   "frames": 393,
+   "fps": 49,
+   "p50": 17,
+   "p95": 33.7,
+   "worst": 39.4,
+   "cb": {
+    "n": 394,
+    "p50": 0.1,
+    "p95": 0.4,
+    "max": 1.7
+   },
+   "longTasks": 0,
+   "over20": 95,
+   "over50": 0,
+   "maxDraws": 3,
+   "gameDraws": 68,
+   "cap": {
+    "mode": 60,
+    "half": false,
+    "p95": 17.799999237060547,
+    "vs": 9.600000000002183
+   }
+  },
+  {
+   "dev": "phone",
+   "scene": "plain chamber",
+   "at": "room plain",
+   "frames": 1195,
+   "fps": 59.7,
+   "p50": 16.6,
+   "p95": 18.8,
+   "worst": 33.7,
+   "cb": {
+    "n": 1196,
+    "p50": 0.6,
+    "p95": 1,
+    "max": 3
+   },
+   "longTasks": 0,
+   "over20": 10,
+   "over50": 0,
+   "maxDraws": 68,
+   "gameDraws": 1184,
+   "cap": {
+    "mode": 60,
+    "half": false,
+    "p95": 0.800000011920929,
+    "vs": 12.900000000001455
+   }
+  },
+  {
+   "dev": "phone",
+   "scene": "heaviest (throne fight, bot playing)",
+   "at": "room boss2",
+   "frames": 1200,
+   "fps": 60,
+   "p50": 16.6,
+   "p95": 18.9,
+   "worst": 21.1,
+   "cb": {
+    "n": 1201,
+    "p50": 0.7,
+    "p95": 1.5,
+    "max": 3.7
+   },
+   "longTasks": 0,
+   "over20": 8,
+   "over50": 0,
+   "maxDraws": 210,
+   "gameDraws": 1201,
+   "cap": {
+    "mode": 60,
+    "half": false,
+    "p95": 1.2999999523162842,
+    "vs": 14.599999999991269
+   }
+  },
+  {
+   "dev": "phone",
+   "scene": "heaviest, auto cap (shipped default)",
+   "at": "room boss2",
+   "frames": 1199,
+   "fps": 60,
+   "p50": 16.6,
+   "p95": 18.7,
+   "worst": 33.7,
+   "cb": {
+    "n": 1200,
+    "p50": 0.7,
+    "p95": 1.4,
+    "max": 12.9
+   },
+   "longTasks": 0,
+   "over20": 7,
+   "over50": 0,
+   "maxDraws": 208,
+   "gameDraws": 1200,
+   "cap": {
+    "mode": "auto",
+    "half": false,
+    "p95": 1.2999999523162842,
+    "vs": 14.5
+   },
+   "errors": []
+  }
+ ]
+}
