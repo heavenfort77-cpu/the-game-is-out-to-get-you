@@ -115,6 +115,8 @@ const CONFIG = {
   SLASH_TIME: 0.12,
   // Abyssal Slash: cooldown, seconds
   SLASH_COOLDOWN: 0.32,
+  // Mouse aim: a click nearer than this to her middle slashes the way she faces, px
+  AIM_MIN: 4,
   // Input buffer (owner 2026-12-08 "Yes, 0.12 s"): a slash or dash pressed up to this long before it is ready fires the step it is ready,
   // seconds of game time (switch FEATURES.inputBuf)
   INPUT_BUF: 0.12,
@@ -463,6 +465,19 @@ const CONFIG = {
   // Climb: arrow bob height px, and bob steps per second of game time (on game time so the same state always draws the same)
   YOU_MARK_BOB: 2,
   YOU_MARK_RATE: 4,
+  // you1 SAMPLE (owner 2026-12-11 00:00, waiting for his pick; switch youShow): which looks are on, 1 or 0 (they stack)
+  YOU_SHOW: {
+    // a pool of pale light on the floor around her, always; her pale rim twice as thick with a violet
+    // line outside it, always; a YOU tag over the arrow
+    // while the arrow shows (YOU_MARK_T)
+    LIGHT: 0, RIM: 0, TAG: 0,
+    // the pool: width, height px, its middle above her feet px, colour, strength of its rings from the middle out
+    POOL: [58, 50], POOL_UP: 11, POOL_COL: '206,190,255', POOL_A: [0.72, 0.56, 0.34, 0.16],
+    // the violet line's colour, red green blue
+    LINE: [178, 102, 255],
+    // the tag: width, height px, face, edge and letter colours
+    TAG_W: 31, TAG_H: 17, TAG_FACE: '#f0b848', TAG_EDGE: '#0c0910', TAG_TXT: '#0c0910'
+  },
   // Build screen: draw the gate marks only while the room has a red piece, with the route marks (owner 2026-12-03 14:37: gate marks clutter the map)
   BUILD_GATES_ONLY_RED: true,
   // Build legality (owner 2026-12-03 14:42: "cannot block hero path. only flash red on trap if it block route"): any piece that leaves the route open is
@@ -917,7 +932,9 @@ const CONFIG = {
   // death card with the place she died. roomArt = each room she builds its own floor and wall dressing, walls brighter than floors
   // fix1 (owner 2026-12-10 22:52 "do it"): petSide = her turret stands beside her, behind everybody, never over her head. spikeWarn = her
   // line on the Hero's off-beat spikes opens the first chamber that has them, before they can hit
-  FEATURES: { petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // you1 (owner 2026-12-11 00:00 "do this"): clickAim = a mouse click in the climb slashes toward the pointer (E and touch: the way she
+  // faces). youShow = she stands out from the floor, the look in CONFIG.YOU_SHOW; a SAMPLE, off until the owner picks
+  FEATURES: { clickAim: true, youShow: false, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1428,6 +1445,8 @@ const TEXT = {
       crumble: ['The floor left me here. Everyone does.'], smite: ['Smitten, right here. Not the romantic kind.'], holybolt: ['Holy light found me here. I was hiding.']
     }
   },
+  // you1 sample: the tag over her
+  youTag: 'YOU',
   fellIn: 'Fell in chamber {n} of {m}',
   fellAt: 'Fell at',
   via: 'Put there by',
@@ -1571,8 +1590,9 @@ function createGame(cfg, text, seed) {
   // c2: the Fan throw's gun (his bolts come from the shots pool through fire())
   const hgun = { x: 0, y: 0, dir: -1, spread: false, owner: 'hero', shot: 'holybolt', src: -1, spd: 1 };
   const player = { cursed: false, x: 0, y: 0, px: 0, py: 0, fx: 1, fy: 0, inv: 0, dashT: 0, dashInv: 0, dashCd: 0, dvx: 0, dvy: 0,
-    slashT: 0, slashCd: 0, slashId: 0, kbT: 0, kbVx: 0, kbVy: 0, creditKey: '', creditT: 0, held: 0, charmT: 0, slashBuf: 0, dashBuf: 0 };
-  const input = { mx: 0, my: 0, slash: false, dash: false, confirm: false, tap: false, tx: 0, ty: 0, pause: false, sel: -1, step: 0, hush: false };
+    slashT: 0, slashCd: 0, slashId: 0, kbT: 0, kbVx: 0, kbVy: 0, creditKey: '', creditT: 0, held: 0, charmT: 0, slashBuf: 0, dashBuf: 0,
+    aim: false, ax: 1, ay: 0, aimNext: false, aimX: 0, aimY: 0 };
+  const input = { mx: 0, my: 0, slash: false, aim: false, ax: 0, ay: 0, dash: false, confirm: false, tap: false, tx: 0, ty: 0, pause: false, sel: -1, step: 0, hush: false };
   const tapQ = new Float32Array(16);
   let tapN = 0;
   function queueTap(x, y) { if (tapN < 8) { tapQ[tapN * 2] = x; tapQ[tapN * 2 + 1] = y; tapN++; } }
@@ -1769,7 +1789,7 @@ function createGame(cfg, text, seed) {
   function sfxRoom() {
     const P = sfxPrev, t = room.t;
     // fx1: scene-owned effect state starts clear in every room and Test
-    room.flA = -9; room.flB = -9; G.hitStop = 0; G.hsBuf = 0;
+    room.flA = -9; room.flB = -9; G.hitStop = 0; G.hsBuf = 0; G.hsAim = false;
     P.sa = false; P.sb = false;
     for (let i = 0; i < room.hazCount; i++) { const f = map[hazList[i]]; if (f & F_SPA) P.sa = true; if (f & F_SPB) P.sb = true; }
     P.laser = false; P.tesla = false;
@@ -3385,7 +3405,7 @@ function createGame(cfg, text, seed) {
     computeDistField();
     const p = player;
     p.x = p.px = 1.5 * T; p.y = p.py = 6 * T; p.fx = 1; p.fy = 0; p.inv = 0; p.dashT = 0; p.dashInv = 0; p.dashCd = 0;
-    p.slashT = 0; p.slashCd = 0; p.kbT = 0; p.cursed = false; p.creditT = 0; p.held = 0; p.charmT = 0; p.slashBuf = 0; p.dashBuf = 0;
+    p.slashT = 0; p.slashCd = 0; p.kbT = 0; p.cursed = false; p.creditT = 0; p.held = 0; p.charmT = 0; p.slashBuf = 0; p.dashBuf = 0; p.aim = false; p.aimNext = false;
     rcRoom();
     // E4d tutorial, chamber part: the first chamber of a new player's first climb (its game time is held while a line is up)
     G.tut = -1;
@@ -3710,12 +3730,12 @@ function createGame(cfg, text, seed) {
   function hitStop(s) { if (cfg.FEATURES.hitStop && G.state === 'room' && s > G.hitStop) G.hitStop = s; }
   function roomStep(dt) {
     // (1e-6: three 1/60 steps leave 0.05 a hair above 0 in floating point)
-    if (G.hitStop > 1e-6) { G.hitStop -= dt; if (input.slash) G.hsBuf |= 1; if (input.dash) G.hsBuf |= 2; return; }
-    if (G.hsBuf) { if (G.hsBuf & 1) input.slash = true; if (G.hsBuf & 2) input.dash = true; G.hsBuf = 0; }
+    if (G.hitStop > 1e-6) { G.hitStop -= dt; if (input.slash) { G.hsBuf |= 1; G.hsAim = input.aim; } if (input.dash) G.hsBuf |= 2; return; }
+    if (G.hsBuf) { if ((G.hsBuf & 1) && !input.slash) { input.slash = true; input.aim = G.hsAim; } if (G.hsBuf & 2) input.dash = true; G.hsBuf = 0; }
     updateRoom(dt);
     if (rc.any && G.state === 'room') rcStep(dt);
   }
-  function clearEdges() { input.slash = false; input.dash = false; input.confirm = false; input.tap = false; input.sel = -1; input.step = 0; input.hush = false; }
+  function clearEdges() { input.slash = false; input.aim = false; input.dash = false; input.confirm = false; input.tap = false; input.sel = -1; input.step = 0; input.hush = false; }
 
   function updateTest(dt) {
     // audit1 (owner 23:27): Esc / P end the test too, as the banner says
@@ -3801,7 +3821,9 @@ function createGame(cfg, text, seed) {
       if (rc.any) rcDash();
       p.dvx = p.fx * cfg.DASH_SPEED; p.dvy = p.fy * cfg.DASH_SPEED;
     }
-    if ((input.slash || p.slashBuf > 0) && p.slashCd <= 0) { p.slashT = cfg.SLASH_TIME; p.slashCd = cfg.SLASH_COOLDOWN; p.slashBuf = 0; p.slashId++; sfx(X_SLASH); if (rc.any) rcSlash(); }
+    // you1 clickAim: the press that fires is the last one; its aim point (room px, a mouse click's) is kept with it through the buffer
+    if (input.slash) { p.aimNext = input.aim && cfg.FEATURES.clickAim; p.aimX = input.ax; p.aimY = input.ay; }
+    if ((input.slash || p.slashBuf > 0) && p.slashCd <= 0) { aimSlash(p, ml); p.slashT = cfg.SLASH_TIME; p.slashCd = cfg.SLASH_COOLDOWN; p.slashBuf = 0; p.slashId++; sfx(X_SLASH); if (rc.any) rcSlash(); }
     let vx, vy;
     if (p.kbT > 0) { p.kbT -= dt; vx = p.kbVx; vy = p.kbVy; }
     else if (p.dashT > 0) { p.dashT -= dt; vx = p.dvx * (p.held ? cfg.GRAB_SLOW : 1); vy = p.dvy * (p.held ? cfg.GRAB_SLOW : 1); }
@@ -3812,11 +3834,24 @@ function createGame(cfg, text, seed) {
     moveBox(p, cfg.PLAYER_SIZE / 2, vx * dt, vy * dt);
     if (p.slashT > 0) { p.slashT -= dt; applySlash(); }
   }
+  // you1 clickAim: the way a slash goes: at the clicked point from where she stands as it starts, held for the whole slash, whichever way
+  // she walks; standing still she turns to it. No aim point, or one right on her: the way she faces, as before
+  function aimSlash(p, ml) {
+    p.aim = false;
+    if (!p.aimNext) return;
+    p.aimNext = false;
+    const dx = p.aimX - p.x, dy = p.aimY - p.y, d = Math.sqrt(dx * dx + dy * dy);
+    if (d < cfg.AIM_MIN) return;
+    p.aim = true; p.ax = dx / d; p.ay = dy / d;
+    if (ml <= 0.2) { p.fx = p.ax; p.fy = p.ay; }
+  }
+  function slashX() { return player.aim ? player.ax : player.fx; }
+  function slashY() { return player.aim ? player.ay : player.fy; }
   function inArc(x, y, reach) {
     const p = player, dx = x - p.x, dy = y - p.y, d = Math.sqrt(dx * dx + dy * dy);
     if (d > reach) return false;
     if (d < 4) return true;
-    return (dx * p.fx + dy * p.fy) / d >= COS_ARC;
+    return (dx * slashX() + dy * slashY()) / d >= COS_ARC;
   }
   function slashDamage() { return cfg.SLASH_DMG + G.cruelty * cfg.CRUELTY_DMG; }
   function applySlash() {
@@ -3829,7 +3864,7 @@ function createGame(cfg, text, seed) {
       if (e.type === 'crusader' && !e.broken && angDiff(e.face, Math.atan2(p.y - e.y, p.x - e.x)) < cfg.CRUS_BLOCK) {
         e.blocks++; if (e.blocks >= cfg.CRUS_BREAK) { e.broken = true; burst(e.x, e.y, true, 10); }
         burst(e.x, e.y, true, 3); sfx(X_DEFLECT);
-        p.kbT = 0.12; p.kbVx = -p.fx * 130; p.kbVy = -p.fy * 130;
+        p.kbT = 0.12; p.kbVx = -slashX() * 130; p.kbVy = -slashY() * 130;
         continue;
       }
       e.hp -= dmg; e.flash = 0.12; p.cursed = false; sfx(X_HIT); hitStop(cfg.HITSTOP_HIT); bark(T_CRUEL);
@@ -3838,7 +3873,7 @@ function createGame(cfg, text, seed) {
       // audit2 (owner 23:32): the slash shoves the minion away from her (a Shield Wall link stays put)
       else if (cfg.FEATURES.slashKb && e.type !== 'wall') {
         let ux = e.x - p.x, uy = e.y - p.y; const dl = Math.sqrt(ux * ux + uy * uy);
-        if (dl < 1) { ux = p.fx; uy = p.fy; } else { ux /= dl; uy /= dl; }
+        if (dl < 1) { ux = slashX(); uy = slashY(); } else { ux /= dl; uy /= dl; }
         e.kbT = cfg.SLASH_KB_T; e.kbVx = ux * cfg.SLASH_KB / cfg.SLASH_KB_T; e.kbVy = uy * cfg.SLASH_KB / cfg.SLASH_KB_T;
       }
     }
@@ -4240,7 +4275,7 @@ function createGame(cfg, text, seed) {
     const p = player, dmg = slashDamage() * K.SPIKE_DMG[L];
     rc.n = 0; rc.t = K.SPIKE_SHOW;
     for (let k = 0; k < K.SPIKE_TILES[L]; k++) {
-      const x = p.x + p.fx * (22 + k * T), y = p.y + p.fy * (22 + k * T);
+      const x = p.x + slashX() * (22 + k * T), y = p.y + slashY() * (22 + k * T);
       if (!floorAt(Math.floor(x / T), Math.floor(y / T))) break;
       rc.sx[rc.n] = x; rc.sy[rc.n] = y; rc.n++;
     }
@@ -4250,7 +4285,7 @@ function createGame(cfg, text, seed) {
     }
   }
   function rcBeam(K, L) {
-    const p = player, ux = p.fx, uy = p.fy, dmg = slashDamage() * K.BEAM_DMG;
+    const p = player, ux = slashX(), uy = slashY(), dmg = slashDamage() * K.BEAM_DMG;
     let n = 0;
     while (n < 420 && !solid(Math.floor((p.x + ux * n) / T), Math.floor((p.y + uy * n) / T))) n += 6;
     rc.beamCd = K.BEAM_GAP[L]; rc.beamT = K.BEAM_SHOW; rc.bx = p.x; rc.by = p.y; rc.bux = ux; rc.buy = uy; rc.beamN = n; sfx(X_LASER);
@@ -4737,7 +4772,7 @@ function createGame(cfg, text, seed) {
     tapAt, tapSnap, snapped: function () { return [snC, snR]; }, heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
-    hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TAUNT0, TAUNT_N, KAY0, T_CRUEL, T_AGE, T_SPIKE, ages, slashDamage, T_LEARN, T_IMP, T_GREED, T_COR, T_CORW, T_NOFILL, T_FILL, TUT_ALL, SFX_EVENTS
+    hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, inArc, slashX, slashY, TUT_N, TUT_BUILD, TUT_GUARD, TAUNT0, TAUNT_N, KAY0, T_CRUEL, T_AGE, T_SPIKE, ages, slashDamage, T_LEARN, T_IMP, T_GREED, T_COR, T_CORW, T_NOFILL, T_FILL, TUT_ALL, SFX_EVENTS
   };
 }
 /*CORE-END*/
@@ -6073,6 +6108,27 @@ const GLX = (function () {
     const g = footCan.getContext('2d'); g.fillStyle = 'rgba(0,0,0,' + FT[2] + ')';
     for (let y = 0; y < FT[1]; y++) { const q = (y + 0.5 - FT[1] / 2) / (FT[1] / 2), w = Math.round(FT[0] * Math.sqrt(1 - q * q)); g.fillRect((FT[0] - w) >> 1, y, w, 1); }
   }
+  // you1 sample: the light under her and her tag, drawn once (called with the light pool's warm-up, and by the sample pictures)
+  let youPool = null, youTag = null;
+  function youInit() {
+    const Y = cfg.YOU_SHOW, w = Y.POOL[0], h = Y.POOL[1], n = Y.POOL_A.length;
+    youPool = document.createElement('canvas'); youPool.width = w; youPool.height = h;
+    const g = youPool.getContext('2d');
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const u = (x + 0.5 - w / 2) / (w / 2), v = (y + 0.5 - h / 2) / (h / 2), q = Math.sqrt(u * u + v * v);
+      if (q < 1) { g.fillStyle = 'rgba(' + Y.POOL_COL + ',' + Y.POOL_A[Math.min(n - 1, (q * n) | 0)] + ')'; g.fillRect(x, y, 1, 1); }
+    }
+    if (!uiS.on) return;
+    youTag = document.createElement('canvas'); youTag.width = Y.TAG_W; youTag.height = Y.TAG_H + 8;
+    const t = youTag.getContext('2d'), m = Y.TAG_W >> 1;
+    t.fillStyle = Y.TAG_EDGE; t.fillRect(1, 0, Y.TAG_W - 2, Y.TAG_H); t.fillRect(0, 1, Y.TAG_W, Y.TAG_H - 2);
+    for (let i = 0; i < 8; i++) t.fillRect(m - 7 + i, Y.TAG_H - 1 + i, 15 - 2 * i, 1);
+    t.fillStyle = Y.TAG_FACE; t.fillRect(1, 1, Y.TAG_W - 2, Y.TAG_H - 2);
+    for (let i = 0; i < 7; i++) t.fillRect(m - 6 + i, Y.TAG_H - 1 + i, 13 - 2 * i, 1);
+    const row = uiTxtRow(Y.TAG_TXT) * 16, s = TEXT.youTag;
+    let x = Math.round((Y.TAG_W - uiTw(s)) / 2);
+    for (let i = 0; i < s.length; i++) { const gi = glyph(s.charCodeAt(i)); t.drawImage(fontTint, fontX[gi], row, fontW[gi], 16, x, 0, fontW[gi], 16); x += fontW[gi]; }
+  }
   const A_SLASH = idTable(16), A_BUL = idTable(48), A_FLASH = idTable(4), A_SPARK = idTable(2), A_CAGE = idTable(5);
   // hook1: her powers (K_ ... by frame; K_ONE: spike, arc link, shard), the rangers' moves (K_WAVE, K_CAP: suit * 8 + dir * 4 + frame), the
   // betrayal, the cards, the floors (room * 8 + checker * 4 + variant) and the wall dressing (room * 3)
@@ -7216,6 +7272,11 @@ const GLX = (function () {
       if (cfg.FEATURES.lightPool) { src.push(litCan); names.push('light pool'); if (ctx.lightWarm) ctx.lightWarm(W, H - OY, litBlob, litWarm); }
       if (cfg.FEATURES.footShadow) { src.push(footCan); names.push('foot shadow'); }
     }
+    if (art.on && cfg.FEATURES.youShow) {
+      if (youPool === null) youInit();
+      if (cfg.YOU_SHOW.LIGHT) { src.push(youPool); names.push('her light'); }
+      if (cfg.YOU_SHOW.TAG && youTag !== null) { src.push(youTag); names.push('her tag'); }
+    }
     if (uiS.on) {
       for (let i = 0; i < uiImg.length; i++) { src.push(uiImg[i]); names.push(UIX.files[i]); }
       src.push(fontTint, uiF[0], uiF[1], uiH, uiBan, uiPau, uiBtn[0], uiBtn[1], uiTch, uiCard);
@@ -8158,7 +8219,7 @@ const GLX = (function () {
     if (dir) { held[dir] = 1; e.preventDefault(); return; }
     if (e.repeat) return;
     // desktop keys (owner 2026-12-02 23:12, PC layout reference; 23:41 E instead of J): slash E or left click; dash Space, Shift or K; Space / E also confirm on cards
-    if (e.code === 'KeyE') { input.slash = true; if (G.state !== 'room' && G.state !== 'build') input.confirm = true; e.preventDefault(); }
+    if (e.code === 'KeyE') { input.slash = true; input.aim = false; if (G.state !== 'room' && G.state !== 'build') input.confirm = true; e.preventDefault(); }
     else if (e.code === 'Space') { if (G.state === 'room') input.dash = true; else if (G.state !== 'build') input.confirm = true; e.preventDefault(); }
     else if (e.code === 'KeyK' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.dash = true;
     else if (e.code === 'Enter') input.confirm = true;
@@ -8241,10 +8302,10 @@ const GLX = (function () {
     if (fe.mode !== FE_OFF && G.state === 'title') { feTap(x, y, e.pointerId); return; }
     if (G.state === 'room' && !G.paused) {
       if (x >= btnPause.x && y < btnPause.h) { input.pause = true; return; }
-      if (e.pointerType !== 'touch') { input.slash = true; return; }
+      if (e.pointerType !== 'touch') { input.slash = true; input.aim = e.pointerType === 'mouse'; input.ax = x; input.ay = y - OY; return; }
       const ds = (x - btnSlash.x) * (x - btnSlash.x) + (y - btnSlash.y) * (y - btnSlash.y);
       const dd = (x - btnDash.x) * (x - btnDash.x) + (y - btnDash.y) * (y - btnDash.y);
-      if (ds < (btnSlash.r + 6) * (btnSlash.r + 6)) { input.slash = true; fxP[0] = room.t; return; }
+      if (ds < (btnSlash.r + 6) * (btnSlash.r + 6)) { input.slash = true; input.aim = false; fxP[0] = room.t; return; }
       if (dd < (btnDash.r + 6) * (btnDash.r + 6)) { input.dash = true; fxP[1] = room.t; return; }
       if (x < W * 0.55 && stick.id < 0) { stick.id = e.pointerId; stick.sx = stick.cx = x; stick.sy = stick.cy = y; }
       return;
@@ -9004,7 +9065,7 @@ const GLX = (function () {
       if (player.charmT > 0) { R(px - 5, py - 14, 3, 3, core.ranger.col); R(px + 2, py - 14, 3, 3, core.ranger.col); }
     }
     if (player.slashT > 0) {
-      const a0 = Math.atan2(player.fy, player.fx);
+      const a0 = Math.atan2(core.slashY(), core.slashX());
       for (let j = -2; j <= 2; j++) { const a = a0 + j * cfg.SLASH_ARC / 2; R(px + Math.cos(a) * 18 - 2, py + Math.sin(a) * 18 - 2, 4, 4, C.ivory); }
     }
     const sp = core.sparks;
@@ -9067,6 +9128,11 @@ const GLX = (function () {
     if (corOn && cfg.FEATURES.corruptCreep && ctx.creep) artCreep();
     if (corOn && corGL) artCorTiles();
     pitHoles(t);
+    // you1 sample: the light under her, under every trap and figure
+    if (cfg.FEATURES.youShow && cfg.YOU_SHOW.LIGHT && youPool !== null && G.state === 'room') {
+      const Y = cfg.YOU_SHOW;
+      ctx.drawImage(youPool, Math.round(lerp(player.px, player.x, alpha)) - (Y.POOL[0] >> 1), Math.round(OY + lerp(player.py, player.y, alpha) + cfg.ART.FEET_YOU) - Y.POOL_UP - (Y.POOL[1] >> 1)); drawCount++;
+    }
     artHazards(t, sa, sb, pd);
     artFire(t, sb);
     artExitBeat(t);
@@ -9788,7 +9854,7 @@ const GLX = (function () {
   // Kaymuse (8 dirs, walk frames while moving, HIT_FX hop and red frames); in Test on Hero the dummy is this cycle's ranger
   function artPlayer(alpha, t) {
     const px = lerp(player.px, player.x, alpha), py = OY + lerp(player.py, player.y, alpha), HF = cfg.HIT_FX;
-    const d8 = dir8(player.fx, player.fy), fi = walkFrame(player.x - player.px, player.y - player.py, t, 0), feet = py + cfg.ART.FEET_YOU;
+    const d8 = player.slashT > 0 ? dir8(core.slashX(), core.slashY()) : dir8(player.fx, player.fy), fi = walkFrame(player.x - player.px, player.y - player.py, t, 0), feet = py + cfg.ART.FEET_YOU;
     const age = G.state === 'room' && player.inv > 0 ? cfg.HIT_IFRAMES - player.inv : -1;
     const inFx = age >= 0 && age < Math.max(HF.RED_END, HF.HOP1_T + HF.HOP2_T);
     const blink = player.inv > 0 && ((player.inv * 12) | 0) % 2 === 0 && !inFx;
@@ -9801,6 +9867,16 @@ const GLX = (function () {
         if (hop > 0) R(px - HF.SHADOW_W / 2, feet - HF.SHADOW_H / 2, HF.SHADOW_W, HF.SHADOW_H, HF.SHADOW);
         if (cfg.FEATURES.crowd && ctx.mark && !dim && (cfg.FEATURES.youRim || crowdNear())) {
           const sx = (d8 * 7 + fi) * 32, fy = feet - hop - groundK;
+          // you1 sample: the violet line 3 px out and the pale one 2 px out, under today's
+          if (cfg.FEATURES.youShow && cfg.YOU_SHOW.RIM) {
+            const L = cfg.YOU_SHOW.LINE;
+            ctx.mark(-6.5e7, L[0], L[1], L[2]);
+            blit(IMG_SPR, sx, 0, 32, 32, px - 19, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 13, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy - 3); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy + 3);
+            blit(IMG_SPR, sx, 0, 32, 32, px - 18, fy - 2); blit(IMG_SPR, sx, 0, 32, 32, px - 14, fy - 2); blit(IMG_SPR, sx, 0, 32, 32, px - 18, fy + 2); blit(IMG_SPR, sx, 0, 32, 32, px - 14, fy + 2);
+            ctx.mark(-6.5e7, cfg.CROWD.RIM_R, cfg.CROWD.RIM_G, cfg.CROWD.RIM_B);
+            blit(IMG_SPR, sx, 0, 32, 32, px - 18, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 14, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy - 2); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy + 2);
+            blit(IMG_SPR, sx, 0, 32, 32, px - 17, fy - 1); blit(IMG_SPR, sx, 0, 32, 32, px - 15, fy - 1); blit(IMG_SPR, sx, 0, 32, 32, px - 17, fy + 1); blit(IMG_SPR, sx, 0, 32, 32, px - 15, fy + 1);
+          }
           ctx.mark(-6.5e7, cfg.CROWD.RIM_R, cfg.CROWD.RIM_G, cfg.CROWD.RIM_B);
           blit(IMG_SPR, sx, 0, 32, 32, px - 17, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 15, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy - 1); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy + 1);
           ctx.mark(0, 255, 255, 255);
@@ -9810,8 +9886,11 @@ const GLX = (function () {
         // youMark: a down arrow over her head at the start of each chamber (still while her lines hold the game time)
         if (cfg.FEATURES.youMark && G.state === 'room' && (room.t < cfg.YOU_MARK_T || G.tut >= 0)) {
           const ay = Math.round(py - cfg.ART.MARK_Y - 14 - hop - (((room.t * cfg.YOU_MARK_RATE) | 0) % 2) * cfg.YOU_MARK_BOB), ax = Math.round(px);
+          if (cfg.FEATURES.youShow && cfg.YOU_SHOW.TAG && youTag !== null) { ctx.drawImage(youTag, ax - (cfg.YOU_SHOW.TAG_W >> 1), ay + 10 - cfg.YOU_SHOW.TAG_H - 7); drawCount++; }
+          else {
           R(ax - 2, ay, 5, 4, C.you); R(ax - 5, ay + 4, 11, 2, C.you); R(ax - 4, ay + 6, 9, 1, C.you); R(ax - 3, ay + 7, 7, 1, C.you); R(ax - 2, ay + 8, 5, 1, C.you); R(ax - 1, ay + 9, 3, 1, C.you); R(ax, ay + 10, 1, 1, C.you);
           R(ax - 1, ay + 1, 3, 2, C.ivory); R(ax - 3, ay + 5, 7, 1, C.ivory); R(ax - 1, ay + 6, 3, 2, C.ivory);
+          }
         }
         if (player.charmT > 0) { R(px - 5, py - cfg.ART.MARK_Y - 4 - hop, 3, 3, core.ranger.col); R(px + 2, py - cfg.ART.MARK_Y - 4 - hop, 3, 3, core.ranger.col); }
       }
@@ -9920,7 +9999,7 @@ const GLX = (function () {
     if (room.t < fxS.rt) fxClear();
     fxS.rt = room.t;
     if (p.slashId !== fxS.slashId) {
-      if (fxS.slashId >= 0 && p.slashT > 0) { fxS.bt = room.t; fxS.mir = UI.PFX_MIRROR[dir8(p.fx, p.fy)]; }
+      if (fxS.slashId >= 0 && p.slashT > 0) { fxS.bt = room.t; fxS.mir = UI.PFX_MIRROR[dir8(core.slashX(), core.slashY())]; }
       fxS.slashId = p.slashId;
     }
     if (p.dashT > 0 && room.t - fxS.last >= UI.GHOST_EVERY) {
@@ -10983,6 +11062,8 @@ const GLX = (function () {
     // J3 (read-only, tests): title frames that ran prep inside the frame, prep work left, idle prep on, batch meshes warmed
     prep: function () { return { inFrame: prepFrames, left: prepLeft() ? 1 : 0, idle: prepIdleOn() ? 1 : 0, runWarm: runWarmed ? 1 : 0 }; },
     // b5 (tests): draw the light pool through the Canvas2D path even on three.js (the same frame both ways)
+    // you1 sample: make the pictures of a look switched on after loading
+    youInit: function () { youInit(); },
     litCanvas: function (on) { litCv = !!on; },
     getError: function () { return fatal ? String(fatal && fatal.stack || fatal) : ''; },
     // E4a read-only: art state ('off' switch off, 'loading', 'loaded', 'fallback' with the reason), figure models with cells

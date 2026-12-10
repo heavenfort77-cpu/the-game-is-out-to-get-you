@@ -343,6 +343,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./hook1_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // fix1 (owner 2026-12-10 22:52): her turret never over her, the spike line fits (tests/fix1_browser_checks.js)
   await require('./fix1_browser_checks.js')({ errors, check, GAME: GAME_REAL });
+  // you1 (owner 2026-12-11 00:00): a real mouse click slashes toward the pointer (tests/you1_browser_checks.js)
+  await require('./you1_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // tune2 (owner 2026-12-06): a refused 3x3 tap says the rule and flashes the 3x3 frame (tests/tune2_checks.js)
   await require('./tune2_checks.js')({ errors, check, GAME: GAME_REAL });
   // 3js2: E4c0 frame cap, auto mode in real time: own browser, no other page open (tests/e4c0_checks.js frameCapAuto)
