@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const DIR = path.resolve(process.argv[2] || 'builds/e4b'), OUT = path.resolve(process.argv[3] || 'out');
 const TYPES = { '.html': 'text/html', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.js': 'text/javascript' };
 // settle and measured time per window, ms
-const SETTLE = 6000, MEASURE = 20000;
+const SETTLE = +(process.env.SETTLE || 6000), MEASURE = +(process.env.MEASURE || 20000);
 const CAP = (v) => `(function () { var t = setInterval(function () { if (window.__game && window.__game.setFrameCap) { window.__game.setFrameCap(${JSON.stringify(v)}); clearInterval(t); } }, 0); })();`;
 // the game's frame callback time and long tasks (profile first: main thread or GPU/compositor)
 const CB = `(function () { var N = 4096, R = window.__cb = { i: 0, ms: new Float64Array(N), lt: 0 }; var o = window.requestAnimationFrame.bind(window);
@@ -91,39 +91,42 @@ const MEASURE_FN = (ms) => new Promise((res) => {
     // plain chamber
     await pg.evaluate(() => { const c = window.__game.core; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); c.goNext('climb'); });
     await pg.waitForFunction(() => window.__game.core.G.state === 'room', null, { timeout: 10000 }).catch(() => {});
-    await pg.evaluate(() => { window.__game.core.player.hp = 99; });
+    await pg.evaluate(() => { window.__keepAlive = setInterval(() => { window.__game.core.G.hearts = 9; }, 50); });
     await pg.waitForTimeout(SETTLE);
-    results.runs.push({ dev, scene: 'plain chamber', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
-    // control ladder in the same chamber: the game's logic unchanged, its canvas drawing switched off (drawImage, fillRect, putImageData no-ops)
-    await pg.evaluate(() => { const P = CanvasRenderingContext2D.prototype; window.__keep = [P.drawImage, P.fillRect, P.putImageData]; P.drawImage = P.fillRect = P.putImageData = function () {}; });
-    await pg.waitForTimeout(2000);
-    results.runs.push({ dev, scene: 'control: plain chamber, drawing off', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
-    await pg.evaluate(() => { const P = CanvasRenderingContext2D.prototype, k = window.__keep; P.drawImage = k[0]; P.fillRect = k[1]; P.putImageData = k[2]; });
-    // heaviest: throne fight, lantern-only dungeon (8 lanterns pop up), 3 rings (same setup as tests/browser.js)
+    { const m = await pg.evaluate(MEASURE_FN, MEASURE); results.runs.push({ dev, scene: 'plain chamber', at: await pg.evaluate(() => window.__game.core.G.state + ' ' + window.__game.core.room.kind), ...m }); }
+    await pg.evaluate(() => clearInterval(window.__keepAlive));
+    // heaviest: the perf gate's fight as real play (tests/perf_gate_checks.js): throne, 8 lanterns, 3 rings, the good bot, hearts and his HP held.
+    // 2026-12-10: the old set-up held player.hp (hearts are G.hearts), so she died and these rows timed a still death card
+    await pg.addScriptTag({ path: path.join(DIR, 'tests', 'bot.js') });
     await pg.evaluate(() => {
       const core = window.__game.core;
-      core.G.state = 'build'; core.startBuild(); for (let i = 0; i < 6; i++) core.setShape(i, 0);
+      core.G.state = 'build'; core.G.tutOn = false; core.G.tut = -1; core.startBuild(); for (let i = 0; i < 6; i++) core.setShape(i, 0);
       for (let room = 0; room < core.G.nRooms; room++) for (let r = 1; r < 11; r++) for (let c = 3; c < 23; c++) if (core.placeAt(room, 'lantern', c, r) === '') { const L = core.layouts[room]; if (!L.pieces[L.np - 1].ok) core.placeAt(room, 'erase', c, r); }
-      core.lockBuild(); core.G.cardT = 1; core.input.confirm = true;
+      core.lockBuild(); while (core.G.state === 'card') { core.G.cardT = 1; core.input.confirm = true; core.update(1 / 60); }
+      let i = 0; while (core.chambers[i].kind !== 'boss2') i++;
+      for (let k = 0; k < 3000 && core.room.kind !== 'boss2'; k++) {
+        core.G.ci = i - 1; core.G.tut = -1; core.player.x = 25.5 * 16; core.player.y = 6 * 16;
+        core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false;
+        core.update(core.cfg.STEP); while (core.G.state === 'card') { core.G.cardT = 1; core.input.confirm = true; core.update(core.cfg.STEP); }
+      }
+      const bot = window.makeBot(core, { skill: 'good', seed: 1 }), orig = core.update;
+      core.update = function (dt) { bot(dt); orig(dt); if (core.G.state === 'room') { core.G.hearts = core.cfg.HEARTS; core.hero.hp = 1e9; } };
+      core.hero.ringT = 0;
     });
-    await pg.waitForFunction(() => window.__game.core.G.state === 'room', null, { timeout: 10000 }).catch(() => {});
-    await pg.evaluate(() => { const core = window.__game.core; let i = 0; while (core.chambers[i].kind !== 'boss2') i++; core.G.ci = i - 1; core.player.x = 26 * 16; });
-    await pg.waitForFunction(() => window.__game.core.room.kind === 'boss2', null, { timeout: 15000 }).catch(() => {});
-    await pg.evaluate(() => { const h = window.__game.core.hero; h.ringT = 0; h.hp = 1e9; window.__game.core.player.hp = 99; });
     await pg.waitForTimeout(SETTLE);
     const heavy = await pg.evaluate(MEASURE_FN, MEASURE);
-    results.runs.push({ dev, scene: 'heaviest (throne, 3 rings, 8 lanterns)', kind: await pg.evaluate(() => window.__game.core.room.kind), ...heavy });
+    results.runs.push({ dev, scene: 'heaviest (throne fight, bot playing)', at: await pg.evaluate(() => window.__game.core.G.state + ' ' + window.__game.core.room.kind), ...heavy });
     // the shipped default: auto frame cap in the heaviest scene
     await pg.evaluate(() => window.__game.setFrameCap('auto'));
     await pg.waitForTimeout(SETTLE);
-    results.runs.push({ dev, scene: 'heaviest, auto cap (shipped default)', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
+    results.runs.push({ dev, scene: 'heaviest, auto cap (shipped default)', at: await pg.evaluate(() => window.__game.core.G.state + ' ' + window.__game.core.room.kind), ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
     results.runs[results.runs.length - 1].errors = errs.slice(0, 5);
     await ctx.close();
   }
   await browser.close(); srv.close();
   fs.writeFileSync(path.join(OUT, 'perf.json'), JSON.stringify(results, null, 1));
   const lines = ['# Real-GPU frame timing', 'build ' + results.build + ' at ' + results.when, '', '| device | scene | fps | p50 ms | p95 ms | worst ms | >20 ms | >50 ms | game frame() p50 / p95 / max ms | long tasks |', '|---|---|---|---|---|---|---|---|---|---|'];
-  for (const r of results.runs) lines.push(`| ${r.dev} | ${r.scene}${r.gpu ? ' (GPU: ' + r.gpu + ')' : ''} | ${r.fps} | ${r.p50} | ${r.p95} | ${r.worst} | ${r.over20} | ${r.over50} | ${r.cb && r.cb.n ? r.cb.p50 + ' / ' + r.cb.p95 + ' / ' + r.cb.max : '-'} | ${r.longTasks} |`);
+  for (const r of results.runs) lines.push(`| ${r.dev} | ${r.scene}${r.at ? ' [' + r.at + ', ' + r.gameDraws + ' frames drawn, ' + r.maxDraws + ' draws max]' : ''}${r.gpu ? ' (GPU: ' + r.gpu + ')' : ''} | ${r.fps} | ${r.p50} | ${r.p95} | ${r.worst} | ${r.over20} | ${r.over50} | ${r.cb && r.cb.n ? r.cb.p50 + ' / ' + r.cb.p95 + ' / ' + r.cb.max : '-'} | ${r.longTasks} |`);
   fs.writeFileSync(path.join(OUT, 'summary.md'), lines.join('\n') + '\n');
   console.log(lines.join('\n'));
 })().catch((e) => { console.error('PERF RUNNER ERROR', e); process.exit(2); });
