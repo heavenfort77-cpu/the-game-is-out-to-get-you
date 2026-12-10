@@ -194,7 +194,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   c = await toCss(m, mui.tools[3].x + 10, mui.tools[3].y + 10); await m.touchscreen.tap(c.x, c.y);
   for (let room = 0; room < 4; room++) {
     c = await toCss(m, mui.tabs[room].x + 10, mui.tabs[room].y + 10); await m.touchscreen.tap(c.x, c.y);
-    for (const col of [6, 14]) { c = await toCss(m, mui.grid.ox + (col + 0.5) * 14, mui.grid.oy + 5.5 * 14 + 18); await m.touchscreen.tap(c.x, c.y); }
+    for (const col of [6, 14]) { c = await toCss(m, mui.grid.ox + (col + 0.5) * 14, mui.grid.oy + 5.5 * 14); await m.touchscreen.tap(c.x, c.y); }
   }
   await m.waitForTimeout(200);
   const tars = await m.evaluate(() => window.__game.core.layouts.slice(0, 4).map(L => L.np).join(','));
@@ -312,6 +312,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./t1d_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // VFX passes 1-3 (T1, 2026-12-09): tells above the decoration, the betrayal throw and pit fall, the throne retake (tests/vfx1_browser_checks.js)
   await require('./vfx1_browser_checks.js')({ errors, check, GAME: GAME_REAL });
+  // f1 (owner 2026-12-10): the build bark's strip, the refusal cross, her rim (tests/f1_browser_checks.js)
+  await require('./f1_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // art pass integration (batch C, 2026-12-10): atlas, room layer, one strip, switch off (tests/art2_checks.js)
   await require('./art2_checks.js')({ errors, check, GAME: GAME_REAL });
   // c1 (owner 2026-12-05 22:0x): Mana Corruption drawn (a corrupted laser on his beat) (tests/c1_checks.js)

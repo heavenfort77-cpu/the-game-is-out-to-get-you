@@ -100,7 +100,8 @@ module.exports = async function audit1Checks({ errors, check, GAME }) {
         out.push(tool + ' on ' + piece + ' ' + ((await dir0(pg) - d0 + 4) % 4));
       }
       res.phoneTurn = out.join('; ');
-      // 3: a cancelled touch places nothing; the same touch lifted places one tile up
+      // 3: a cancelled touch places nothing; the same quick touch let go places on the tile it touched (f1 tapFit, owner 2026-12-10: the
+      // one-tile lift starts only once the press is held or moved)
       const cancel = [];
       for (const kind of ['pointercancel', 'pointerup']) {
         await fresh(pg, null, 'tesla');
@@ -112,8 +113,8 @@ module.exports = async function audit1Checks({ errors, check, GAME }) {
         cancel.push(kind + ' ' + (await pcs(pg) || 'none') + ' (finger ' + e + ')');
       }
       res.cancel = cancel.join('; ');
-      res.cancelOk = /^pointercancel none/.test(cancel[0]) && /^pointerup tesla@\d+,\d+/.test(cancel[1]) && cancel[1].indexOf('tesla@' + cancel[1].match(/finger (\d+),(\d+)/)[1] + ',' + (cancel[1].match(/finger (\d+),(\d+)/)[2] - 1)) >= 0;
-      // 4: own Skeleton with a wall above: the tap acts on the Skeleton; with floor above: the new piece goes above
+      res.cancelOk = /^pointercancel none/.test(cancel[0]) && /^pointerup tesla@\d+,\d+/.test(cancel[1]) && cancel[1].indexOf('tesla@' + cancel[1].match(/finger (\d+),(\d+)/)[1] + ',' + cancel[1].match(/finger (\d+),(\d+)/)[2]) >= 0;
+      // 4: own Skeleton: a quick tap acts on the Skeleton it touched, wall or floor above (f1 tapFit)
       const own = [];
       for (const above of ['wall', 'floor']) {
         await fresh(pg, null, 'skeleton');
@@ -124,11 +125,12 @@ module.exports = async function audit1Checks({ errors, check, GAME }) {
         own.push(above + ' above ' + sk + ': ' + await ev(pg, () => window.__game.core.G.buildMsg || 'no msg') + ' | ' + await pcs(pg));
       }
       res.own = own.join('; ');
-      res.ownOk = /^wall above .*: msgOccupied \| skeleton@\S+$/.test(own[0]) && /^floor above (\d+),(\d+): no msg \| skeleton@\1,\2 skeleton@\1,/.test(own[1]);
-      // 5: finger in the top 2 px of a tile -> one row up
+      res.ownOk = /^wall above .*: msgOccupied \| skeleton@\S+$/.test(own[0]) && /^floor above .*: msgOccupied \| skeleton@\S+$/.test(own[1]);
+      // 5: a press held on the top 2 px of a tile lifts exactly one row (f1: the lift needs a hold)
       await fresh(pg, null, 'tesla');
       const lt = await ev(pg, () => { const c = window.__game.core, L = c.layouts[0]; for (let r = 4; r < 10; r++) for (let x = 4; x < 22; x++) if (c.fits(L, 'tesla', x, r) && c.fits(L, 'tesla', x, r - 1) && c.fits(L, 'tesla', x, r - 2)) return [x, r]; });
-      await tap(...await tile(pg, lt[0], lt[1], -6));
+      { const q = await tile(pg, lt[0], lt[1], -6), send = (k) => ev(pg, ([x, y, kk]) => { const cv = document.querySelector('canvas'), b = cv.getBoundingClientRect(), s = b.width / 416, o = { pointerId: 93, pointerType: 'touch', clientX: b.left + x * s, clientY: b.top + y * s, bubbles: true, isPrimary: true }; (kk === 'pointerdown' ? cv : window).dispatchEvent(new PointerEvent(kk, o)); }, [q[0], q[1], k]);
+        await send('pointerdown'); await pg.waitForTimeout(500); await send('pointerup'); await pg.waitForTimeout(200); }
       res.lift = 'finger at the top of ' + lt + ' -> ' + await pcs(pg);
       res.liftOk = res.lift.endsWith('tesla@' + lt[0] + ',' + (lt[1] - 1));
       // 6: full room: no ghost over empty floor; a blocking pillar: red ghost
@@ -136,7 +138,7 @@ module.exports = async function audit1Checks({ errors, check, GAME }) {
       const gh = await ev(pg, () => { const c = window.__game.core, G = c.G, L = c.layouts[0], b0 = G.budget; G.budget = 999;
         for (let r = 2; r < 10; r++) for (let x = 4; x < 22; x++) if (L.np < 8 && c.fits(L, 'skeleton', x, r)) c.placeAt(0, 'skeleton', x, r); G.budget = b0; G.uiVersion++;
         for (let r = 3; r < 10; r++) for (let x = 4; x < 22; x++) if (c.fits(L, 'tar', x, r - 1) && c.buildable(L, x, r) && c.occupiedBy(L, x, r) === -1) return [x, r]; });
-      const down = async (xy) => { await ev(pg, ([x, y]) => { const cv = document.querySelector('canvas'), b = cv.getBoundingClientRect(), s = b.width / 416; cv.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 92, pointerType: 'touch', clientX: b.left + x * s, clientY: b.top + y * s, bubbles: true, isPrimary: true })); }, xy); await pg.waitForTimeout(100);
+      const down = async (xy) => { await ev(pg, ([x, y]) => { const cv = document.querySelector('canvas'), b = cv.getBoundingClientRect(), s = b.width / 416; cv.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 92, pointerType: 'touch', clientX: b.left + x * s, clientY: b.top + y * s, bubbles: true, isPrimary: true })); }, xy); await pg.waitForTimeout(500);
         return ev(pg, () => { const G = window.__game.core.G; return (G.ghostOn ? (G.ghostOk ? 'green' : 'red') : 'none') + '@' + G.hc + ',' + G.hr; }); };
       const g1 = gh ? await down(await tile(pg, gh[0], gh[1])) : 'no spot';
       await ev(pg, () => window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 92, pointerType: 'touch', bubbles: true })));
@@ -157,8 +159,8 @@ module.exports = async function audit1Checks({ errors, check, GAME }) {
       await pg.waitForTimeout(300);
       const t0 = await ev(pg, () => { const t = window.__game.tut(); return { line: t.line, y: t.boxY, nl: t.b[t.line] ? 2 : 1 }; });
       // the box's middle row, at the column of an open floor tile under it (a tap there used to place a Skeleton)
-      const x = await ev(pg, (by) => { const c = window.__game.core, L = c.layouts[0], g = c.ui.grid, BT = c.cfg.BUILD_TILE, r = Math.floor((by - g.oy) / BT);
-        for (let cc = 4; cc < 22; cc++) for (const rr of [r, r - 1]) if (c.fits(L, 'skeleton', cc, rr)) return g.ox + (cc + 0.5) * BT; return 150; }, t0.y + 7);
+      // f1 barkLow (owner 2026-12-10): her box is the pattern strip's rectangle now, over no floor and no button
+      const x = 200;
       const q = F.css(x, t0.y + 7);
       if (label === 'phone') await pg.touchscreen.tap(q[0], q[1]); else await pg.mouse.click(q[0], q[1]);
       await pg.waitForTimeout(300);
@@ -175,9 +177,9 @@ module.exports = async function audit1Checks({ errors, check, GAME }) {
   const turnOk = !!res.phoneTurn && res.phoneTurn.split('; ').every((s) => / 1$/.test(s));
   check('audit1 desktop: hovering Laser / Saw / Turret over your own aimed piece of another type never turns it; one click turns it once (' + (res.hover || res.err) + ')', hoverOk && !res.err, JSON.stringify(res));
   check('audit1 phone: one tap with another aimed tool or Skeleton turns your turret / laser / saw exactly one step (' + (res.phoneTurn || res.err) + ')', turnOk && !res.err, JSON.stringify(res));
-  check('audit1 phone: a cancelled touch places nothing, a lifted finger places one tile up (' + (res.cancel || res.err) + ')', !!res.cancelOk, JSON.stringify(res));
-  check('audit1 phone: a tap on your own Skeleton under a wall says what is there (not "That\'s a wall"); with floor above, the new piece goes above it (' + (res.own || res.err) + ')', !!res.ownOk, JSON.stringify(res));
-  check('audit1 phone: the lift is one tile even from the top 2 px of a tile (' + (res.lift || res.err) + ')', !!res.liftOk, JSON.stringify(res));
+  check('audit1 phone: a cancelled touch places nothing, a quick touch places on the touched tile (' + (res.cancel || res.err) + ')', !!res.cancelOk, JSON.stringify(res));
+  check('audit1 phone: a tap on your own Skeleton under a wall says what is there (not "That\'s a wall"); with floor above too (' + (res.own || res.err) + ')', !!res.ownOk, JSON.stringify(res));
+  check('audit1 phone: a held press lifts one tile, even from the top 2 px of a tile (' + (res.lift || res.err) + ')', !!res.liftOk, JSON.stringify(res));
   check('audit1 phone: no ghost over empty floor in a full room (the tap moves on); red only for a pillar that blocks the route (' + (res.ghost || res.err) + ')', !!res.ghostOk, JSON.stringify(res));
   check('audit1 desktop: press and release must be on the same thing; right click builds nothing and opens no menu (' + (res.press || res.err) + ')', !!res.pressOk, JSON.stringify(res));
   check('audit1 desktop: Esc and P end Test on Hero; its banner says how while it runs (' + (res.test || res.err) + ')', !!res.testOk, JSON.stringify(res));

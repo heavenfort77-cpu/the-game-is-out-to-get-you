@@ -62,7 +62,18 @@ module.exports = function t1bChecks(html, check, mutate) {
       testRun(c); step(c); note('tested');
       if (A(c) !== K.ARR_STEP) errs.push('after Test on Hero: arrow ' + A(c) + ' want stepper (state ' + G.state + ')');
       tap(c, c.ui.stepR); step(c); note('room2');
-      if (A(c) !== K.ARR_LOCK) errs.push('after the next room: arrow ' + A(c) + ' want LOCK');
+      // f1 arrowAll (owner 2026-12-10, "The arrow says LOCK & ARM while rooms 2-4 are empty"): an empty room shows its tile, a done one the
+      // stepper, and LOCK & ARM only comes once every room has a trap and half the Cruelty is spent
+      for (let ri = 1; ri < G.nRooms; ri++) {
+        if (A(c) !== K.ARR_TILE || G.arrowRoom !== ri) errs.push('room ' + (ri + 1) + ' empty: arrow ' + A(c) + '/' + G.arrowRoom + ' want its tile');
+        place(c, ri); step(c);
+        if (ri < G.nRooms - 1) { if (A(c) !== K.ARR_STEP) errs.push('room ' + (ri + 1) + ' has a trap: arrow ' + A(c) + ' want stepper'); tap(c, c.ui.stepR); step(c); }
+      }
+      if (G.cruelty >= G.budget / 2) errs.push('test set-up: half the budget spent too early');
+      if (A(c) !== K.ARR_STEP) errs.push('every room has a trap, ' + G.cruelty + ' of ' + G.budget + ' spent: arrow ' + A(c) + ' want stepper');
+      const bud = G.budget; G.budget = G.cruelty * 2; step(c); note('half spent');
+      if (A(c) !== K.ARR_LOCK) errs.push('half the budget spent: arrow ' + A(c) + ' want LOCK');
+      G.budget = bud;
       c.lockBuild(); step(c);
       if (A(c) !== 0) errs.push('after the lock: arrow ' + A(c));
       if (!(G.tutDone & 1)) errs.push('build part not stored at the lock (tutDone ' + G.tutDone + ')');
@@ -102,10 +113,12 @@ module.exports = function t1bChecks(html, check, mutate) {
       c.input.confirm = true; step(c);
       if (G.buildMsg !== 'msgLockEmpty' && G.state !== 'card') errs.push('Enter with a bark up did nothing (msg ' + G.buildMsg + ', state ' + G.state + ')');
       if (G.state === 'card') { G.state = 'build'; G.choiceKind = ''; }
-      place(c, 0); watch(Math.ceil(cfg.TUT.BARK_SHOW / STEP) * 2);
-      place(c, 0); watch(Math.ceil(cfg.TUT.BARK_SHOW / STEP) * 2);
+      place(c, 0); watch(Math.ceil((cfg.TUT.BARK_BUILD || cfg.TUT.BARK_SHOW) / STEP) * 2);
+      place(c, 0); watch(Math.ceil((cfg.TUT.BARK_BUILD || cfg.TUT.BARK_SHOW) / STEP) * 2);
       testRun(c);
-      tap(c, c.ui.stepR); watch(Math.ceil(cfg.TUT.BARK_SHOW / STEP) * 3);
+      // f1 arrowAll: the LOCK & ARM line waits for the arrow (every room trapped, half the Cruelty spent)
+      tap(c, c.ui.stepR); for (let ri = 1; ri < G.nRooms; ri++) place(c, ri);
+      G.budget = G.cruelty * 2; watch(Math.ceil((cfg.TUT.BARK_BUILD || cfg.TUT.BARK_SHOW) / STEP) * 3);
       for (const want of [0, 2, 1, 6, 7]) if (shown.indexOf(want) < 0) errs.push('build line ' + want + ' never shown');
       const dup = shown.filter((v, i) => shown.indexOf(v) !== i);
       if (dup.length) errs.push('lines shown twice: ' + dup.join(','));

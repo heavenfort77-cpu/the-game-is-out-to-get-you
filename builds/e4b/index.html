@@ -535,6 +535,13 @@ const CONFIG = {
   OVER_MIN: 1.2,
   // Remix banner time, seconds
   BANNER_TIME: 2.2,
+  // f1 crowd: monsters nearer than R px (centres) to each other are eased apart, nearer than YOU px to her or HERO px to the Hero eased
+  // away, at SPEED px/s at most; RIM px: something this near gives her the pale rim (colour RIM_R, RIM_G, RIM_B); BLINK: how visible she
+  // is in the off half of her hurt blink (she used to vanish)
+  CROWD: { R: 16, YOU: 11, HERO: 16, SPEED: 100, RIM: 24, RIM_R: 255, RIM_G: 236, RIM_B: 200, BLINK: 0.4 },
+  // f1: a refused build tap's cross and reason stay this long, s; a touch held this long (s) starts the one-tile lift
+  REFUSE_T: 1.6,
+  LIFT_HOLD: 0.22,
   // Virtual stick radius, logical px
   STICK_R: 26,
   // E4c0 frame cap (owner 2026-12-02 "Auto 30 when slow"): 'auto' | 30 | 60. Logic steps every vsync and the stick is read every vsync,
@@ -870,7 +877,14 @@ const CONFIG = {
   // art2 (art pass, owner 2026-12-09 "redo all cheap item", 19:52 "ask yourself"): the redrawn traps, effects, walls, floor props, gate and
   // throne room (assets/dungeon2_atlas.png); off = the E4a tiles. oneStrip: a chamber bark is a one-line strip on the bottom wall row
   // (the banner keeps the top wall row), so no text covers the floor
-  FEATURES: { art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // f1 (owner 2026-12-10 07:19, the fresh-player list + "characters often stack" + "a click did nothing even with free space"):
+  // tapFit = a 3x3 trap tapped on free floor lands on the nearest centre that fits with the tapped tile inside (cause: 33% of free tiles
+  // refused Spikes and Tar, 84% the Glyph, tools/f1/tap_probe.js); a quick touch places on the tapped tile (the lift starts once the press
+  // is held or moved); a refused tap shows a cross and its reason at the tile. barkLow = build barks in the pattern strip, over nothing.
+  // arrowAll = the arrow leads through every room and half the budget before LOCK & ARM. remixFlip = a remix chamber is its room upside
+  // down. riseAgain = the death card offers RISE AGAIN (straight back into the climb with the same dungeon). deathScore = a death's score
+  // counts how far the climb got. crowd = monsters keep apart and off her, drawn back to front, her pale rim while she is in a crowd
+  FEATURES: { tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // E4d ambush scenes and ending: files and the values the approved preview player (ambush_player_ref.py, room.py) uses that are not
   // in ambush_scripts.json's config (positions, speeds, suits, captions and the fade come from the json)
   SCENE: {
@@ -937,6 +951,8 @@ const CONFIG = {
     CAP_W: [13, 13, 13, 13, 40, 32, 32],
     // T1 barks (owner 2026-12-09 "Lines are barks: fired by events, never hold game time"): a bark stays up this long, s of game time
     BARK_SHOW: 5,
+    // f1: a build bark (it covers nothing now) stays up this long, s
+    BARK_BUILD: 8,
     // a bark waiting behind another replaces it once the one up has shown this long, s
     NEXT_MIN: 2.5,
     // E4e1 fix 3: the first part of a chamber bark, s of game time, during which SAFE applies (T1: only this window, the bark no
@@ -1067,7 +1083,7 @@ const TEXT = {
   tut3: 'Put traps on his dotted path. Anywhere else is just decorating.',
   tut4: 'Red means that trap blocks his path. Tap Remove. No path, no pain.',
   tut5: "Traps cost Cruelty. I'm evil, not made of money.",
-  tut6: 'Tiles flash where traps hit. Remember them. Someone will need to.',
+  tut6: 'Tiles flash where a trap hits. Learn the rhythm. Someone will need to.',
   tut7: "Tap TEST ON HERO to try a fake Hero. He won't complain. The real one never shuts up.",
   tut8: 'Done? Tap LOCK & ARM. Then he comes, and everything goes perfectly. Ha.',
   tut9: "Walk to the door. My own dungeon. Fine. I'll walk.",
@@ -1144,7 +1160,9 @@ const TEXT = {
   midBoss: 'Midway: the Hero',
   throne: 'Throne Room',
   remix: 'REMIX',
-  moved: 'The Hero rearranged your room.',
+  moved: 'The Hero moved your traps. Same room, new places.',
+  // f1 remixFlip: the remix chamber's banner ({n} = the room)
+  remixBan: 'Room {n}, upside down. His new trick:',
   // owner 2026-12-03 00:50 (E4e1 fix 2): the banner of a chamber whose exit waits for the guards
   guardBanner: 'Guards first. Then the door.',
   // c3 phase 3 banner (the throne room starts to fall)
@@ -1160,6 +1178,8 @@ const TEXT = {
   lockSpent: 'Cruelty spent: {u} of {b}.',
   // audit1 (owner 2026-12-03 23:27: the player must not learn the twist before it lands): no slash, no Hero fill on the window
   lockLeft: 'Unspent: {r}. Spend every point. Mercy scores nothing.',
+  // f1: past half the budget the window no longer scolds
+  lockLeftOk: 'Unspent: {r}. Cruel enough. More would be crueller.',
   lockAll: 'Every point spent. Delightfully petty.',
   lockFill: 'Room {list}: under 2 traps. He will walk right through.',
   lockGo: 'SEND HIM IN',
@@ -1185,7 +1205,7 @@ const TEXT = {
   rollCall: ['"BLUE RANGER! Cool head. Colder heart. Warmer throne."', '"YELLOW RANGER! Quick hands. Quicker with your loot."',
     '"GREEN RANGER! Late to every fight. Never to the looting."', '"PINK RANGER! Cute pose. Uglier remix."',
     '"RED RANGER! Leader! Protagonist! Saved the best for last!"'],
-  greedLine: '"Greedy, aren\'t we? Your cruelty taught me:"',
+  greedLine: '"Greedy, aren\'t we? Your cruelty taught me a trick:"',
   // c1 Mana Corruption (betrayal card, cycle 3+): {p} = the corrupted piece; then what it does now, by kind
   corruptLine: '"Your favourite toy, the {p}? Corrupted. Now that toy answers to me."',
   corruptWhat: { beat: 'Strikes on my beat as well now.', speed: 'Faster shots, faster blades.', hp: 'Harder to kill, too.', area: 'One tile more reach.' },
@@ -1207,7 +1227,7 @@ const TEXT = {
   impReveal: 'Your imps don\'t recognise you without the crown.',
   learnLead: '"I watched your last climb. Packing extra:"',
   fillLead: '"You left gaps. I filled them:"',
-  noFill: '"Every slot filled? How diligent. How doomed."',
+  noFill: '"No empty rooms? How diligent. How doomed."',
   tapOn: 'Tap or press Enter',
   heroFlee1: 'The Hero backflips out of reach.',
   heroFlee2: '"Halfway there. Mind your own spikes."',
@@ -1244,6 +1264,11 @@ const TEXT = {
   reached: 'Cycle reached',
   score: 'Score',
   rise: 'Tap or press Enter to rise again',
+  // f1 riseAgain: the death card's buttons; how far the climb got
+  riseGo: 'RISE AGAIN',
+  riseBuild: 'REBUILD',
+  fellIn: 'Fell in chamber {n} of {m}',
+  fellAt: 'Fell at',
   via: 'Put there by',
   cursedHit: 'Cursed: that hit cost 2 hearts',
   tipLead: 'Next time',
@@ -1502,7 +1527,9 @@ function createGame(cfg, text, seed) {
     [[1, 1, 3, 4], [6, 3, 22, 3], [22, 4, 22, 10], [3, 5, 3, 7], [7, 6, 11, 6], [4, 7, 7, 7], [11, 7, 13, 7], [17, 7, 19, 7], [23, 7, 24, 10], [13, 8, 17, 8]],
     [[1, 1, 4, 4], [8, 1, 8, 4], [12, 1, 12, 4], [16, 1, 16, 4], [20, 1, 20, 4], [22, 1, 24, 4], [6, 5, 6, 10], [10, 5, 10, 10], [14, 5, 14, 10], [18, 5, 18, 10], [1, 7, 3, 10], [22, 7, 24, 10]],
     [[1, 1, 24, 1], [1, 2, 8, 4], [17, 2, 24, 4], [3, 5, 5, 7], [11, 5, 14, 10], [20, 5, 22, 7], [8, 8, 10, 10], [15, 8, 17, 10]]];
-  const shapeMask = pool(SHAPES.length, () => new Uint8Array(COLS * ROWS));
+  // f1 remixFlip: one spare mask past the shapes (FLIP_SHAPE): the climb layout's own, its room's mask upside down
+  const FLIP_SHAPE = SHAPES.length;
+  const shapeMask = pool(SHAPES.length + 1, () => new Uint8Array(COLS * ROWS));
   for (let si = 0; si < SHAPES.length; si++) for (const q of SHAPES[si]) for (let r = q[1]; r <= q[3]; r++) for (let c = q[0]; c <= q[2]; c++) shapeMask[si][r * COLS + c] = 1;
   const shapeBag = makeBag([0, 1, 2, 3, 4, 5, 6]);
   const climbL = { gate: new Uint8Array(COLS * ROWS), gateKey: -1, shape: 0, pieces: pool(cfg.MAX_PIECES, () => ({ type: '', c: 0, r: 0, dir: 0, hero: false, ok: true })), np: 0,
@@ -1523,7 +1550,7 @@ function createGame(cfg, text, seed) {
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
     ctAt: -9, ctRoom: -1, ctDone: false, popT: 9, popC: 0, popR: 0, popRad: 0, kfAt: -9, kfI: -1, kfSeq: 0,
-    buildMsg: '', buildMsgOk: false, buildMsgT: 0, nfC: 0, nfR: 0, nfT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, ghostOn: false, ghostT: '', ghostDir: 0, ghostTool: -1, ghostVer: -1, ghostRoom: -1, lockOk: true, testOk: true,
+    refT: 0, refC: 0, refR: 0, refKey: '', refSeq: 0, hvC: -1, hvR: -1, climbDead: false, buildMsg: '', buildMsgOk: false, buildMsgT: 0, nfC: 0, nfR: 0, nfT: 0, roomSeen: 1, lockNudge: false, hc: -1, hr: -1, ghostOk: false, ghostOn: false, ghostT: '', ghostDir: 0, ghostTool: -1, ghostVer: -1, ghostRoom: -1, lockOk: true, testOk: true,
     choice: 0, brutal: false, pact: 0, pactSel: 0, pactMult: 1, greedK: '', greedN: 0, corrupt: '', p3ck: false,
     // E4f continue: what the choice card picks between ('' ending, 'cont' continue), paid continues this run, banked cruelty points,
     // a counter the shell watches to save the continue point when it changes
@@ -1819,6 +1846,23 @@ function createGame(cfg, text, seed) {
     G.popT = 0; G.popC = c; G.popR = r; G.popRad = tool === 'spike' || tool === 'tar' || tool === 'glyph' ? 1 : 0;
     recalcCruelty(); return '';
   }
+  // f1 tapFit: the tile a tap at (c, r) with this tool places on: the tapped tile, or for a 3x3 trap that does not fit there the first
+  // neighbour whose 3x3 fits with the tapped tile inside (up, down, left, right, then the corners). In snC / snR
+  const SNAP = [0, -1, 0, 1, -1, 0, 1, 0, -1, -1, 1, -1, -1, 1, 1, 1];
+  let snC = 0, snR = 0;
+  function tapSnap(L, tool, c, r) {
+    snC = c; snR = r;
+    if (!cfg.FEATURES.tapFit || !radius(tool) || !buildable(L, c, r) || occupiedBy(L, c, r) !== -1 || fits(L, tool, c, r)) return;
+    for (let i = 0; i < 16; i += 2) if (fits(L, tool, c + SNAP[i], r + SNAP[i + 1])) { snC = c + SNAP[i]; snR = r + SNAP[i + 1]; return; }
+  }
+  // a tap on the build grid: snapped, then placed; a refusal is shown at the tapped tile
+  function tapAt(ri, tool, c, r) {
+    tapSnap(layouts[ri], tool, c, r);
+    const m = placeAt(ri, tool, snC, snR);
+    G.refT = m ? cfg.REFUSE_T : 0;
+    if (m) { G.refC = c; G.refR = r; G.refKey = m === '-' ? '' : m; G.refSeq++; }
+    return m;
+  }
   function allFull() { for (let i = 0; i < G.nRooms; i++) if (layouts[i].np < cfg.MAX_PIECES) return false; return true; }
   // teach1 fitShow: out[k] = 1 where a tap with this tool would place it (floor, nothing there, its patch fits, room and budget allow);
   // a piece that would wall off the route is still refused there (its ghost shows red). Returns the count
@@ -1922,7 +1966,7 @@ function createGame(cfg, text, seed) {
     setRanger();
     shapeBag.i = shapeBag.items.length;
     for (let i = 0; i < MAX_ROOMS; i++) { layouts[i].np = 0; layouts[i].npl = 0; layouts[i].shape = bagDraw(shapeBag); evalLayout(layouts[i]); }
-    G.tool = 0; G.cat = 0; G.buildRoom = 0; G.buildMsg = ''; G.buildMsgT = 0; G.nfT = 0; G.hc = -1; G.hr = -1; G.roomSeen = 1; G.testRan = false;
+    G.tool = 0; G.cat = 0; G.buildRoom = 0; G.buildMsg = ''; G.buildMsgT = 0; G.nfT = 0; G.refT = 0; G.hc = -1; G.hr = -1; G.roomSeen = 1; G.testRan = false;
     layoutBuild();
     recalcCruelty();
     // T1 barks: the first build screen of a new player opens with tut1 (the shell sets tutOn and the parts done from storage)
@@ -1937,7 +1981,7 @@ function createGame(cfg, text, seed) {
   function buildMsg(key) { G.buildMsg = key; G.buildMsgOk = false; G.buildMsgT = cfg.BUILD_MSG_TIME; G.uiVersion++; }
   // audit1: a hint in the message slot, drawn in the body colour (not red)
   function buildHint(key) { G.buildMsg = key; G.buildMsgOk = true; G.buildMsgT = cfg.BUILD_MSG_TIME; G.uiVersion++; }
-  function selRoom(i) { G.buildRoom = i; G.roomSeen |= 1 << i; G.testOk = buildOk(layouts[i]); G.uiVersion++; }
+  function selRoom(i) { G.refT = 0; G.buildRoom = i; G.roomSeen |= 1 << i; G.testOk = buildOk(layouts[i]); G.uiVersion++; }
   // T1 roomStep: d = -1 previous, +1 next room, wrapping round (the last room's next is room 1)
   function stepRoom(d) { selRoom((G.buildRoom + d + G.nRooms) % G.nRooms); sfx(X_UI_MOVE); }
   function buildTap(x, y) {
@@ -1957,7 +2001,7 @@ function createGame(cfg, text, seed) {
         buildMsg('msgAllFull'); return;
       }
       const c = Math.floor((x - ui.grid.ox) / cfg.BUILD_TILE), r = Math.floor((y - ui.grid.oy) / cfg.BUILD_TILE);
-      const L = layouts[G.buildRoom], np0 = L.np, npl0 = L.npl, tool = TOOLS[G.tool], m = placeAt(G.buildRoom, tool, c, r);
+      const L = layouts[G.buildRoom], np0 = L.np, npl0 = L.npl, tool = TOOLS[G.tool], m = cfg.FEATURES.tapFit ? tapAt(G.buildRoom, tool, c, r) : placeAt(G.buildRoom, tool, c, r);
       if (m === '-') G.uiVersion++; else if (m) buildMsg(m); else if (L.np > np0 && DIRECTED[tool]) buildHint('msgTurnHint');
       // teach1: the first piece placed where it threatens nothing names Remove (aimed pieces get the turn line: turning may fix them)
       else if (L.np > np0 && !L.pieces[L.np - 1].ok && cfg.FEATURES.removeHint && !G.removeHinted) { G.removeHinted = true; buildHint('msgRemoveHint'); }
@@ -1994,6 +2038,8 @@ function createGame(cfg, text, seed) {
   }
   function ghostSet() {
     G.ghostTool = G.tool; G.ghostVer = G.uiVersion; G.ghostRoom = G.buildRoom;
+    // f1: the ghost stands where the tap would place (snapped)
+    tapSnap(layouts[G.buildRoom], TOOLS[G.tool], G.hvC, G.hvR); G.hc = snC; G.hr = snR;
     const s = ghostEval(layouts[G.buildRoom], TOOLS[G.tool], G.hc, G.hr);
     G.ghostOn = s !== 0; G.ghostOk = s === 1; G.ghostT = gOut.t; G.ghostDir = gOut.dir;
     // switch off: the ghost before audit1 (always shown, red wherever the tap does not place or turn; the picked tool's piece; facing 1 or 3
@@ -2008,8 +2054,8 @@ function createGame(cfg, text, seed) {
   function hover(x, y) {
     const c = Math.floor((x - ui.grid.ox) / cfg.BUILD_TILE), r = Math.floor((y - ui.grid.oy) / cfg.BUILD_TILE);
     if (!inRect(ui.grid, x, y)) { G.hc = -1; G.hr = -1; return; }
-    if (c === G.hc && r === G.hr && G.ghostTool === G.tool && G.ghostVer === G.uiVersion && G.ghostRoom === G.buildRoom) return;
-    G.hc = c; G.hr = r;
+    if (c === G.hvC && r === G.hvR && G.hc >= 0 && G.ghostTool === G.tool && G.ghostVer === G.uiVersion && G.ghostRoom === G.buildRoom) return;
+    G.hvC = c; G.hvR = r;
     ghostSet();
   }
   function wouldBlock(L, t, c, r) {
@@ -2033,7 +2079,7 @@ function createGame(cfg, text, seed) {
     if (!allBuildOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
     const left = G.budget - G.cruelty, few = [];
     for (let i = 0; i < G.nRooms; i++) if (layouts[i].np < cfg.MIN_PIECES) few.push(String(i + 1));
-    const lines = [text.lockAsk, '', text.lockSpent.replace('{u}', String(G.cruelty)).replace('{b}', String(G.budget)), left > 0 ? text.lockLeft.replace('{r}', String(left)) : text.lockAll];
+    const lines = [text.lockAsk, '', text.lockSpent.replace('{u}', String(G.cruelty)).replace('{b}', String(G.budget)), left > 0 ? (cfg.FEATURES.arrowAll && G.cruelty >= G.budget * cfg.LOCK_SEND_AT ? text.lockLeftOk : text.lockLeft).replace('{r}', String(left)) : text.lockAll];
     if (few.length) lines.push(text.lockFill.replace('{list}', few.join(', ')));
     // owner 16:05: the default (Enter) follows what is spent: SEND HIM IN from LOCK_SEND_AT of the budget, else KEEP BUILDING
     G.choice = G.cruelty >= G.budget * cfg.LOCK_SEND_AT ? 0 : 1; G.choiceKind = 'lock'; G.hc = -1; G.hr = -1;
@@ -2062,7 +2108,8 @@ function createGame(cfg, text, seed) {
     }
     recalcCruelty(); G.uiVersion++;
   }
-  function lockBuild() {
+  // quick (f1 rise again): no ambush scene, no betrayal cards
+  function lockBuild(quick) {
     if (!allBuildOk()) { buildMsg('msgFixRed'); sfx(X_INVALID); return; }
     snapBuild();
     sfx(X_LOCK);
@@ -2071,9 +2118,10 @@ function createGame(cfg, text, seed) {
     if (G.tutOn && G.cycle === 1) G.tutDone |= 1;
     if (G.tut >= 0 && G.tut < TUT_BUILD) G.tut = -1;
     G.barkPend &= ~0xff; G.arrow = 0;
-    const amb = sceneFor(G.cycle);
+    // f1: a dungeon rebuilt after a death locks without the throne room scene again
+    const amb = quick || G.climbDead ? -1 : sceneFor(G.cycle);
     lockFill.length = 0; lockFillRoom.length = 0; lockI = 0; G.ringC = -1;
-    if (amb < 0) { while (lockI < G.nRooms) lockRoom(lockI++); lockFinish(false); return; }
+    if (amb < 0) { while (lockI < G.nRooms) lockRoom(lockI++); lockFinish(!!quick); if (quick) { G.cardQ = []; goNext('climb'); } return; }
     showCard([text.noFill], 'climb');
     startScene(amb);
     G.lockPend = true;
@@ -2139,7 +2187,7 @@ function createGame(cfg, text, seed) {
     else {
       if (ll) lines.push(text.learnLead, ll);
       if (!underScene || cfg.FEATURES.imps) lines.push(cfg.FEATURES.imps ? text.impReveal : '');
-      if (greedN > 0) lines.push(text.greedLine + ' ' + text.names[greedK] + ' +' + greedN);
+      if (greedN > 0) lines.push(text.greedLine + ' ' + text.names[greedK] + '.');
       if (G.corrupt) lines.push(text.corruptLine.replace('{p}', text.names[G.corrupt]), text.corruptWhat[cfg.CORRUPT_KIND[G.corrupt]]);
       if (filled.length) { lines.push(text.fillLead); for (let i = 0; i < filled.length; i += 3) lines.push(filled.slice(i, i + 3).join(', ')); } else lines.push(text.noFill);
     }
@@ -2165,7 +2213,7 @@ function createGame(cfg, text, seed) {
     for (let k = 0; k < TAUNT_N; k++) tx[k] = '';
     if (ll) tx[T_LEARN - TAUNT0] = (text.learnLead + ' ' + ll).replace(q, '');
     if (cfg.FEATURES.imps) tx[T_IMP - TAUNT0] = text.impReveal;
-    if (greedN > 0) tx[T_GREED - TAUNT0] = (text.greedLine + ' ' + text.names[greedK] + ' +' + greedN).replace(q, '');
+    if (greedN > 0) tx[T_GREED - TAUNT0] = (text.greedLine + ' ' + text.names[greedK] + '.').replace(q, '');
     if (G.corrupt) { tx[T_COR - TAUNT0] = text.corruptLine.replace('{p}', text.names[G.corrupt]).replace(q, ''); tx[T_CORW - TAUNT0] = text.corruptWhat[cfg.CORRUPT_KIND[G.corrupt]]; }
     if (!lockFill.length) tx[T_NOFILL - TAUNT0] = text.noFill.replace(q, '');
     for (let j = 0; j < lockFill.length; j++) {
@@ -2199,7 +2247,7 @@ function createGame(cfg, text, seed) {
     else if (id === 'cardq') { const g = G.cardQ.shift(); showCard(g, G.cardQ.length ? 'cardq' : 'climb'); }
     else if (id === 'next') nextChamber();
     else if (id === 'retry') { G.hearts = cfg.HEARTS; setupRoom(G.ci); }
-    else if (id === 'cycle') { if (G.tutOn && G.cycle === 1) G.tutDone |= 2; G.cycle++; contSave(); startBuild(); }
+    else if (id === 'cycle') { if (G.tutOn && G.cycle === 1) G.tutDone |= 2; G.climbDead = false; G.cycle++; contSave(); startBuild(); }
     else if (id === 'cont') contUse();
     // ask1: the confirm windows (the tutorial's Test on Hero line moves on when the test really starts, as a direct click did before)
     else if (id === 'lockGo') { G.choiceKind = ''; G.state = 'build'; lockBuild(); }
@@ -2207,7 +2255,9 @@ function createGame(cfg, text, seed) {
     else if (id === 'backToBuild') { G.choiceKind = ''; G.state = 'build'; G.hc = -1; G.hr = -1; for (let i = 0; i < G.nRooms; i++) evalLayout(layouts[i]); G.uiVersion++; }
     else if (id === 'pact') { G.pactSel = 0; showCard([text.pactTitle, text.pactSub + cfg.PACT_MULT], 'pact'); }
     else if (id === 'pactSeal') showPactReveal();
-    else if (id === 'restart') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); startBuild(); if (cfg.FEATURES.keepBuild && snap.n) restoreBuild(); }
+    // f1: rise again: the run starts over with the same dungeon, straight into chamber 1 (a dungeon that no longer locks opens the build)
+    else if (id === 'rise') { G.choiceKind = ''; goNext('restart'); if (G.state === 'build' && allBuildOk() && !lockGuarded()) lockBuild(true); }
+    else if (id === 'restart') { G.choiceKind = ''; G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); startBuild(); if (cfg.FEATURES.keepBuild && snap.n) restoreBuild(); }
     else if (id === 'end') {
       const el = [text.endTitle, '', text.endLine1, text.endLine2, '', text.endRangers + ': ' + G.cycle, text.score + ': ' + G.banked];
       if (G.conts > 0) el.push(text.contCount + ': ' + G.conts);
@@ -2217,7 +2267,7 @@ function createGame(cfg, text, seed) {
       if (scn.ok && cfg.FEATURES.scenes && scn.ending >= 0) startScene(scn.ending);
       emit('ending', G.banked);
     }
-    else if (id === 'title') { G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); G.state = 'title'; G.uiVersion++; }
+    else if (id === 'title') { G.climbDead = false; G.cycle = 1; G.banked = 0; G.pact = 0; resetLearning(); contClear(); G.state = 'title'; G.uiVersion++; }
   }
 
   // ---------- E4d cutscenes and tutorial (logic; the shell draws them) ----------
@@ -2257,7 +2307,12 @@ function createGame(cfg, text, seed) {
   }
   // per step (build screen and chamber): the bark up times out; a waiting one shows when none is up or the one up has shown NEXT_MIN
   function barkStep(dt) {
-    if (G.tut >= 0) { G.tutT += dt; if (G.tutT >= cfg.TUT.BARK_SHOW) G.tut = -1; }
+    if (G.tut >= 0) { G.tutT += dt; if (G.tutT >= (cfg.FEATURES.barkLow && G.tut < TUT_BUILD ? cfg.TUT.BARK_BUILD : cfg.TUT.BARK_SHOW)) G.tut = -1; }
+    // f1: a build line whose step is already done is dropped: "place a trap" after a trap, "try TEST" after a test
+    if (cfg.FEATURES.barkLow && G.state === 'build') {
+      if (G.testRan) { G.barkPend &= ~64; if (G.tut === 6) G.tut = -1; }
+      if (layouts[0].np > 0) { G.barkPend &= ~1; if (G.tut === 0) G.tut = -1; }
+    }
     if (!G.barkPend || (G.tut >= 0 && G.tutT < cfg.TUT.NEXT_MIN)) return;
     let i = 0;
     while (!(G.barkPend & (1 << i))) i++;
@@ -2308,6 +2363,13 @@ function createGame(cfg, text, seed) {
     if (G.tutOn && cfg.FEATURES.tutorial && G.cycle === 1 && !(G.tutDone & 1)) {
       if (layouts[0].np === 0) { G.arrowRoom = 0; return G.buildRoom === 0 ? ARR_TILE : ARR_TAB; }
       if (!G.testRan) return G.testOk ? ARR_TEST : 0;
+      // f1 arrowAll: every room gets a trap and half the budget is spent before the arrow goes to LOCK & ARM
+      if (cfg.FEATURES.arrowAll) {
+        let empty = -1;
+        for (let i = 0; i < G.nRooms && empty < 0; i++) if (layouts[i].np === 0) empty = i;
+        if (layouts[G.buildRoom].np === 0) { G.arrowRoom = G.buildRoom; return ARR_TILE; }
+        if (empty >= 0 || (G.cruelty < G.budget * cfg.LOCK_SEND_AT && !allFull())) return cfg.FEATURES.roomStep ? ARR_STEP : 0;
+      }
       if (G.roomSeen === 1) { if (cfg.FEATURES.roomStep) return ARR_STEP; G.arrowRoom = 1; return ARR_TAB; }
       return G.lockOk ? ARR_LOCK : 0;
     }
@@ -2482,9 +2544,14 @@ function createGame(cfg, text, seed) {
   // the Hero moves every piece to a new legal spot, preferring your path; pillars and shape stay
   // E4c0b: each try runs in relocTry (one trialEval; a failed try is undone from relRoute / relOk) instead of two full evalLayout runs
   // (same layout, same state; proof: /tmp/e4c0b/eq.js, every state after every room setup identical to the old code)
-  function relocate(src, dst) {
+  function relocate(src, dst, flip) {
     dst.shape = src.shape; dst.npl = src.npl; dst.np = 0;
-    for (let i = 0; i < src.npl; i++) { dst.pillars[i].c = src.pillars[i].c; dst.pillars[i].r = src.pillars[i].r; }
+    if (flip) {
+      const a = shapeMask[src.shape], b = shapeMask[FLIP_SHAPE];
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) b[r * COLS + c] = a[(ROWS - 1 - r) * COLS + c];
+      dst.shape = FLIP_SHAPE; dst.gateKey = -1;
+    }
+    for (let i = 0; i < src.npl; i++) { dst.pillars[i].c = src.pillars[i].c; dst.pillars[i].r = flip ? ROWS - 1 - src.pillars[i].r : src.pillars[i].r; }
     evalLayout(dst);
     const N = COLS * ROWS;
     for (let i = 0; i < src.np; i++) {
@@ -2498,7 +2565,7 @@ function createGame(cfg, text, seed) {
         if (pass === 0 && skip0) continue;
         for (let n = 0; n < N && !placed; n++) {
           const idx = (start + n * 7) % N, c = idx % COLS, r = (idx / COLS) | 0;
-          if (Math.abs(c - sp.c) + Math.abs(r - sp.r) < cfg.MOVE_MIN || !fits(dst, sp.type, c, r, true)) continue;
+          if (Math.abs(c - sp.c) + Math.abs(r - (flip ? ROWS - 1 - sp.r : sp.r)) < cfg.MOVE_MIN || !fits(dst, sp.type, c, r, true)) continue;
           placed = relocTry(dst, sp, c, r, pass);
         }
       }
@@ -2956,7 +3023,7 @@ function createGame(cfg, text, seed) {
     // 7c item 2: +BOSS_HEAL at each boss door (entering from the chamber before; a retry has already refilled)
     if (cfg.FEATURES.bossHeal && (ch.kind === 'boss1' || ch.kind === 'boss2') && G.hearts < cfg.HEARTS) G.hearts = Math.min(cfg.HEARTS, G.hearts + cfg.BOSS_HEAL);
     if (ch.kind === 'plain') { relocate(layouts[ch.room], climbL); applyLayout(climbL); G.banner = 'moved'; G.bannerT = cfg.BANNER_TIME; }
-    else if (ch.kind === 'remix') { relocate(layouts[ch.room], climbL); applyLayout(climbL); applyCounter(ch.counter, climbL); G.banner = ch.counter; G.bannerT = cfg.BANNER_TIME; }
+    else if (ch.kind === 'remix') { relocate(layouts[ch.room], climbL, cfg.FEATURES.remixFlip); applyLayout(climbL); applyCounter(ch.counter, climbL); G.banner = ch.counter; G.bannerT = cfg.BANNER_TIME; }
     else if (ch.kind === 'boss1') {
       if (cfg.FEATURES.bossPieces) placeBossPieces();
       else for (let k = 0; k < G.nRooms && k < MINI_SPOTS.length; k++) if (layouts[k].np) applyMini(layouts[k].pieces[0].type, k);
@@ -3165,15 +3232,21 @@ function createGame(cfg, text, seed) {
       outOfTries = true;
     }
     G.overYours = G.lastSrc === 'yours';
-    const score = G.banked + scoreCycle(0);
+    // f1 deathScore (cause: the score was the cycle + Cruelty + time, the same wherever she fell: 7478-7486): its share of the climb
+    const score = G.banked + Math.round(scoreCycle(0) * (cfg.FEATURES.deathScore ? (G.ci + 1) / (G.chamberCount + 1) : 1));
     G.lastScore = score;
+    const kd = room.kind, fell = !cfg.FEATURES.deathScore ? [] : kd === 'plain' || kd === 'remix' ? [text.fellIn.replace('{n}', String(chamberNumber(G.ci))).replace('{m}', String(G.nRooms * 2))] : [text.fellAt + ': ' + (kd === 'boss1' ? text.hudMidBoss : text.hudThrone)];
     G.cardLines = cfg.FEATURES.deathCard
-      ? [G.overYours ? text.overYours : text.overHero, ''].concat(outOfTries ? [text.bossOut, ''] : [], explainLines(true), cfg.FEATURES.plainDeath && G.cycle === 1 ? ['', text.score + ': ' + score, '', text.rise] : ['', text.reached + ': ' + G.cycle, text.score + ': ' + score, '', text.rise])
+      ? [G.overYours ? text.overYours : text.overHero, ''].concat(outOfTries ? [text.bossOut, ''] : [], explainLines(true), cfg.FEATURES.plainDeath && G.cycle === 1 ? [''].concat(fell, [text.score + ': ' + score, '', text.rise]) : [''].concat(fell, [text.reached + ': ' + G.cycle, text.score + ': ' + score, '', text.rise]))
       : [G.overYours ? text.overYours : text.overHero, '',
         text.fatal + ': ' + text.names[G.lastName], text.reached + ': ' + G.cycle, text.score + ': ' + score, '', text.rise];
     G.cardNext = 'restart'; G.choiceKind = '';
+    // f1 riseAgain: RISE AGAIN goes straight back into the climb with the same dungeon, REBUILD to the build screen (the last line's
+    // prompt gives way to the buttons)
+    if (cfg.FEATURES.riseAgain && cfg.FEATURES.keepBuild && snap.n) { G.cardLines.pop(); G.cardNext = 'choice'; G.choiceKind = 'rise'; G.choice = 0; }
+    G.climbDead = cfg.FEATURES.riseAgain;
     // E4f: past a retaken throne the last line offers the continue (CONTINUE / NEW RUN buttons) instead of "rise again"
-    if (contReady()) { G.cardLines[G.cardLines.length - 1] = text.contCost.replace('{c}', String(cont.cycle)).replace('{n}', String(contPen())); G.cardNext = 'choice'; G.choiceKind = 'cont'; G.choice = 0; }
+    if (contReady()) { if (G.choiceKind === 'rise') G.cardLines.push(''); G.cardLines[G.cardLines.length - 1] = text.contCost.replace('{c}', String(cont.cycle)).replace('{n}', String(contPen())); G.cardNext = 'choice'; G.choiceKind = 'cont'; G.choice = 0; }
     G.cardT = 0; G.state = 'over'; G.uiVersion++;
     emit('over', score);
   }
@@ -3234,6 +3307,7 @@ function createGame(cfg, text, seed) {
       // T1 barks: a tap on her box puts the line away (the shell sends it as hush, never as a tap); Enter is never hers
       if (input.hush && G.tut >= 0 && G.tut < TUT_BUILD) G.tut = -1;
       if (G.buildMsgT > 0) { G.buildMsgT -= dt; if (G.buildMsgT <= 0) { G.buildMsg = ''; G.uiVersion++; } }
+      if (G.refT > 0) G.refT -= dt;
       if (G.nfT > 0) { G.nfT -= dt; if (G.nfT <= 0) G.uiVersion++; }
       if (G.popT < 9) G.popT += dt;
       if (input.sel >= 0 && input.sel < 4) { G.tool = G.cat * 4 + input.sel; G.uiVersion++; }
@@ -3285,7 +3359,7 @@ function createGame(cfg, text, seed) {
     else if (input.mx > 0.5 && G.choice !== 1) { G.choice = 1; G.uiVersion++; sfx(X_UI_MOVE); }
     if (G.cardT < cardMin()) return;
     const k = G.choiceKind, ask = k === 'lock' || k === 'test';
-    const on = k === 'cont' ? 'cont' : (k === 'lock' ? 'lockGo' : (k === 'test' ? 'testGo' : (cfg.FEATURES.pact ? 'pact' : 'cycle'))), off = k === 'cont' ? 'restart' : (ask ? 'backToBuild' : 'end');
+    const on = k === 'rise' ? 'rise' : k === 'cont' ? 'cont' : (k === 'lock' ? 'lockGo' : (k === 'test' ? 'testGo' : (cfg.FEATURES.pact ? 'pact' : 'cycle'))), off = k === 'cont' || k === 'rise' ? 'restart' : (ask ? 'backToBuild' : 'end');
     if (ask && input.pause) { input.pause = false; sfx(X_UI_OK); goNext(off); return; }
     if (input.tap) { if (inRect(ui.choice[0], input.tx, input.ty)) { sfx(X_UI_OK); goNext(on); } else if (inRect(ui.choice[1], input.tx, input.ty)) { sfx(X_UI_OK); goNext(off); } }
     else if (input.confirm) { sfx(X_UI_OK); goNext(G.choice === 0 ? on : off); }
@@ -3350,6 +3424,7 @@ function createGame(cfg, text, seed) {
     updateTurrets(dt);
     updateShots(dt);
     updateEnemies(dt);
+    if (cfg.FEATURES.crowd) crowdStep(dt);
     updateTraps(dt);
     monsterHazards();
     updateWalls(dt);
@@ -3741,6 +3816,36 @@ function createGame(cfg, text, seed) {
       }
     }
   }
+  // f1 crowd (owner 2026-12-10 "characters often stack on top of each other"): monsters that overlap are eased apart, off her and off the
+  // Hero. Shield Wall links stand, a Grabber holding her, a lunge or a hop is left alone; nobody is eased onto a trap tile or into a wall
+  function crowdMob(e) { return e.on && e.type !== 'wall' && e.kbT <= 0 && !(e.type === 'grabber' && (e.st === 2 || e.st === 3)) && !(e.type === 'imp' && e.st === 2); }
+  function crowdShove(e, dx, dy) {
+    const k0 = Math.floor(e.y / T) * COLS + Math.floor(e.x / T), k1 = Math.floor((e.y + dy) / T) * COLS + Math.floor((e.x + dx) / T);
+    if (k1 !== k0 && e.type !== 'wraith' && ((map[k1] & F_COVER) !== 0 || laserMask[k1])) return;
+    if (e.type === 'wraith') { e.x += dx; e.y += dy; } else moveBox(e, e.type === 'skeleton' || e.type === 'summoner' || e.type === 'herder' ? 5 : e.type === 'crusader' ? 6 : 4, dx, dy);
+  }
+  function crowdOff(e, x, y, R, m, i) {
+    let dx = e.x - x, dy = e.y - y, d = Math.sqrt(dx * dx + dy * dy);
+    if (d >= R) return;
+    if (d < 0.5) { dx = (i & 1) ? 1 : -1; dy = (i & 2) ? 0.6 : -0.6; d = 1.1662; }
+    const q = Math.min(m, R - d) / d;
+    crowdShove(e, dx * q, dy * q);
+  }
+  function crowdStep(dt) {
+    const K = cfg.CROWD, m = K.SPEED * dt;
+    for (let i = 0; i < enemies.length; i++) {
+      const a = enemies[i];
+      if (!crowdMob(a)) continue;
+      crowdOff(a, player.x, player.y, K.YOU, m, i);
+      if (hero.on) crowdOff(a, hero.x, hero.y, K.HERO, m, i + 1);
+      for (let j = i + 1; j < enemies.length; j++) {
+        const b = enemies[j];
+        if (!crowdMob(b) || Math.abs(a.x - b.x) >= K.R || Math.abs(a.y - b.y) >= K.R) continue;
+        const ax = a.x, ay = a.y;
+        crowdOff(a, b.x, b.y, K.R, m, i); crowdOff(b, ax, ay, K.R, m, i + 1);
+      }
+    }
+  }
   function updateHero(dt) {
     const h = hero, p = player;
     h.px = h.x; h.py = h.y;
@@ -3893,7 +3998,7 @@ function createGame(cfg, text, seed) {
     F: { WALL: F_WALL, EXIT: F_EXIT, SPA: F_SPA, SPB: F_SPB, TAR: F_TAR, PAD: F_PAD, RING: F_RING, GLYPH: F_GLYPH, SIDE: F_SIDE, JET: F_JET, RIP: F_RIP, ROD: F_ROD, VINE: F_VINE },
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
     crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, corX, corY, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, killEnemy, placeAt, lockBuild, hover,
-    heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
+    tapAt, tapSnap, snapped: function () { return [snC, snR]; }, heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
     hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TAUNT0, TAUNT_N, T_LEARN, T_IMP, T_GREED, T_COR, T_CORW, T_NOFILL, T_FILL, TUT_ALL, SFX_EVENTS
@@ -5126,6 +5231,8 @@ const GLX = (function () {
   let floorRows = 0;
   let k = 1, cssScale = 1, ox = 0, oy = 0, rotateNeeded = false, touchUsed = false;
   let pressId = -1, buiK = 0;
+  // f1 tapFit: a build touch: when it went down, where (screen px and its tile), 1 once it lifts the aim
+  let pressT = 0, pressX = 0, pressY = 0, pressK = -1, pressUp = 0;
   let fatal = null, last = 0, acc = 0, timeScale = 1, drawCount = 0, roomVer = -1;
   const held = { up: 0, down: 0, left: 0, right: 0 };
   const stick = { id: -1, sx: 0, sy: 0, cx: 0, cy: 0 };
@@ -5141,7 +5248,7 @@ const GLX = (function () {
   const st = { rects: 0, maxRects: 0, frames: 0, draws: 0, spr: 0, fig: 0 };
   // E4c0 render on change: the inputs of the last drawn static frame (state, paused, uiVersion, tap line, build hover and beat, stick,
   // k, switches); a different value or dirty (resize, context restored, tab shown, a load finished, cap change) draws the next allowed vsync
-  const RK_N = 21;
+  const RK_N = 22;
   const rkv = new Float64Array(RK_N).fill(-9), rkn = new Float64Array(RK_N);
   const STATE_IX = { title: 1, build: 2, card: 3, over: 4, room: 5, test: 6 };
   let dirty = true;
@@ -6187,7 +6294,7 @@ const GLX = (function () {
       const b = core.ui.choice;
       for (let i = 0; i < 2; i++) {
         // ask2 (kid review 2026-12-03: SEND HIM IN looked switched off): on the Lock / Test windows both buttons are lit; the underline marks Enter's pick
-        const sel = G.choice === i, lit = sel || G.choiceKind === 'lock' || G.choiceKind === 'test';
+        const sel = G.choice === i, lit = sel || G.choiceKind === 'lock' || G.choiceKind === 'test' || G.choiceKind === 'rise';
         uiR(g, b[i].x, b[i].y, b[i].w, b[i].h, lit ? C.btnOn : C.btn);
         if (sel) uiR(g, b[i].x, b[i].y + b[i].h - 2, b[i].w, 2, i === 0 ? C.you : C.ivory);
         uiTextMid(g, choiceLbl(i), Math.round(b[i].x + b[i].w / 2), Math.round(b[i].y + b[i].h / 2), lit ? C.text : C.dim);
@@ -6245,7 +6352,7 @@ const GLX = (function () {
       // T1: the next-step arrow's sprite (uploaded here, never in a build entry frame)
       if (arr.can) { src.push(arr.can); names.push('next-step arrow'); }
       // T1 batch 4: her / his bark box (made with the UI now; the Hero's taunts show in every climb, tutorial or not)
-      if (tutCan) { src.push(tutCan); names.push('bark box'); }
+      if (tutCan) { src.push(tutCan, refCan); names.push('bark box', 'refusal label'); }
     }
     if (pfxS.on) { src.push(pfxS.can); names.push(UIX.pfx.file); }
     if (fe.on) {
@@ -6334,11 +6441,11 @@ const GLX = (function () {
     fit(TEXT.guardBanner, W / 2 - half(TEXT.guardBanner), 2, W - 2);
     fit(TEXT.crumbleBanner, W / 2 - half(TEXT.crumbleBanner), 2, W - 2);
     fit(TEXT.testStop, W / 2 - half(TEXT.testStop), 2, W - 2);
-    for (let i = 0; i < nk.length; i++) { const b = TEXT.remix + ': ' + TEXT.names[nk[i]]; fit(b, W / 2 - half(b), 2, W - 2); }
+    for (let i = 0; i < nk.length; i++) { const b = remixText(8, TEXT.names[nk[i]]); fit(b, W / 2 - half(b), 2, W - 2); }
     // E4c0: pixel-font title, rotate, tap and pause lines on the screen; card button labels inside their buttons
     const one = [TEXT.title1, TEXT.title2, TEXT.title2b, TEXT.title3, TEXT.rotate, TEXT.tapOn, TEXT.endBack, TEXT.paused];
     for (let i = 0; i < one.length; i++) fit(one[i], W / 2 - half(one[i]), 2, W - 2);
-    const u = core.ui, btns = [[TEXT.endGo, u.choice[0]], [TEXT.endStop, u.choice[1]], [TEXT.contGo, u.choice[0]], [TEXT.contNew, u.choice[1]], [TEXT.pactGo, u.pactGo]];
+    const u = core.ui, btns = [[TEXT.endGo, u.choice[0]], [TEXT.endStop, u.choice[1]], [TEXT.contGo, u.choice[0]], [TEXT.contNew, u.choice[1]], [TEXT.riseGo, u.choice[0]], [TEXT.riseBuild, u.choice[1]], [TEXT.pactGo, u.pactGo]];
     for (let i = 0; i < 4; i++) btns.push([TEXT.pactOpts[i], u.pact[i]]);
     for (let i = 0; i < btns.length; i++) { const b = btns[i][1], cx = Math.round(b.x + b.w / 2); fit(btns[i][0], cx - half(btns[i][0]), b.x + 1, b.x + b.w - 1); }
     return out;
@@ -7040,12 +7147,16 @@ const GLX = (function () {
   // ---------- E4d tutorial: her lines wrapped once, her box rendered when the line changes, the target rectangle ----------
   const tutA = [], tutB = [], tutR = new Float64Array(4);
   let tutCan = null, capsCan = null, rotCan = null;
+  // f1 barkLow: a build bark's lines (the pattern strip's width, her name before the first); tapFit: a refused tap's label and its width
+  const tutL = pool4();
+  let refCan = null, refW = 0, refSeen = 0;
+  function pool4() { const a = []; for (let i = 0; i < 16; i++) a.push([]); return a; }
   // once the UI font is in (front end start): wrap each line to TU.TEXT_W, the box canvas, the desktop key caps
   function tutPrep() {
     tutWrap();
     let cw = 0;
     for (let i = 0; i < TU.CAP_W.length; i++) { keyCapX[i] = cw; cw += TU.CAP_W[i] + 1; }
-    tutCan = uiCanvas(W, 64); capsCan = uiCanvas(cw, TU.CAP); if (!arr.can) arrPrep();
+    tutCan = uiCanvas(W, 72); refCan = uiCanvas(W, 18); capsCan = uiCanvas(cw, TU.CAP); if (!arr.can) arrPrep();
     // panel 2026-12-03 m2: the rotate request is drawn from this once-made canvas at up to 3x (it was about 7 CSS px tall on a 390 px phone)
     rotCan = uiCanvas(uiTw(TEXT.rotate) + 2, 16); uiText(rotCan.getContext('2d'), TEXT.rotate, 0, -2, C.text, 'left');
     const g = capsCan.getContext('2d'), c = TU.CAP;
@@ -7062,7 +7173,47 @@ const GLX = (function () {
       let a = '', k = 0;
       while (k < words.length && uiTw(a ? a + ' ' + words[k] : words[k]) <= tw) { a = a ? a + ' ' + words[k] : words[k]; k++; }
       tutA[i] = a; tutB[i] = words.slice(k).join(' ');
+      if (i < core.TUT_BUILD) {
+        const L = tutL[i], wm = UI.STRIP[2] - 12;
+        let l = '', x0 = uiTw(TEXT.introName) + 8;
+        L.length = 0;
+        for (let j = 0; j < words.length; j++) { const t = l ? l + ' ' + words[j] : words[j]; if (l && x0 + uiTw(t) > wm) { L.push(l); l = words[j]; x0 = 0; } else l = t; }
+        L.push(l);
+      }
     }
+  }
+  // f1 barkLow: the build bark in the pattern strip's place, two lines a page (pages at rows 0 and 36 of the bark canvas)
+  function tutLow(g, i) {
+    const S = UI.STRIP, L = tutL[i];
+    for (let q = 0; q * 2 < L.length && q < 2; q++) {
+      uiSlabC(g, 0, q * 36, S[2], S[3], UI.GOLD, UI.STONE);
+      for (let n = 0; n < 2 && q * 2 + n < L.length; n++) {
+        const x = q + n === 0 ? 6 + uiTw(TEXT.introName) + 8 : 6, y = q * 36 + 2 + n * 14;
+        if (q + n === 0) uiText(g, TEXT.introName, 6, y, FE.BOX_COL[5], 'left');
+        uiText(g, L[q * 2 + n], x, y, FE.BOX_COL[6], 'left');
+      }
+    }
+    sc.tutVer = G.tauntVer; sc.tutLine = i;
+  }
+  function tutLowOn() { return cfg.FEATURES.barkLow && G.state === 'build' && G.tut >= 0 && G.tut < core.TUT_BUILD; }
+  function tutLowPage() { return tutL[G.tut].length > 2 && G.tutT >= TU.BARK_BUILD / 2 ? 1 : 0; }
+  // f1 tapFit: a refused tap's reason as a label (event time: G.refSeq changed)
+  function refRender() {
+    const g = refCan.getContext('2d'), t = G.refKey ? TEXT[G.refKey] : '';
+    refW = t ? Math.min(W, uiTw(t) + 10) : 0;
+    g.clearRect(0, 0, W, 18);
+    if (!refW) return;
+    uiR(g, 0, 0, refW, 18, UI.BAD); uiR(g, 1, 1, refW - 2, 16, UI.BG);
+    uiText(g, t, 5, 1, UI.BAD, 'left');
+  }
+  // the red cross on the refused tile, its reason above it (below it on the top rows)
+  function drawRefuse() {
+    const u = core.ui.grid, BT = cfg.BUILD_TILE, x = u.ox + G.refC * BT, y = u.oy + G.refR * BT;
+    R(x, y, BT, 1, UI.BAD); R(x, y + BT - 1, BT, 1, UI.BAD); R(x, y, 1, BT, UI.BAD); R(x + BT - 1, y, 1, BT, UI.BAD);
+    for (let i = 3; i < BT - 4; i++) { R(x + i, y + i, 2, 1, UI.BAD); R(x + BT - 2 - i, y + i, 2, 1, UI.BAD); }
+    if (!refW) return;
+    const lx0 = Math.max(0, Math.min(W - refW, Math.round(x + BT / 2 - refW / 2))), ly0 = y - 21 >= u.y ? y - 21 : y + BT + 3;
+    ctx.drawImage(refCan, 0, 0, refW, 18, lx0, ly0, refW, 18); drawCount++;
   }
   // T1 batch 4: a taunt line (made at the lock) wrapped into slot i the same way (event time: it is about to show)
   function tauntWrap(i) {
@@ -7078,7 +7229,8 @@ const GLX = (function () {
     const hero = i >= core.TAUNT0;
     if (hero) tauntWrap(i);
     const B = FE.BOX_COL, x0 = FE.BOX_X, w = FE.BOX_W, nl = tutB[i] ? 2 : 1, h = 14 + 15 * nl, y0 = 8, g = tutCan.getContext('2d');
-    g.clearRect(0, 0, W, 64);
+    g.clearRect(0, 0, W, 72);
+    if (cfg.FEATURES.barkLow && i < core.TUT_BUILD) { tutLow(g, i); return; }
     if (cfg.FEATURES.oneStrip && i >= core.TUT_BUILD) { tutStrip(g, i, hero); return; }
     uiR(g, x0, y0, w, h, B[0]); uiR(g, x0 + 1, y0 + 1, w - 2, h - 2, B[1]); uiR(g, x0 + 2, y0 + 2, w - 4, h - 4, B[2]); uiR(g, x0 + 2, y0 + 2, w - 4, 2, B[3]);
     const who = hero ? TEXT.rangers[core.ranger.i] : TEXT.introName, nw = uiTw(who) + 10;
@@ -7105,6 +7257,10 @@ const GLX = (function () {
   // ---------- input ----------
   // keys1: focus options made once (per-event code must not create objects)
   const FOCUS_OPT = { preventScroll: true };
+  // f1: the held touch's stand-in event (pressHold); the enemies' kept drawing order (crowdSort)
+  const pressEv = { pointerType: 'touch' };
+  const enOrd = new Uint8Array(core.enemies.length);
+  for (let i = 0; i < enOrd.length; i++) enOrd[i] = i;
   // audit1: the touch target kept per finger tile (liftUp), and what a build press started on (buildRegion)
   const tgt = { c: -1, r: -1, t: -1, room: -1, ver: -1, up: 0 };
   let pressRg = 0;
@@ -7147,6 +7303,8 @@ const GLX = (function () {
   // doorway), as ask1 already did for floor under a wall. The answer is kept per tile, tool, room and layout (pointer moves stay cheap)
   function liftY(e, x, y) {
     if (e.pointerType !== 'touch') return y;
+    // f1 tapFit: a quick touch is on the tile it touched; the lift starts once the press is held or on another tile
+    if (cfg.FEATURES.tapFit && !pressUp) return y;
     const u = core.ui, g = u.grid, t = u.test, l = u.lock, BT = cfg.BUILD_TILE;
     if ((x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h) || (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h)) return y;
     if (x < g.x || x >= g.x + g.w) return y;
@@ -7165,7 +7323,8 @@ const GLX = (function () {
   // audit1: what a press or a release is on (build screen): her text box 1, room tabs 10+, categories 20+, tools 30+, LOCK & ARM 40,
   // TEST ON HERO 41, the grid 50, nothing 0. Her box is hit with the finger point, the rest with the lifted point
   function buildRegion(x, y, y2) {
-    if (G.tut >= 0 && G.tut < core.TUT_BUILD && x >= FE.BOX_X && x < FE.BOX_X + FE.BOX_W && y >= sc.tutBoxY - 8 && y < sc.tutBoxY + 14 + 15 * (tutB[G.tut] ? 2 : 1)) return 1;
+    if (tutLowOn()) { if (!G.buildMsg && x >= UI.STRIP[0] && y >= UI.STRIP[1] && x < UI.STRIP[0] + UI.STRIP[2] && y < UI.STRIP[1] + UI.STRIP[3]) return 1; }
+    else if (G.tut >= 0 && G.tut < core.TUT_BUILD && x >= FE.BOX_X && x < FE.BOX_X + FE.BOX_W && y >= sc.tutBoxY - 8 && y < sc.tutBoxY + 14 + 15 * (tutB[G.tut] ? 2 : 1)) return 1;
     const u = core.ui;
     for (let i = 0; i < G.nRooms; i++) if (inBox(u.tabs[i], x, y2)) return 10 + i;
     // T1 roomStep: < 16, > 17
@@ -7177,6 +7336,12 @@ const GLX = (function () {
     if (inBox(u.test, x, y2)) return 41;
     if (inBox(u.grid, x, y2)) return 50;
     return 0;
+  }
+  // f1 tapFit: the build grid tile under a screen point as one number; each vsync: a touch held LIFT_HOLD s starts the lift
+  function tileKey(x, y) { const g = core.ui.grid, BT = cfg.BUILD_TILE; return Math.floor((y - g.oy) / BT) * 100 + Math.floor((x - g.ox) / BT); }
+  function pressHold() {
+    if (pressId < 0 || pressUp || !touchUsed || pressRg !== 50 || G.state !== 'build' || performance.now() - pressT < cfg.LIFT_HOLD * 1000) return;
+    pressUp = 1; core.hover(pressX, liftY(pressEv, pressX, pressY));
   }
   function inBox(b, x, y) { return x >= b.x && y >= b.y && x < b.x + b.w && y < b.y + b.h; }
   function ly(e) { return (e.clientY - oy) / cssScale; }
@@ -7203,6 +7368,7 @@ const GLX = (function () {
     if (G.state === 'build') {
       // audit1 (owner 23:27): only the main mouse button builds; a right click does nothing (its browser menu is suppressed)
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pressUp = 0; pressT = performance.now(); pressX = x; pressY = y; pressK = tileKey(x, y);
       const y2 = liftY(e, x, y);
       pressId = e.pointerId; pressRg = buildRegion(x, y, y2);
       if (pressRg === 1) core.hover(-1, -1); else core.hover(x, y2);
@@ -7214,7 +7380,7 @@ const GLX = (function () {
     if (e.pointerType === 'mouse' && !clickOn) clickWords();
     if (fe.mode !== FE_OFF && G.state === 'title') { feMove(lx(e), ly(e), e.pointerId, e.pointerType === 'mouse'); return; }
     if (e.pointerId === stick.id) { stick.cx = lx(e); stick.cy = ly(e); }
-    if (G.state === 'build') { const x = lx(e), y = ly(e), y2 = liftY(e, x, y); if (buildRegion(x, y, y2) === 1) core.hover(-1, -1); else core.hover(x, y2); }
+    if (G.state === 'build') { const x = lx(e), y = ly(e); if (e.pointerId === pressId && e.pointerType === 'touch') { pressX = x; pressY = y; if (tileKey(x, y) !== pressK) pressUp = 1; } const y2 = liftY(e, x, y); if (buildRegion(x, y, y2) === 1) core.hover(-1, -1); else core.hover(x, y2); }
   }
   function onUp(e) {
     // E4e1 fix 10: a touch / pen pointerup activates the page (a touch pointerdown does not)
@@ -7521,13 +7687,15 @@ const GLX = (function () {
   // ---------- cached strings (rebuilt only when their inputs change) ----------
   // the HUD strip's key: room, Test hits, banner changes (E4e1: the guard banner follows the entry banner)
   function hudKey() { return (room.version * 64 + G.testHits) * 8 + (G.bannerN & 7); }
+  // f1 remixFlip: a remix chamber's banner names its room (ci's room) and his new trap
+  function remixText(rm, name) { return cfg.FEATURES.remixFlip ? TEXT.remixBan.replace('{n}', String(rm + 1)) + ' ' + name : TEXT.remix + ': ' + name; }
   function refreshHud() {
     hud.key = hudKey();
     const kind = room.kind;
     hud.mid = kind === 'boss1' ? TEXT.midBoss : (kind === 'boss2' ? TEXT.throne : TEXT.chamber + ' ' + core.chamberNumber(G.ci) + '/' + (G.nRooms * 2));
     hud.left = TEXT.cycle + ' ' + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '');
     hud.right = TEXT.cruelty + ' ' + G.cruelty;
-    hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : G.banner === 'crumble' ? TEXT.crumbleBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? TEXT.remix + ': ' + TEXT.names[G.banner] : '')));
+    hud.banner = G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : G.banner === 'crumble' ? TEXT.crumbleBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? remixText(core.chambers[G.ci] ? core.chambers[G.ci].room : 0, TEXT.names[G.banner]) : '')));
     if (G.state === 'test') { hud.mid = TEXT.testHud + ': ' + G.testHits; hud.left = TEXT.shapes[core.layouts[G.buildRoom].shape]; }
     if (uiS.on) { refreshHudUi(); layerUp(uiH); ctx.upload(uiBan); }
   }
@@ -7673,6 +7841,7 @@ const GLX = (function () {
     const k = G.choiceKind;
     if (k === 'lock') return i === 0 ? TEXT.lockGo : TEXT.lockBack;
     if (k === 'test') return i === 0 ? TEXT.testGo : TEXT.testBack;
+    if (k === 'rise') return i === 0 ? TEXT.riseGo : TEXT.riseBuild;
     return k === 'cont' ? (i === 0 ? TEXT.contGo : TEXT.contNew) : (i === 0 ? TEXT.endGo : TEXT.endStop);
   }
   function cardTap() { return G.state === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact' && G.cardT >= cfg.CARD_MIN ? 1 : 0; }
@@ -7699,7 +7868,7 @@ const GLX = (function () {
       const b = core.ui.choice;
       for (let i = 0; i < 2; i++) {
         // ask2: both buttons lit on the Lock / Test windows; the underline marks Enter's pick
-        const sel = G.choice === i, lit = sel || G.choiceKind === 'lock' || G.choiceKind === 'test';
+        const sel = G.choice === i, lit = sel || G.choiceKind === 'lock' || G.choiceKind === 'test' || G.choiceKind === 'rise';
         R(b[i].x, b[i].y, b[i].w, b[i].h, lit ? C.btnOn : C.btn);
         if (sel) R(b[i].x, b[i].y + b[i].h - 2, b[i].w, 2, i === 0 ? C.you : C.ivory);
         txt(choiceLbl(i), b[i].x + b[i].w / 2, b[i].y + b[i].h / 2, lit ? C.text : C.dim, 'center');
@@ -7717,7 +7886,7 @@ const GLX = (function () {
     } else if (G.state === 'card' && G.cardT >= cfg.CARD_MIN) txt(cardTapText(), W / 2, H - 14, C.dim, 'center');
   }
   function drawBuild() {
-    if (uiS.on) { drawBuildUi(); if (cfg.FEATURES.placePop && G.state === 'build') artPop(); if (G.tut >= 0) drawTut(); if (G.arrow && G.state === 'build') drawArrow(); return; }
+    if (uiS.on) { drawBuildUi(); if (cfg.FEATURES.placePop && G.state === 'build') artPop(); if (G.tut >= 0) drawTut(); if (G.arrow && G.state === 'build') drawArrow(); if (G.refT > 0 && refSeen === G.refSeq) drawRefuse(); return; }
     if (bui.ver !== G.uiVersion || buiK !== k) refreshBuildStrings();
     ctx.drawImage(boff, 0, 0, W, H); drawCount++;
     if (G.hc >= 0 && G.ghostOn) {
@@ -8293,11 +8462,29 @@ const GLX = (function () {
     }
   }
   // figures from the atlas; a model without cells (atlas missing) keeps its old box
+  // f1 crowd: enemies drawn back to front (insertion sort of a kept order, no allocation); near: something within CROWD.RIM px of her
+  function crowdSort(en) {
+    for (let i = 1; i < enOrd.length; i++) {
+      const v = enOrd[i], y = en[v].y;
+      let j = i;
+      while (j > 0 && en[enOrd[j - 1]].y > y) { enOrd[j] = enOrd[j - 1]; j--; }
+      enOrd[j] = v;
+    }
+  }
+  function crowdNear() {
+    const R2 = cfg.CROWD.RIM * cfg.CROWD.RIM, en = core.enemies;
+    for (let i = 0; i < en.length; i++) { const e = en[i]; if (!e.on) continue; const dx = e.x - player.x, dy = e.y - player.y; if (dx * dx + dy * dy < R2) return true; }
+    if (!hero.on) return false;
+    const hx = hero.x - player.x, hy = hero.y - player.y;
+    return hx * hx + hy * hy < R2;
+  }
   function artEnemies(alpha, t) {
     const en = core.enemies;
     if (G.kfSeq !== kfSeen) { kfSeen = G.kfSeq; const o = G.kfI * 6; for (let j = 0; j < 6; j++) kfK[j] = kfLast[o + j]; }
-    for (let i = 0; i < en.length; i++) {
-      const e = en[i];
+    const cw = cfg.FEATURES.crowd;
+    if (cw) crowdSort(en);
+    for (let n = 0; n < en.length; n++) {
+      const i = cw ? enOrd[n] : n, e = en[i];
       if (!e.on) continue;
       const x = lerp(e.px, e.x, alpha), y = OY + lerp(e.py, e.y, alpha), m = figModel(e);
       if (figRow[m * 7] < 0) { drawEnemyBox(e, x, y, t); continue; }
@@ -8407,11 +8594,19 @@ const GLX = (function () {
     const age = G.state === 'room' && player.inv > 0 ? cfg.HIT_IFRAMES - player.inv : -1;
     const inFx = age >= 0 && age < Math.max(HF.RED_END, HF.HOP1_T + HF.HOP2_T);
     const blink = player.inv > 0 && ((player.inv * 12) | 0) % 2 === 0 && !inFx;
-    if (!blink) {
+    const dim = blink && cfg.FEATURES.crowd;
+    if (dim) ctx.globalAlpha = cfg.CROWD.BLINK;
+    if (!blink || dim) {
       if (G.state === 'test') charSpr(IMG_SPR, RANGER_ROW[core.ranger.i], d8, fi, px, feet, groundR);
       else {
         const hop = hitHop(age), red = age >= 0 && (age < HF.RED_SOLID || (age < HF.RED_END && ((age * HF.FLICKER_HZ * 2) | 0) % 2 === 0));
         if (hop > 0) R(px - HF.SHADOW_W / 2, feet - HF.SHADOW_H / 2, HF.SHADOW_W, HF.SHADOW_H, HF.SHADOW);
+        if (cfg.FEATURES.crowd && ctx.mark && !dim && crowdNear()) {
+          const sx = (d8 * 7 + fi) * 32, fy = feet - hop - groundK;
+          ctx.mark(-6.5e7, cfg.CROWD.RIM_R, cfg.CROWD.RIM_G, cfg.CROWD.RIM_B);
+          blit(IMG_SPR, sx, 0, 32, 32, px - 17, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 15, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy - 1); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy + 1);
+          ctx.mark(0, 255, 255, 255);
+        }
         charSpr(IMG_SPR, red ? 1 : 0, d8, fi, px, feet - hop, groundK);
         if (player.cursed) R(px - 3, py - cfg.ART.MARK_Y - hop, 6, 3, C.mystic);
         // youMark: a down arrow over her head at the start of each chamber (still while her lines hold the game time)
@@ -8423,6 +8618,7 @@ const GLX = (function () {
         if (player.charmT > 0) { R(px - 5, py - cfg.ART.MARK_Y - 4 - hop, 3, 3, core.ranger.col); R(px + 2, py - cfg.ART.MARK_Y - 4 - hop, 3, 3, core.ranger.col); }
       }
     }
+    if (dim) ctx.globalAlpha = 1;
     if (player.slashT > 0) S(A_SLASH[d8 * 2 + (player.slashT > cfg.SLASH_TIME / 2 ? 0 : 1)], px - 20, py - 20);
   }
   // hop height at a time since the hit: HOP1 over HOP1_T, then HOP2 over HOP2_T, whole px
@@ -8492,6 +8688,8 @@ const GLX = (function () {
     // gate1: her line's box is rendered in its own slice before the draw (it was rendered inside the first draw: 0.29-0.48 ms of it)
     if ((s === 'room' || s === 'build') && G.tut >= 0 && tutStale() && tutCan) { if (sliceOut()) return true; tutRender(G.tut); ctx.upload(tutCan); refreshed = true; }
     if (s === 'build') {
+      // f1: a refused tap's label, in its own slice
+      if (refSeen !== G.refSeq && refCan) { if (sliceOut()) return true; refSeen = G.refSeq; refRender(); ctx.upload(refCan); refreshed = true; }
       if (core.ui.cats[0].w !== UI.CAT_W[0]) uiCatRects();
       // E4c0b: the build screen in its three parts, each its own slice (a done set or a newer uiVersion starts again at part 0)
       if (uiS.ver !== G.uiVersion) {
@@ -8639,7 +8837,9 @@ const GLX = (function () {
     rkn[10] = stick.id; rkn[11] = stick.cx; rkn[12] = stick.cy; rkn[13] = touchUsed ? 1 : 0;
     rkn[14] = k; rkn[15] = rotateNeeded ? 1 : 0; rkn[16] = uiS.on ? 1 : 0; rkn[17] = art.on ? 1 : 0; rkn[18] = fe.key;
     // E4d: the tutorial line and its flash phase (T1: only chamber barks flash, and the chamber is live); a cutscene is a live scene
-    rkn[19] = G.tut >= 0 ? G.tut * 2 : -1;
+    rkn[19] = G.tut >= 0 ? G.tut * 2 + (tutLowOn() ? tutLowPage() : 0) : -1;
+    // f1: a refused tap's cross
+    rkn[21] = s === 'build' && G.refT > 0 ? G.refSeq * 2 + (refSeen === G.refSeq ? 1 : 0) : 0;
     // T1: the next-step arrow, its tab and its bob step (the build screen redraws only when the arrow moves a pixel)
     rkn[20] = s === 'build' && G.arrow ? G.arrow * 1000 + G.arrowRoom * 100 + arrBob() : 0;
     if (dirty) return true;
@@ -9279,6 +9479,13 @@ const GLX = (function () {
   function drawTut() {
     const i = G.tut, room = i >= core.TUT_BUILD;
     if (tutStale()) tutRender(i);
+    if (tutLowOn()) {
+      const S = UI.STRIP;
+      sc.tutBoxY = S[1]; sc.tutPage = tutLowPage();
+      // a build message has the strip while it shows
+      if (!G.buildMsg) { ctx.drawImage(tutCan, 0, sc.tutPage * 36, S[2], S[3], S[0], S[1], S[2], S[3]); drawCount++; }
+      return;
+    }
     if (room && !touchUsed && i <= 10) tutCaps(i);
     if (room && cfg.FEATURES.oneStrip) {
       sc.tutBoxY = TU.STRIP_Y; sc.tutPage = tutB[i] && G.tutT >= TU.BARK_SHOW / 2 ? 1 : 0;
@@ -9359,6 +9566,7 @@ const GLX = (function () {
       if (rotateNeeded && G.state === 'room') G.paused = true;
       // the stick and keys are read every vsync, drawn or not (E4c0: no extra input latency at the 30 cap)
       readMove();
+      pressHold();
       // E4c2 front end: images + font in -> splash; game-time animation; the intro's end starts the build screen as a title tap did
       if (fe.state === 'images' && uiS.state !== 'loading') feStart();
       else if (fe.state === 'painted' && !warmPending) feBegin();
@@ -9451,6 +9659,8 @@ const GLX = (function () {
     bake: function () { return { n: bkStat.n, ms: bkStat.ms }; },
     // art pass read-only: the chamber bark's strip (on, top, height, the page showing, the widest room for a page's words)
     strip: function () { return { on: cfg.FEATURES.oneStrip && G.tut >= core.TUT_BUILD, y: sc.tutBoxY, h: TU.STRIP_H, page: sc.tutPage, max: TU.STRIP_W }; },
+    // f1 read-only: the build barks in the pattern strip: lines per bark, the widest line and its room, px
+    barkFit: function () { let w = 0; const n = []; for (let i = 0; i < core.TUT_BUILD; i++) { n.push(tutL[i].length); for (let j = 0; j < tutL[i].length; j++) w = Math.max(w, uiTw(tutL[i][j]) + (j ? 0 : uiTw(TEXT.introName) + 8)); } return { lines: n, wide: w, max: UI.STRIP[2] - 12, box: UI.STRIP.slice() }; },
     // T1 read-only: the next-step arrow (kind core.ARR_*, its tab, its tile, where it was last drawn and which cell)
     arrow: function () { return { kind: G.arrow, room: G.arrowRoom, c: arr.c, r: arr.r, x: arr.dx, y: arr.dy, cell: arr.dc, click: clickOn }; },
     tut: function () { const i = G.tut, has = i >= core.TUT_BUILD && uiS.on ? tutRoomRect(i) : 0; return { line: i, t: G.tutT, done: G.tutDone, on: G.tutOn, rect: has ? Array.from(tutR) : null, boxY: sc.tutBoxY, touch: touchUsed, a: tutA.slice(), b: tutB.slice(),

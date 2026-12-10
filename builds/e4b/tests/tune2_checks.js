@@ -26,7 +26,8 @@ module.exports = async function tune2Checks({ errors, check, GAME }) {
       const sp = await pg.evaluate(() => {
         const c = window.__game.core, G = c.G; G.tutOn = false; G.tut = -1; c.startBuild(); for (let i = 0; i < 6; i++) c.setShape(i, 0);
         const L = c.layouts[0]; G.tool = c.TOOLS.indexOf('spike'); G.cat = G.tool >> 2; G.uiVersion++;
-        for (let r = 1; r < 12; r++) for (let x = 3; x < 23; x++) if (c.buildable(L, x, r) && !c.buildable(L, x, r - 1) && c.occupiedBy(L, x, r) === -1 && !c.fits(L, 'spike', x, r))
+        for (let r = 1; r < 12; r++) for (let x = 3; x < 23; x++) if (c.buildable(L, x, r) && !c.buildable(L, x, r - 1) && c.occupiedBy(L, x, r) === -1 && !c.fits(L, 'spike', x, r) && c.fits(L, 'skeleton', x - 1, r) && c.fits(L, 'skeleton', x + 1, r) && c.placeAt(0, 'skeleton', x - 1, r) === '' && c.placeAt(0, 'skeleton', x + 1, r) === '')
+          // f1 tapFit: a monster each side, or the tap would snap to a centre that fits
           return { x, r, ox: c.ui.grid.ox, oy: c.ui.grid.oy, bt: c.cfg.BUILD_TILE };
         return null;
       });

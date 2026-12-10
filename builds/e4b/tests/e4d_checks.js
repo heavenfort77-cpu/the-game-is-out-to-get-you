@@ -10,7 +10,7 @@ const DESK = { viewport: { width: 1248, height: 624 } };
 const TYPES = { '.html': 'text/html', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.js': 'text/javascript' };
 const LIMIT = 4;
 // T1 text v2 (owner 2026-12-09, Project claude/PANEL_TUTORIAL_TEXT_2026-12-09.md), verbatim; tut4 / tut12 / tut13 lose an "it" (it1 rule)
-const TUT = ["Tap the floor to place a trap. Four rooms. Four chances for the Hero to trip on something I paid for.", "Pick a trap on the right. Choice is fake, but go on.", "Put traps on his dotted path. Anywhere else is just decorating.", "Red means that trap blocks his path. Tap Remove. No path, no pain.", "Traps cost Cruelty. I'm evil, not made of money.", "Tiles flash where traps hit. Remember them. Someone will need to.", "Tap TEST ON HERO to try a fake Hero. He won't complain. The real one never shuts up.", "Done? Tap LOCK & ARM. Then he comes, and everything goes perfectly. Ha.", "Walk to the door. My own dungeon. Fine. I'll walk.", "Press SLASH to hit monsters, shots and my last bit of pride.", "Press DASH to rush through the worst traps. With style. Mostly.", "Fire comes from behind. Fire doesn't care who built this place. Neither do I. Keep moving.", "The door opens on the beat. Miss the beat, wait for the next one. Story of my life.", "The door is locked. Of course. Kill the monsters, then the door."];
+const TUT = ["Tap the floor to place a trap. Four rooms. Four chances for the Hero to trip on something I paid for.", "Pick a trap on the right. Choice is fake, but go on.", "Put traps on his dotted path. Anywhere else is just decorating.", "Red means that trap blocks his path. Tap Remove. No path, no pain.", "Traps cost Cruelty. I'm evil, not made of money.", "Tiles flash where a trap hits. Learn the rhythm. Someone will need to.", "Tap TEST ON HERO to try a fake Hero. He won't complain. The real one never shuts up.", "Done? Tap LOCK & ARM. Then he comes, and everything goes perfectly. Ha.", "Walk to the door. My own dungeon. Fine. I'll walk.", "Press SLASH to hit monsters, shots and my last bit of pride.", "Press DASH to rush through the worst traps. With style. Mostly.", "Fire comes from behind. Fire doesn't care who built this place. Neither do I. Keep moving.", "The door opens on the beat. Miss the beat, wait for the next one. Story of my life.", "The door is locked. Of course. Kill the monsters, then the door."];
 // per frame callback: ms, scene index, state (entry gate and scene windows); preallocated, no garbage per frame
 const REC = `(function () {
   var N = 30000, R = window.__sR = { n: 0, ms: new Float64Array(N), sc: new Int8Array(N), st: new Int8Array(N), hurtOnLine: 0, lineOff: 0, ex: '', hp: -1, tu: -1, gs: '' };
@@ -192,7 +192,11 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     await arrowAt(A.STEP, 'tested');
     if (await testGold()) arrBad.push('TEST ON HERO still gold after its step');
     await click(pg, u.stepR.x + u.stepR.w / 2, u.stepR.y + 12);
-    await arrowAt(A.LOCK, 'room 2');
+    // f1 arrowAll (owner 2026-12-10): an empty room shows its tile; LOCK & ARM comes once every room has a trap and half the Cruelty is spent
+    await arrowAt(A.TILE, 'room 2');
+    await ev(pg, () => { const c = window.__game.core, G = c.G; for (let i = 1; i < G.nRooms; i++) { const L = c.layouts[i]; for (let k = 0; k < 312; k++) if (L.route[k] && c.placeAt(i, 'skeleton', k % 26, (k / 26) | 0) === '') break; } G.budget = G.cruelty * 2; G.uiVersion++; });
+    await pg.waitForTimeout(200);
+    await arrowAt(A.LOCK, 'rooms trapped');
     // the build barks shown so far (each event's line, NEXT_MIN apart): wait for the lock line
     await pg.waitForFunction(() => window.__game.core.G.tut === 7 || (window.__game.core.G.barkSeen & 128 && window.__game.core.G.barkPend === 0), null, { timeout: 15000 }).catch(() => {});
     const bs = await ev(pg, () => window.__game.core.G.barkSeen);
@@ -220,7 +224,7 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     const r2 = await ev(pg, () => ({ line: window.__game.core.G.tut, seen: window.__game.core.G.barkSeen, st: window.__game.core.G.state }));
     if (r2.line !== 11) barkBad.push('fire line: up ' + r2.line + ' state ' + r2.st + ' seen ' + r2.seen);
     await pg.screenshot({ path: path.join(dir, 'shots', 't1b_chamber_fire_bark.png') });
-    check('T1 arrow on screen (desktop, real clicks): one arrow at a time at its target, tile > TEST ON HERO > stepper > LOCK & ARM; TEST ON HERO gold only on its step; unopened tabs never pulse (' + seen.join(' ') + ')',
+    check('T1 arrow on screen (desktop, real clicks): one arrow at a time at its target, tile > TEST ON HERO > stepper > room 2 tile > LOCK & ARM; TEST ON HERO gold only on its step; unopened tabs never pulse (' + seen.join(' ') + ')',
       arrBad.length === 0, arrBad.join(' | '));
     check('T1 barks (desktop, real input): tut1 at the build start reads Tap, then Click after a mouse move; a click on her box hushes it and places nothing; the event lines fire (tut3, tut7, tut8); Enter with a bark up opens LOCK & ARM; build part stored (' + stored + ')',
       barkBad.filter((x) => !/^chamber|^fire/.test(x)).length === 0 && stored === '1', barkBad.join(' | ') + ' | stored ' + stored);
@@ -387,7 +391,7 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     const k1 = await task(), w1 = Date.now(), n1 = await ev(pg, () => window.__sR.n), p1 = (await scn(pg)).puts;
     // the scene picture is repainted and uploaded once per 1/12 s of game time (ambush.py FPS 12), not every frame
     const puts = (p1 - p0) / DATA.scripts.blue.steps.reduce((m, q) => Math.max(m, q.t + (q.for || q.dur || 0)), 0);
-    await ev(pg, () => { const c = window.__game.core; c.G.cycle = 5; c.G.state = 'card'; c.G.cardLines = ['x']; c.G.cardNext = 'choice'; c.G.cardT = 5; c.G.choice = 1; c.G.uiVersion++; });
+    await ev(pg, () => { const c = window.__game.core; c.G.cycle = 5; c.G.state = 'card'; c.G.cardLines = ['x']; c.G.cardNext = 'choice'; c.G.choiceKind = ''; c.G.cardT = 5; c.G.choice = 1; c.G.uiVersion++; });
     await pg.waitForTimeout(1500);
     const k2 = await task(), w2 = Date.now();
     await key(pg, 'Enter', 50);

@@ -449,8 +449,9 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     } });
   const G = r.core.G;
   check('death in a chamber ends the run with the "own creation" breakdown', r.finished && G.overYours === true && G.cardLines[0] === BASE.TEXT.overYours, 'state ' + G.state + ' src ' + G.lastSrc + ' line ' + G.cardLines[0]);
+  // f1 riseAgain (owner 2026-12-10, "Dying replays build, lock card and throne scene"): the death card's first button rises again
   const core = r.core; passCard(core, 1 / 60);
-  check('game over tap restarts at the cycle 1 build', core.G.state === 'build' && core.G.cycle === 1, core.G.state + ' cycle ' + core.G.cycle);
+  check('game over RISE AGAIN restarts in chamber 1 of cycle 1', core.G.state === 'room' && core.G.ci === 0 && core.G.cycle === 1, core.G.state + ' cycle ' + core.G.cycle);
 
   const r2 = run({
     skill: 'good', seed: 3, maxT: 200, allowOver: true,
@@ -656,8 +657,9 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
       if (!core.layoutOk(dst)) bad.push('seed ' + seed + ' relocated room not legal');
       dropped += src.np - dst.np;
       for (let i = 0; i < dst.np; i++) {
-        const a = src.pieces[i], b = dst.pieces[i]; total++;
-        if (Math.abs(a.c - b.c) + Math.abs(a.r - b.r) < BASE.CONFIG.MOVE_MIN) bad.push('seed ' + seed + ' ' + b.type + ' moved only ' + (Math.abs(a.c - b.c) + Math.abs(a.r - b.r)));
+        // f1 remixFlip (owner 2026-12-10): the remix chamber is the room upside down, so a piece's old place is its mirrored tile
+        const a = src.pieces[i], b = dst.pieces[i], ar = BASE.CONFIG.FEATURES.remixFlip && core.chambers[G.ci].kind === 'remix' ? BASE.CONFIG.ROWS - 1 - a.r : a.r; total++;
+        if (Math.abs(a.c - b.c) + Math.abs(ar - b.r) < BASE.CONFIG.MOVE_MIN) bad.push('seed ' + seed + ' ' + b.type + ' moved only ' + (Math.abs(a.c - b.c) + Math.abs(ar - b.r)));
         if (dst.route[b.r * 26 + b.c] || core.DIRECTED[b.type]) onRouteN++;
       }
       core.player.x = 25.5 * 16; core.room.exitOpen = true; core.room.guards = 0; for (const e of core.enemies) e.on = false; core.update(1 / 60);
@@ -1648,8 +1650,8 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   rows.push('step ' + C.GREED_STEP + ': cruelty ' + g1.cruelty + ' -> Inverted Spikes +' + g1.bag.ispike + ', capped ' + g2.bag.ispike + ', cruelty ' + g3.cruelty + ' -> ' + (g3.before === JSON.stringify(g3.bag) ? 'nothing' : 'CHANGED'));
   const w1 = Math.min(C.LEARN_CAP, Math.floor(g1.cruelty / C.GREED_STEP));
   // greed must actually teach (owner): at least 1 marble from this 18-cruelty build
-  if (g1.cruelty !== 18 || w1 < 1 || g1.bag.ispike !== w1 || g1.card.indexOf(unq(T.greedLine + ' ' + T.names.ispike + ' +' + w1)) < 0) fails.push('greed 18: bag ' + g1.bag.ispike + ' want ' + w1 + ' card ' + g1.card);
-  if (g2.bag.ispike !== 4 || g2.card.indexOf(T.names.ispike + ' +1') < 0) fails.push('greed cap: ' + g2.bag.ispike);
+  if (g1.cruelty !== 18 || w1 < 1 || g1.bag.ispike !== w1 || g1.card.indexOf(unq(T.greedLine + ' ' + T.names.ispike + '.')) < 0) fails.push('greed 18: bag ' + g1.bag.ispike + ' want ' + w1 + ' card ' + g1.card);
+  if (g2.bag.ispike !== 4 || g2.card.indexOf(unq(T.greedLine + ' ' + T.names.ispike + '.')) < 0) fails.push('greed cap: ' + g2.bag.ispike);
   if (g3.before !== JSON.stringify(g3.bag) || g3.card.indexOf(unq(T.greedLine)) >= 0) fails.push('greed under 5 cruelty changed the bag');
   if (g4.bag.ispike !== 0 || g4.card.indexOf(unq(T.greedLine)) >= 0) fails.push('greed switch off');
   // item 7: GO ON at Red opens the pact; picks toggle by key and tap; SEAL reveals they were all for you; they land on you on top of Brutal, multiply the score, and a new run clears them
@@ -1749,7 +1751,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     return core;
   }
   { const core = chamberDeath(BASE), G = core.G, L = G.cardLines;
-    const want = [T.overYours, T.fatal + ': ' + T.names.spike, T.via + ': ' + T.names.herder, T.cursedHit, T.tipLead + ', ' + (T.tips || {}).spike, T.tally + ': ' + T.tallyYours + ' 1, ' + T.tallyHero + ' 0, ' + T.tallyFire + ' 1', T.rise];
+    const want = [T.overYours, T.fatal + ': ' + T.names.spike, T.via + ': ' + T.names.herder, T.cursedHit, T.tipLead + ', ' + (T.tips || {}).spike, T.tally + ': ' + T.tallyYours + ' 1, ' + T.tallyHero + ' 0, ' + T.tallyFire + ' 1', T.fellIn.replace('{n}', '1').replace('{m}', '8')];
     const missing = want.filter(w => L.indexOf(w) < 0), long = L.filter(l => l.length > 86);
     rows.push('chamber card ' + L.length + ' lines, longest ' + Math.max(...L.map(l => l.length)) + ' chars');
     if (G.state !== 'over' || missing.length || long.length || L.length > 13) fails.push('chamber card: state ' + G.state + ' missing [' + missing.join(' / ') + '] long ' + long.length + ' lines ' + L.length);
@@ -1764,7 +1766,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
     if (srcM === coreSrc || (G.climbHits || []).join() === '0,0,0') fails.push('mutation: a tally that is never reset was not caught'); }
   // switch off: the old card, line for line
   { const core = chamberDeath(BASE, (c) => { c.FEATURES.deathCard = false; }), G = core.G;
-    const old = [T.overYours, '', T.fatal + ': ' + T.names.spike, T.reached + ': 1', T.score + ': ' + G.lastScore, '', T.rise];
+    const old = [T.overYours, '', T.fatal + ': ' + T.names.spike, T.reached + ': 1', T.score + ': ' + G.lastScore, ''];
     if (G.cardLines.join('|') !== old.join('|')) fails.push('switch off: ' + G.cardLines.join(' | ')); }
   // boss death: the retry card names the Holy Dash and how to read it, without the climb tally
   { const core = BASE.createGame(freshCfg((c) => { c.FEATURES.sidekicks = false; c.FEATURES.imps = false; c.FEATURES.bossPieces = false; c.SIG_BOSS = false; }), T, 702), G = core.G, p = core.player;
@@ -2010,7 +2012,7 @@ for (const [label, build] of [['spikes only (max cruelty)', ['spike']], ['skelet
   for (const r of fin) { const c = r.core, k = c.cont; if (!k.ok || k.cycle !== 2 || k.armed || k.banked !== c.G.banked || !(k.cruelPts > 0) || k.cruelPts !== c.G.cruelPts || k.cruelPts > k.banked) errs.push('throne point ' + JSON.stringify(c.contGet()) + ' banked ' + c.G.banked); }
   // b) a cycle 1 death offers no continue
   const d1 = run({ skill: 'weak', seed: 1, stop: (c) => c.G.state === 'over', allowOver: true }).core;
-  if (d1.G.state !== 'over' || d1.G.cycle !== 1 || d1.G.cardNext !== 'restart' || d1.G.choiceKind !== '' || d1.cont.ok) errs.push('cycle 1 death: state ' + d1.G.state + ' cycle ' + d1.G.cycle + ' next ' + d1.G.cardNext + ' kind ' + d1.G.choiceKind + ' cont ' + d1.cont.ok);
+  if (d1.G.state !== 'over' || d1.G.cycle !== 1 || d1.G.cardNext !== 'choice' || d1.G.choiceKind !== 'rise' || d1.cont.ok) errs.push('cycle 1 death: state ' + d1.G.state + ' cycle ' + d1.G.cycle + ' next ' + d1.G.cardNext + ' kind ' + d1.G.choiceKind + ' cont ' + d1.cont.ok);
   if (fin.length >= 2) {
     // c) a cycle 2 death after Lock & Arm: CONTINUE back to the cycle 2 build, penalty off banked score and cruelty points, the Hero's marbles kept
     const c = fin[0].core, k0 = c.contGet(), pen = Math.round(k0.cruelPts * BASE.CONFIG.CONT_PENALTY);
@@ -2971,6 +2973,9 @@ require('./t1d_checks.js')(html, check);
   }
   check('T1 taunt mutants: the check FAILs on ' + Object.keys(M).length + ' mutants (' + caught.join('; ') + ')', caught.every((c) => / caught$/.test(c)), caught.join('; '));
 }
+// f1 (owner 2026-12-10 07:19): the fresh-player list, stacked characters, dead taps (tests/f1_checks.js; each with its switch off must fail)
+require('./f1_checks.js')(html, check);
+
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
 console.log('\nSWEEP (finish rate to cycle 2 build): ' + ['good', 'mid', 'weak'].map(s => s + ' ' + sweep[s].filter(r => r.finished).length + '/6').join(', '));

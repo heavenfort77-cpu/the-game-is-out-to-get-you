@@ -30,7 +30,7 @@ module.exports = async function touchChecks({ errors, check, GAME }) {
       const c = window.__game.core, L = c.layouts[0], open = (cc, rr) => c.inBuild(cc, rr) && !c.shapeMask[L.shape][rr * 26 + cc];
       let laser = null, empty = null;
       for (let r = 3; r < 10 && !laser; r++) for (let cc = 4; cc < 22 && !laser; cc++) if (open(cc, r) && open(cc, r - 1) && c.placeAt(0, 'laser', cc, r) === '') laser = [cc, r];
-      for (let r = 3; r < 10 && !empty; r++) for (let cc = 4; cc < 22 && !empty; cc++) if (open(cc, r) && open(cc, r - 1) && c.fits(L, 'tesla', cc, r) && c.fits(L, 'tesla', cc, r - 1) && Math.abs(cc - laser[0]) > 2) empty = [cc, r];
+      for (let r = 3; r < 10 && !empty; r++) for (let cc = 4; cc < 22 && !empty; cc++) if (open(cc, r) && open(cc, r - 1) && c.fits(L, 'tesla', cc, r) && c.fits(L, 'tesla', cc, r - 1) && c.ghostEval(L, 'tesla', cc, r) === 1 && Math.abs(cc - laser[0]) > 2) empty = [cc, r];
       c.G.uiVersion++; return { laser, empty };
     });
     r.spots = JSON.stringify(spots);
@@ -51,11 +51,11 @@ module.exports = async function touchChecks({ errors, check, GAME }) {
     const eraseOk = r.erase === '';
     await tool('tesla'); await tapTile(EX, EY);
     r.place = await list();
-    const placeOk = r.place.startsWith('tesla@' + EX + ',' + (EY - 1) + ':');
+    const placeOk = r.place.startsWith('tesla@' + EX + ',' + EY + ':');
     r.err = await pg.evaluate(() => window.__game.getError());
     check('phone: a tap on a laser with Laser picked turns that laser, no new piece (was lifted onto the tile above)', turnOk && !r.err, r.turn + ' spots ' + r.spots + ' ' + r.err);
     check('phone: a tap on a piece with Erase removes that piece', eraseOk && !r.err, r.erase + ' ' + r.err);
-    check('phone: a tap on empty floor still places one tile above the finger (lift kept for new pieces)', placeOk && !r.err, r.place + ' ' + r.err);
+    check('phone: a quick tap on empty floor places on the tapped tile (f1 tapFit)', placeOk && !r.err, r.place + ' ' + r.err);
   } catch (e) {
     check('phone: touch turn / erase / place checks ran', false, String(e.message || e).split('\n')[0]);
   }
