@@ -1,6 +1,6 @@
 # you1 (owner 2026-12-11): Kaymuse's light (owner's pick), a click slashes toward the mouse
 
-Branch `you1` off main (77c23a5). Game 7ca630cafbd9. Not merged. Switches: youLight, clickAim (both on).
+Branch `you1` off main (77c23a5). Game 7ca630cafbd9. Merged to main (owner 2026-12-11 "yes"). Switches: youLight, clickAim (both on).
 
 ## 1a. Her light, as built (owner picked 1 LIGHT; RIM and TAG removed, their code is in commit be5d974)
 CONFIG.YOU_LIGHT. A 58 x 50 px pool of pale light on the floor round her, in every chamber and the throne room, not in Test on Hero.
