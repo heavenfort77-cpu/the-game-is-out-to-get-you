@@ -1,0 +1,15 @@
+sha 8add94bebbbb
+ok   index.html chromium B keys after click 5/5 (A before click 5/5, info)
+ok   index.html chromium C keyboard leaves title: state build after 5 Enter 
+ok   index.html firefox B keys after click 5/5 (A before click 5/5, info)
+ok   index.html firefox C keyboard leaves title: state build after 5 Enter 
+ok   index.html webkit B keys after click 5/5 (A before click 0/5, info)
+ok   index.html webkit C keyboard leaves title: state build after 6 Enter 
+index.html: 6 of 6
+FAIL game_before_keys1.html chromium B keys after click 0/5 (A before click 0/5, info)
+FAIL game_before_keys1.html chromium C keyboard leaves title: state title after 60 Enter 
+FAIL game_before_keys1.html firefox B keys after click 0/5 (A before click 0/5, info)
+FAIL game_before_keys1.html firefox C keyboard leaves title: state title after 60 Enter 
+FAIL game_before_keys1.html webkit B keys after click 0/5 (A before click 0/5, info)
+FAIL game_before_keys1.html webkit C keyboard leaves title: state title after 60 Enter 
+game_before_keys1.html: 0 of 6
