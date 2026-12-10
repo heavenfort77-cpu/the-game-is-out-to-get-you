@@ -3009,6 +3009,8 @@ require('./f1_checks.js')(html, check);
 require('./fp2_checks.js')(html, check);
 // rg (owner 2026-12-10 15:24): take one back, the five ranger fights  (tests/rg_checks.js)
 require('./rg_checks.js')(html, check);
+// fix1 (owner 2026-12-10 22:52): her line before the Hero's off-beat spikes, her turret beside her (tests/fix1_checks.js)
+require('./fix1_checks.js')(html, check);
 
 let pass = 0;
 for (const r of results) { if (r.ok) pass++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name); if (!r.ok && r.detail) console.log('     ' + r.detail.split('\n').join('\n     ')); }
