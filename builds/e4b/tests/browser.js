@@ -339,6 +339,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./fp2_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // rg (owner 2026-12-10 15:24): the take-one-back card on a phone, the rangers' fights drawn (tests/rg_browser_checks.js)
   await require('./rg_browser_checks.js')({ errors, check, GAME: GAME_REAL });
+  // hook1 (owner 2026-12-10 20:53): the five visual fixes (tests/hook1_browser_checks.js)
+  await require('./hook1_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // tune2 (owner 2026-12-06): a refused 3x3 tap says the rule and flashes the 3x3 frame (tests/tune2_checks.js)
   await require('./tune2_checks.js')({ errors, check, GAME: GAME_REAL });
   // 3js2: E4c0 frame cap, auto mode in real time: own browser, no other page open (tests/e4c0_checks.js frameCapAuto)
