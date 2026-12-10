@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Take one back (prototype)</title>
+<meta name="claude:search" content="A playable box-and-shape prototype of a top-down action game with thumb controls. The player places up to six traps, fights through four rooms full of them, takes a trap back as a power after every second room, and fights a boss. Dark, plain coloured boxes.">
+<style>
+/* VOICE snarky demon lord. IDEA her own dungeon as a toolbox. PICTURE the room itself, full width.
+   COLOUR near-black stone, crimson, ivory, gold. TYPE Pixelify Sans for shouts, system for reading.
+   LAYOUT the room on top with thumbs under it (upright) or over it (sideways). */
+:root{color-scheme:dark;--bg:#0b0910;--ink:#f3ead2;--dim:#a99cb8;--red:#c0283a;--gold:#e8c24a;--slab:#241d2e}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+h1,.shout,button{font-family:"Pixelify Sans",system-ui,sans-serif}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#stage{position:relative;margin:0 auto;width:min(100vw,calc(100dvh*416/192));aspect-ratio:416/192;flex:none}
+#c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;gap:12px;align-items:center;padding:2px 10px;font-size:14px;background:#0b0910cc;pointer-events:none}
+#hud b{color:var(--red);font-size:18px;letter-spacing:2px}#hud .r{margin-left:auto;color:var(--dim)}
+.chip{padding:0 8px;border-radius:3px;background:var(--slab);color:var(--gold)}.chip.off{color:#6d6179}
+#hint{position:absolute;z-index:2;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:94%;padding:4px 12px;background:#0b0910d9;font-size:14px;text-align:center;pointer-events:none;border-radius:3px}
+#pad{position:relative;flex:1;display:none}
+.touch #pad{display:block}
+#stick{position:absolute;left:0;top:0;bottom:0;width:50%}
+#ring,#nub{position:absolute;border-radius:50%;pointer-events:none}
+#ring{width:112px;height:112px;left:50%;top:50%;margin:-56px;border:3px solid #54465f}
+#nub{width:52px;height:52px;left:50%;top:50%;margin:-26px;background:#54465f}
+.act{position:absolute;border:0;border-radius:50%;color:var(--ink);font-size:19px;touch-action:none}
+#bS{width:108px;height:108px;right:22px;bottom:calc(50% - 20px);background:var(--red)}
+#bD{width:84px;height:84px;right:118px;bottom:calc(50% - 92px);background:#54465f}
+@media (orientation:landscape){.touch #pad{position:absolute;inset:0;pointer-events:none}#stick{pointer-events:auto;width:46%;top:20%}#ring,#nub{left:90px;top:auto;bottom:90px}#ring{margin:0 -56px -56px}#nub{margin:0 -26px -26px}.act{pointer-events:auto;opacity:.72}#bS{width:96px;height:96px;bottom:24px}#bD{bottom:12px;right:126px}#hint{top:30px}}
+.sheet{position:fixed;inset:0;display:none;overflow:auto;touch-action:pan-y;background:#0b0910;padding:16px max(16px,5vw)}
+.sheet.on{display:grid;place-items:center}
+.in{width:100%;max-width:620px;display:grid;gap:12px}
+h1{margin:0;font-size:32px;line-height:1.05;text-wrap:balance}
+.in p{margin:0;color:var(--dim)}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #33293f}
+.row strong{display:block}.row small{display:block;font-size:14px;color:var(--dim)}
+.sw{width:30px;height:30px;border-radius:3px}
+.step{display:flex;align-items:center;gap:4px}.step span{width:28px;text-align:center;font-size:22px;color:var(--gold)}
+button{font-size:19px;color:var(--ink);background:var(--slab);border:0;border-radius:4px;min-height:44px;min-width:44px;padding:8px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.35}
+.go{background:var(--red)}.btns{display:flex;flex-wrap:wrap;gap:10px}.btns .go{flex:1 1 180px}
+.pick{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;text-align:left;width:100%}
+.pick small{display:block;font:14px/1.35 system-ui,sans-serif;color:var(--dim)}
+@media (min-width:900px) and (min-height:600px){#hint{top:30px}}
+@media (max-height:430px){.sheet{padding-block:8px}.in{gap:6px}h1{font-size:25px}.row{padding:3px 0}.in p{font-size:14px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="c" aria-label="The dungeon"></canvas><div id="hud"></div><div id="hint" hidden></div></div>
+  <div id="pad"><div id="stick"><div id="ring"></div><div id="nub"></div></div><button class="act" id="bD" type="button">Dash</button><button class="act" id="bS" type="button">Slash</button></div>
+</div>
+<section class="sheet" id="sheet"><div class="in" id="in"></div></section>
+<script>
+/*CORE*/
+</script>
+<script>
+/*SFX*/
+</script>
+<script>
+/*START*/
+(() => {
+'use strict';
+// ===== CONFIG =====
+const CFG = {
+  // most traps in one room
+  MAX: 6,
+  // most of one kind
+  EACH: 3,
+  // seconds a hint stays up
+  HINT: 7,
+  // thumb travel for full speed, px
+  STICK: 44,
+  // sound volume, 0 to 1
+  VOL: 0.5
+};
+const KINDS = {
+  spike: { name: 'Spikes', col: '#c0283a', hurts: 'Stab the floor on every beat.', back: 'Your slash throws spikes ahead.', lv: ['', '2 tiles ahead.', '3 tiles ahead.', '4 tiles ahead. Full damage.'] },
+  lantern: { name: 'Lantern', col: '#8a4dff', hurts: 'A ring of ghost-fire on every beat.', back: 'A shield: eats one hit and burns whoever is close.', lv: ['', 'Back after 10 s.', 'Back after 7 s.', 'Back after 4 s. Big burn.'] },
+  turret: { name: 'Turret', col: '#ff7a3c', hurts: 'Fires down a line on every beat.', back: 'A pet: follows you and shoots for you.', lv: ['', 'Slow shots.', 'Quick shots.', 'Never stops.'] }
+};
+const C = CONFIG.COL, T = 16, W = 416, H = 192;
+// ===== STATE =====
+const n = { spike: 1, lantern: 1, turret: 1 };
+let mode = 'build', core = null, seed = 1, taken = [], offered = 0, stat = { t: 0, deaths: 0 }, lastCi = -1, hintT = 0, hudKey = '', sfxSeen = null;
+const $ = (id) => document.getElementById(id), cv = $('c'), g = cv.getContext('2d', { alpha: false });
+// ===== SCREENS =====
+function sheet(html) { $('in').innerHTML = html; $('sheet').classList.add('on'); const b = $('in').querySelector('.go'); if (b) b.focus({ preventScroll: true }); }
+function hide() { $('sheet').classList.remove('on'); if (document.activeElement) document.activeElement.blur(); }
+const total = () => n.spike + n.lantern + n.turret;
+function showBuild() {
+  mode = 'build';
+  sheet('<h1>What hurts you, arms you</h1><p>Place your traps. The Hero turns them on you, as always. After every second room you take one back as a power. More of one kind: more pain, stronger power.</p>' +
+    Object.keys(KINDS).map((k) => '<div class="row"><div class="sw" style="background:' + KINDS[k].col + '"></div><div><strong>' + KINDS[k].name + '</strong><small>' + KINDS[k].hurts + '</small></div><div class="step"><button type="button" data-k="' + k + '" data-d="-1" aria-label="Fewer ' + KINDS[k].name + '"' + (n[k] ? '' : ' disabled') + '>−</button><span>' + n[k] + '</span><button type="button" data-k="' + k + '" data-d="1" aria-label="More ' + KINDS[k].name + '"' + (n[k] < CFG.EACH && total() < CFG.MAX ? '' : ' disabled') + '>+</button></div></div>').join('') +
+    '<div class="btns"><button type="button" class="go" data-a="climb">Climb</button></div>');
+}
+function showTake() {
+  mode = 'take'; offered++;
+  const left = Object.keys(KINDS).filter((k) => n[k] && taken.indexOf(k) < 0);
+  if (!left.length) { mode = 'play'; return; }
+  sheet('<h1>Take one back</h1><p>Two rooms of your own cruelty, survived. Which trap works for you now?</p>' +
+    left.map((k, i) => '<button type="button" class="pick' + (i ? '' : ' first') + '" data-t="' + k + '"><span class="sw" style="background:' + KINDS[k].col + '"></span><span>' + KINDS[k].name + ' ×' + n[k] + '<small>' + KINDS[k].back + ' ' + KINDS[k].lv[n[k]] + '</small></span></button>').join('') +
+    '<div class="btns"><button type="button" data-t="">Take nothing</button></div>');
+}
+function showDead() {
+  mode = 'dead'; stat.deaths++;
+  const G = core.G, nm = TEXT.names[G.lastName] || 'the dungeon';
+  sheet('<h1>' + (G.lastSrc === 'yours' ? 'Killed by your own creation' : 'Killed by the Hero') + '</h1><p>' + nm + '.</p><div class="btns"><button type="button" class="go" data-a="retry">Try this room again</button><button type="button" data-a="build">Change the dungeon</button></div>');
+}
+function showWin() {
+  mode = 'win';
+  const s = Math.floor(stat.t), h = core.G.climbHits;
+  sheet('<h1>He backflips out of reach</h1><p>Time ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '. Deaths ' + stat.deaths + '. Hit by your own traps ' + h[0] + ', by the Hero ' + h[1] + ', by fire ' + h[2] + '.</p><p>Taken back: ' + (taken.filter(Boolean).map((k) => KINDS[k].name + ' ×' + n[k]).join(', ') || 'nothing') + '.</p><div class="btns"><button type="button" class="go" data-a="climb">Same traps again</button><button type="button" data-a="build">Change the dungeon</button></div>');
+}
+function climb() {
+  core = rcStart(createGame, CONFIG, TEXT, seed++, n);
+  taken = []; offered = 0; stat = { t: 0, deaths: 0 }; lastCi = -1; sfxSeen = core.G.sfx.slice(); hide(); mode = 'play'; audioOn();
+  // bots and checks only
+  window.__rc = { core, take: take, get mode() { return mode; } };
+}
+function take(k) { taken.push(k); if (k) core.rc[k] = n[k]; hide(); mode = 'play'; hint(k ? KINDS[k].back : 'Nothing taken. Brave. Or stubborn.'); }
+$('in').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k) { n[b.dataset.k] += +b.dataset.d; showBuild(); }
+  else if ('t' in b.dataset) take(b.dataset.t);
+  else if (b.dataset.a === 'climb') climb();
+  else if (b.dataset.a === 'build') showBuild();
+  else if (b.dataset.a === 'retry') { core.goNext('retry'); hide(); mode = 'play'; }
+});
+// ===== INPUT =====
+const keys = {}, stick = { id: -1, x0: 0, y0: 0, x: 0, y: 0 };
+let slash = false, dash = false;
+function touchOn() { document.body.classList.add('touch'); size(); }
+if (matchMedia('(pointer: coarse)').matches) touchOn();
+addEventListener('touchstart', touchOn, { once: true, passive: true });
+addEventListener('keydown', (e) => {
+  if (mode !== 'play') return;
+  if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
+  if (e.repeat) return; keys[e.code] = true;
+  if (e.code === 'KeyE' || e.code === 'KeyJ') slash = true;
+  if (e.code === 'Space' || e.code === 'KeyK' || e.code.startsWith('Shift')) dash = true;
+});
+addEventListener('keyup', (e) => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; stick.id = -1; stick.x = stick.y = 0; });
+cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && mode === 'play') slash = true; });
+const act = (id, f) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); f(); });
+act('bS', () => { slash = true; }); act('bD', () => { dash = true; });
+const st = $('stick');
+function stickTo(e) { let x = e.clientX - stick.x0, y = e.clientY - stick.y0; const d = Math.hypot(x, y); if (d > CFG.STICK) { x *= CFG.STICK / d; y *= CFG.STICK / d; } stick.x = x / CFG.STICK; stick.y = y / CFG.STICK; $('nub').style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+st.addEventListener('pointerdown', (e) => { e.preventDefault(); stick.id = e.pointerId; try { st.setPointerCapture(e.pointerId); } catch (err) { /* old browser */ } const r = $('ring').getBoundingClientRect(); stick.x0 = r.left + r.width / 2; stick.y0 = r.top + r.height / 2; if (Math.hypot(e.clientX - stick.x0, e.clientY - stick.y0) > 70) { stick.x0 = e.clientX; stick.y0 = e.clientY; } stickTo(e); });
+st.addEventListener('pointermove', (e) => { if (e.pointerId === stick.id) stickTo(e); });
+const stickOff = (e) => { if (e.pointerId !== stick.id) return; stick.id = -1; stick.x = stick.y = 0; $('nub').style.transform = ''; };
+st.addEventListener('pointerup', stickOff); st.addEventListener('pointercancel', stickOff);
+function readInput() {
+  const I = core.input, kx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), ky = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0), d = Math.hypot(kx, ky) || 1;
+  I.mx = kx || ky ? kx / d : Math.abs(stick.x) + Math.abs(stick.y) > 0.15 ? stick.x : 0; I.my = kx || ky ? ky / d : Math.abs(stick.x) + Math.abs(stick.y) > 0.15 ? stick.y : 0;
+  if (slash) { I.slash = true; slash = false; } if (dash) { I.dash = true; dash = false; }
+}
+// ===== SOUND =====
+let ac = null, acG = null, acReady = false, sfxId = [];
+function audioOn() {
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); acG = ac.createGain(); acG.gain.value = CFG.VOL; acG.connect(ac.destination); sfxId = core.SFX_EVENTS.map((k) => SFX.id(k)); SFX.init(ac, acG).then(() => { acReady = true; }, () => {}); } catch (err) { ac = null; }
+}
+function sounds() { const s = core.G.sfx; for (let k = 0; k < s.length; k++) if (s[k] !== sfxSeen[k]) { sfxSeen[k] = s[k]; if (acReady) SFX.play(sfxId[k]); } }
+// ===== HUD =====
+function hint(t) { $('hint').textContent = t; $('hint').hidden = false; hintT = CFG.HINT; }
+function hud() {
+  const G = core.G, rc = core.rc, sh = rc.lantern ? (rc.cd > 0 ? Math.ceil(rc.cd) : 0) : -1, room = G.ci === 4 ? 'The Blue Ranger' : 'Room ' + (G.ci + 1) + ' of 4', key = [G.hearts, room, taken.join(), sh, core.player.dashCd > 0].join('|');
+  if (key === hudKey) return; hudKey = key;
+  $('hud').innerHTML = '<b>' + '♥'.repeat(Math.max(0, G.hearts)) + '</b><span class="chip' + (core.player.dashCd > 0 ? ' off' : '') + '">Dash</span>' + taken.filter(Boolean).map((k) => '<span class="chip' + (k === 'lantern' && sh > 0 ? ' off' : '') + '">' + KINDS[k].name + (k === 'lantern' ? (sh > 0 ? ' ' + sh + ' s' : ' ready') : '') + '</span>').join('') + '<span class="r">' + room + '</span>';
+}
+// ===== DRAW (boxes) =====
+const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+const lerp = (a, b, k) => a + (b - a) * k;
+function size() { const r = $('stage').getBoundingClientRect(), k = Math.max(1, Math.min(3, Math.round(r.width * Math.min(devicePixelRatio || 1, 2) / W))); cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); }
+addEventListener('resize', size);
+function drawFloor() {
+  const map = core.map, F = core.F;
+  for (let i = 0; i < map.length; i++) {
+    const x = (i % 26) * T, y = ((i / 26) | 0) * T, f = map[i];
+    if (f & F.WALL) R(x, y, T, T, '#17131d'); else R(x, y, T, T, ((i % 26) + ((i / 26) | 0)) & 1 ? '#2f2a3b' : '#332d40');
+    if (f & F.EXIT) R(x, y, T, T, core.room.exitOpen && core.room.doorOpen ? C.exit : C.exitShut);
+  }
+}
+function drawTraps(t) {
+  const F = core.F, cfg = core.cfg, map = core.map, sa = core.spikeState(t, 0), sb = core.spikeState(t, cfg.COUNTER_OFFSET), pd = core.padState(t);
+  for (let i = 0; i < core.room.hazCount; i++) {
+    const k = core.hazList[i], f = map[k], x = (k % 26) * T, y = ((k / 26) | 0) * T;
+    if (f & F.SPA) { R(x + 6, y + 6, 4, 4, C.youDark); if (sa === 2) R(x + 2, y + 2, 12, 12, C.you); else if (sa === 1) R(x + 4, y + 4, 8, 8, C.youWarn); }
+    if (f & F.SPB) { R(x + 7, y + 7, 2, 2, C.hero); if (sb === 2) R(x + 3, y + 3, 10, 10, C.hero); else if (sb === 1) R(x + 5, y + 5, 6, 6, C.heroWarn); }
+    if (f & F.PAD) { const d = core.padDir[k]; if (pd) R(x + 3, y + 3, 10, 10, pd === 2 ? C.pad : C.padWarn); R(x + 6 + core.DX[d] * 4, y + 6 + core.DY[d] * 4, 4, 4, C.ivory); }
+  }
+  const fc = core.fireCol(t); if (fc >= 0) R(0, 0, (fc + 1) * T, H, C.fire);
+  for (const u of core.turrets) if (u.on) { const hot = core.beatPh(t, u.phase) < cfg.TURRET_WARN; R(u.x - 6, u.y - 6, 12, 12, hot ? C.ivory : C.youWarn); if (u.dir >= 0) R(u.x - 2 + core.DX[u.dir] * 5, u.y - 2 + core.DY[u.dir] * 5, 4, 4, C.bg); }
+  const lp = core.beatPh(t, 0), on = lp >= cfg.SPIKE_WARN && lp < cfg.SPIKE_WARN + cfg.LANTERN_RING_TIME;
+  for (const o of core.lanterns) if (o.on) { R(o.x - 6, o.y - 6, 12, 12, C.mystic); R(o.x - 2, o.y - 2, 4, 4, lp < cfg.SPIKE_WARN ? C.ivory : C.mysticDim); if (on) { const rr = core.lanternR(lp, o.k); for (let j = 0; j < 24; j++) R(o.x + Math.cos(j * 0.2618) * rr - 2, o.y + Math.sin(j * 0.2618) * rr - 2, 4, 4, C.mystic); } }
+  for (const o of core.orbs) if (o.on) R(o.x - 3, o.y - 3, 6, 6, '#ff6fb5');
+}
+function drawEnemy(e, x, y) {
+  const blue = core.ranger.col, hot = e.flash > 0;
+  if (e.type === 'skeleton') { R(x - 5, y - 6, 10, 12, hot ? '#fff' : e.st === 1 || e.st === 3 ? C.youWarn : '#d8cfe0'); R(x - 3, y - 4, 2, 2, C.bg); R(x + 1, y - 4, 2, 2, C.bg); if (e.st === 1) R(x + Math.cos(e.ang) * 14 - 2, y + Math.sin(e.ang) * 14 - 2, 4, 4, C.youWarn); }
+  else if (e.type === 'imp') { R(x - 4, y - (e.st === 2 ? 7 : 4), 8, e.st === 1 ? 6 : 8, hot ? '#fff' : e.st === 1 ? C.youWarn : '#9c2436'); R(x - 4, y - 7, 2, 3, C.you); R(x + 2, y - 7, 2, 3, C.you); }
+  else if (e.type === 'wall') { R(x - 7, y - 7, 14, 14, hot ? '#fff' : blue); R(x - 8, y - 1, 16, 2, C.ivory); }
+  else if (e.type === 'grabber' && e.st === 3) { g.strokeStyle = blue; g.lineWidth = 2; g.strokeRect(x - 8, y - 8, 16, 16); }
+  else if (e.type === 'crusader') { R(x - 6, y - 7, 12, 14, hot ? '#fff' : C.hero); if (!e.broken) R(x + Math.cos(e.face) * 8 - 3, y + Math.sin(e.face) * 8 - 3, 6, 6, C.ivory); }
+  else { R(x - 5, y - 6, 10, 12, hot ? '#fff' : e.st === 1 ? C.heroWarn : blue); R(x - 4, y - 3, 8, 2, C.bg); }
+}
+function drawActors(a) {
+  const p = core.player, h = core.hero, rc = core.rc;
+  for (const e of core.enemies) if (e.on) drawEnemy(e, lerp(e.px, e.x, a), lerp(e.py, e.y, a));
+  if (h.on) { const x = lerp(h.px, h.x, a), y = lerp(h.py, h.y, a); if (h.st === 1) for (let j = 1; j < 9; j++) R(x + h.dx * j * 14 - 1, y + h.dy * j * 14 - 1, 3, 3, C.heroWarn); R(x - 8, y - 11, 16, 20, h.flash > 0 ? '#fff' : h.st === 1 || h.sp === 2 ? C.heroWarn : core.ranger.col); R(x - 5, y - 7, 10, 4, C.ivory); R(128, 180, 160, 6, '#0b0910'); R(128, 180, 160 * Math.max(0, h.hp / h.maxhp), 6, C.hero); }
+  for (const s of core.shots) if (s.on) R(lerp(s.px, s.x, a) - 3, lerp(s.py, s.y, a) - 3, 6, 6, s.owner === 'hero' ? C.hero : C.youWarn);
+  // her powers
+  if (rc.t > 0) for (let k = 0; k < rc.n; k++) { R(rc.sx[k] - 6, rc.sy[k] - 6, 12, 12, C.you); R(rc.sx[k] - 2, rc.sy[k] - 4, 4, 8, C.ivory); }
+  for (const b of rc.b) if (b.on) R(b.x - 2, b.y - 2, 5, 5, '#5ee08a');
+  const x = lerp(p.px, p.x, a), y = lerp(p.py, p.y, a);
+  if (rc.turret) { R(rc.px - 5, rc.py - 5, 10, 10, '#5ee08a'); R(rc.px - 2, rc.py - 2, 4, 4, C.bg); }
+  if (rc.lantern && rc.cd <= 0) for (let j = 0; j < 10; j++) R(x + Math.cos(j * 0.628 + core.room.t * 2) * 13 - 1, y + Math.sin(j * 0.628 + core.room.t * 2) * 13 - 1, 3, 3, '#c79bff');
+  if (rc.boom > 0) { const q = core.RC.SHIELD_R * (1 - rc.boom / 0.3); for (let j = 0; j < 20; j++) R(x + Math.cos(j * 0.314) * q - 2, y + Math.sin(j * 0.314) * q - 2, 4, 4, '#c79bff'); }
+  if (!(p.inv > 0 && ((p.inv * 12) | 0) % 2 === 0)) { R(x - 7, y - 8, 14, 16, C.ivory); R(x - 6, y - 7, 12, 14, p.dashInv > 0 ? C.youDark : C.you); R(x - 6, y - 11, 3, 4, C.ivory); R(x + 3, y - 11, 3, 4, C.ivory); R(x + p.fx * 6 - 2, y + p.fy * 6 - 2, 4, 4, C.ivory); }
+  if (p.slashT > 0) { const a0 = Math.atan2(p.fy, p.fx); for (let j = -3; j <= 3; j++) R(x + Math.cos(a0 + j * 0.36) * 19 - 3, y + Math.sin(a0 + j * 0.36) * 19 - 3, 6, 6, '#fff'); }
+  for (const s of core.sparks) if (s.on) R(s.x - 1, s.y - 1, 2, 2, s.hero ? C.hero : C.youWarn);
+}
+function draw(a) { drawFloor(); drawTraps(core.room.t); drawActors(a); }
+// ===== LOOP =====
+let last = 0, acc = 0;
+function step(dt) {
+  readInput(); core.update(dt); stat.t += dt;
+  const G = core.G;
+  if (G.state === 'over' || (G.state === 'card' && G.cardNext === 'retry')) { showDead(); return; }
+  if (G.state === 'card') { showWin(); return; }
+  if (G.ci !== lastCi) { lastCi = G.ci; acc = 0; if (offered < 2 && G.ci >= (offered + 1) * 2) showTake(); if (G.ci === 0) hint(document.body.classList.contains('touch') ? 'Kill the skeletons, then take the green door as it opens.' : 'WASD moves, E or click slashes, Space dashes. Kill the skeletons, then take the green door as it opens.'); if (G.ci === 4 && mode === 'play') hint('The Blue Ranger. Dodge when he glows, then hit back.'); }
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  if (!core) return;
+  if (mode === 'play') { acc += dt; const S = core.cfg.STEP; while (acc >= S && mode === 'play') { acc -= S; step(S); } sounds(); if (hintT > 0) { hintT -= dt; if (hintT <= 0) $('hint').hidden = true; } }
+  draw(mode === 'play' ? acc / core.cfg.STEP : 1); hud();
+}
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+size(); R(0, 0, W, H, '#0b0910'); showBuild(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
