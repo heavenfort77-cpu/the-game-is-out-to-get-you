@@ -1,6 +1,15 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10, rangers batch)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-10, hook1 merged)
 
-## START HERE: hook1 batch on branch `hook1` (game 0ad23b1396d3), off `rangers`, NOT merged (main = b00b65147dd7, uploads = its zips)
+## START HERE: `hook1` MERGED to main (owner 2026-12-10 22:26, fast-forward, ad96437; game 0ad23b1396d3); itch / OpenGame still c7431ee0 until the owner uploads
+- On the merged commit: GitHub run.js 120/121 (balance only), keys in the itch frame 6/6 (Chromium, Firefox, WebKit), real GPU run 64: throne fight 57.8-60 fps.
+  browser.js times out on the GitHub runner (known); last full one is the local run in docs/hook1/NOTES.md.
+- Panel judged it: Project claude/PANEL_JUDGE_2026-12-10.md. Tools: tools/judge1/climbs.js (MUT='{"KEY":v}', B=full,cheap), tools/judge1/styles.js (play styles).
+- Found, NOT fixed: (1) her turret power is drawn over her head: index.html artHers, 32 px sprite at rc.px-16, rc.py-27 (22% of the frames she has it);
+  (2) Inverted Spikes = 40 of 95 bot deaths, explained only on the death card; (3) the throne: every bot that got there won, cause = powers + the Cruelty slash;
+  (4) a cheap dungeon wins more than a cruel one (87 against 52 of 216).
+- No new zips yet: fix (1) first. Owner decides 2-4.
+
+## PREVIOUS: hook1 batch on branch `hook1` (game 0ad23b1396d3), off `rangers`, NOT merged (main = b00b65147dd7, uploads = its zips)
 - The panel's five visual faults fixed (owner 2026-12-10 20:53): docs/hook1/NOTES.md. Switches hersLook, turnScene, moveArt, cardArt, roomArt.
 - A new asset file for the zips: assets/hook_atlas.png (art/hook1/hook_px.py -> tools/hook1/bake_hook.py).
 - A line added to FEATURES must also go into tests/cmp_copy.js (F0), or browser.js stops at once.
