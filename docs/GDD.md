@@ -44,13 +44,13 @@ One loop is Blue, Yellow, Green, Pink, Red. Red comes last and is the strongest:
 - Switches: CONFIG.FEATURES.rangers, learning, greed, multiverse.
 
 ### Five fights (owner 2026-12-10 15:24 "each ranger should be unique")
-Switch `rangerFights`, values `CONFIG.RF`. Every move shows at least 0.4 s of warning; total HP is unchanged.
+Switch `rangerFights`, values `CONFIG.RF`. Every move shows at least 0.4 s of warning. On his throne a ranger has 1.7x HP and moves come 1.4x as fast; any ranger speeds up in a long fight; her taken-back powers do half damage to rangers.
 - **Blue, the Tide:** a wall of water crosses the room with one gap, and he surfs in the gap (stand where he surfs; a dash also goes through). Then he lies on the beach. Third move: three water jets. On his throne, or under half HP, the wave comes back.
 - **Yellow, the Thief:** lightning marks on the floor; he steps out of the last one. Every third move a lash steals her strongest taken-back power; three hits and he drops the loot. With nothing to steal the lash costs a heart.
 - **Green, the Gardener:** 5 s late to his own throne (his skeletons open the fight). Thorn rows through her tile; a flower heals him (20% of his HP at most) until she cuts the flower.
 - **Pink, the Idol:** heart fans; splits into three, only the real one has a shadow. A slashed fake bursts into hearts; finding the real one stuns her. Spotlight (the Smite square) on the throne.
 - **Red, the Protagonist:** keeps the Holy Dash, rings, Smite and Fan; every third move is Blue's wave; plot armour: beaten on his throne he gets up once (his last 20%).
-- **Guest** (switch `guest`): the midway boss is another ranger, by cycle: Pink, Green, Yellow, Blue, Pink. Never Red, never the one on the throne.
+- No guests: the midway boss and the throne are both that cycle's ranger (owner 2026-12-10 17:20 "blue should be blue. pink should not pop in").
 
 ## Pieces in the climb
 Spike Grid (3×3, your beat) · Turret (fires straight on your beat) · Skeleton (wind-up cleave) · Tar (slow) · Soul Lantern (ring of ghost-fire on your beat) · Curse Glyph (3×3; next hit costs 2 hearts until you land a slash; its build-screen line speaks of the Hero, as the lie requires) · Wraith (drifts through walls, only hittable while solid, grab wind-up) · Bone Summoner (raises up to 3 weak skeletons) · Laser Tripwire (beam on your beat) · Tesla Coil (charge glow, then arc within 3 tiles) · Saw Rail (blade runs up to 5 tiles) · Sentry Drone (keeps distance, 3-shot bursts). Every hit has a tell of at least 0.4 s.

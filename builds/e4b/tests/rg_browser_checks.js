@@ -24,7 +24,7 @@ module.exports = async function rgBrowser({ errors, check, GAME }) {
     for (let i = 0; i < 40 && await pg.evaluate(() => window.__game.core.G.state) !== 'build'; i++) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(400); }
     const frames = async (n) => { const f0 = await pg.evaluate(() => window.__game.stats.frames); await pg.waitForFunction(([f, n]) => window.__game.stats.frames - f > n, [f0, n], { timeout: 20000 }); };
     await pg.evaluate(() => {
-      const c = window.__game.core, G = c.G; G.tutOn = false; G.tut = -1; window.__game.setTimeScale(0); c.cfg.FEATURES.guest = false; c.cfg.FEATURES.taunts = false;
+      const c = window.__game.core, G = c.G; G.tutOn = false; G.tut = -1; window.__game.setTimeScale(0); c.cfg.FEATURES.taunts = false;
       for (const t of ['spike', 'turret', 'skeleton']) for (let k = 30; k < 280; k++) { const L = c.layouts[0], x = k % 26, y = (k / 26) | 0, n = L.np; if (!c.fits(L, t, x, y) || c.placeAt(0, t, x, y) !== '' || L.np <= n) continue; if (c.layoutOk(L)) break; c.placeAt(0, 'erase', x, y); }
       c.lockBuild(true); for (let i = 0; i < 60 && G.state !== 'room'; i++) { G.cardT = 9; if (G.scene >= 0) G.sceneT = 1e3; c.input.confirm = true; c.update(1 / 60); }
       G.ci = 1; c.setupRoom(1); G.ci = 1; c.rcOffer();

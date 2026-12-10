@@ -896,15 +896,15 @@ const CONFIG = {
   // down. riseAgain = the death card offers RISE AGAIN (straight back into the climb with the same dungeon). deathScore = a death's score
   // counts how far the climb got. crowd = monsters keep apart and off her, drawn back to front, her pale rim while she is in a crowd
   // rg (owner 2026-12-10 15:24 "do it and add variety each ranger should be unique"): reclaim = after a trapped-again chamber she takes one of her
-  // traps back as a power for the rest of the climb (RECLAIM). rangerFights = each ranger fights their own way (RF). guest = the midway
-  // boss is another ranger. All three off = the game before this batch
+  // traps back as a power for the rest of the climb (RECLAIM). rangerFights = each ranger fights their own way (RF);
+  // both off = the game before this batch. (owner 17:20 "blue should be blue. pink should not pop in": no guest at the midway boss)
   // fp2 (owner 2026-12-10 10:28 "agree" on the panel's samples 2, 6, 7 and points 3, 8; 10:29 "if fail, should not go back to building"):
   // noRebuild = no death leads to the build screen: RISE AGAIN climbs the same dungeon again in any cycle (past a retaken throne it costs
   // what a continue costs), GIVE UP goes to the title. revenge = beating a ranger plays the 'retake' scene (he is on her throne, she puts him
   // through the window) in place of 'return'. cruelBark = after the betrayal she says her Cruelty is her slash, and from the second build on
   // the info box shows the slash number. ages = a stain where she died, and a word from her when she passes. pits = the fallen throne floor
   // drawn as broken slabs under everybody, its warning as amber cracks. brightRooms = the floor lifted once per room. youRim = her pale rim always
-  FEATURES: { reclaim: true, rangerFights: true, guest: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -936,10 +936,15 @@ const CONFIG = {
   },
   // Ranger fights. Every move shows its tell for WARN seconds first
   RF: {
+    // how fast a ranger's moves come round: 1 midway, THRONE_PACE on his throne; either climbs by BORED over BORED_T s of fighting (he loses
+    // patience: a weak slash means a long fight). PACE_MAX is the most it ever reaches (tells never shorten)
+    THRONE_PACE: 1.4, BORED: 0.4, BORED_T: 40, PACE_MAX: 1.4,
+    // on a throne: his HP factor; what her taken-back powers do to a ranger, as a share
+    THRONE_HP: 1.7, POWER: 0.5,
     // seconds of walking between moves, by ranger (Blue, Yellow, Green, Pink)
-    GAP: [1.1, 0.9, 1.0, 1.0],
+    GAP: [0.8, 0.7, 0.8, 0.8],
     // Blue, the Tide: the wave's tell; speed px/s; half thickness px; half of its gap px; seconds he lies there after the wave; jets: tell, number, spread radians, rest
-    WAVE_WARN: 1.0, WAVE_SPEED: 115, WAVE_R: 8, WAVE_GAP: 28, WAVE_REST: 1.4, JET_WARN: 0.5, JETS: 3, JET_SPREAD: 0.3, JET_REST: 0.6,
+    WAVE_WARN: 1.0, WAVE_SPEED: 115, WAVE_R: 8, WAVE_GAP: 26, WAVE_REST: 1.1, JET_WARN: 0.5, JETS: 3, JET_SPREAD: 0.3, JET_REST: 0.6,
     // Blue: the gap opens at most this many tiles above or below her
     WAVE_NEAR: 4,
     // Blue: below this share of his HP, or on his throne, a second wave comes back the other way
@@ -951,19 +956,17 @@ const CONFIG = {
     // Green, the Gardener: seconds he is late to his own throne; skeletons he sends ahead
     LATE: 5, LATE_HELP: 2,
     // Green: thorn rows: tell; seconds they stay up; rest; rows apart in tiles
-    THORN_WARN: 0.85, THORN_UP: 0.35, THORN_REST: 0.8, THORN_STEP: 4,
+    THORN_WARN: 0.85, THORN_UP: 0.35, THORN_REST: 0.5, THORN_STEP: 4,
     // Green: his flower: seconds between flowers, blows to cut, how near he must stand px, HP per second, the most he heals as a share of his HP, tiles away from her
     BLOOM_GAP: 7, BLOOM_HP: 2, BLOOM_R: 28, BLOOM_HEAL: 1, BLOOM_CAP: 0.2, BLOOM_FAR: 6,
     // Pink, the Idol: heart fan: tell, hearts, spread, speed factor, rest
-    HEART_WARN: 0.55, HEARTS: 5, HEART_SPREAD: 0.26, HEART_SPEED: 0.8, HEART_REST: 0.7,
+    HEART_WARN: 0.55, HEARTS: 5, HEART_SPREAD: 0.26, HEART_SPEED: 1, HEART_REST: 0.6,
     // Pink: three of her: tell; how long; how far from her px; seconds between volleys and their glow; hearts each midway and on the throne; seconds she is stunned when found
-    IDOL_WARN: 0.5, IDOL_TIME: 5, IDOL_R: 74, IDOL_VOL: 1.7, IDOL_GLOW: 0.5, IDOL_SHOTS: [1, 2], IDOL_STUN: 1.3,
+    IDOL_WARN: 0.5, IDOL_TIME: 5, IDOL_R: 74, IDOL_VOL: 1.3, IDOL_GLOW: 0.5, IDOL_SHOTS: [2, 3], IDOL_STUN: 1.3,
     // Pink: a wrong one slashed swells this long, then bursts into this many hearts
     POP_WARN: 0.5, POP_N: 6,
     // Red, the Protagonist: he gets up once, at this share of his HP (taken off his bar first: the total is the same); seconds nothing hurts him then; every Nth move is a wave
     ARMOR: 0.2, ARMOR_T: 1.2, RED_WAVE: 3,
-    // the midway guest by cycle 1-5 (0 Blue, 1 Yellow, 2 Green, 3 Pink; never the ranger who holds the throne)
-    GUEST: [3, 2, 1, 0, 3],
     // how long a fight's opening line stays, s
     INTRO: 3.2,
     // colours: wave (body, light, foam), lightning, thorns (leaf, flower), heart (body, light)
@@ -1532,7 +1535,7 @@ function createGame(cfg, text, seed) {
   const hero = { on: false, x: 0, y: 0, px: 0, py: 0, hp: 0, maxhp: 1, st: 0, tm: 0, dx: 1, dy: 0, gap: 0, phase: 1, flash: 0, ringT: 0, rings: 0, hitId: -1, chain: 0,
     smT: 0, smOn: 0, smTm: 0, smC: 0, smR: 0, fanT: 0, sp: 0, spT: 0, fa: 0, p3T: 0, crT: 0,
     // rg: the ranger's own fight (kind = ranger 0-4, -1 the old fight), its moves' state
-    kind: -1, mv: 0, late: 0, safe: 0, armor: 0, wOn: 0, wt: 0, wd: 1, wx: 0, wy: 0, mkX: new Float32Array(4), mkY: new Float32Array(4), mkN: 0, mkT: 0, lost: -1, lostWas: 0, lostLv: 0, lostHits: 0, lashT: 0,
+    kind: -1, age: 0, mv: 0, late: 0, safe: 0, armor: 0, wOn: 0, wt: 0, wd: 1, wx: 0, wy: 0, mkX: new Float32Array(4), mkY: new Float32Array(4), mkN: 0, mkT: 0, lost: -1, lostWas: 0, lostLv: 0, lostHits: 0, lashT: 0,
     thC: 0, thR: 0, thMode: 0, blOn: false, blX: 0, blY: 0, blT: 0, blHp: 0, blId: -1, healed: 0, vol: 0, dcN: 0, dcX: new Float32Array(2), dcY: new Float32Array(2), dcP: new Float32Array(2), dcOff: new Uint8Array(2) };
   // rg reclaim: levels by TYPES index, the card's options, and the powers' own state (rcStep)
   const R_SPIKE = 0, R_TURRET = 1, R_SKEL = 2, R_TAR = 3, R_LANTERN = 4, R_GLYPH = 5, R_WRAITH = 6, R_SUMMON = 7, R_LASER = 8, R_TESLA = 9, R_SAW = 10, R_DRONE = 11, HERO_T = 32;
@@ -1596,7 +1599,7 @@ function createGame(cfg, text, seed) {
     cfg.BEAT = tempoBase.BEAT * f; cfg.SPIKE_UP = tempoBase.SPIKE_UP * f; cfg.COUNTER_OFFSET = tempoBase.COUNTER_OFFSET * f; room.tempo = f;
   }
   // the current Sentai ranger (index into TEXT.rangers / COL.rangers), set at each build
-  const ranger = { i: 0, col: cfg.COL.hero, home: -1 };
+  const ranger = { i: 0, col: cfg.COL.hero };
   // Brutal (7d1c): replaces the listed CONFIG values from BRUTAL_FROM on; the normal values are kept here and restored on a new run
   const normalVals = {};
   for (const k in cfg.BRUTAL) if (k !== 'x') normalVals[k] = cfg[k];
@@ -1620,7 +1623,7 @@ function createGame(cfg, text, seed) {
   }
   // after one full loop (GO ON at Red) the rangers come from other universes
   function multiverse() { return cfg.FEATURES.multiverse && G.cycle > 5; }
-  function setRanger() { ranger.home = -1; setRangerTo((G.cycle - 1) % 5); }
+  function setRanger() { setRangerTo((G.cycle - 1) % 5); }
   function setRangerTo(i) { ranger.i = i; ranger.col = cfg.FEATURES.rangers ? cfg.COL.rangers[ranger.i] : cfg.COL.hero; }
   function resetLearning() { for (let i = 0; i < LEARN_KEYS.length; i++) { learnHits[LEARN_KEYS[i]] = 0; learnBag[LEARN_KEYS[i]] = 0; } }
   // E4f continue point: taken when a retaken throne starts the next cycle; armed once that cycle's dungeon is locked (a death or a quit
@@ -2677,13 +2680,7 @@ function createGame(cfg, text, seed) {
     rc.tl.fill(0); rc.n = 0; rc.t = 0; rc.cd = 0; rc.boom = 0; rc.gap = 0; rc.skull = 0; rc.beamCd = 0; rc.beamT = 0; rc.arcN = 0; rc.arcT = 0; rc.swat = 0; rc.tarT = 0; rc.sawT = 0;
     rc.px = player.x; rc.py = player.y; rc.pal.x = rc.pal.px = player.x; rc.pal.y = rc.pal.py = player.y + 10; rc.pal.tm = 0;
   }
-  // ---------- rg: the midway guest and a fight's opening line ----------
-  function guestRanger(kind) {
-    if (ranger.home >= 0) setRangerTo(ranger.home);
-    ranger.home = -1;
-    if (kind !== 'boss1' || !cfg.FEATURES.guest || !cfg.FEATURES.rangers) return;
-    ranger.home = ranger.i; setRangerTo(cfg.RF.GUEST[ranger.i]);
-  }
+  // ---------- rg: a fight's opening line ----------
   function sayBanner(k, t) { G.banner = k; G.bannerT = t; G.bannerN++; }
   // Green keeps her waiting on his throne and sends skeletons ahead
   function startLate() {
@@ -2693,9 +2690,10 @@ function createGame(cfg, text, seed) {
   }
   function startFight(phase) {
     const h = hero, on = cfg.FEATURES.rangerFights && cfg.FEATURES.rangers;
-    h.kind = on ? ranger.i : -1; h.mv = 0; h.late = 0; h.safe = 0; h.armor = 0; h.wOn = 0; h.mkN = 0; h.mkT = 0; h.lost = -1; h.lostHits = 0; h.lashT = 0; h.thMode = 0; h.thT = 0;
+    h.kind = on ? ranger.i : -1; h.age = 0; h.mv = 0; h.late = 0; h.safe = 0; h.armor = 0; h.wOn = 0; h.mkN = 0; h.mkT = 0; h.lost = -1; h.lostHits = 0; h.lashT = 0; h.thMode = 0; h.thT = 0;
     h.blOn = false; h.blT = cfg.RF.BLOOM_GAP * 0.5; h.healed = 0; h.dcN = 0;
     if (!on) return;
+    if (phase === 2) { h.maxhp *= cfg.RF.THRONE_HP; h.hp = h.maxhp; }
     sayBanner('fight', cfg.RF.INTRO);
     if (h.kind === 4 && phase === 2) { h.armor = h.maxhp * cfg.RF.ARMOR; h.maxhp -= h.armor; h.hp = h.maxhp; }
     if (h.kind === 2 && phase === 2 && !(G.p3ck && cfg.FEATURES.phase3)) { startLate(); sayBanner('late', cfg.RF.INTRO); }
@@ -3312,7 +3310,6 @@ function createGame(cfg, text, seed) {
   }
   function setupRoom(i) {
     const ch = chambers[i];
-    guestRanger(ch.kind);
     applyTempo(ch);
     clearPools();
     map.fill(0); ringIdx.fill(0); crumble.fill(0);
@@ -4176,7 +4173,7 @@ function createGame(cfg, text, seed) {
   function rcHit(i, dmg) {
     if (G.state !== 'room' || rcOut(i)) return;
     sfx(X_HIT);
-    if (i === HERO_T) { burst(hero.x, hero.y, true, 2); woundHero(dmg); return; }
+    if (i === HERO_T) { burst(hero.x, hero.y, true, 2); woundHero(hero.kind < 0 ? dmg : dmg * cfg.RF.POWER); return; }
     const e = enemies[i];
     e.hp -= dmg; e.flash = 0.12;
     if (e.hp <= 0) killEnemy(e);
@@ -4366,11 +4363,13 @@ function createGame(cfg, text, seed) {
     let mx = 0, my = 0;
     if (d > 110) { mx = dx / d; my = dy / d; } else if (d < 70) { mx = -dx / d; my = -dy / d; } else { mx = -dy / d; my = dx / d; }
     moveBox(h, 6, mx * cfg.HERO_SPEED * dt, my * cfg.HERO_SPEED * dt);
-    h.gap -= dt;
+    h.gap -= dt * heroPace(h);
     return h.gap <= 0 && h.sp === 0;
   }
+  // how fast his moves come round now (1 in the old shared fight)
+  function heroPace(h) { const R = cfg.RF; return h.kind < 0 ? 1 : Math.min(R.PACE_MAX, (h.phase >= 2 ? R.THRONE_PACE : 1) + R.BORED * Math.min(1, h.age / R.BORED_T)); }
   function heroRest(h, t) { h.st = 3; h.tm = t; }
-  function heroResting(h, dt, gap) { h.tm -= dt; if (h.tm <= 0) { h.st = 0; h.gap = gap; } }
+  function heroResting(h, dt, gap) { h.tm -= dt * heroPace(h); if (h.tm <= 0) { h.st = 0; h.gap = gap; } }
   // n shots of one kind from (x, y) round angle a, spread radians apart (2 PI over n = all round)
   function heroFire(x, y, a, n, spread, name, speed, tell) {
     hgun.x = x; hgun.y = y; hgun.shot = name; hgun.spd = speed;
@@ -4405,7 +4404,7 @@ function createGame(cfg, text, seed) {
   function waveStep(h, p, dt) {
     const R = cfg.RF;
     if (h.wOn === 1) { h.wt -= dt; if (h.wt <= 0) { h.wOn = 2; sfx(X_HOLY); } return; }
-    h.wx += h.wd * R.WAVE_SPEED * dt;
+    h.wx += h.wd * R.WAVE_SPEED * heroPace(h) * dt;
     if (Math.abs(p.x - h.wx) < R.WAVE_R && Math.abs(p.y - h.wy) > R.WAVE_GAP) hurt('hero', 'wave', R.WAVE_WARN);
     if (h.wx < T || h.wx > (COLS - 1) * T) h.wOn = 0;
   }
@@ -4575,6 +4574,7 @@ function createGame(cfg, text, seed) {
     if (h.flash > 0) h.flash -= dt;
     if (h.safe > 0) h.safe -= dt;
     if (h.late > 0) { lateStep(h, dt); return; }
+    h.age += dt;
     const dx = p.x - h.x, dy = p.y - h.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
     if (h.kind === 0) tideStep(h, p, dt, dx, dy, d);
     else if (h.kind === 1) thiefStep(h, p, dt, dx, dy, d);
@@ -4701,7 +4701,7 @@ function createGame(cfg, text, seed) {
     hazList, chambers, layouts, ui, fillBag, counterLog, distField, padDir, TOOLS,
     F: { WALL: F_WALL, EXIT: F_EXIT, SPA: F_SPA, SPB: F_SPB, TAR: F_TAR, PAD: F_PAD, RING: F_RING, GLYPH: F_GLYPH, SIDE: F_SIDE, JET: F_JET, RIP: F_RIP, ROD: F_ROD, VINE: F_VINE },
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
-    rc, rcCount, rcOffer, rcTake, rcReset, rcStep, rcSlash, rcDash, rcBlock, woundHero, startHero, setupRoom, setRangerTo, guestRanger, thornAt, crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, corX, corY, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, killEnemy, placeAt, lockBuild, hover,
+    rc, rcCount, rcOffer, rcTake, rcReset, rcStep, rcSlash, rcDash, rcBlock, woundHero, startHero, setupRoom, setRangerTo, thornAt, crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, corX, corY, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, killEnemy, placeAt, lockBuild, hover,
     tapAt, tapSnap, snapped: function () { return [snC, snR]; }, heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,

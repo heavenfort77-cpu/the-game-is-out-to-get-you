@@ -1,5 +1,5 @@
-// rg (owner 2026-12-10 15:24 "do it and add variety each ranger should be unique"): take one back (12 powers), five ranger fights, the
-// midway guest. Headless core, from tests/run.js. Each check runs on the shipped switches and again with its switch off, where it must FAIL.
+// rg (owner 2026-12-10 15:24 "do it and add variety each ranger should be unique"): take one back (12 powers), five ranger fights.
+// Headless core, from tests/run.js. Each check runs on the shipped switches and again with its switch off, where it must FAIL.
 module.exports = function rgChecks(html, check) {
   const B = new Function(html.slice(html.indexOf('/*CORE-START*/'), html.indexOf('/*CORE-END*/')) + '\nreturn { CONFIG, TEXT, createGame };')();
   const S = 1 / 60, NAMES = ['Blue', 'Yellow', 'Green', 'Pink', 'Red'];
@@ -94,7 +94,7 @@ module.exports = function rgChecks(html, check) {
   // ---- 3. five fights
   // the ranger's fight alone (no traps, no minions), her hearts kept full; she stands where spot() puts her
   const fight = (kind, phase, seed, mut, secs, spot) => {
-    const c = mk(seed, (cf) => { cf.FEATURES.sidekicks = false; cf.FEATURES.imps = false; cf.SIG_BOSS = false; cf.FEATURES.bossPieces = false; cf.FEATURES.guest = false; if (mut) mut(cf); }, kind + 1), G = c.G, h = c.hero;
+    const c = mk(seed, (cf) => { cf.FEATURES.sidekicks = false; cf.FEATURES.imps = false; cf.SIG_BOSS = false; cf.FEATURES.bossPieces = false; if (mut) mut(cf); }, kind + 1), G = c.G, h = c.hero;
     lock(c); go(c, at(c, phase === 1 ? 'boss1' : 'boss2')); G.hearts = 3; c.player.x = c.player.px = 12 * 16;
     const r = { c, hits: {}, st: new Set(), tell: 9, bad: [] }; let since = 0, was = -1;
     G.onDamage = (w, n, t) => { if (w === 'hero') { r.hits[n] = (r.hits[n] || 0) + 1; if (n !== 'bone' && n !== 'skeleton') r.tell = Math.min(r.tell, t); } };
@@ -105,7 +105,7 @@ module.exports = function rgChecks(html, check) {
     }
     return r;
   };
-  both('rg five fights: each ranger hurts her with moves no other ranger of cycles 1-4 has, every hit at least 0.4 s after its tell, always on the floor; only Red keeps the Holy Dash and the rings; the same total HP', 'rangerFights', (mut) => {
+  both('rg five fights: each ranger hurts her with moves no other ranger of cycles 1-4 has, every hit at least 0.4 s after its tell, always on the floor; only Red keeps the Holy Dash and the rings; on a throne THRONE_HP times the old HP', 'rangerFights', (mut) => {
     const errs = [], own = [];
     const WANT = [['wave', 'splash'], ['zap', 'lash'], ['thorn'], ['heart'], ['holy', 'wave']];
     for (let kind = 0; kind < 5; kind++) {
@@ -116,7 +116,7 @@ module.exports = function rgChecks(html, check) {
         if (r.tell < 0.4) errs.push(NAMES[kind] + ' hit ' + r.tell.toFixed(2) + ' s after a tell');
         errs.push(...r.bad.map((b) => NAMES[kind] + ' ' + b));
         if (phase === 2 && [...r.c.ringActive].some((v) => v)) rings = true;
-        if (phase === 2 && Math.abs(r.c.hero.maxhp + r.c.hero.armor - 44 * r.c.cfg.RANGER_HERO_HP[kind]) > 0.1) errs.push(NAMES[kind] + ' HP ' + r.c.hero.maxhp + '+' + r.c.hero.armor);
+        if (phase === 2 && Math.abs(r.c.hero.maxhp + r.c.hero.armor - 44 * r.c.cfg.RANGER_HERO_HP[kind] * r.c.cfg.RF.THRONE_HP) > 0.1) errs.push(NAMES[kind] + ' HP ' + r.c.hero.maxhp + '+' + r.c.hero.armor);
       }
       for (const w of WANT[kind]) if (!got[w]) errs.push(NAMES[kind] + ' never hit with ' + w);
       if (kind < 4 && (got.holy || got.smite && kind !== 3)) errs.push(NAMES[kind] + ' has a move that is not theirs: ' + Object.keys(got));
@@ -191,28 +191,24 @@ module.exports = function rgChecks(html, check) {
   both('rg Red: plot armour: beaten on his throne he gets up once, cannot be hurt for ARMOR_T s, and the second time stays down', 'rangerFights', (mut) => {
     const errs = [], c = fight(4, 2, 1, (cf) => { cf.FEATURES.phase3 = false; mut(cf); }, 0.1).c, h = c.hero;
     c.woundHero(999);
-    if (!h.on || Math.abs(h.hp - 11) > 0.1 || !(h.safe > 1)) errs.push('up ' + h.on + ' hp ' + h.hp + ' safe ' + h.safe);
+    if (!h.on || Math.abs(h.hp - 44 * 1.25 * c.cfg.RF.THRONE_HP * c.cfg.RF.ARMOR) > 0.1 || !(h.safe > 1)) errs.push('up ' + h.on + ' hp ' + h.hp + ' safe ' + h.safe);
     const hp = h.hp; c.woundHero(5); if (h.hp !== hp) errs.push('hurt while safe');
     let t = 0; while (h.safe > 0 && t < 3) { c.player.inv = 9; c.update(S); t += S; }
     c.woundHero(999); if (h.on) errs.push('got up twice');
     return { errs, say: 'up at ' + hp.toFixed(0) + ' HP' };
   });
-  // ---- 4. the guest
-  both('rg guest: in cycles 1-5 the midway boss is another ranger (never Red, never the one on the throne), in their colour and fight; everywhere else the cycle\'s own', 'guest', (mut) => {
-    const errs = [], say = [];
-    for (let cyc = 1; cyc <= 5; cyc++) {
-      const c = mk(cyc, mut, cyc); lock(c); const home = c.ranger.i, j = at(c, 'boss1');
-      go(c, j);
-      if (c.ranger.i === home || c.ranger.i === 4) errs.push('cycle ' + cyc + ' guest ' + NAMES[c.ranger.i]);
-      if (c.ranger.col !== c.cfg.COL.rangers[c.ranger.i] || c.hero.kind !== c.ranger.i) errs.push('cycle ' + cyc + ' colour or fight');
-      say.push(NAMES[c.ranger.i]); go(c, j);
-      if (NAMES[c.ranger.i] !== say[cyc - 1]) errs.push('a retry changed the guest');
-      go(c, j + 1); if (c.ranger.i !== home) errs.push('cycle ' + cyc + ' after: ' + NAMES[c.ranger.i]);
-      go(c, at(c, 'boss2')); if (c.ranger.i !== home) errs.push('cycle ' + cyc + ' throne: ' + NAMES[c.ranger.i]);
-      go(c, j); c.goNext('cycle'); if (c.ranger.i !== cyc % 5) errs.push('next cycle: ' + NAMES[c.ranger.i]);
+  // ---- 4. the cycle's own ranger (owner 17:20 "blue should be blue. pink should not pop in")
+  { const errs = [], say = [];
+    for (let cyc = 1; cyc <= 6; cyc++) {
+      const c = mk(cyc, null, cyc); lock(c); const home = (cyc - 1) % 5;
+      for (let j = 0; j < c.G.chamberCount; j++) {
+        go(c, j);
+        if (c.ranger.i !== home || c.ranger.col !== c.cfg.COL.rangers[home]) errs.push('cycle ' + cyc + ' ' + c.room.kind + ' is ' + NAMES[c.ranger.i]);
+        if (c.hero.on && c.hero.kind !== home) errs.push('cycle ' + cyc + ' ' + c.room.kind + ' fights as ' + NAMES[c.hero.kind]);
+      }
+      say.push(NAMES[home]);
     }
-    return { errs, say: say.join(', ') };
-  });
+    check('rg own ranger: in every chamber and at both bosses of cycles 1-6 only that cycle\'s ranger appears and fights (' + say.join(', ') + ')', errs.length === 0, errs.slice(0, 4).join('; ')); }
   // ---- 5. nothing of one fight leaks into the next try; every line the new moves need exists
   { const errs = [];
     for (let kind = 0; kind < 5; kind++) for (const phase of [1, 2]) {

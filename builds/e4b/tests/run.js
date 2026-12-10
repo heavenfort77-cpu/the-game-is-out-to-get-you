@@ -47,7 +47,7 @@ function legacyCfg(C0) { const c = JSON.parse(JSON.stringify(C0)); if ('LEGAL_AN
 // audit1 (owner 2026-12-03 23:27, audit Q16 "fix them"): every check runs the SHIPPED settings unless it says otherwise. A check that tests
 // the rule the owner removed at 14:42 (threat rule, red pieces) or the pre-kid1 cards asks for it by name with oldRuleCfg
 let OLDFIGHT = false;
-function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.STEP = 1 / 60; if (OLDFIGHT) c.FEATURES.reclaim = c.FEATURES.rangerFights = c.FEATURES.guest = false; if (mut) mut(c); return c; }
+function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.STEP = 1 / 60; if (OLDFIGHT) c.FEATURES.reclaim = c.FEATURES.rangerFights = false; if (mut) mut(c); return c; }
 // audit1: confirm the card up (CARD_MIN passed); with the shipped split betrayal cards (kid1), on through the whole chain to the climb
 // b1: past the guard of the card on show (the death card's OVER_MIN is longer than the 1 s this used)
 function passCard(core, dt) { for (let i = 0; i < 8; i++) { const was = core.G.cardNext; core.G.cardT = Math.max(1, core.G.state === 'over' ? core.cfg.OVER_MIN || 0 : 0); core.input.confirm = true; core.update(dt || 1 / 60); if (was !== 'cardq' || core.G.state !== 'card') break; } }
@@ -2031,7 +2031,9 @@ OLDFIGHT = false;
   // a) the throne point: taken at the cycle 2 build, not armed, banked score and cruelty points from cycle 1
   for (const r of fin) { const c = r.core, k = c.cont; if (!k.ok || k.cycle !== 2 || k.armed || k.banked !== c.G.banked || !(k.cruelPts > 0) || k.cruelPts !== c.G.cruelPts || k.cruelPts > k.banked) errs.push('throne point ' + JSON.stringify(c.contGet()) + ' banked ' + c.G.banked); }
   // b) a cycle 1 death offers no continue
-  const d1 = run({ skill: 'weak', seed: 1, stop: (c) => c.G.state === 'over', allowOver: true }).core;
+  // (rg: the death is dealt in cycle 1's first chamber; the weak bot of seed 1 can now win three cycles before it falls)
+  const d1 = run({ skill: 'weak', seed: 1, stop: (c) => c.G.state === 'room', allowOver: true }).core;
+  d1.G.hearts = 1; d1.player.inv = 0; d1.player.dashInv = 0; d1.room.t = 9; d1.hurt('yours', 'spike', 1);
   if (d1.G.state !== 'over' || d1.G.cycle !== 1 || d1.G.cardNext !== 'choice' || d1.G.choiceKind !== 'rise' || d1.cont.ok) errs.push('cycle 1 death: state ' + d1.G.state + ' cycle ' + d1.G.cycle + ' next ' + d1.G.cardNext + ' kind ' + d1.G.choiceKind + ' cont ' + d1.cont.ok);
   if (fin.length >= 2) {
     // c) a cycle 2 death after Lock & Arm: CONTINUE back to the cycle 2 build, penalty off banked score and cruelty points, the Hero's marbles kept
@@ -3005,7 +3007,7 @@ require('./t1d_checks.js')(html, check);
 require('./f1_checks.js')(html, check);
 // fp2 (owner 2026-12-10 10:28, 10:29): no build after a death, her slash line, stains, the revenge script (tests/fp2_checks.js)
 require('./fp2_checks.js')(html, check);
-// rg (owner 2026-12-10 15:24): take one back, the five ranger fights, the midway guest (tests/rg_checks.js)
+// rg (owner 2026-12-10 15:24): take one back, the five ranger fights  (tests/rg_checks.js)
 require('./rg_checks.js')(html, check);
 
 let pass = 0;
