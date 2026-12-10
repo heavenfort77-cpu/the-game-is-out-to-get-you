@@ -1,0 +1,11 @@
+{"id":"B1","tick":0,"kind":"before","goal":"get past the black screen to the game","can":["wait, click, press Enter"],"plan":"wait then click","why":"might be loading"}
+{"id":"B2","tick":530,"kind":"worked","attempt":"B1"}
+{"id":"B3","tick":530,"kind":"before","goal":"place traps and arm","can":["click tiles, press 1-4, Enter"],"plan":"click on dotted path tiles","why":"dots look like path"}
+{"id":"B4","tick":605,"kind":"worked","attempt":"B3"}
+{"id":"B5","tick":605,"kind":"before","goal":"see the hero run the gauntlet","can":["click SEND HIM IN"],"plan":"click","why":"impatient"}
+{"id":"B6","tick":1435,"kind":"worked","attempt":"B5"}
+{"id":"B7","tick":1435,"kind":"before","goal":"reach the green door on the right","can":["WASD, space dash"],"plan":"hold d and go right, dodge traps","why":"text says walk to the door"}
+{"id":"B8","tick":2181,"kind":"lost","text":"Slash hits blue shield guys but nothing seems to break; I am wedged at a wall notch and cannot get past; no hit feedback or health bars; fire advancing from left"}
+{"id":"B9","tick":3784,"kind":"after_failure","attempt":"B7","went_wrong":"Died in chamber 2 to the spike tiles in the bottom-left corner right after entering; sidekicks (Herder) and phase spikes; spawn is surrounded by traps and I had no way to read the timing."}
+{"id":"B10","tick":3784,"kind":"before","goal":"try again","can":["click Rise Again"],"plan":"click","why":"retry"}
+{"id":"B11","tick":3884,"kind":"after_failure","attempt":"B10","went_wrong":"Rise Again restarted straight into chamber 1; I stopped here, out of patience."}

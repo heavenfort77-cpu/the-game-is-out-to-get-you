@@ -1,6 +1,6 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-11, fix1 merged)
 
-## START HERE: `fix1` MERGED to main (owner 2026-12-11 00:00, fast-forward), game ccf905ead64c. Next batch: `you1` (owner 2026-12-11 00:00 "do this")
+## START HERE: `fix1` MERGED to main (owner 2026-12-11 00:00), game ccf905ead64c. Next batch: `you1` (owner 2026-12-11 00:00 "do this")
 itch and OpenGame hold c7431ee0 until the owner uploads. No new zips yet.
 Two jobs, one batch, branch `you1` off main, each with its own switch in CONFIG.FEATURES:
 1. **Kaymuse must stand out.** Both blind testers asked "which one is me?": a near-black cloak on a near-black floor beside bright blue sidekicks.
@@ -15,7 +15,13 @@ Two jobs, one batch, branch `you1` off main, each with its own switch in CONFIG.
 - Blind testers again after the batch: playtest/adapter.js; how, in docs/fix1/NOTES.md. Only if the owner asks: they cost usage.
 - Owner still to decide, do not nag: the throne is too easy; a cheap dungeon wins more (Project claude/PANEL_JUDGE_2026-12-10.md).
 
-## START HERE: `hook1` MERGED to main (owner 2026-12-10 22:26, fast-forward, ad96437; game 0ad23b1396d3); itch / OpenGame still c7431ee0 until the owner uploads
+## PREVIOUS: branch `fix1` (off main 804f7f2), game ccf905ead64c, NOT merged
+- Her turret beside and behind her (petSide); a line before the Hero's off-beat spikes (spikeWarn); an adapter for the owner's playtesting toolkit
+  (playtest/); two blind AI testers played. All of it, with the checks: docs/fix1/NOTES.md.
+- Testers' real findings, not touched: they could not tell which figure is Kaymuse; a click slashes where she faces, not at the mouse; both died in chamber 2.
+- Owner decides: merge `fix1`, new zips; which of the findings to fix; the throne; mercy wins (Project claude/PANEL_JUDGE_2026-12-10.md).
+
+## PREVIOUS: `hook1` MERGED to main (owner 2026-12-10 22:26, fast-forward, ad96437; game 0ad23b1396d3); itch / OpenGame still c7431ee0 until the owner uploads
 - On the merged commit: GitHub run.js 120/121 (balance only), keys in the itch frame 6/6 (Chromium, Firefox, WebKit), real GPU run 64: throne fight 57.8-60 fps.
   browser.js times out on the GitHub runner (known); last full one is the local run in docs/hook1/NOTES.md.
 - Panel judged it: Project claude/PANEL_JUDGE_2026-12-10.md. Tools: tools/judge1/climbs.js (MUT='{"KEY":v}', B=full,cheap), tools/judge1/styles.js (play styles).

@@ -1,0 +1,9 @@
+{
+  "game": "the-game-is-out-to-get-you",
+  "command": ["node", "adapter.js"],
+  "cwd": ".",
+  "hello_timeout_s": 60,
+  "player_brief": "brief.md",
+  "tester": { "model": "claude-sonnet-5-5", "max_commands": 160 },
+  "classifier": { "model": "claude-opus-5-5" }
+}

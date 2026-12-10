@@ -915,7 +915,9 @@ const CONFIG = {
   // pale rim, never the trap's. turnScene = the betrayal's line plays over her own build screen: the ranger rips her traps out and doubles
   // them (SCENE.TURN). moveArt = the rangers' own moves as pixel art (Red's wave red). cardArt = take one back as three picture cards, the
   // death card with the place she died. roomArt = each room she builds its own floor and wall dressing, walls brighter than floors
-  FEATURES: { hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // fix1 (owner 2026-12-10 22:52 "do it"): petSide = her turret stands beside her, behind everybody, never over her head. spikeWarn = her
+  // line on the Hero's off-beat spikes opens the first chamber that has them, before they can hit
+  FEATURES: { petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -923,6 +925,8 @@ const CONFIG = {
     // Spikes: tiles that stab out ahead of a slash; damage as a share of her slash; seconds they stay drawn; reach of a stab, px
     SPIKE_TILES: [0, 2, 3, 4], SPIKE_DMG: [0, 0.6, 0.8, 1], SPIKE_SHOW: 0.22, SPIKE_R: 13,
     // Turret: seconds between shots; range, px; damage as a share of her slash; shot speed, px/s
+    // Turret: where it stands (the picture only, shots leave from her): px behind her, px up
+    PET_AT: [20, 4],
     PET_GAP: [0, 1.3, 0.9, 0.6], PET_RANGE: 110, PET_DMG: 0.5, PET_SPEED: 190,
     // Skeleton: seconds between its blows; damage as a share of her slash; walk speed, px/s; blow reach, px; how far it sees; how far behind it may fall, px
     PAL_GAP: [0, 1.4, 1, 0.7], PAL_DMG: 0.6, PAL_SPEED: 78, PAL_REACH: 18, PAL_SEES: 130, PAL_LEASH: 170,
@@ -1394,6 +1398,8 @@ const TEXT = {
   // fp2 noRebuild: the death card's way out (to the title)
   riseQuit: 'GIVE UP',
   // fp2 cruelBark: {d} = slash damage (after the betrayal only: the twist stays hidden)
+  // fix1 spikeWarn: plain instruction first (one strip page), then her joke
+  spikeWarn: 'His spikes glow, then stab. Cross right after they drop. Plagiarism, even in murder.',
   cruelBark: 'The crueller my dungeon, the harder I slash. Damage x{d}. Who is the monster now?',
   slashMult: 'Slash x{d}',
   // fp2 ages: her remark as she passes where she died; fp3 (owner 2026-12-10 12:27 "have more"): by = what killed her there, once = one
@@ -1554,7 +1560,7 @@ function createGame(cfg, text, seed) {
     thC: 0, thR: 0, thMode: 0, blOn: false, blX: 0, blY: 0, blT: 0, blHp: 0, blId: -1, healed: 0, vol: 0, dcN: 0, dcX: new Float32Array(2), dcY: new Float32Array(2), dcP: new Float32Array(2), dcOff: new Uint8Array(2) };
   // rg reclaim: levels by TYPES index, the card's options, and the powers' own state (rcStep)
   const R_SPIKE = 0, R_TURRET = 1, R_SKEL = 2, R_TAR = 3, R_LANTERN = 4, R_GLYPH = 5, R_WRAITH = 6, R_SUMMON = 7, R_LASER = 8, R_TESLA = 9, R_SAW = 10, R_DRONE = 11, HERO_T = 32;
-  const rc = { lv: new Uint8Array(12), opt: new Uint8Array(3), optN: 0, nav: 0, any: 0, swing: 0, curse: false, cd: 0, boom: 0, n: 0, t: 0, sx: new Float32Array(4), sy: new Float32Array(4),
+  const rc = { side: -1, lv: new Uint8Array(12), opt: new Uint8Array(3), optN: 0, nav: 0, any: 0, swing: 0, curse: false, cd: 0, boom: 0, n: 0, t: 0, sx: new Float32Array(4), sy: new Float32Array(4),
     px: 0, py: 0, gap: 0, skull: 0, beamCd: 0, beamT: 0, bx: 0, by: 0, bux: 0, buy: 0, arcN: 0, arcT: 0, ax: new Float32Array(16), sawA: 0, sawT: 0, sawX: 0, sawY: 0, swat: 0,
     dash: 0, dashed: new Int32Array(33), tx: new Float32Array(6), ty: new Float32Array(6), tl: new Float32Array(6), tn: 0, tarT: 0 };
   // the skeleton that changed sides: the fields the shell's figure drawing reads
@@ -1742,7 +1748,7 @@ function createGame(cfg, text, seed) {
     // tutorial bark up (-1 none), its time, switched on by the shell, parts done (1 build, 2 chamber, 4 guard line); T1: barks fired
     // (bit per line) and waiting; the next-step arrow (ARR_*), its room tab, Test on Hero run this build
     sfx: null,
-    seenMask: 0, seenKey: '', cardQ: [], scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutOn: false, removeHinted: false, tutDone: 0, barkSeen: 0, barkPend: 0, ageN: 0, ageSaid: 0, tauntTx: ['', '', '', '', '', '', '', '', '', '', '', '', '', ''], tauntVer: 0, ringC: -1, ringR: -1, arrow: 0, arrowRoom: 0, testRan: false, bannerN: 0, hitStop: 0, hsBuf: 0,
+    seenMask: 0, seenKey: '', cardQ: [], scene: -1, sceneT: 0, sceneTap: 0, sceneN: 0, lockPend: false, tut: -1, tutT: 0, tutOn: false, removeHinted: false, tutDone: 0, barkSeen: 0, barkPend: 0, ageN: 0, ageSaid: 0, tauntTx: ['', '', '', '', '', '', '', '', '', '', '', '', '', '', ''], tauntVer: 0, ringC: -1, ringR: -1, arrow: 0, arrowRoom: 0, testRan: false, bannerN: 0, hitStop: 0, hsBuf: 0,
     stats: { moved: 0, damage: 0, rooms: 0, cycles: 0, bossDeaths: 0, kills: 0, deaths: 0, hazHits: 0, hazKills: 0, grabs: 0, herds: 0, wallPushes: 0, wallBreaks: 0, rips: 0, charms: 0 }
   };
 
@@ -2405,6 +2411,7 @@ function createGame(cfg, text, seed) {
     const tx = G.tauntTx, b = 1 << T_AGE;
     tx[T_CRUEL - TAUNT0] = cfg.FEATURES.cruelBark && G.cycle === 1 ? text.cruelBark.replace('{d}', slashDamage().toFixed(1)) : '';
     tx[T_AGE - TAUNT0] = '';
+    tx[T_SPIKE - TAUNT0] = cfg.FEATURES.spikeWarn ? text.spikeWarn : '';
     G.barkSeen &= ~b; G.barkPend &= ~(b | 1 << T_CRUEL); G.tauntVer++;
   }
   // fp2 ages: a stain where she died (the last AGES.N, until the title); the chamber's own stains on floor tiles, set with the room
@@ -2539,7 +2546,8 @@ function createGame(cfg, text, seed) {
   const TAUNT0 = 14, T_LEARN = 14, T_IMP = 15, T_GREED = 16, T_COR = 17, T_CORW = 18, T_NOFILL = 19, T_FILL = 20, TAUNT_N = 12,
     TAUNT_MASK = ((1 << TAUNT_N) - 1) << TAUNT0;
   // fp2: after the taunts, two lines of her own made at run time: the slash line (26), the stain line (27)
-  const KAY0 = TAUNT0 + TAUNT_N, T_CRUEL = KAY0, T_AGE = KAY0 + 1;
+  // fix1: the Hero's off-beat spikes (28), the one line that goes before every other and stays its full time
+  const KAY0 = TAUNT0 + TAUNT_N, T_CRUEL = KAY0, T_AGE = KAY0 + 1, T_SPIKE = KAY0 + 2;
   // the guard line is due: a plain or remix chamber whose exit is shut until its guards die
   function tutGuardDue() {
     return (room.kind === 'plain' || room.kind === 'remix') && room.guards > 0 && !room.exitOpen;
@@ -2558,8 +2566,8 @@ function createGame(cfg, text, seed) {
       if (G.testRan) { G.barkPend &= ~64; if (G.tut === 6) G.tut = -1; }
       if (layouts[0].np > 0) { G.barkPend &= ~1; if (G.tut === 0) G.tut = -1; }
     }
-    if (!G.barkPend || (G.tut >= 0 && G.tutT < cfg.TUT.NEXT_MIN)) return;
-    let i = 0;
+    if (!G.barkPend || (G.tut >= 0 && G.tutT < (G.tut === T_SPIKE ? cfg.TUT.BARK_SHOW : cfg.TUT.NEXT_MIN))) return;
+    let i = G.barkPend & (1 << T_SPIKE) ? T_SPIKE : 0;
     while (!(G.barkPend & (1 << i))) i++;
     G.barkPend &= ~(1 << i); G.tut = i; G.tutT = 0;
     if (i >= TAUNT0) G.barkSeen |= 1 << i;
@@ -2695,7 +2703,8 @@ function createGame(cfg, text, seed) {
   function rcRoom() {
     for (let i = 0; i < rc.b.length; i++) rc.b[i].on = false;
     rc.tl.fill(0); rc.n = 0; rc.t = 0; rc.cd = 0; rc.boom = 0; rc.gap = 0; rc.skull = 0; rc.beamCd = 0; rc.beamT = 0; rc.arcN = 0; rc.arcT = 0; rc.swat = 0; rc.tarT = 0; rc.sawT = 0;
-    rc.px = player.x; rc.py = player.y; rc.pal.x = rc.pal.px = player.x; rc.pal.y = rc.pal.py = player.y + 10; rc.pal.tm = 0;
+    rc.side = -1;
+    rc.px = player.x + (cfg.FEATURES.petSide ? rc.side * cfg.RECLAIM.PET_AT[0] : 0); rc.py = player.y; rc.pal.x = rc.pal.px = player.x; rc.pal.y = rc.pal.py = player.y + 10; rc.pal.tm = 0;
   }
   // ---------- rg: a fight's opening line ----------
   function sayBanner(k, t) { G.banner = k; G.bannerT = t; G.bannerN++; }
@@ -3391,6 +3400,7 @@ function createGame(cfg, text, seed) {
     G.tut = -1; G.barkPend = 0;
     if (i === 0 && ch.kind === 'plain') bark(TUT_BUILD);
     if (tutGuardDue()) bark(TUT_GUARD);
+    if (room.counter === 'ispike') bark(T_SPIKE);
     // T1 batch 4: the Hero's taunts where they apply: what he learned and an empty fill in the first chamber, a room's fill in its plain
     // chamber, greed in the first remix chamber (the counters), corruption in the takeover chamber; no ring outside chamber 1
     if (i !== 0) G.ringC = -1;
@@ -4294,7 +4304,10 @@ function createGame(cfg, text, seed) {
   }
   function rcPet(K, L, dt) {
     const p = player, k = Math.min(1, dt * 6);
-    rc.px += (p.x - p.fx * 14 - rc.px) * k; rc.py += (p.y - 10 - rc.py) * k;
+    if (cfg.FEATURES.petSide) {
+      if (p.fx > 0.3) rc.side = -1; else if (p.fx < -0.3) rc.side = 1;
+      rc.px += (p.x + rc.side * K.PET_AT[0] - rc.px) * k; rc.py += (p.y - K.PET_AT[1] - rc.py) * k;
+    } else { rc.px += (p.x - p.fx * 14 - rc.px) * k; rc.py += (p.y - 10 - rc.py) * k; }
     rc.gap -= dt;
     if (rc.gap > 0) return;
     const i = rcNear(p.x, p.y, K.PET_RANGE, true);
@@ -4724,7 +4737,7 @@ function createGame(cfg, text, seed) {
     tapAt, tapSnap, snapped: function () { return [snC, snR]; }, heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
-    hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TAUNT0, TAUNT_N, KAY0, T_CRUEL, T_AGE, ages, slashDamage, T_LEARN, T_IMP, T_GREED, T_COR, T_CORW, T_NOFILL, T_FILL, TUT_ALL, SFX_EVENTS
+    hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, TUT_N, TUT_BUILD, TUT_GUARD, TAUNT0, TAUNT_N, KAY0, T_CRUEL, T_AGE, T_SPIKE, ages, slashDamage, T_LEARN, T_IMP, T_GREED, T_COR, T_CORW, T_NOFILL, T_FILL, TUT_ALL, SFX_EVENTS
   };
 }
 /*CORE-END*/
@@ -9066,6 +9079,7 @@ const GLX = (function () {
     const orbs = core.orbs, of = ((t * cfg.ART.ORB_FPS) | 0) % 2;
     for (let i = 0; i < orbs.length; i++) if (orbs[i].on) S(A_ORB[of], orbs[i].x - 4, OY + orbs[i].y - 4);
     if (core.rc.any) artTar();
+    if (core.rc.lv[1] && cfg.FEATURES.hersLook && cfg.FEATURES.petSide) artPet(t);
     if (core.rc.lv[2]) { const a = core.rc.pal; if (cfg.FEATURES.hersLook) artPal(a, lerp(a.px, a.x, alpha), OY + lerp(a.py, a.y, alpha), t); else drawFigure(a, 0, lerp(a.px, a.x, alpha), OY + lerp(a.py, a.y, alpha), t, 32); }
     artEnemies(alpha, t);
     artHero(alpha, t);
@@ -9647,10 +9661,11 @@ const GLX = (function () {
     S(K_RING[((t * 3) | 0) % 2], x - 12, feet - 6);
     S(K_PAL[FIG_DIR[d8] * 7 + walkFrame(dx, dy, t, 3)], x - 16, feet - figGround[0]);
   }
+  function artPet(t) { const rc = core.rc; S(K_RING[((t * 3) | 0) % 2], rc.px - 12, OY + rc.py - 3); S(K_TUR[rc.gap < 0.2 ? 1 : 0], rc.px - 16, OY + rc.py - 27); }
   function artHers(alpha, t) {
     const rc = core.rc, lv = rc.lv, px = lerp(player.px, player.x, alpha), py = OY + lerp(player.py, player.y, alpha), f2 = ((t * 8) | 0) % 2;
     if (rc.t > 0) for (let k = 0; k < rc.n; k++) S(K_ONE[0], rc.sx[k] - 9, OY + rc.sy[k] - 17);
-    if (lv[1]) { S(K_RING[((t * 3) | 0) % 2], rc.px - 12, OY + rc.py - 3); S(K_TUR[rc.gap < 0.2 ? 1 : 0], rc.px - 16, OY + rc.py - 27); }
+    if (lv[1] && !cfg.FEATURES.petSide) artPet(t);
     if (lv[6] && player.dashT > 0) for (let j = 1; j <= 3; j++) S(K_SMOKE[j - 1], px - player.dvx * 0.026 * j - 8, py - player.dvy * 0.026 * j - 10);
     if (rc.beamT > 0) for (let q = 0; q < 2; q++) for (let n = 12; n < rc.beamN; n += 5) { const h = q ? 2 : 4; S(K_BEAM[q], rc.bx + rc.bux * n - h, OY + rc.by + rc.buy * n - h); }
     if (rc.arcT > 0) for (let n = 0; n < rc.arcN; n++) {

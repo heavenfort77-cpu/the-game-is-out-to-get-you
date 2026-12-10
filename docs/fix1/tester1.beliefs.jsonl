@@ -1,0 +1,8 @@
+{"id":"B1","tick":0,"kind":"before","goal":"get past the black screen to the game","can":["wait, click, press Enter"],"plan":"wait a second then look","why":"probably loading"}
+{"id":"B2","tick":500,"kind":"worked","attempt":"B1"}
+{"id":"B3","tick":500,"kind":"before","goal":"place spikes","can":["click floor"],"plan":"move pointer a bit and click","why":"click without move may not register"}
+{"id":"B4","tick":1310,"kind":"worked","attempt":"B3"}
+{"id":"B5","tick":1310,"kind":"before","goal":"build crueller and lock","can":["place more pieces, Lock & Arm"],"plan":"add pieces on dotted path then Lock & Arm","why":"hero took only 1 hit"}
+{"id":"B6","tick":2440,"kind":"worked","attempt":"B5"}
+{"id":"B7","tick":2440,"kind":"before","goal":"walk Kaymuse through own dungeon to the door on the right","can":["WASD, Space dash maybe"],"plan":"walk up/right along the path avoiding traps","why":"text says walk to the door"}
+{"id":"B8","tick":4049,"kind":"after_failure","attempt":"B7","went_wrong":"Probably died to inverted spikes / sidekicks in chamber 2; I could not read what hit me"}

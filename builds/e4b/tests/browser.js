@@ -183,7 +183,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
     // (their fit in his box: t1d_browser_checks); here they must all be said: learned, greed, and one fill taunt per filled room
     const tx = G.tauntTx || [], T0 = core.TAUNT0;
     const out = { n: nAll, cards: groups.length, sp, greed: G.greedN, widest: Math.round(widest), line, top, bottom, first: G.cardLines[0], second: G.cardLines[1], story: core.text.betrayalAgain, col: core.ranger.col,
-      taunts: core.cfg.FEATURES.taunts, learned: !!tx[core.T_LEARN - T0], greedT: !!tx[core.T_GREED - T0], fills: tx.slice(core.T_FILL - T0).filter(Boolean).length };
+      taunts: core.cfg.FEATURES.taunts, learned: !!tx[core.T_LEARN - T0], greedT: !!tx[core.T_GREED - T0], fills: tx.slice(core.T_FILL - T0, core.KAY0 - T0).filter(Boolean).length };
     for (const k of core.LEARN_KEYS) core.learnBag[k] = 0;
     return out;
   });
@@ -341,6 +341,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await require('./rg_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // hook1 (owner 2026-12-10 20:53): the five visual fixes (tests/hook1_browser_checks.js)
   await require('./hook1_browser_checks.js')({ errors, check, GAME: GAME_REAL });
+  // fix1 (owner 2026-12-10 22:52): her turret never over her, the spike line fits (tests/fix1_browser_checks.js)
+  await require('./fix1_browser_checks.js')({ errors, check, GAME: GAME_REAL });
   // tune2 (owner 2026-12-06): a refused 3x3 tap says the rule and flashes the 3x3 frame (tests/tune2_checks.js)
   await require('./tune2_checks.js')({ errors, check, GAME: GAME_REAL });
   // 3js2: E4c0 frame cap, auto mode in real time: own browser, no other page open (tests/e4c0_checks.js frameCapAuto)
