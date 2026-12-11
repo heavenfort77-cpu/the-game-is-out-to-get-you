@@ -36,3 +36,7 @@ tools/gh1/minion_fair.js, game d8835e36, cycle 1, full build with Skeleton/Wrait
 - So monCC (gh1) has little to act on: it slows her only after a hit, and the bots are almost never hit by a minion.
 - Limit: the bots see every windup exactly and step out; they are a floor test. Why humans are not hit is not shown here: it needs a
   human recording of chamber fights, or a bot that reacts like a new player.
+- Owner 15:01 "cause minion walk into trap to chase player": tracked per minion of hers (Skeleton, Wraith, Summoner, Drone, Imp), 24 seeds.
+  As built: 10-13% ever take a trap hit, 12-13% die to traps, 68-71% to her blade or powers, 17-20% left behind; only 11-15% ever come
+  within 24 px of her (Skeleton reach 26). Control with monAvoid and monWait off: 16-17% trap-hit, 24-28% die to traps, 8-10% reach her.
+  So walking into traps happens, but the avoidance already halves it; most never reach her because she kills them first (bots).
