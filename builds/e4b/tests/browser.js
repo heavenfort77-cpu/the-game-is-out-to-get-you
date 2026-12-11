@@ -21,6 +21,7 @@ process.on('exit', () => { try { fs.unlinkSync(GAME_KID0); } catch (e) { /* alre
 const FILE = 'file://' + GAME;
 const os = require('os');
 const BOT = path.join(__dirname, 'bot.js');
+const WU = require('./wait_util.js');
 // E4a: the figure scene shared with tools/shots.js
 const { spawnAllFigures } = require('./figures_scene.js');
 // E4b: build screen, HUD, touch and effects checks
@@ -68,9 +69,10 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   const tileCss = (pg, c, r) => toCss(pg, ui.grid.ox + (c + 0.5) * BT, ui.grid.oy + (r + 0.5) * BT);
   const plan = [[0, 0, 6, 5], [0, 1, 14, 2], [1, 2, 10, 6], [1, 4, 12, 3], [1, 3, 14, 5]];
   for (const [room, tool, c, r] of plan) {
-    let q = await toCss(d, ui.tabs[room].x + 10, ui.tabs[room].y + 10); await d.mouse.click(q.x, q.y);
-    q = await toCss(d, ui.tools[tool].x + 10, ui.tools[tool].y + 10); await d.mouse.click(q.x, q.y);
-    q = await tileCss(d, c, r); await d.mouse.move(q.x, q.y); await d.mouse.click(q.x, q.y);
+    // probe1: each click is taken by the game (3 frames) before the next (CI 67 overflowed its 8-tap queue)
+    let q = await toCss(d, ui.tabs[room].x + 10, ui.tabs[room].y + 10); await d.mouse.click(q.x, q.y); await WU.frames(d, 3);
+    q = await toCss(d, ui.tools[tool].x + 10, ui.tools[tool].y + 10); await d.mouse.click(q.x, q.y); await WU.frames(d, 3);
+    q = await tileCss(d, c, r); await d.mouse.move(q.x, q.y); await d.mouse.click(q.x, q.y); await WU.frames(d, 3);
   }
   try { await d.waitForFunction(() => window.__game.core.layouts[1].np === 2, null, { timeout: 2000 }); } catch (e) { }
   const placed = await d.evaluate(() => [0, 1].map(i => { const L = window.__game.core.layouts[i]; return L.pieces.slice(0, L.np).map(p => p.type + '@' + p.c + ',' + p.r).join(' ') + ' pillars ' + L.npl; }).join(' | '));
@@ -79,9 +81,9 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
   await d.waitForFunction(() => window.__game.core.G.state === 'card');
   // ask1 (owner 2026-12-03 14:28): the click opens the confirm window on KEEP BUILDING; Enter there goes back, then 1 + Enter locks
   const ask = await d.evaluate(() => { const G = window.__game.core.G; return G.cardNext + ' ' + G.choiceKind + ' ' + G.choice + ' ' + G.cardLines[0]; });
-  await d.waitForTimeout(500); await d.keyboard.press('Enter'); await d.waitForTimeout(100);
+  await WU.choiceReady(d); await d.keyboard.press('Enter'); await d.waitForFunction(() => window.__game.core.G.state === 'build');
   const back = await d.evaluate(() => window.__game.core.G.state + ' ' + window.__game.core.layouts[1].np);
-  await d.mouse.click(lk.x, lk.y); await d.waitForTimeout(500); await d.keyboard.press('Digit1'); await d.keyboard.press('Enter');
+  await d.mouse.click(lk.x, lk.y); await d.waitForFunction(() => window.__game.core.G.state === 'card'); await WU.choiceReady(d); await d.keyboard.press('Digit1'); await d.keyboard.press('Enter');
   await d.waitForFunction(() => window.__game.core.G.state !== 'build' && window.__game.core.G.choiceKind === '');
   check('desktop: LOCK & ARM opens a confirm window on KEEP BUILDING (Enter goes back, nothing lost); 1 + Enter locks', ask === 'choice lock 1 LOCK & ARM? After this you cannot build.' && back === 'build 2', ask + ' / ' + back);
   // audit1 (shipped settings): the betrayal is up to 3 short cards (kid1); Enter through them

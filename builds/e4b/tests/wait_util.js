@@ -11,4 +11,12 @@ async function enterUntil(pg, want, max) {
   }
   return (await pg.evaluate(() => window.__game.core.G.state)) === want;
 }
-module.exports = { enterUntil };
+// probe1 (CI 67: 15 quick clicks overflowed the game's 8-tap queue on the slower runner, one tap is taken per game step): after an input,
+// wait until the game has stepped n more frames
+async function frames(pg, n) {
+  const f0 = await pg.evaluate(() => window.__game.stats.frames);
+  await pg.waitForFunction(([f, k]) => window.__game.stats.frames - f >= k, [f0, n], { timeout: 120000 });
+}
+// a choice window takes keys only after its own game-time minimum (CARD_MIN)
+async function choiceReady(pg) { await pg.waitForFunction(() => window.__game.core.G.cardT >= window.__game.core.cfg.CARD_MIN + 0.05, null, { timeout: 120000 }); }
+module.exports = { enterUntil, frames, choiceReady };
