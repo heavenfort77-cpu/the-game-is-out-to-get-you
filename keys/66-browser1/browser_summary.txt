@@ -1,0 +1,107 @@
+sha 7ca630cafbd9 part 1
+PASS desktop: mouse places pieces and a pillar on the room grids (tabs, tools, tiles)
+PASS desktop: LOCK & ARM opens a confirm window on KEEP BUILDING (Enter goes back, nothing lost); 1 + Enter locks
+PASS desktop: D key moves the Demon Lord right
+PASS desktop: P pauses (room clock frozen)
+PASS desktop (flow, hearts kept full): real page plays build > climb > midway boss > throne > cycle 2 build with no errors, input / player / shots finite every step
+PASS heaviest scene (throne, 3 rings, lantern-only dungeon so 8 lanterns pop up in the arena): no errors, draws per frame under 400
+PASS heaviest scene: JS heap flat over 20 s (growth under 256 KB after GC)
+PASS E4a art: heaviest scene drawn with the art (atlases loaded): draws per frame under 400 (348), heap growth under 256 KB (88 KB)
+PASS E4b UI: heaviest scene with the UI on (throne HUD; then touch controls, slashes and dashes for 3 s): draws per frame under 400 (348 / 347)
+PASS betrayal card (cycle 6, learned bag, greed line, Hero fill for 5 rooms): every line under 410 px wide and inside the screen, story line first and the Blue roll call second (E4b3 panel 2026-12-02 m5; Brutal loop 2)
+PASS phone: touch builds 2 tar pits in each of 4 rooms
+PASS phone 844x390 touch: lock, betrayal card, SLASH and DASH buttons fire, no errors
+PASS phone: every touch target at least 44 CSS px
+PASS phone portrait: game pauses and asks to turn the phone
+PASS phone: beating Red (cycle 5) shows the ending choice and a tap on END HERE shows the end card
+PASS desktop keys: room Space=dash, E=slash, J=nothing, Shift=dash, K=dash, click=slash, Esc=pause; card Space=confirm, Enter=confirm
+PASS E4a art: all atlases load and a chamber, the midway boss and the throne draw sprites with no errors (sprites per frame: plain 11, boss1 24, boss2 24)
+PASS E4a art: switch off draws exactly what game_before_E4a.html draws (chamber 1 and the throne, frozen scene, canvas pixels; control: art on differs by 778428 px)
+PASS E4a art: one atlas blocked (tiles_c_atlas.png): retried, then the old boxes for that load, no errors, game playable (D moves the Demon Lord)
+PASS E4a art: figures drawn from the figures atlas in a chamber with guards (every model, warn, flash, faded Wraith, broken Crusader, Grabber cage): figure sprites 21 = guards on 21, no boxes, no errors
+PASS E4b UI: build screen draws with the UI on (font, UI atlas and effects atlas loaded; 1 draws per frame), no errors
+PASS E4b UI: attack-pattern preview tiles = the game's markThreat tiles, ghost facing = the facing a tap gives (turret 2 dir 1/1, lantern 23, saw 3 dir 1/1, spike 9, laser 2 dir 1/1, tesla 23)
+PASS E4b UI: switch off draws exactly what game_before_E4b.html draws (build screen and chamber 1, frozen, canvas pixels; control: UI on differs by 688298 px)
+PASS E4b UI: phone 844x390: every touch target at least 44 CSS px (9 targets, smallest 45 px, pause area padded)
+PASS E4b UI: font or UI atlas blocked (font_ark10.png, ui_atlas.png): retried, then the E4a drawing for that load (old build screen), no errors, playable (D moves her)
+PASS E4b UI: effects atlas (and the font and UI atlas) have 0 semi-transparent pixels (font_ark10.png 515x16 semi 0, ui_atlas.png 256x132 semi 0, fx_atlas.png 224x768 semi 0)
+PASS E4b2 pixelfx: slash burst / SLASH press / DASH press drawn after a slash and a tap on each disc (frames 12 / 8 / 5); fx_pixelfx.png 1638x202 semi 0; hand-drawn rows gone; atlas blocked -> no effect, no error, playable
+PASS E4b2 HUD and labels: C<n> chamber label, Hero bar only in boss1/boss2, crimson Brutal tag; 109 labels measured, 0 over their slot
+PASS E4b3 banner (M1): chambers 1 and 2, desktop and phone 844x390: banner shown on the top wall row (y 16..31), drawn there, over no walkable tile, no door and not Kaymuse at spawn; inside the phone screen, text >= 12 CSS px
+PASS E4b3 Test on Hero (m1): red piece -> greyed exactly like Lock & Arm (stone face, idle rim, dim text) and a click shows msgFixRed; fixed -> both live (Test gold only on the arrow step) (red false/false, click msgFixRed, fixed true/true)
+PASS E4c0 render on change: static screens draw only on change over 3 s (draws/frames title 170/1, build idle 167/2, card 180/0, paused 181/0; live room 7/7), k 2
+PASS E4c0 same pixels as game_before_E4c0.html at play size (desktop 1248x624, phone 844x390 dpr 3: 16 scenes; after a context restore 0, 0 px; control: hover changes 16083 px; reported, not gated: GL phone screen vs old phone touch at rest 9864, phone stick held 9762 px, compositor control desktop 0 px, phone 6697 px)
+PASS E4c0 no stale cache: 19 events (40 edits + 12 room visits, hover, resize, orientation, frame cap, tab hidden, card, 4 HUD changes, pause, room visits, new run) each equal a full rebuild (screen and layers)
+PASS E4c0 warm-up: every image and cached canvas first drawn on the main canvas on the title (hook: 34 sources, frames 4,54; instrumented: 34 sources, 0 first drawn later in a phone journey to boss2, pfx 22/22/6)
+PASS E4c0 pixel-font cards fit: 87 cards (choice,cardq,climb,take,retry,next,cycle,pact,title), up to 10 lines, tightest spacing 13 px, 0 with a wrapped line, widest 402 px; 0 over
+PASS E4c0 phone 844x390: a touch tap at the centre of TEST ON HERO / LOCK & ARM opens its window, a tap at the centre of its first button starts the test (test:choice) / locks (card:cardq)
+PASS E4c0 font blocked: the old title (system font, backing store k 3) draws exactly what game_before_E4c0.html draws (0 px)
+PASS E4c2 new player, keyboard: splash, menu, START, intro waits for her line, then the build screen (load 1, splash true, menu true, intro true, early-enter mode 6, build true)
+PASS E4c2 returning player: one key skips the intro straight to the build screen (4 ms)
+PASS E4c2 options: the volume steps change the music master gain and survive a reload (vol 7 -> master 0.700, after reload 7)
+PASS E4c2 music: the menu track plays at -12.70 dB (CONFIG -12.7), context running, nodes 4 -> 4 over 10 s
+PASS E4c2 menu redraws only on a torch frame change: 24 draws in 3 s (torch 8 fps = 24, + at most 3)
+PASS E4c2 credits and options texts fit their panel (281 px widest of 12, limit 320)
+PASS E4c2 music: the climb track in a room (1), silent while paused (master 0.000), suspended while hidden (suspended)
+PASS E4c2 entry gate: first 3 frames of each front-end screen and the build entry under 4 ms (worst 2.20 ms over 5 entries)
+PASS E4c2 phone 844x390, touch: splash tap, START tap, intro line, tap -> build (menu true, intro true, build true)
+PASS E4c2 storage blocked: the menu and intro still lead to the build screen
+PASS E4c2 missing files: music true fallback; tower true mode 0; logo true mode 3
+PASS E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (200 /some/dir/music/smile_for_the_spikes.mp3, 200 /some/dir/music/a_hollow_coronation.mp3), music loaded, context suspended before, running after one tap; unlock calls: start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@none start@pointerup:touch
+PASS E4d tutorial: the 14 TEXT keys tut1-tut14 hold the v2 lines verbatim and each fits her box (2 lines of 380 px; widest 378 px)
+PASS T1 arrow on screen (desktop, real clicks): one arrow at a time at its target, tile > TEST ON HERO > stepper > room 2 tile > LOCK & ARM; TEST ON HERO gold only on its step; unopened tabs never pulse (start:1 trap:3 tested:4 room 2:1 rooms trapped:5)
+PASS T1 barks (desktop, real input): tut1 at the build start reads Tap, then Click after a mouse move; a click on her box hushes it and places nothing; the event lines fire (tut3, tut7, tut8); Enter with a bark up opens LOCK & ARM; build part stored (1)
+PASS T1 barks: chamber 1 opens with tut9 (caps flash) and its time runs while the bark is up (room.t 0.25 -> 1.92, line 8 up 1.90 s); the fire line comes when the fire is lit
+PASS E4d tutorial invariant (every frame of the new-player run): no heart lost in the first TUT.MIN_SHOW s of one of her chamber lines (0) and no chamber line up outside the room (0)
+PASS E4d tutorial safety: with TUT.SAFE on, standing in the fire through the first MIN_SHOW s of the guard line costs no heart, and the room time runs ({"state":"room","line":13,"hearts":1,"dt":1.2})
+PASS E4d tutorial safety: with TUT.SAFE off she dies in the fire and the guard line ends with the room ({"state":"over","line":-1,"hearts":0,"dt":0.02})
+PASS E4d tutorial phone: Tap stays in her lines (Tap the floor to place a trap. Four rooms. Four chances for the Hero to trip), the arrow is on a tile (1), the stick ring and the SLASH disc flash ([26,132,52,52], [360,154,44,44])
+PASS E4d tutorial: a returning player skips it (build build line -1, chamber line -1, room.t 0.37)
+PASS E4d ambush: cycles 1-12 play cycle_script 1-9 then self_rotation[(cycle - 10) % 3] ([0,1,2,3,4,5,6,7,8,9,10,11])
+PASS E4d ambush: each of the 12 cycle scripts plays to its caption with 0 errors, then the card keeps only the learned / imps / greed / fill lines (blue:cap/102 yellow:cap/102 green:cap/107 pink:cap/101 red:cap/101 mv_blue:cap/94 mv_yellow:cap/97 mv_green:cap/96 mv_pink:cap/100 self1:cap/97 self2:cap/91 self3:cap/94)
+PASS E4d ambush: first view, Enter finishes her line (tap 1, t 2.08 < caption 10.3); seen is stored (1) and after a reload Enter skips to the caption (t 0.60 -> 10.38), Enter again shows the card
+PASS E4d ending: END HERE after Red plays the ending script (12 = 12), cut at 21.88 s mid-word (last frame: 82 of 88 chars, "ove it. Even t|"), zoom 2.00, then the score card (THE END)
+PASS E4d entry gate: first frames of the ambush 1.10 ms and of the ending 0.70 ms (limit 4); ambush picture uploads 9.8 per s of scene (limit 13); windows: ambush 847 frames p95 0.60 worst 1.10 ms, 757 main-thread ms/s; ending 1484 frames p95 0.70 worst 1.30 ms, 831 ms/s
+PASS E4e1 Test on Hero shows no climb HUD: 0 heart / Dash meter pixels left of the Hero name (climb control has them) and the stick and DASH / SLASH discs not drawn, desktop and phone (desktop hud px 0 (climb 1760), controls matching the climb 0/3; phone hud px 0 (climb 1760), controls matching the climb 0/3)
+PASS E4e1 guard chamber banner (owner 00:50): a chamber whose exit waits for the guards shows "Guards first. Then the door." after its entry banner ({"shown":true,"text":"Guards first. Then the door.","fit":[],"guards":1}, chamber plain guards 1)
+PASS E4e1 guard line (owner 00:50): her line "The door is locked. Of course. Kill the monsters, then the door." comes up once in the first guard chamber, flashes the exit ([400,96,16,32] frame true), goes after BARK_SHOW s, never comes back (next guard chamber line -1, stored 7)
+PASS E4e1 guard line: a returning player (stored parts 3 from the previous release, or 7) gets no line in a guard chamber and reads as parts 7 ([{"ci":0,"guards":1,"line":-1,"done":7,"on":true},{"ci":0,"guards":2,"line":-1,"done":7,"on":true}])
+PASS E4e1 chamber barks (T1): the room time runs on every step with a bark up (0 held of 900); a replaced bark was up >= 2.5 s, an ending one 5 s (lines 8,13,9,15,11,20, 900 steps)
+PASS E4e1 build barks (T1): her box (name tag included) is the pattern strip with no target on every build line, clear of the room and category tabs, TEST ON HERO and LOCK & ARM (desktop and phone: 16 cases)
+PASS E4e1 pause bar names Esc and P ("PAUSED (tap, P or Esc to resume)") and fits on screen (label-fit: 0 bad)
+PASS E4e1 THE END card shows one prompt (card lines with a prompt: 0, tap line drawn: 1996 px)
+PASS E4e1 http-served page: 0 failed requests (page: none; server 404s: none)
+PASS E4e2 every sound event plays at least once in a scripted run (29 of 29; 108 plays; missing: none)
+PASS E4e2 a quiet room (no hazards, monsters, fire or door beat) plays nothing in 5 s (0 plays; {"state":"room","enemies":0,"haz":0,"t":6.483333333333316})
+PASS E4e2 51 spike tiles of 8 grids striking on one beat play one strike per beat (6 strike beats, 6 strike plays)
+PASS E4e2 audio nodes over 7 s of play: one BufferSource per sound played and nothing else ({"createBufferSource":11} for 11 plays)
+PASS E4e2 paused: no sound plays in 3 s (0)
+PASS E4e2 the Effects volume bar (options row 2) sets the SFX gain and is saved (gain 1 -> 0.600 at 6/10, music stays 10, stored 6, after reload 6)
+PASS render audit: over a full journey (10700 frames, 203 canvases) no canvas outside the by-design list (rasterC, uiAt, floorBase, capCan, capsCan, glxWhite, glxPage, glxText, glxFlat, glxRun2, title warm-up) is repainted before it is shown or left unshown for 120 frames (0 found)
+PASS rebuild rate: pixel rebuilds / uploads per second at or under the content rate (menu 0, intro 0, build 0, ambush scene 12, plain chamber 0, throne fight 0; scene limit 14, others 0)
+PASS perf1 desktop 1920x1080: real play in the throne fight (boss2, the Tide, 8 lanterns, bot slashing 12 times), no page errors, input / player / shots finite
+PASS perf1 desktop 1920x1080: game-code allocation 0.44 KB/s <= 1 (heap sampling)
+PASS perf1 desktop 1920x1080: main canvas per drawn frame: no save/restore/text/gradient/pattern/shadow/filter
+PASS perf1 desktop 1920x1080: main canvas drawImage per drawn frame 43.8 <= 200
+PASS perf1 desktop 1920x1080: heap objects after GC (compiled code left out) grow 9.3 KB <= 32 over 30 s
+PASS perf1 desktop 1920x1080: pools keep their size (enemies, shots, sparks, orbs, lanterns)
+PASS perf1 phone 844x390 dpr3 touch: real play in the throne fight (boss2, the Tide, 8 lanterns, bot slashing 12 times), no page errors, input / player / shots finite
+PASS perf1 phone 844x390 dpr3 touch: game-code allocation 0.35 KB/s <= 1 (heap sampling)
+PASS perf1 phone 844x390 dpr3 touch: main canvas per drawn frame: no save/restore/text/gradient/pattern/shadow/filter
+PASS perf1 phone 844x390 dpr3 touch: main canvas drawImage per drawn frame 43.8 <= 200
+PASS perf1 phone 844x390 dpr3 touch: heap objects after GC (compiled code left out) grow 9.8 KB <= 32 over 30 s
+PASS perf1 phone 844x390 dpr3 touch: pools keep their size (enemies, shots, sparks, orbs, lanterns)
+PASS perf1 desktop 1920x1080 phase 3: real play in the throne fight (boss2, phase 3, 72 holes, 8 lanterns, bot slashing 8 times), no page errors, input / player / shots finite
+PASS perf1 desktop 1920x1080 phase 3: game-code allocation 0.22 KB/s <= 1 (heap sampling)
+PASS perf1 desktop 1920x1080 phase 3: main canvas per drawn frame: no save/restore/text/gradient/pattern/shadow/filter
+PASS perf1 desktop 1920x1080 phase 3: main canvas drawImage per drawn frame 42.5 <= 200
+PASS perf1 desktop 1920x1080 phase 3: heap objects after GC (compiled code left out) grow 14.3 KB <= 32 over 30 s
+PASS perf1 desktop 1920x1080 phase 3: pools keep their size (enemies, shots, sparks, orbs, lanterns)
+PASS perf1 phone 844x390 dpr3 touch phase 3: real play in the throne fight (boss2, phase 3, 72 holes, 8 lanterns, bot slashing 7 times), no page errors, input / player / shots finite
+PASS perf1 phone 844x390 dpr3 touch phase 3: game-code allocation 0.69 KB/s <= 1 (heap sampling)
+PASS perf1 phone 844x390 dpr3 touch phase 3: main canvas per drawn frame: no save/restore/text/gradient/pattern/shadow/filter
+PASS perf1 phone 844x390 dpr3 touch phase 3: main canvas drawImage per drawn frame 43.1 <= 200
+PASS perf1 phone 844x390 dpr3 touch phase 3: heap objects after GC (compiled code left out) grow 13.1 KB <= 32 over 30 s
+PASS perf1 phone 844x390 dpr3 touch phase 3: pools keep their size (enemies, shots, sparks, orbs, lanterns)
+PASS no page errors or console errors in any run
+105 of 105 browser checks pass
