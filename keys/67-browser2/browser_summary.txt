@@ -1,0 +1,137 @@
+sha 7ca630cafbd9 part 2
+PASS desktop: mouse places pieces and a pillar on the room grids (tabs, tools, tiles)
+PASS desktop: LOCK & ARM opens a confirm window on KEEP BUILDING (Enter goes back, nothing lost); 1 + Enter locks
+PASS desktop: D key moves the Demon Lord right
+PASS desktop: P pauses (room clock frozen)
+PASS desktop (flow, hearts kept full): real page plays build > climb > midway boss > throne > cycle 2 build with no errors, input / player / shots finite every step
+PASS heaviest scene (throne, 3 rings, lantern-only dungeon so 8 lanterns pop up in the arena): no errors, draws per frame under 400
+PASS heaviest scene: JS heap flat over 20 s (growth under 256 KB after GC)
+PASS E4a art: heaviest scene drawn with the art (atlases loaded): draws per frame under 400 (299), heap growth under 256 KB (115 KB)
+PASS E4b UI: heaviest scene with the UI on (throne HUD; then touch controls, slashes and dashes for 3 s): draws per frame under 400 (299 / 271)
+PASS betrayal card (cycle 6, learned bag, greed line, Hero fill for 5 rooms): every line under 410 px wide and inside the screen, story line first and the Blue roll call second (E4b3 panel 2026-12-02 m5; Brutal loop 2)
+PASS phone: touch builds 2 tar pits in each of 4 rooms
+PASS phone 844x390 touch: lock, betrayal card, SLASH and DASH buttons fire, no errors
+PASS phone: every touch target at least 44 CSS px
+PASS phone portrait: game pauses and asks to turn the phone
+PASS phone: beating Red (cycle 5) shows the ending choice and a tap on END HERE shows the end card
+PASS desktop keys: room Space=dash, E=slash, J=nothing, Shift=dash, K=dash, click=slash, Esc=pause; card Space=confirm, Enter=confirm
+PASS E4a art: all atlases load and a chamber, the midway boss and the throne draw sprites with no errors (sprites per frame: plain 11, boss1 25, boss2 23)
+PASS E4a art: switch off draws exactly what game_before_E4a.html draws (chamber 1 and the throne, frozen scene, canvas pixels; control: art on differs by 778428 px)
+PASS E4a art: one atlas blocked (tiles_c_atlas.png): retried, then the old boxes for that load, no errors, game playable (D moves the Demon Lord)
+PASS E4a art: figures drawn from the figures atlas in a chamber with guards (every model, warn, flash, faded Wraith, broken Crusader, Grabber cage): figure sprites 20 = guards on 20, no boxes, no errors
+PASS E4b UI: build screen draws with the UI on (font, UI atlas and effects atlas loaded; 1 draws per frame), no errors
+PASS E4b UI: attack-pattern preview tiles = the game's markThreat tiles, ghost facing = the facing a tap gives (turret 2 dir 1/1, lantern 23, saw 3 dir 1/1, spike 9, laser 2 dir 1/1, tesla 23)
+PASS E4b UI: switch off draws exactly what game_before_E4b.html draws (build screen and chamber 1, frozen, canvas pixels; control: UI on differs by 688298 px)
+PASS E4b UI: phone 844x390: every touch target at least 44 CSS px (9 targets, smallest 45 px, pause area padded)
+PASS E4b UI: font or UI atlas blocked (font_ark10.png, ui_atlas.png): retried, then the E4a drawing for that load (old build screen), no errors, playable (D moves her)
+PASS E4b UI: effects atlas (and the font and UI atlas) have 0 semi-transparent pixels (font_ark10.png 515x16 semi 0, ui_atlas.png 256x132 semi 0, fx_atlas.png 224x768 semi 0)
+PASS E4b2 pixelfx: slash burst / SLASH press / DASH press drawn after a slash and a tap on each disc (frames 13 / 8 / 7); fx_pixelfx.png 1638x202 semi 0; hand-drawn rows gone; atlas blocked -> no effect, no error, playable
+PASS E4b2 HUD and labels: C<n> chamber label, Hero bar only in boss1/boss2, crimson Brutal tag; 109 labels measured, 0 over their slot
+PASS E4b3 banner (M1): chambers 1 and 2, desktop and phone 844x390: banner shown on the top wall row (y 16..31), drawn there, over no walkable tile, no door and not Kaymuse at spawn; inside the phone screen, text >= 12 CSS px
+PASS E4b3 Test on Hero (m1): red piece -> greyed exactly like Lock & Arm (stone face, idle rim, dim text) and a click shows msgFixRed; fixed -> both live (Test gold only on the arrow step) (red false/false, click msgFixRed, fixed true/true)
+PASS E4c0 render on change: static screens draw only on change over 3 s (draws/frames title 172/1, build idle 170/2, card 181/0, paused 180/0; live room 7/7), k 2
+PASS E4c0 same pixels as game_before_E4c0.html at play size (desktop 1248x624, phone 844x390 dpr 3: 16 scenes; after a context restore 0, 0 px; control: hover changes 16083 px; reported, not gated: GL phone screen vs old phone touch at rest 9864, phone stick held 9762 px, compositor control desktop 0 px, phone 6697 px)
+PASS E4c0 no stale cache: 19 events (40 edits + 12 room visits, hover, resize, orientation, frame cap, tab hidden, card, 4 HUD changes, pause, room visits, new run) each equal a full rebuild (screen and layers)
+PASS E4c0 warm-up: every image and cached canvas first drawn on the main canvas on the title (hook: 34 sources, frames 4,52; instrumented: 34 sources, 0 first drawn later in a phone journey to boss2, pfx 23/20/8)
+PASS E4c0 pixel-font cards fit: 87 cards (choice,cardq,climb,take,retry,next,cycle,pact,title), up to 10 lines, tightest spacing 13 px, 0 with a wrapped line, widest 402 px; 0 over
+PASS E4c0 phone 844x390: a touch tap at the centre of TEST ON HERO / LOCK & ARM opens its window, a tap at the centre of its first button starts the test (test:choice) / locks (card:cardq)
+PASS E4c0 font blocked: the old title (system font, backing store k 3) draws exactly what game_before_E4c0.html draws (0 px)
+PASS E4f continue, desktop keyboard: armed save -> paid resume card, CONTINUE -> cycle 3 build at 3750 and the save rewritten unarmed; reload -> free card; NEW RUN removes the save (card card/choice/cont, continue build c3 banked 3750 conts 1, saved {"cycle":3,"banked":3750,"pact":0,"cruelPts":750,"conts":1,"armed":false,"bag":{"ispike":2,"prism":0,"crusader":0,"gust":0,"wall":0,"grabber":0,"herder":0,"riptide":0,"rod":0,"vine":0,"charm":0,"flamejet":0}}, reload card/cont "Your throne kept your seat warm: Cycle 3, score 3750.", new run build c1 banked 0 save null)
+PASS E4f continue, phone tap: the resume card's NEW RUN button starts cycle 1 and removes the save (card cont, after build c1, save null)
+PASS E4f continue: a malformed save is ignored (build screen, no error); the death card draws CONTINUE / NEW RUN buttons (differs from the no-choice control: true)
+PASS itch iframe: after one click on the game, keys reach it (5 of 5)
+PASS itch iframe: Enter alone takes the game from the title into play
+PASS phone: a tap on a laser with Skeleton picked turns that laser too (any tool but Erase)
+PASS phone: a tap on a laser with Laser picked turns that laser, no new piece (was lifted onto the tile above)
+PASS phone: a tap on a piece with Erase removes that piece
+PASS phone: a quick tap on empty floor places on the tapped tile (f1 tapFit)
+PASS kid1 phone: SEND HIM IN -> the betrayal in 2 short cards (lines 3/1) -> chamber 1 (room plain ci 0)
+PASS kid1 phone: no damage in the safe start; a first-sight name banner (seen wall)
+PASS kid1 phone: cycle-1 death card in plain words, then RISE AGAIN climbs with the pieces placed
+PASS audit1 desktop: hovering Laser / Saw / Turret over your own aimed piece of another type never turns it; one click turns it once (laser over turret: hover 0, click 1; saw over laser: hover 0, click 1; turret over saw: hover 0, click 1)
+PASS audit1 phone: one tap with another aimed tool or Skeleton turns your turret / laser / saw exactly one step (laser on turret 1; saw on laser 1; turret on saw 1; skeleton on turret 1)
+PASS audit1 phone: a cancelled touch places nothing, a quick touch places on the touched tile (pointercancel none (finger 12,3); pointerup tesla@12,3 (finger 12,3))
+PASS audit1 phone: a tap on your own Skeleton under a wall says what is there (not "That's a wall"); with floor above too (wall above 11,3: msgOccupied | skeleton@11,3; floor above 12,2: msgOccupied | skeleton@12,2)
+PASS audit1 phone: a held press lifts one tile, even from the top 2 px of a tile (finger at the top of 12,4 -> tesla@12,3)
+PASS audit1 phone: no ghost over empty floor in a full room (the tap moves on); red only for a pillar that blocks the route (full room floor none@9,5, blocking pillar red@11,4)
+PASS audit1 desktop: press and release must be on the same thing; right click builds nothing and opens no menu (LOCK->grid build 0, grid->LOCK build 0, right click np 0 menu suppressed, left click np 1)
+PASS audit1 desktop: Esc and P end Test on Hero; its banner says how while it runs (Escape test:testStop:Click or Esc ends the test. He hates that. -> card; KeyP test:testStop:Click or Esc ends the test. He hates that. -> card)
+PASS audit1 phone + desktop: a tap on her text box puts her bark away and does nothing under it (phone: line 1 -> 0, pieces 0,0,0,0, msg ""; desktop: line 1 -> 0, pieces 0,0,0,0, msg "")
+PASS it1 desktop: hovering your own turret previews its next line in turret orange on and off the beat, never the category's red tiles; switch off shows the red again (turret at 12,3, canvas 832x416 rayPreview true: next preview tile, switch on: 49 samples, orange 44-92, red 0-0; switch off: 49 samples, orange 0-116, red 0-92)
+PASS fix2 desktop: the strip's small pattern grid draws turret, laser and saw lines in their own line colour on and off the beat, nothing else in those cells (turret 49 samples, line colour px 96-128, other px 0-0; laser 49 samples, line colour px 96-128, other px 0-0; saw 49 samples, line colour px 96-128, other px 0-0)
+PASS fix2 phone: a held stick while the window is 0 x 0 keeps input and player finite, no page error, same canvas box after (after 0x0 + finger move: input 0.6153846153846153,0.1025641025641022 player 75.0,112.4 state room; page errors 0; canvas box back same)
+PASS fire2: on three.js the fire is the shader: burnt columns 50% fire colours (> 30), far column 0.0%, smoulder bottom of column 0 60% / its upper half 0.0% / column 2 0.0%; draw calls 10 (sprite fire 10)
+PASS fx1 desktop: your spikes and laser beam draw bright in the strike frame and normal 0.1 s later; not with the switch off (switch on: strike 0.52 s, 14 spike tiles, lum 428 -> 260, laser flash px 512 -> 0, up 2/2, art loaded; switch off: strike 0.52 s, 13 spike tiles, lum 260 -> 260, laser flash px 0 -> 0, up 2/2, art loaded)
+PASS b1 phone: death card stays up through SLASH taps every 0.1 s until 1.0 s (died: over, last seen up at 1.00 s)
+PASS b1 phone: after the guard one tap rises again (state room)
+PASS b1 desktop: death card stays up through E every 0.1 s until 1.0 s (died: over, last seen up at 1.02 s)
+PASS b1 desktop: a test-result card still takes Enter at CARD_MIN (Enter at 0.42 s -> build)
+PASS b2 light pool: far floor darker with it on (63.8 -> 54.6), lit floor at a lantern kept (41.9 -> 61.0), off again as before (63.8); GL true, lanterns [[248,88],[360,136]], far tile [146,82,12,12] 88 px from the nearest light
+PASS b2 light pool repaints only on change: version 0 -> 0 over 10 still frames
+PASS b2 foot shadow: the floor under the Hero's feet darker with it on (41.8 -> 25.5), off again as before (41.8; test)
+FAIL b5 GPU light map = Canvas2D light pool, same frame: 0.946% px over 2 levels (max 14, mean 0.246); GL true, GPU path true, fire column 2, 2 lanterns
+PASS b5 no rebuild: darkness canvas repaints over 1 s of walking: GPU path 0, Canvas2D path 9 (control)
+PASS b8 placement pop: 2034 px around the new lantern >= 40 levels brighter 0.05 s after placing than after 0.24 s (place "|0.050", build tile 12,2)
+PASS b8 kill flash: near-white px in the skeleton's box alive 0, the frame after the kill 1208, after 0.1 s 0 (killed at t 0.02, room)
+PASS b8 wall face: 62% of the top 3 px of floor tile [4,6] (wall above) is the face colour #2b2338
+PASS b8 chamber grade: floor mean colour moves 12.3 levels with it on, 0.0 off again
+PASS b8 fire look: fire px in the front column + 8 px past it 5416 off -> 16772 on; ember px right of the front 0 off -> 252 on (front column 2, t 20.0, room)
+PASS c5 rules: corrupt "lantern", lanterns on 2 (k > LANTERN_R 2), corN 2, takeover chamber 0 = entry 0 (room, 12 lanterns placed)
+PASS c5 C takeover: tendril-colour px round 2 lanterns 0.5 s in 254, after 0; his-colour px in a lantern in the flash 144
+PASS c5 B creep: px round a lantern moved >= 20 levels with corruptCreep on vs off 575
+PASS c5 A swap per kind (px moved >= 30 levels, swap on vs off): lantern 97, tesla 99, turret 106, laser 92, saw 82, spike 100, tar 289, glyph 50, skeleton 82
+PASS c5 no replay: retry of chamber 0 takeover chamber -1 (want -1)
+PASS c5 chamber 2: takeover chamber -1 (entry 1, room, t 0.00), lantern swap px 67
+PASS P6 menu entry: 0 texture uploads from the splash -> menu change to its first drawn frame + 2 (3 frames, drawn in frame 1, uploads 0)
+PASS P6 menu repaints on a change: ArrowDown -> selection 1, 2 upload(s), drawn, 0 page errors (WebGL true)
+PASS T1 roomStep desktop: > x4, <, R, Q go 2 3 4 1 4 1 4 (wraps)
+PASS T1 roomStep drawn: chevron px in < 14, > 14; gold px 0
+PASS T1 roomStep cycle 6: 6 rooms, brutal true, > ends at x 275, header text starts at x 291, categories at 314
+PASS T1 roomStep phone: buttons 45 / 45 x 45 CSS px, tap > room 1 -> 2
+PASS T1 roomStep: 0 page errors
+PASS T1 hit tint (desktop, drawn): the tinted tiles are exactly the tiles where the picked trap would hit his path (core.hitMap), fewer than where it fits (spike tinted 51 (hit 51, fit 54); turret tinted 58 (hit 58, fit 69); lantern tinted 58 (hit 58, fit 69))
+PASS T1 Hero taunts (desktop, drawn): no card after the ambush scene; every taunt kind at its longest fits his box; his name tag in his colour
+PASS VFX1 tellTop: spike warn dots keep 102% of their contrast under the light pool, embers and grade (switch off: 54%; need >= 90 and < 70), 6 tiles, draws 44 = 44
+PASS VFX2 throwFx (Blue): afterimages 167 px, leaves 290, rim dust 66, gulp 59, thud 24754 differ with the switch; at 3.0 s 0 (need 0)
+PASS VFX3 retakeFx (return scene): ring 803 px, torch flare 10, embers 24 differ with the switch; in an ambush 0 (need 0)
+PASS f1 phone: a build bark covers only the pattern strip and eats no tap; a refused tap marks its tile (strip px 37126, outside 0; tap 19,9; red 0 -> 1239)
+PASS f1 desktop: a build bark covers only the pattern strip and eats no tap; a refused tap marks its tile (strip px 20124, outside 0; tap 19,9; red 0 -> 702)
+PASS f1 desktop: Kaymuse gets her pale rim with a monster near and none alone (rim px near 693, alone 0)
+PASS ART2 atlas: 692 sprites inside the sheet, hard alpha, trap feet and cells on their places, every warn state its own picture, the approved turret unchanged
+PASS ART2 room layer: near walls 75.9 > next 28.2 > far 16.9 mean lightness (94 / 67 / 69 tiles); throne room: crimson runner on 16 of 16 bare tiles, 100 torch pixels; ring holes wrong on 0 of 222 tiles
+PASS ART2 props: drawn only on a bare floor tile (no trap flag, no piece), never beside the entry or the gate
+PASS ART2 bark strip: a chamber bark is a 16 px strip at y 192 (the bottom wall row, 0 floor tiles under it), a long line turns to page 2, no line wider than 326 px
+PASS ART2 switch off: the E4a tiles load with no page error
+PASS c1 desktop: a corrupted laser warns and burns on his beat (drawn), not with the switch off (switch on: corrupt laser, lasers 2/2 both; his warn 1.10 s: warn px 128; his strike 1.62 s: beam px 256; switch off: corrupt -, lasers 0/2 both; his warn 1.10 s: warn px 0; his strike 1.62 s: beam px 0)
+PASS c2 desktop: the Smite square blinks gold while it warns and burns filled; none with the switch off (switch on: smite seen 3, warn frame px 368, burn px 2304 of 2304; switch off: seen 0)
+PASS c3 desktop: phase 3 draws fallen tiles as pits and cracks in amber; none with the switch off (switch on: phase 3, hole tile 192 px 256 of 256, crack tile 39 frame px 50; switch off: phase 2 (card), hole px 0)
+PASS ret1 desktop: beating the ranger plays Kaymuse back on her throne first, then the victory card, then the next build (scenes ready, return index 14; after the win: scene 14 (still 14 at 8.9 s), card under cycle; scene end: victory card true, then build cycle 2)
+PASS fp2 info box: the second build shows the slash number (163 px), the first build shows nothing new (0 px)
+PASS fp2 brightRooms: the floor's median brightness rises at least 15% (29.8 -> 36.2 of 255)
+PASS fp2 youRim: her pale rim shows with nobody near her (77 px)
+PASS fp3 remarks: all 45 fit the strip (0 too wide)
+PASS fp3 remains: four kinds, each its own picture (104 114 94 87 95 100 px apart), a tally from the second death (39 px)
+PASS fp2 ages: a stain is drawn on its tile (86 px)
+PASS fp2 pits: fallen tiles never cover her (0 of her bright px dark; the old way 137); cracks are amber (665 px, the old way 3, bare 60)
+PASS fp2 death card: Enter climbs again at once (over -> room chamber 1), the build screen never shows
+PASS fp2 revenge: the beaten ranger (blue 87>0 hole 0>813, yellow 87>0 hole 0>813, green 87>0 hole 0>813, pink 87>0 hole 0>813, red 87>0 hole 0>813) sits on her throne under his own name, then is gone and the window broken
+PASS fp2 revenge off: the old scene (seat 0, hole 0>0)
+PASS rg card on a phone: 3 rows of 248 CSS px (44 or more); a tap on row 2 takes that trap and the next chamber opens
+PASS rg fights drawn: each ranger's own move changes the picture (Blue wave, Yellow marks, Green thorns, Green flower, Pink three, Red wave), all 12 powers on, no page error
+PASS hook1 the betrayal is shown: her build screen changes under the line (not black), then chamber 1; a tap ends it
+PASS hook1 her powers have their own look: 12 of 12 drawn differently from the trap
+PASS hook1 the rangers' moves drawn (Blue wave, Blue wave tell, Yellow marks, Green thorns, Green tell, Green flower, Pink hearts, Red wave); Red's wave is red
+PASS hook1 the cards: all 12 powers' words fit, the three cards stand apart on screen, left and right pick; the death card has its picture
+PASS hook1 six rooms: six floors that differ, walls at least 1.4 to 1 against the floor (2.10 2.45 2.07 1.83 1.92 1.89)
+PASS fix1 petSide: a turret right on top of her hides at most 15% of her head and body (0%; switch off: 59%)
+PASS fix1 spikeWarn: the line fits two strip pages (273 of 326 px)
+PASS you1 youLight: the floor beside Kaymuse is lit (2.16 : 1 against the floor without it, at least 1.8) and her cloak stands out from it (1.89 : 1; switch off 1.14)
+PASS you1 youLight: every trap painted into the floor looks the same in her light as without it (9 of 9; the bare floor there changes)
+PASS you1 clickAim: a real mouse click slashes toward the pointer, standing and walking, in two window shapes (32 of 32; switch off: 8 of 8 wrong); E 8 of 8 and touch 8 of 8 the way she faces
+PASS tune2 desktop: a refused Spike Grid tap says the 3x3 rule and flashes the grey 3x3 frame, then none (tap 13,1: line msgNoFitSpike, frame px 60; after 0)
+PASS tune2 phone: a refused Spike Grid tap says the 3x3 rule and flashes the grey 3x3 frame, then none (tap 13,1: line msgNoFitSpike, frame px 60; after 0)
+PASS E4c0 frame cap: state after 7200 steps identical at FRAMECAP 60 / 30 / 60 (draws 6876 / 3439 / 6873 over 7199 / 7199 / 7199 frames); auto: slow -> every 2nd vsync after 2.367 s (draws/frames 0.48, p95 66.6 ms), fast -> every vsync after 5.066 s (1)
+PASS E4c0b item 7 gate: worst frame callback CPU time < 4 ms on the first build frames and every room entry, 2 cycles (worst 1.96 ms: build 1 1.4, plain 1 1.8, remix 1 1.7, boss1 1 1.4, boss2 1 1.7, build 2 1.1, plain 2 1.6, remix 2 1.9, boss1 2 2.0, boss2 2 1.6); other open pages 0; JIT warm-up done 618 ms after page start, over 5 title frames: worst callback 0.30 ms, worst frame gap 16.7 ms
+PASS E4c0b 3js3 room draw warm-up ran on the title before the first room (roomWarm 9, three.js true)
+PASS no page errors or console errors in any run
+134 of 135 browser checks pass
