@@ -70,7 +70,9 @@ const URL = process.argv[2], OUT = process.argv[3];
   await shot('03_build_screen.png');
   // Test on Hero, spoiler-free: the dummy Hero as a trap gets him
   await pg.evaluate(() => { window.__h0 = 0; window.__game.core.goNext('testGo'); });
-  await pg.waitForFunction(() => { const G = window.__game.core.G; return G.state !== 'test' || G.testHits > 0; }, null, { timeout: 15000, polling: 30 }).catch(() => log.push('no test hit'));
+  // (2026-12-11: the test is running first, then a hit while it still runs; leaving the test is no longer taken as the moment to shoot)
+  await pg.waitForFunction(() => window.__game.core.G.state === 'test', null, { timeout: 15000, polling: 30 }).catch(() => log.push('test never started'));
+  await pg.waitForFunction(() => { const G = window.__game.core.G; return G.state === 'test' && G.testHits > 0; }, null, { timeout: 30000, polling: 30 }).catch(() => log.push('no test hit'));
   await freeze(); await pg.waitForTimeout(200); await shot('08_test_on_hero.png'); await run();
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(700); await pg.evaluate(() => { window.__game.core.G.cardT = 9; }); await pg.keyboard.press('Enter'); await pg.waitForTimeout(400);
   await pg.evaluate(() => window.__game.core.lockBuild());

@@ -1,6 +1,12 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-11, you1 merged)
 
-## START HERE: `you1` MERGED to main (owner 2026-12-11 "yes"), game 7ca630cafbd9. No next batch picked yet: ask the owner
+## START HERE: release pieces for itch + OpenGame made from main (game 7ca630cafbd9), NOT uploaded: the owner uploads
+Zips "The Game Is Out To Get You 7ca630ca itch.zip" (43 files) and "... opengame.zip" (44, + opengame.json), 6.8 MB; play_check 9 ok,
+25 requests 200, 0 errors each (served from a nested path). Screenshots 01, 02, 03, 08 retaken from this build (release/screenshots);
+cover unchanged (release/cover_630x500.png, 630 x 500). Devlog release/DEVLOG_7ca630ca.md (diff c7431ee0 -> 7ca630ca). Upload build on
+itch / OpenGame: c7431ee0 until the owner uploads. Branch `probe1` (CI and test tools) still waits for the owner's merge word.
+
+## PREVIOUS: `you1` MERGED to main (owner 2026-12-11 "yes"), game 7ca630cafbd9. No next batch picked yet: ask the owner
 Full notes: docs/you1/NOTES.md. itch and OpenGame hold c7431ee0 until the owner uploads. No new zips yet. Done in you1:
 1. **Kaymuse stands out: done** (owner picked LIGHT; FEATURES.youLight, CONFIG.YOU_LIGHT): a pool of pale light round her, under every trap.
 2. **A click slashes toward the mouse: done** (FEATURES.clickAim). E and touch unchanged.
