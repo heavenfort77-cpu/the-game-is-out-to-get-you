@@ -22,7 +22,7 @@ module.exports = async function hook1Browser({ errors, check, GAME }) {
     pg.on('pageerror', (e) => { mine.push(String(e)); errors.push('hook1: ' + String(e)); });
     await pg.goto('http://127.0.0.1:' + srv.address().port + '/');
     await pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5 && window.__game.scene().state === 'ready' && window.__game.coreWarm() === -1 && window.__game.art().state !== 'loading', null, { timeout: 120000 });
-    for (let i = 0; i < 40 && await pg.evaluate(() => window.__game.core.G.state) !== 'build'; i++) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(400); }
+    await require('./wait_util.js').enterUntil(pg, 'build', 40);
     const frames = async (n) => { const f0 = await pg.evaluate(() => window.__game.stats.frames); await pg.waitForFunction(([f, n]) => window.__game.stats.frames - f > n, [f0, n], { timeout: 20000 }); };
     const shot = async () => { await frames(4); return await pg.screenshot(); };
     // mean r, g, b of a part of a picture

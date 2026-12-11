@@ -21,7 +21,7 @@ module.exports = async function ret1Checks({ errors, check, GAME }) {
     await pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5, null, { timeout: 20000 });
     await pg.waitForFunction(() => window.__game.scene().state === 'ready' && window.__game.art().state !== 'loading', null, { timeout: 30000 });
     // through the front end as a player (Enter) to the build screen, so the front end is off when the scene draws
-    for (let i = 0; i < 40 && await pg.evaluate(() => window.__game.core.G.state) !== 'build'; i++) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(500); }
+    await require('./wait_util.js').enterUntil(pg, 'build', 40);
     const r = await pg.evaluate(() => {
       const g = window.__game, c = g.core, G = c.G, S = 1 / 60; g.setTimeScale(0);
       G.tut = -1; for (let i = 0; i < 6; i++) c.setShape(i, 0);

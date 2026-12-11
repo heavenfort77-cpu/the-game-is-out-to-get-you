@@ -22,7 +22,7 @@ module.exports = async function you1Browser({ errors, check, GAME, OUT }) {
       pg.on('pageerror', (e) => { mine.push(String(e)); errors.push('you1: ' + String(e)); });
       await pg.goto('http://127.0.0.1:' + srv.address().port + '/');
       await pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5 && window.__game.scene().state === 'ready' && window.__game.coreWarm() === -1 && window.__game.art().state !== 'loading', null, { timeout: 120000 });
-      for (let i = 0; i < 40 && await pg.evaluate(() => window.__game.core.G.state) !== 'build'; i++) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(400); }
+      await require('./wait_util.js').enterUntil(pg, 'build', 40);
       await pg.evaluate(() => {
         const g = window.__game, c = g.core, G = c.G; G.tutOn = false; G.tut = -1;
         c.lockBuild();
@@ -69,7 +69,7 @@ module.exports = async function you1Browser({ errors, check, GAME, OUT }) {
     pg.on('pageerror', (e) => { mine.push(String(e)); errors.push('you1: ' + String(e)); });
     await pg.goto('http://127.0.0.1:' + srv.address().port + '/');
     await pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5 && window.__game.scene().state === 'ready' && window.__game.coreWarm() === -1 && window.__game.art().state !== 'loading', null, { timeout: 120000 });
-    for (let i = 0; i < 40 && await pg.evaluate(() => window.__game.core.G.state) !== 'build'; i++) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(400); }
+    await require('./wait_util.js').enterUntil(pg, 'build', 40);
     // an empty room at rest: no time, no fire, nobody else, her in the middle facing right, the tile to her right in column 14, row 6
     await pg.evaluate(() => {
       const g = window.__game, c = g.core, G = c.G, p = c.player; G.tutOn = false; G.tut = -1; g.setTimeScale(0); c.cfg.FEATURES.embers = false;

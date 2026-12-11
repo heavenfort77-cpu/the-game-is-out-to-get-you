@@ -26,7 +26,7 @@ function note(s) { lines.push('     ' + s); console.log('     ' + s); }
 async function toBoss(pg, ph) {
   await pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5, null, { timeout: 30000 });
   await pg.waitForFunction(() => !window.__game.art || window.__game.art().state !== 'loading', null, { timeout: 20000 });
-  for (let i = 0; i < 80 && await pg.evaluate(() => window.__game.core.G.state) !== 'build'; i++) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(400); }
+  await require('./wait_util.js').enterUntil(pg, 'build', 80);
   await pg.addScriptTag({ path: path.join(__dirname, 'bot.js') });
   await pg.evaluate(() => {
     const core = window.__game.core;

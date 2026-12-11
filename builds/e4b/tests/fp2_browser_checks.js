@@ -24,7 +24,7 @@ module.exports = async function fp2Browser({ errors, check, GAME }) {
     pg.on('pageerror', (e) => errors.push('fp2: ' + String(e)));
     await pg.goto(base + u);
     await pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5 && window.__game.scene().state === 'ready' && window.__game.art().state !== 'loading', null, { timeout: 60000 });
-    for (let i = 0; i < 40 && await pg.evaluate(() => window.__game.core.G.state) !== 'build'; i++) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(400); }
+    await require('./wait_util.js').enterUntil(pg, 'build', 40);
     await pg.evaluate(() => window.__game.setTimeScale(0));
     return pg;
   };

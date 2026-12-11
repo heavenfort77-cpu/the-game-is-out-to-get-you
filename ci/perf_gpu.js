@@ -30,6 +30,17 @@ const SPY = `(function () { var S = window.__spy = { up: 0, sub: 0, px: 0, comp:
 })();`;
 // a reference page with the game's backing store (k=2: 832 x 416), drawn every frame, CSS-scaled to the window like the game
 const REF2 = '<!doctype html><canvas id=c width=832 height=416 style="width:100vw;height:50vw;image-rendering:pixelated"></canvas><script>var g=c.getContext("2d"),i=0;function f(){requestAnimationFrame(f);g.fillStyle=i++%2?"#111":"#222";g.fillRect(0,0,832,416);}requestAnimationFrame(f);</script>';
+// probe1 control: plain WebGL at the game's backing size (832 x 416, CSS-scaled like the game), 64 textured quads moved every frame,
+// one texture made once, no three.js, no game. If it stalls like the game on the same runner, the stall is not the game's
+const REF3 = '<!doctype html><canvas id=c width=832 height=416 style="width:100vw;height:50vw;image-rendering:pixelated"></canvas><script>' +
+  'var g=c.getContext("webgl2"),N=64,v=new Float32Array(N*24);function sh(t,s){var o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o;}' +
+  'var p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,"#version 300 es\\nin vec4 a;out vec2 u;void main(){u=a.zw;gl_Position=vec4(a.xy,0,1);}"));' +
+  'g.attachShader(p,sh(g.FRAGMENT_SHADER,"#version 300 es\\nprecision mediump float;in vec2 u;uniform sampler2D t;out vec4 o;void main(){o=texture(t,u);}"));g.linkProgram(p);g.useProgram(p);' +
+  'var b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,v.byteLength,g.DYNAMIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.FLOAT,false,0,0);' +
+  'var px=new Uint8Array(256*256*4);for(var i=0;i<px.length;i++)px[i]=(i*37)&255;var tx=g.createTexture();g.bindTexture(g.TEXTURE_2D,tx);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,256,256,0,g.RGBA,g.UNSIGNED_BYTE,px);' +
+  'g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);var n=0;' +
+  'function f(){requestAnimationFrame(f);n++;for(var q=0;q<N;q++){var x=Math.sin(n*0.01+q)*0.8,y=Math.cos(n*0.013+q*1.7)*0.8,w=0.1,o=q*24,Q=[x,y,0,0,x+w,y,1,0,x,y+w,0,1,x+w,y,1,0,x+w,y+w,1,1,x,y+w,0,1];for(var k=0;k<24;k++)v[o+k]=Q[k];}' +
+  'g.bufferSubData(g.ARRAY_BUFFER,0,v);g.clearColor(0.03,0.02,0.05,1);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLES,0,N*6);}requestAnimationFrame(f);</script>';
 // control: a page that only asks for frames and draws nothing (how Chrome paces rAF when nothing changes)
 const REF0 = '<!doctype html><canvas width=832 height=416 style="width:100vw;height:50vw"></canvas><script>function f(){requestAnimationFrame(f);}requestAnimationFrame(f);</script>';
 const REF = '<!doctype html><canvas id=c width=416 height=208 style="width:100vw;height:100vh;image-rendering:pixelated"></canvas><script>var g=c.getContext("2d"),i=0;function f(){requestAnimationFrame(f);g.fillStyle=i++%2?"#111":"#222";g.fillRect(0,0,416,208);}requestAnimationFrame(f);</script>';
@@ -41,6 +52,7 @@ function serve() {
       if (u === '/ref.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(REF); return; }
       if (u === '/ref0.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(REF0); return; }
       if (u === '/ref2.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(REF2); return; }
+      if (u === '/ref3.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(REF3); return; }
       const f = path.join(DIR, u === '/' ? 'index.html' : u);
       if (!f.startsWith(DIR) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
       r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
@@ -99,6 +111,9 @@ const MEASURE_FN = (ms) => new Promise((res) => {
     results.runs.push({ dev, scene: 'reference at the game backing size', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
     await pg.goto(base + 'ref0.html'); await pg.waitForTimeout(SETTLE);
     results.runs.push({ dev, scene: 'control: rAF only, nothing drawn', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
+    await pg.goto(base + 'ref3.html'); await pg.waitForTimeout(SETTLE);
+    results.runs.push({ dev, scene: 'control: plain WebGL at the game backing size, 64 quads', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
+    results.runs.push({ dev, scene: 'control: plain WebGL, again', ...(await pg.evaluate(MEASURE_FN, MEASURE)) });
     await ctx.addInitScript({ content: CB });
     await ctx.addInitScript({ content: SPY + 'window.__LONG_MS = ' + LONG_MS + ';' });
     // the game: cap locked at 60 for the raw numbers
