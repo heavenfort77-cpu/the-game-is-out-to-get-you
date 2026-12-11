@@ -2367,7 +2367,8 @@ OLDFIGHT = false;
     h.G.tool = h.TOOLS.indexOf('laser'); tap(h, hs[0], hs[1]);
     const hint = h.G.buildMsg + ' ' + h.G.buildMsgOk;
     tap(h, wl[0], wl[1]);
-    if (hint !== 'msgTurnHint true' || h.G.buildMsgOk) errs.push('turn hint: ' + hint + ', then wall ' + h.G.buildMsg + ' ok ' + h.G.buildMsgOk);
+    // gh1 dragAim (game changed on purpose): with the switch on, the hint names the drag
+    if (hint !== (h.cfg.FEATURES.dragAim ? 'msgAimHint true' : 'msgTurnHint true') || h.G.buildMsgOk) errs.push('turn hint: ' + hint + ', then wall ' + h.G.buildMsg + ' ok ' + h.G.buildMsgOk);
     // Q11: Esc / P (input.pause) end Test on Hero; its banner says how, all test long, and is gone after
     for (const how of ['pause', 'tap', 'confirm']) {
       const t = mk(); near(t, 0, 'spike', 7, 5); t.startTest(); t.update(S);
@@ -3009,6 +3010,8 @@ require('./f1_checks.js')(html, check);
 require('./fp2_checks.js')(html, check);
 // rg (owner 2026-12-10 15:24): take one back, the five ranger fights  (tests/rg_checks.js)
 require('./rg_checks.js')(html, check);
+// gh1 (owner 2026-12-11 13:22 "do all fix"): Ghost522's feedback: arrow reason, drag aim, monster slow, ranger touch, slower floor (tests/gh1_checks.js)
+require('./gh1_checks.js')(html, check);
 // fix1 (owner 2026-12-10 22:52): her line before the Hero's off-beat spikes, her turret beside her (tests/fix1_checks.js)
 require('./fix1_checks.js')(html, check);
 // you1 (owner 2026-12-11 00:00): a mouse click slashes toward the pointer, E and touch the way she faces (tests/you1_checks.js)
