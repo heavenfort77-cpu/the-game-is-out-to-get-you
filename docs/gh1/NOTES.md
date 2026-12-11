@@ -24,3 +24,15 @@ Not run: real phone, a human player, blind testers.
 
 Owner decides: bossTouch (on as built / off / walk-only with a bot that keeps its distance); the red orb's look; merge gh1.
 Not in this batch (instruction audit list): chamber 1 lines 2.5 s apart, taunts cut by taunts, the guard line shown after the guards died.
+
+## Minions vs traps (owner 2026-12-11 14:52: "better for minion not to be hurt by trap? most minion are destroyed by trap")
+tools/gh1/minion_fair.js, game d8835e36, cycle 1, full build with Skeleton/Wraith/Summoner/Drone, bots good/mid/weak, 24 seeds each.
+- Traps kill 12-13% of everything that dies in the climb, mostly Imps and the Hero's Herders/Grabbers. Her own Skeletons, Wraiths,
+  Summoners and Drones die to her blade (good: skeleton 6.7 per climb by her, under 1.4 by traps).
+- Her monsters land 0.0-0.3 hits per climb, against 5.9-7.5 hits from everything else. Their tells: Skeleton 0.5 s, Wraith 0.5 s, Imp
+  0.45 s (all >= 0.4 s, fair); no hit of any cause under 0.4 s.
+- Trap-immune minions (hurtEnemy refused): minion hits 0.1-0.2 per climb, clears good 12 -> 10, mid 5 -> 7, weak 5 -> 4 (noise at 24 seeds).
+- Double HP (SKEL_HP 6, WRAITH_HP 4): minion hits 0.0-0.3, clears 12 / 6 / 3. Neither change makes them matter.
+- So monCC (gh1) has little to act on: it slows her only after a hit, and the bots are almost never hit by a minion.
+- Limit: the bots see every windup exactly and step out; they are a floor test. Why humans are not hit is not shown here: it needs a
+  human recording of chamber fights, or a bot that reacts like a new player.
