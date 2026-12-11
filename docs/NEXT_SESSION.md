@@ -1,11 +1,12 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-11, gh1 done, NOT merged)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-11, gh1 MERGED to main)
 
-## START HERE: branch `gh1` (game d8835e362e40) waits for the owner. main unchanged (f21845c, game 7ca630ca); its zips not uploaded
+## START HERE: `gh1` MERGED to main (owner 2026-12-11 15:07 "yes", fast-forward), game d8835e362e40. No new zips yet: itch / OpenGame
+## hold the owner's last upload. redOrb on (merged with it); bossTouch stays OFF (no answer yet). Minions vs traps: docs/gh1/NOTES.md, last part.
 Ghost522's Discord feedback, owner 13:22 "do all fix". All of it, with checks and causes: docs/gh1/NOTES.md. Switches: arrowWhy, dragAim,
 redOrb, monCC (on), bossTouch (built, OFF). CRUMBLE_EVERY 0.8 -> 1.2.
 - Checks: run.js 129/130 (balance only, same numbers as main), gh1_checks 5/5, gh1_browser 4/4, browser.js 105/105 + 135/135 (local),
   real GPU run 72 throne 57.9-60 fps. Not run: real phone, a human, blind testers.
-- Owner decides: bossTouch (Blue's gap is meant to be safe; on, bot clears 10 -> 4 of 24); the red orb (sample sent); merge gh1, new zips.
+- Owner decides: bossTouch (Blue's gap is meant to be safe; on, bot clears 10 -> 4 of 24); new zips for itch / OpenGame.
 - Instruction audit skill (game-instruction-audit, Fly Notes format): Project claude/INSTR_AUDIT_2026-12-11.md. Its other fixes wait for the
   owner: chamber 1 lines 2.5 s apart, taunts cut by taunts, the guard line after the guards died.
 - Pushing to main is refused from the session; branches push fine.
