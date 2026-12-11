@@ -1,6 +1,11 @@
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-11, you1 merged)
 
-## START HERE: `you1` MERGED to main (owner 2026-12-11 "yes"), game 7ca630cafbd9. No next batch picked yet: ask the owner
+## START HERE: branch `probe1` (tools only, off main ed3eb4c), NOT merged. Game unchanged: 7ca630cafbd9 (you1 merged to main)
+Notes: docs/probe1/NOTES.md. The 530 ms frame is the macos-latest runner (plain WebGL control 566.7 ms, perf-gpu 71). browser.js runs on CI
+again in two jobs: part 1 105/105 (iframe-keys 68); part 2 131/135, 4 CI-only failures, cause not proven. Judge 2026-12-11: Project
+claude/PANEL_JUDGE_2026-12-11.md (SHIP WITH NOTES; chamber 2 and Inverted Spikes, easy throne, cheap dungeon wins more).
+
+## PREVIOUS: `you1` MERGED to main (owner 2026-12-11 "yes"), game 7ca630cafbd9. No next batch picked yet: ask the owner
 Full notes: docs/you1/NOTES.md. itch and OpenGame hold c7431ee0 until the owner uploads. No new zips yet. Done in you1:
 1. **Kaymuse stands out: done** (owner picked LIGHT; FEATURES.youLight, CONFIG.YOU_LIGHT): a pool of pale light round her, under every trap.
 2. **A click slashes toward the mouse: done** (FEATURES.clickAim). E and touch unchanged.
