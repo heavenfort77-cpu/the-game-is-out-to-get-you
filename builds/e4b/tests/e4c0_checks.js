@@ -44,14 +44,12 @@ module.exports = async function e4c0Checks(o, stage, tmp) {
     res.build = await cnt(3000);
     await pg.evaluate(() => { const c = window.__game.core, G = c.G; for (let r = 0; r < G.nRooms; r++) { const L = c.layouts[r]; for (let i = L.np - 1; i >= 0; i--) if (!L.pieces[i].ok) c.placeAt(r, 'erase', L.pieces[i].c, L.pieces[i].r); } G.uiVersion++; });
     await pg.keyboard.press('Enter');
-    // probe1 (CI 64, 65: this wait timed out on the runner, never here): on a timeout, print what the game was doing, then fail as before
-    try { await pg.waitForFunction(() => window.__game.core.G.state === 'card'); } catch (e) {
-      console.log('E4C0 DIAG ' + JSON.stringify(await pg.evaluate(() => { const c = window.__game.core, G = c.G; return { state: G.state, tut: G.tut, tutOn: G.tutOn, choice: G.choiceKind, msg: G.buildMsg, np: c.layouts.map((L) => L.np), ok: c.layouts.map((L) => c.layoutOk(L)), focus: document.hasFocus(), active: document.activeElement && document.activeElement.tagName, frames: window.__game.stats.frames }; })));
-      throw e;
-    }
+    await pg.waitForFunction(() => window.__game.core.G.state === 'card');
     // ask1: Enter opens the LOCK & ARM window first; 1 + Enter sends him in, and the betrayal card is the static card measured below
     if (await pg.evaluate(() => window.__game.core.G.choiceKind === 'lock')) {
-      await pg.waitForTimeout(500); await pg.keyboard.press('Digit1'); await pg.keyboard.press('Enter');
+      // probe1 (CI 64-66 timed out here: 0.5 s of wall clock is under CARD_MIN of game time on the slower runner, so the keys were dropped):
+      // the keys go once the window takes them (its own game-time minimum)
+      await pg.waitForFunction(() => window.__game.core.G.cardT >= window.__game.core.cfg.CARD_MIN + 0.05); await pg.keyboard.press('Digit1'); await pg.keyboard.press('Enter');
       await pg.waitForFunction(() => window.__game.core.G.state === 'card' && window.__game.core.G.choiceKind === '');
     }
     await pg.waitForTimeout(600);
