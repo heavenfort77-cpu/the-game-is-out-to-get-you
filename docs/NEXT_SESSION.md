@@ -1,5 +1,23 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-11, gh1 MERGED to main)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-13, batch `twist1` to start)
 
+## START HERE: batch `twist1` off main (owner 2026-12-13 13:58 "start in new session")
+Goal: a first-time player understands that she now climbs the dungeon she built. Darius256 (itch, 2026-12-13) finished without getting it:
+"didn't quite understand the initial stage ... considering the gameplay that follows", "still don't quite understand ... an important game
+mechanic introduced at the beginning". The twist itself stays hidden before it happens (owner: screenshots withheld on purpose).
+1. Planning first, no code: read the swap scene (FEATURES.turnScene) and chamber 1 as a first-time player; list every moment that says or
+   shows "these are your traps" (text, art, sound), how long each is up, and what a player who misses it never learns later.
+2. Known cause candidate: chamber 1 stacks four tutorial lines 2.5 s apart (TUT.NEXT_MIN), lines needing 4-6 s get 1.2-2.5 s
+   (Project claude/INSTR_AUDIT_2026-12-11.md, fix 3). Not yet proven to be the cause.
+3. Run the skill game-instruction-audit (scripts/instr_audit_dungeon.js) before and after; add a misreading player "never learned the
+   traps are hers". Options to the owner with a sample before any change to approved art or scenes. Each fix: own switch, own check.
+- Feedback log: Project claude/FEEDBACK_DARIUS256_2026-12-13.md (also open: short music loop; refighting Blue after dying; screenshots).
+- Uploads: zips of main game d8835e362e40 made and sent 2026-12-13 (itch 44 files, opengame 45; play_check 8/8, 25 requests 200, 0 errors
+  each). The owner's earlier upload was 7ca630ca (before gh1, no arrow label). Whether the owner has uploaded d8835e36: ask, do not assume.
+- Rule from this mix-up: when a merge fixes a player-facing bug, make and send the zips in the same reply.
+- Pushing to main worked on 2026-12-11 for the gh1 fast-forward after the owner's "yes"; otherwise push branches.
+
+## PREVIOUS
+### gh1 MERGED to main (2026-12-11)
 ## START HERE: `gh1` MERGED to main (owner 2026-12-11 15:07 "yes", fast-forward), game d8835e362e40. No new zips yet: itch / OpenGame
 ## hold the owner's last upload. redOrb on (merged with it); bossTouch stays OFF (no answer yet). Minions vs traps: docs/gh1/NOTES.md, last part.
 Ghost522's Discord feedback, owner 13:22 "do all fix". All of it, with checks and causes: docs/gh1/NOTES.md. Switches: arrowWhy, dragAim,
