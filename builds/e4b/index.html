@@ -982,6 +982,9 @@ const CONFIG = {
   // contact on his walk took bot clears 10 -> 4 of 24 (full build, good), cheap 11 -> 0 (/home/claude/clar1/climb_gh1.txt vs climb_noTouch.txt)
   // you1 (owner 2026-12-11 00:00 "do this"): clickAim = a mouse click in the climb slashes toward the pointer (E and touch: the way she
   // faces). youLight = a pool of pale light round her, so she stands out from the floor (CONFIG.YOU_LIGHT)
+  // keep2 (owner 19:58 "option is given so up to player. if ask player to build every time, some will find it pointless"): the kept
+  // dungeon opens with a choice: SEND IT AS IS (locks at once; the Hero fills the new room as he fills any thin room) or BUILD (the build
+  // screen with it); the default (Enter) is SEND IT AS IS
   // keep1 keepDungeon (owner 2026-12-13 19:41 "option 1": building from empty every cycle is repetitive and known to be futile): from cycle 2
   // the build screen opens with the dungeon she locked last cycle; only the new room is empty; old traps count against the Cruelty
   // budget, so what is left to spend is the new room's share plus anything unspent; LOCK keeps the rest
@@ -1401,6 +1404,9 @@ const TEXT = {
   moved: 'The Hero moved your traps. Same room, new places.',
   // keep1: the build screen of cycle 2 on, when last cycle's dungeon is back
   keepMsg: 'Same traps. Same me. Again. Only the new room is empty.',
+  // keep2: the choice card when last cycle's dungeon is back, and its buttons
+  keepAsk: 'Same traps. Same me. Again.', keepSub: 'Send last cycle\'s dungeon unchanged (the Hero fills the new room), or build?',
+  keepGo: 'SEND AS IS', keepBuild: 'BUILD',
   // gate1 (owner 17:15): the three banners outside the door, plain words (you / your); the HUD name of the place
   gLand: 'Your dungeon. Your traps. The Hero moved them. Climb back to your throne.',
   gWhy: 'Every point of Cruelty you spent is in your slash now.',
@@ -2304,6 +2310,8 @@ function createGame(cfg, text, seed) {
     if (G.kept) buildHint('keepMsg');
     G.uiVersion++;
     emit('build', G.cycle);
+    // keep2: the player decides whether this cycle is a build at all
+    if (G.kept) { G.choice = 0; G.choiceKind = 'keep'; showCard([text.keepAsk, '', text.keepSub], 'choice'); }
   }
   function inRect(b, x, y) { return x >= b.x && y >= b.y && x < b.x + b.w && y < b.y + b.h; }
   function buildMsg(key) { G.buildMsg = key; G.buildMsgOk = false; G.buildMsgT = cfg.BUILD_MSG_TIME; G.uiVersion++; }
@@ -2649,6 +2657,9 @@ function createGame(cfg, text, seed) {
     else if (id === 'cont') contUse();
     // ask1: the confirm windows (the tutorial's Test on Hero line moves on when the test really starts, as a direct click did before)
     else if (id === 'lockGo') { G.choiceKind = ''; G.state = 'build'; lockBuild(); }
+    // keep2: send last cycle's dungeon as it is (a dungeon that no longer locks opens the build screen instead), or build with it
+    else if (id === 'keepGo') { G.choiceKind = ''; G.state = 'build'; G.uiVersion++; if (allBuildOk()) lockBuild(); }
+    else if (id === 'keepBuild') { G.choiceKind = ''; G.state = 'build'; G.uiVersion++; }
     else if (id === 'testGo') { G.choiceKind = ''; G.state = 'build'; startTest(); }
     else if (id === 'backToBuild') { G.choiceKind = ''; G.state = 'build'; G.hc = -1; G.hr = -1; for (let i = 0; i < G.nRooms; i++) evalLayout(layouts[i]); G.uiVersion++; }
     else if (id === 'pact') { G.pactSel = 0; showCard([text.pactTitle, text.pactSub + cfg.PACT_MULT], 'pact'); }
@@ -3938,7 +3949,7 @@ function createGame(cfg, text, seed) {
     else if (input.mx > 0.5 && G.choice !== 1) { G.choice = 1; G.uiVersion++; sfx(X_UI_MOVE); }
     if (G.cardT < cardMin()) return;
     const k = G.choiceKind, ask = k === 'lock' || k === 'test';
-    const on = k === 'rise' ? 'rise' : k === 'cont' ? 'cont' : (k === 'lock' ? 'lockGo' : (k === 'test' ? 'testGo' : (cfg.FEATURES.pact ? 'pact' : 'cycle'))), off = k === 'rise' && cfg.FEATURES.noRebuild ? 'title' : k === 'cont' || k === 'rise' ? 'restart' : (ask ? 'backToBuild' : 'end');
+    const on = k === 'keep' ? 'keepGo' : k === 'rise' ? 'rise' : k === 'cont' ? 'cont' : (k === 'lock' ? 'lockGo' : (k === 'test' ? 'testGo' : (cfg.FEATURES.pact ? 'pact' : 'cycle'))), off = k === 'keep' ? 'keepBuild' : k === 'rise' && cfg.FEATURES.noRebuild ? 'title' : k === 'cont' || k === 'rise' ? 'restart' : (ask ? 'backToBuild' : 'end');
     if (ask && input.pause) { input.pause = false; sfx(X_UI_OK); goNext(off); return; }
     if (input.tap) { if (inRect(ui.choice[0], input.tx, input.ty)) { sfx(X_UI_OK); goNext(on); } else if (inRect(ui.choice[1], input.tx, input.ty)) { sfx(X_UI_OK); goNext(off); } }
     else if (input.confirm) { sfx(X_UI_OK); goNext(G.choice === 0 ? on : off); }
@@ -7620,7 +7631,7 @@ const GLX = (function () {
     // E4c0: pixel-font title, rotate, tap and pause lines on the screen; card button labels inside their buttons
     const one = [TEXT.title1, TEXT.title2, TEXT.title2b, TEXT.title3, TEXT.rotate, TEXT.tapOn, TEXT.endBack, TEXT.paused];
     for (let i = 0; i < one.length; i++) fit(one[i], W / 2 - half(one[i]), 2, W - 2);
-    const u = core.ui, btns = [[TEXT.endGo, u.choice[0]], [TEXT.endStop, u.choice[1]], [TEXT.contGo, u.choice[0]], [TEXT.contNew, u.choice[1]], [TEXT.riseGo, u.choice[0]], [TEXT.riseBuild, u.choice[1]], [TEXT.pactGo, u.pactGo]];
+    const u = core.ui, btns = [[TEXT.endGo, u.choice[0]], [TEXT.endStop, u.choice[1]], [TEXT.contGo, u.choice[0]], [TEXT.contNew, u.choice[1]], [TEXT.riseGo, u.choice[0]], [TEXT.riseBuild, u.choice[1]], [TEXT.keepGo, u.choice[0]], [TEXT.keepBuild, u.choice[1]], [TEXT.pactGo, u.pactGo]];
     for (let i = 0; i < 4; i++) btns.push([TEXT.pactOpts[i], u.pact[i]]);
     for (let i = 0; i < btns.length; i++) { const b = btns[i][1], cx = Math.round(b.x + b.w / 2); fit(btns[i][0], cx - half(btns[i][0]), b.x + 1, b.x + b.w - 1); }
     return out;
@@ -8110,7 +8121,7 @@ const GLX = (function () {
       if (first && st === 'room' && G.banner === 'guards') voOnce(VO_GUARDS);
     }
     // keep1: her line when last cycle's dungeon is back on the build screen (once per cycle)
-    if (st === 'build' && G.kept && vo.againCy !== G.cycle) { vo.againCy = G.cycle; voSay(VO_AGAIN); }
+    if ((st === 'build' || (st === 'card' && G.choiceKind === 'keep')) && G.kept && vo.againCy !== G.cycle) { vo.againCy = G.cycle; voSay(VO_AGAIN); }
     // gate1: the Hero says the first two banners, she says the SLASH one (naming her button); the Hero again when the seal breaks
     if (st === 'room' && room.kind === 'gate') {
       if (G.banner === 'gLand' && G.bannerT > 0) voOnce(VO_H1);
@@ -9256,6 +9267,7 @@ const GLX = (function () {
     const k = G.choiceKind;
     if (k === 'lock') return i === 0 ? TEXT.lockGo : TEXT.lockBack;
     if (k === 'test') return i === 0 ? TEXT.testGo : TEXT.testBack;
+    if (k === 'keep') return i === 0 ? TEXT.keepGo : TEXT.keepBuild;
     if (k === 'rise') return i === 0 ? TEXT.riseGo : cfg.FEATURES.noRebuild ? TEXT.riseQuit : TEXT.riseBuild;
     return k === 'cont' ? (i === 0 ? TEXT.contGo : TEXT.contNew) : (i === 0 ? TEXT.endGo : TEXT.endStop);
   }
