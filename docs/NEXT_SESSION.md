@@ -1,3 +1,36 @@
+# START HERE (handoff 2026-12-13 21:00, owner 20:55 "follow what panel say. move to new session to build")
+The voice1/why1 session hands over. The next session is the ONE writer of builds/e4b/index.html, on branch `why1` (off twist1 e11f6fb).
+why1 head b5cbdb4, game sha256 36e0a2e07c4f. NOT merged to main or twist1, no CI run on why1, no zips. Commits as heavenfort77-cpu + noreply.
+
+## The job for the new session: cards to scenes, batches A and B (plan: claude/CARDS_TO_SCENES_PLAN_2026-12-13.md, Project doc)
+- Owner 20:55 accepted the panel: lock confirm, test confirm, test result and no-fill stay on the build screen as in-place messages
+  (no dark card, no scene) = batch A. Every other card becomes a scene = batch B (death, rise/continue, mid boss fled, victory and
+  GO ON / END HERE, cycle card, betrayal leftover lines, card queue, pact, take, ending).
+- Pact and take need one art sample each at play size, approved before they go in. The keep map table (box prototype) needs its
+  sample too.
+- Pattern to copy: keep3 (b5cbdb4): G.state 'keep', updateKeep / drawKeep, FEATURES.keepScene switch (off = old card), CONFIG.KEEP,
+  wantDraw returns true for the live state (missing that froze the picture), STATE_IX entry, bot.js and run.js passKeep walk it.
+- Hour one = plan per the rules: read the plan doc, audit every card's tests (grep showCard in core: 16 spots), premortem, then 1-2 batches.
+
+## Built today on why1 (all local checks; owner decisions in the commit messages and CONFIG comments)
+- voice1: Kaymuse voice (24 lines, Piper en_GB-cori-high + en_US-john-medium for the Hero, both public domain; itch AI disclosure due),
+  singBuildOnly, bladeFed ON. Docs: claude/VOICE1_PLAN_2026-12-13.md, PANEL_WHY_2026-12-13.md.
+- gate1-3: a new player's first climb starts outside: she rolls out of the title tower and walks up the bridge (side sheet approved
+  19:02, sources art/approved/kaymuse_side_2026-12-13). Doc: claude/GATE1_2026-12-13.md.
+- Mid boss HP 32 -> 24 (owner 19:03). Doc: claude/MIDBOSS_HP_2026-12-13.md.
+- keep1-3: from cycle 2 last cycle's dungeon comes back; she chooses in the throne room (map table left = BUILD, walk out right = same
+  dungeon, the Hero fills the new room). Doc: claude/KEEP1_2026-12-13.md.
+- Judge: claude/PANEL_JUDGE_2026-12-13.md (persona model: WHY/WHAT/HOW 11/11 with voice + gate; throne trivial; chamber 2 remix top killer).
+
+## Checks on b5cbdb4 (local): run.js 132/133, keep1 6/6, voice1 12/12, gate1 7/7, e4c2 12/12
+- run.js FAIL balance targets: boss restarts per run mid 0.22, weak 0.13 (target >= 1). Pre-existing: fails on 6aff89e (before the
+  HP cut) with 0.31/0.25, and on twist1 CI suites 7-9. Owner has not decided whether the target stands. Never loosen it.
+- Zips must include voice/ and assets/scene/kaymuse_side.png (e4c2 lists them).
+
+## Open, owner decides (do not nag)
+Teach the Hero's counters before chamber 2; cruel-vs-cheap trade (keeping the dungeon compounds it); dark Kaymuse outline outside;
+CI run on why1; merge order (twist1, arrow1, why1); the CI items listed below from suite 9.
+
 # NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-13 16:10, branch `twist1`: twist1 + arrow1 built, both wait for the owner's merge word)
 
 ## START HERE: `arrow1` BUILT on branch `twist1`, game 3f1398c8965a (main still d8835e362e40). Waits for the owner: look + merge
