@@ -1,10 +1,28 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-13, batch `twist1` built on branch `twist1`, waiting for the owner's merge word)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-13, next batch `arrow1` on branch `twist1`; twist1 itself waits for the owner's merge word)
 
-## START HERE: `twist1` on branch `twist1` (owner 2026-12-13 14:13 "b. and d. and c."), game 49a4936f9590. main still d8835e362e40
+## START HERE: batch `arrow1` on branch `twist1` (owner 2026-12-13 15:10 "open in new session then continue")
+Taken as yes to both items offered at 14:58; if the owner meant otherwise, ask once. No code written for them yet.
+1. **Arrow points at what clears it** (FEATURES.arrowSpend). Cause: index.html arrowNow(): every room has a trap and cruelty <
+   budget * LOCK_SEND_AT -> returns ARR_STEP (the ">" button) with "18 more Cruelty"; pressing ">" spends nothing, so the arrow never
+   moves. Proof: instruction audit on d8835e36 and 49a4936f, literal player: LOOP x12, UNSAID x2250, 6 extra traps before LOCK.
+   Fix: in that state the arrow goes to a free tile of the Hero's path in the current room (ARR_TILE) with "Spend {r} more"
+   (TEXT.arrowMore); to ">" only when the current room is full (MAX_PIECES) or has no free path tile; the half-budget rule stays.
+   Check: the audit's literal player reaches LOCK with 0 LOOP notes; with the switch off the LOOP note is back. The label is drawn in
+   the browser (arrMoreDraw, index.html ~8163 and ~11097): gh1_browser.js covers it, update it on purpose.
+2. **Cruelty counts down** (FEATURES.cruelLeft). Now "Cruelty 12/60" (spent, counts up). Wanted: "Cruelty left: 60" falling as traps
+   are placed. Find every place the number shows (TEXT.budget / TEXT.cruelty, the HUD bake, room tabs n/8 stay, lock card
+   "Cruelty spent: {u} of {b}" + "Unspent"), keep G.cruelty as spent in the logic, change only what is drawn. Twist stays hidden
+   (audit1 core check). Sample to the owner at play size (desktop + phone) before merge: it changes the look of the build screen.
+- Each its own switch, own check, cmp_copy.js F0 line, back-up builds/e4b/game_before_arrow1.html, then audit + persona run again.
+
+## `twist1` (same branch, built 2026-12-13): game 49a4936f9590, commit 116e116. main still d8835e362e40
 Full notes with causes, numbers and what got worse: docs/twist1/NOTES.md. Switches: twistHold, slashFirst, lessLessons (CONFIG.TWIST).
 - Checks: twist1_checks 8/8, run.js 129/130 (balance, known), e4e1_checks 9/9 (local browser). Chamber 1: 12/8/12 texts -> 5/3/6,
   two texts at once 13.3 s -> 2.2 s (seed 21), twist banner 2.2 s -> 4.6-5.3 s.
-- NOT run: browser.js PART=1/2 (CI suite `suite-vfx1` dispatched on ref twist1: read ci-out suite/<run>/ before any merge), real GPU, phone, human.
+- CI suite run 49078872689 on 116e116 = ci-out suite/7/. run.txt: 129 of 130 (balance targets only, the known failure; the job shows
+  "failure" because of it). browser1 / browser2: still running at 15:14, files not there yet. FIRST STEP of the new session: fetch ci-out,
+  read suite/7/browser1.txt and browser2.txt, count FAIL lines, compare with the known ones in docs/gh1/NOTES.md, tell the owner.
+- NOT run: real GPU, phone, human.
 - No zips: nothing merged. On merge: zips in the same reply.
 - Owner decides: merge; "Walk to the door" order; the guard line after the guards died; a non-text signal for players who read nothing.
 - Back-up: builds/e4b/game_before_twist1.html. A line added to FEATURES goes into tests/cmp_copy.js (done).
