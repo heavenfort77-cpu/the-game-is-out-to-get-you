@@ -2038,7 +2038,10 @@ OLDFIGHT = false;
   if (fin.length >= 2) {
     // c) a cycle 2 death after Lock & Arm: CONTINUE back to the cycle 2 build, penalty off banked score and cruelty points, the Hero's marbles kept
     const c = fin[0].core, k0 = c.contGet(), pen = Math.round(k0.cruelPts * BASE.CONFIG.CONT_PENALTY);
-    drive(c, (x) => x.G.state === 'over');
+    // (2026-12-13, game changed on purpose: the mid boss at 24 HP lets the weak bot win cycle 2 and fall in cycle 3; the death is now dealt
+    // in cycle 2's first chamber, as in b), so the check tests the cycle 2 continue it names, not the bot's luck)
+    drive(c, (x) => x.G.state === 'room' && x.G.cycle === 2);
+    if (c.G.state === 'room') { c.G.hearts = 1; c.player.inv = 0; c.player.dashInv = 0; c.room.t = 9; c.hurt('yours', 'spike', 1); }
     const last = c.G.cardLines[c.G.cardLines.length - 1], want = BASE.TEXT.contCost.replace('{c}', '2').replace('{n}', String(pen));
     if (c.G.state !== 'over' || !c.cont.armed || c.G.cardNext !== 'choice' || c.G.choiceKind !== 'rise' || last !== want) errs.push('cycle 2 death card: state ' + c.G.state + ' armed ' + c.cont.armed + ' next ' + c.G.cardNext + ' last "' + last + '"');
     for (const key of c.LEARN_KEYS) c.learnBag[key] = 4;
