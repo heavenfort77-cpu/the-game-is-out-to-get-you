@@ -443,7 +443,7 @@
      "do": "say",
      "who": "ranger",
      "text": [
-      "Plot armour. Look it up."
+      "Plot armour. Look that up."
      ],
      "for": 2.0
     },
@@ -558,7 +558,7 @@
      "who": "ranger",
      "text": [
       "The other me already sold your throne.",
-      "I'm just here to deliver it."
+      "I'm just the delivery boy."
      ],
      "for": 2.8
     },
@@ -747,7 +747,7 @@
      "do": "say",
      "who": "ranger",
      "text": [
-      "Left is right, sweetie. Walk it off."
+      "Left is right, sweetie. Walk that off."
      ],
      "for": 2.0
     },
@@ -785,7 +785,7 @@
      "do": "say",
      "who": "ranger",
      "text": [
-      "Called it."
+      "Called that one."
      ],
      "for": 1.4
     },
@@ -1031,7 +1031,7 @@
      "do": "say",
      "who": "kay",
      "text": [
-      "They called it a curse. I call it a schedule."
+      "They called this a curse. I call this a schedule."
      ],
      "for": 3.0
     },
@@ -1059,7 +1059,7 @@
      "do": "say",
      "who": "kay",
      "text": [
-      "Let the multiverse keep its notes. Let it send a thousand more."
+      "Let the multiverse take notes and send a thousand more."
      ],
      "for": 3.4
     },
@@ -1068,8 +1068,8 @@
      "do": "say",
      "who": "kay",
      "text": [
-      "I would live it all again. Every spike. Every fall.",
-      "I've learned to love it. Even the fa-"
+      "I would live all of this again. Every spike. Every fall.",
+      "I've learned to love the climb. Even the fa-"
      ],
      "for": 9.0
     },

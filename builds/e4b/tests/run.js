@@ -2491,10 +2491,14 @@ OLDFIGHT = false;
 // it1 (owner 2026-12-04 08:51 "replace all it with other words"): no player text says "it" (players see the screen but do not
 // know what is happening yet, so every line names the thing). Fails on game_before_it1.html (28 strings).
 (function it1Text() {
-  const NAME = 'it1: no player text (every TEXT string, nested lists and tables included) uses "it", "its", "it\'s" or "itself"';
+  const NAME = 'it1: no player text (every TEXT string, nested lists and tables included; cutscene lines; spoken lines) uses "it", "its", "it\'s" or "itself"';
   try {
     const bad = [], walk = (v, k) => { if (typeof v === 'string') { if (/\b(it|its|it's|itself)\b/i.test(v)) bad.push(k + ' "' + v + '"'); } else if (v && typeof v === 'object') for (const q in v) walk(v[q], k + '.' + q); };
     walk(BASE.TEXT, 'TEXT');
+    // less1 (owner 2026-12-14 02:47 "avoid the use of it"): the cutscene lines and every spoken line too (voice scripts in tools/voice2)
+    const fs2 = require('fs'), p2 = require('path'), here = p2.dirname(p2.resolve(file));
+    walk(JSON.parse(fs2.readFileSync(p2.join(here, 'assets/scene/ambush_scripts.json'), 'utf8')), 'scenes');
+    for (const f of ['lines.json', 'hero_lines.json']) { const q = p2.join(here, '../../tools/voice2', f); if (!fs2.existsSync(q)) { bad.push('missing ' + q); continue; } const o = JSON.parse(fs2.readFileSync(q, 'utf8')); delete o._note; walk(o, 'voice/' + f); }
     check(NAME, bad.length === 0, bad.length + ': ' + bad.slice(0, 6).join('; '));
   } catch (e) { check(NAME, false, 'threw: ' + e.message); }
 })();

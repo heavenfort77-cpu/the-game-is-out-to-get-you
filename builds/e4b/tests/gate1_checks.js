@@ -29,7 +29,8 @@ if (!B.CONFIG.GATE) { check('gate1 the build has a gate', false, 'no CONFIG.GATE
     if (c.room.t > 1 && c.room.t < AT[2] - 0.5 && !early) { c.input.slash = true; early = true; }
     c.player.inv = 99; c.update(STEP); c.input.slash = false; c.input.tap = false;
     if (c.room.kind === 'gate' && G.bannerT > 0 && seen[seen.length - 1] !== G.banner) seen.push(G.banner);
-    if (G.tut >= 0) strip.push(G.tut);
+    // less1: on the step the door is walked through, chamber 1 starts and its strip line may come at once: that line is not at the gate
+    if (G.tut >= 0 && c.room.kind === 'gate') strip.push(G.tut);
     if (c.room.t > AT[2] && c.room.t < AT[2] + 0.5 && c.room.exitOpen) sealed = false;
     if (c.room.t > AT[2] + 1 && !c.room.exitOpen) { c.input.slash = true; }
     if (c.room.exitOpen && outT < 0) outT = c.room.t;
@@ -43,8 +44,8 @@ if (!B.CONFIG.GATE) { check('gate1 the build has a gate', false, 'no CONFIG.GATE
   // in chamber 1: the held moved banner, then her lessons (a SLASH or walk line within 25 s)
   let lesson = -1;
   for (let t = 0; t < 25 && G.state === 'room' && lesson < 0; t += STEP) { c.player.inv = 99; G.hearts = cfg.HEARTS; c.update(STEP); c.input.tap = false; if (G.tut === 8 || G.tut === 9) lesson = G.tut; }
-  check('gate1 out of the door is chamber 1 (' + c1.kind + ', climb index ' + c1.i + ', banner ' + c1.banner + '), its lessons follow (strip line ' + lesson + ')',
-    c1.kind === 'plain' && c1.i === 1 && c1.banner === 'moved' && c1.done && lesson >= 8, JSON.stringify({ c1, lesson }));
+  check('gate1 out of the door is chamber 1 (less1: no moved banner after the gate) (' + c1.kind + ', climb index ' + c1.i + ', banner ' + c1.banner + '), its lessons follow (strip line ' + lesson + ')',
+    c1.kind === 'plain' && c1.i === 1 && c1.banner === (cfg.FEATURES.less1 ? '' : 'moved') && c1.done && lesson >= 8, JSON.stringify({ c1, lesson }));
   // 4: a death later does not bring the gate back
   const ci0 = G.ci; c.goNext('restart'); for (let t = 0; t < 300 && G.state !== 'room'; t += STEP) { bot(STEP); c.update(STEP); c.input.tap = false; }
   check('gate1 once only: a new start of the climb after the gate goes straight to chamber 1 (' + c.room.kind + ')', c.room.kind === 'plain' && !G.gateOn, JSON.stringify({ ci0, kind: c.room.kind, gateOn: G.gateOn, state: G.state }));

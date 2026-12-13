@@ -72,8 +72,10 @@ const TY = { '.html': 'text/html', '.json': 'application/json', '.png': 'image/p
     // chamber 1: the moved banner's line
     let kind1 = '';
     for (let k = 0; k < 40 && !/^plain/.test(kind1); k++) kind1 = await play(0.5, true);
-    v = await until((x) => said(x, 'kay_moved'), 15000);
-    check('voice1 chamber 1 after the gate (' + kind1 + '): "He moved them" with the moved banner', said(v, 'kay_moved'), JSON.stringify({ plays: v.plays }));
+    // less1 (owner 2026-12-14 "remove those that are too much"): after the gate, chamber 1 has no moved banner and no "He moved them"
+    const less = await pg.evaluate(() => !!window.__game.core.cfg.FEATURES.less1);
+    v = less ? (await pg.waitForTimeout(6000), await V()) : await until((x) => said(x, 'kay_moved'), 15000);
+    check('voice1 chamber 1 after the gate (' + kind1 + '): ' + (less ? 'no "He moved them" (less1)' : '"He moved them" with the moved banner'), less ? !said(v, 'kay_moved') : said(v, 'kay_moved'), JSON.stringify({ plays: v.plays }));
     // HOW: the strip's SLASH line -> the keyboard take; again -> the second take; fire and guard lines
     const strip = (i) => pg.evaluate(async (i) => { const g = window.__game, G = g.core.G; G.tut = -1; let f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); G.tut = i < 0 ? g.core.TUT_GUARD : i; f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); }, i);
     await strip(9); v = await until((x) => x.plays.filter((q) => q[1] === 'kay_slash2_key').length >= 1, 12000);

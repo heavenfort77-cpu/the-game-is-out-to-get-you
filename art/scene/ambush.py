@@ -108,7 +108,7 @@ SCRIPTS = {
         {"t": 6.9, "do": "drop", "who": "kay", "dur": 0.45},
         {"t": 7.5, "do": "trap", "open": False},
         {"t": 7.7, "do": "face", "who": "ranger", "face": "S"},
-        {"t": 7.8, "do": "say", "who": "ranger", "text": L("Plot armour. Look it up."), "for": 2.0},
+        {"t": 7.8, "do": "say", "who": "ranger", "text": L("Plot armour. Look that up."), "for": 2.0},
         {"t": 10.0, "do": "caption", "for": 2.4}]},
     # ---- multiverse cycles 1-4 (game cycles 6-9): same rangers from other universes, new ways to dump her ----
     "mv_blue": {"suit": "blue", "name": "Multiverse Blue Ranger", "mv": True, "steps": [
@@ -126,7 +126,7 @@ SCRIPTS = {
         {"t": 9.2, "do": "caption", "for": 2.4}]},
     "mv_yellow": {"suit": "yellow", "name": "Multiverse Yellow Ranger", "mv": True, "steps": [
         {"t": 0.3, "do": "walk", "who": "ranger", "to": "STOP", "face": "N"},
-        {"t": 1.9, "do": "say", "who": "ranger", "text": L("The other me already sold your throne.", "I'm just here to deliver it."), "for": 2.8},
+        {"t": 1.9, "do": "say", "who": "ranger", "text": L("The other me already sold your throne.", "I'm just the delivery boy."), "for": 2.8},
         {"t": 4.8, "do": "effect", "name": "charge", "for": 0.5},
         {"t": 5.3, "do": "effect", "name": "lightning", "for": 0.3},
         {"t": 5.6, "do": "effect", "name": "lightning", "for": 0.3},
@@ -155,13 +155,13 @@ SCRIPTS = {
         {"t": 1.9, "do": "say", "who": "ranger", "text": L("My universe voted you \"most likely to fall\"."), "for": 2.4},
         {"t": 4.3, "do": "effect", "name": "charm", "for": 0.7},
         {"t": 4.6, "do": "dazed", "who": "kay", "on": True},
-        {"t": 4.7, "do": "say", "who": "ranger", "text": L("Left is right, sweetie. Walk it off."), "for": 2.0},
+        {"t": 4.7, "do": "say", "who": "ranger", "text": L("Left is right, sweetie. Walk that off."), "for": 2.0},
         {"t": 5.0, "do": "wander", "who": "kay", "to": "TRAP", "dur": 2.2},
         {"t": 6.7, "do": "trap", "open": True},
         {"t": 7.25, "do": "drop", "who": "kay", "dur": 0.45},
         {"t": 7.9, "do": "trap", "open": False},
         {"t": 8.1, "do": "face", "who": "ranger", "face": "S"},
-        {"t": 8.2, "do": "say", "who": "ranger", "text": L("Called it."), "for": 1.4},
+        {"t": 8.2, "do": "say", "who": "ranger", "text": L("Called that one."), "for": 1.4},
         {"t": 9.8, "do": "caption", "for": 2.4}]},
     # ---- cycle 10 on: Kaymuse jumps before he can talk (variant = (cycle - 10) % 3) ----
     "self1": {"suit": "red", "name": "Multiverse Red Ranger", "mv": True, "self": True, "steps": [
@@ -199,11 +199,11 @@ SCRIPTS = {
     "ending": {"suit": "red", "name": "", "ending": True, "steps": [
         {"t": 0.0, "do": "push", "z0": 1.0, "z1": 2.0, "dur": 20.0},
         {"t": 0.8, "do": "say", "who": "kay", "text": L("Five rangers. Five betrayals. Five climbs out of my own pit."), "for": 3.4},
-        {"t": 4.4, "do": "say", "who": "kay", "text": L("They called it a curse. I call it a schedule."), "for": 3.0},
+        {"t": 4.4, "do": "say", "who": "kay", "text": L("They called this a curse. I call this a schedule."), "for": 3.0},
         {"t": 7.6, "do": "say", "who": "kay", "text": L("The same throne. The same smug Hero. The same fall."), "for": 3.2},
         {"t": 11.0, "do": "say", "who": "kay", "text": L("And every time, I climbed. Not because I hoped.", "Because I could."), "for": 3.6},
-        {"t": 14.8, "do": "say", "who": "kay", "text": L("Let the multiverse keep its notes. Let it send a thousand more."), "for": 3.4},
-        {"t": 18.4, "do": "say", "who": "kay", "text": L("I would live it all again. Every spike. Every fall.", "I've learned to love it. Even the fa-"), "for": 9.0},
+        {"t": 14.8, "do": "say", "who": "kay", "text": L("Let the multiverse take notes and send a thousand more."), "for": 3.4},
+        {"t": 18.4, "do": "say", "who": "kay", "text": L("I would live all of this again. Every spike. Every fall.", "I've learned to love the climb. Even the fa-"), "for": 9.0},
         {"t": 11.0, "do": "fade", "dur": 10.8},
         {"t": 21.8, "do": "cut"},
         {"t": 21.8, "do": "hold", "for": 2.0}]},

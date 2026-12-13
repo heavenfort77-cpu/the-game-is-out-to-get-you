@@ -29,7 +29,7 @@ const DUR = JSON.parse(fs.readFileSync(path.join(dir, 'voice/durations.json'), '
       g.setTimeScale(0); G.tutOn = true; G.tutDone = 0;
       for (let room = 0; room < G.nRooms; room++) for (const t of ['spike', 'turret', 'skeleton']) for (let k = 30; k < 280; k++) { const L = c.layouts[room], x = k % 26, y = (k / 26) | 0, n = L.np; if (!c.fits(L, t, x, y) || c.placeAt(room, t, x, y) !== '' || L.np <= n) continue; break; }
       G.uiVersion++; c.lockBuild();
-      const log = window.__pace = { ev: [], done: false, t0: performance.now(), vo0: g.voice().plays.length, c1At: -1 };
+      const log = window.__pace = { ev: [], done: false, gate: 0, t0: performance.now(), vo0: g.voice().plays.length, c1At: -1 };
       let last = {}, vn = log.vo0;
       const put = (k, v) => { if (last[k] !== v) { last[k] = v; log.ev.push([(performance.now() - log.t0) / 1000, k, v]); } };
       const tick = () => {
@@ -42,9 +42,7 @@ const DUR = JSON.parse(fs.readFileSync(path.join(dir, 'voice/durations.json'), '
         put('tut', G.tut >= 0 ? 'tut' + (G.tut + 1) : '');
         put('card', G.state === 'card' && G.cardLines ? G.cardLines.join(' / ') : '');
         for (; vn < vi.plays.length + (vi.plays.length >= 64 ? 0 : 0); vn++) log.ev.push([(performance.now() - log.t0) / 1000, 'voice', vi.plays[vn][1]]);
-        // bot: walk right (and up the bridge outside the door), slash when the sealed door asks; in chamber 1 stand still
-        if (G.state === 'room' && room.kind === 'gate') { c.input.mx = 1; c.input.my = -0.5; c.input.slash = room.gateK >= c.cfg.GATE.AT.length && !room.exitOpen && ((performance.now() / 250) | 0) % 2 === 0; }
-        else { c.input.mx = 0; c.input.my = 0; c.input.slash = false; }
+        log.gate = G.state === 'room' && room.kind === 'gate' ? (room.gateK >= c.cfg.GATE.AT.length && !room.exitOpen ? 2 : 1) : 0;
         if (G.state === 'room' && room.kind !== 'gate' && log.c1At < 0) log.c1At = performance.now();
         if (log.c1At >= 0 && performance.now() - log.c1At > TAIL * 1000) log.done = true;
         if (performance.now() - log.t0 > 180000) log.done = true;
@@ -52,6 +50,17 @@ const DUR = JSON.parse(fs.readFileSync(path.join(dir, 'voice/durations.json'), '
       };
       g.setTimeScale(1); requestAnimationFrame(tick);
     }, TAIL);
+    // real keys (the front end reads the keyboard each frame): outside the door hold right + up the bridge, tap E (slash) once the door
+    // asks; in chamber 1 let go and stand still
+    let held = false;
+    for (let n = 0; n < 1400; n++) {
+      const q = await pg.evaluate(() => ({ done: window.__pace.done, gate: window.__pace.gate }));
+      if (q.done) break;
+      if (q.gate && !held) { await pg.keyboard.down('ArrowRight'); await pg.keyboard.down('ArrowUp'); held = true; }
+      if (!q.gate && held) { await pg.keyboard.up('ArrowRight'); await pg.keyboard.up('ArrowUp'); held = false; }
+      if (q.gate === 2 && n % 4 === 0) await pg.keyboard.press('e');
+      await pg.waitForTimeout(150);
+    }
     await pg.waitForFunction(() => window.__pace.done, null, { timeout: 200000, polling: 500 });
     const log = await pg.evaluate(() => ({ ev: window.__pace.ev, c1: (window.__pace.c1At - window.__pace.t0) / 1000, texts: (() => { const T = {}; const c = window.__game.core; return T; })() }));
     const TEXT = await pg.evaluate(() => { const o = {}; const t = typeof TEXT !== 'undefined' ? TEXT : null; if (!t) return o; for (const k in t) if (typeof t[k] === 'string') o[k] = t[k]; return o; });

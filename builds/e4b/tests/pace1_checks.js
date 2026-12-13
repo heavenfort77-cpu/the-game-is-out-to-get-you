@@ -64,5 +64,25 @@ const near = (a, b) => Math.abs(a - b) <= 0.05;
   check('pace1 off: the old clock (' + [g.at.gLand, g.at.gWhy, g.at.gSlash].join(' / ') + ' s, want ' + AT.join(' / ') + ')',
     near(g.at.gLand, AT[0]) && near(g.at.gWhy, AT[1]) && near(g.at.gSlash, AT[2]), JSON.stringify(g.at));
 }
+// 5-6: less1 (owner 2026-12-14 02:47 "remove those that are too much"): chamber 1 after the gate has no moved banner and no guards banner,
+// and each lesson line (not the fire line) stays its reading time before the next replaces it
+function chamber1(mut) {
+  const { c, cfg } = mk(41, mut), G = c.G; const ban = new Set(), shown = []; let cur = -1, t0 = 0, n = 0;
+  for (; n < 60 * 90 && G.state === 'room' && c.room.kind === 'gate'; n++) { if (c.room.gateK >= cfg.GATE.AT.length && !c.room.exitOpen) c.input.slash = true; c.player.inv = 99; c.update(STEP); c.input.slash = false; c.input.mx = c.room.exitOpen ? 1 : 0; }
+  c.input.mx = 0;
+  for (let k = 0; k < 60 * 30 && G.state === 'room'; k++) { c.player.inv = 99; G.hearts = cfg.HEARTS; c.update(STEP); c.input.tap = false;
+    if (G.bannerT > 0 && G.banner) ban.add(G.banner);
+    if (G.tut !== cur) { if (cur >= 0) shown.push([cur, +(k * STEP - t0).toFixed(2)]); cur = G.tut; t0 = k * STEP; } }
+  return { kind: c.room.kind, i: c.room.entryIndex, ban: [...ban], shown, cfg };
+}
+{
+  const r = chamber1(), P = r.cfg.PACE, T = B.TEXT, w = (i) => (T['tut' + (i + 1)] || '').split(' ').length;
+  // the fire line (index 11) is a hazard tell: it never waits and may cut a line short, so a line it replaced is not counted
+  const short = r.shown.filter(([i, d], j) => i !== 11 && !(r.shown[j + 1] && r.shown[j + 1][0] === 11) && d < P.READ_MIN + w(i) / P.READ_WPS - 0.05);
+  check('less1 chamber 1 after the gate (' + r.kind + ' ' + r.i + '): no moved or guards banner (' + (r.ban.join(',') || 'none') + '); lesson lines up their reading time (' + r.shown.map((q) => 'tut' + (q[0] + 1) + ' ' + q[1] + ' s').join(', ') + ')',
+    r.kind === 'plain' && !r.ban.includes('moved') && !r.ban.includes('guards') && r.shown.length >= 2 && short.length === 0, JSON.stringify({ ban: r.ban, shown: r.shown, short }));
+  const o = chamber1((f) => { f.FEATURES.less1 = false; });
+  check('less1 off: chamber 1 after the gate shows the moved banner again (' + (o.ban.join(',') || 'none') + ')', o.ban.includes('moved'), JSON.stringify(o.ban));
+}
 console.log(pass + ' of ' + total + ' pace1 checks pass');
 process.exit(pass === total ? 0 : 1);
