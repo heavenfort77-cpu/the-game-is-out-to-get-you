@@ -587,6 +587,35 @@ const CONFIG = {
     COL: ['#3a2a22', '#c8b48a', '#a01e32'],
     // her traps on the map: x, y pairs px from the parchment's left and the table top
     DOTS: [6, 4, 14, 7, 22, 3, 30, 8, 36, 5, 11, 9] },
+  // cards1 (owner 2026-12-13 20:55 "follow what panel say", plan claude/CARDS_TO_SCENES_PLAN_2026-12-13.md). Batch A (FEATURES.inPlace):
+  // the Lock and Test confirms and the test result are drawn over the build screen (no dark card); PLACE is that message box
+  PLACE: {
+    // box colour and its opacity over the build screen
+    BOX: '#0c0812', ALPHA: 0.86,
+    // gold rim colour, px around the text and buttons
+    RIM: '#c9a24a', PAD: 6 },
+  // cards1 batch B (FEATURES.cardScenes): the death, rise / continue, victory, ending and score cards are played in the throne room
+  // (assets/scene/throne_room.png). Kinds: pit = she climbs out of the floor grate (death, boss retry, rise again, continue), throne =
+  // she sits on the throne (victory, pact result, the ending's score), end = GO ON / END HERE beside the throne
+  STAGE: {
+    // the grate on the carpet: centre x, the row of its bottom edge (her soles stand on it), px
+    PIT_X: 208, PIT_Y: 157,
+    // seconds she takes to climb out of the grate, then to step right to PIT_X0 (where the choice starts)
+    CLIMB: 0.7, STEP_T: 0.45, PIT_X0: 256,
+    // a pit choice: walking left onto the grate picks the left button (RISE AGAIN / CONTINUE), out right past PIT_R the right one
+    PIT_R: 404,
+    // GO ON / END HERE: she sits SIT s, then stands at END_X0 left of the throne on the row END_Y; out left past END_L = GO ON,
+    // back right to the throne at END_R = END HERE (she sits down)
+    SIT: 0.8, END_X0: 150, END_Y: 126, END_L: 12, END_R: 196,
+    // her walk speed px/s (her climb speed, as KEEP.SPEED)
+    SPEED: 85,
+    // caption box per kind: left, top, right, bottom px (pit and end: across the room above her; throne: a column left of the throne)
+    CAP_PIT: [0, 2, 416, 118], CAP_END: [0, 2, 416, 84], CAP_THRONE: [6, 24, 182, 184],
+    // caption box colour and opacity over the room
+    BOX: '#0c0812', ALPHA: 0.78 },
+  // cards1 batch B (FEATURES.fleeBanner): the mid boss's flee line as a banner in his chamber for T s (game time, nothing hurts her),
+  // then the next chamber
+  FLEE: { T: 2.6 },
   // twist1 (owner 2026-12-13 14:13). Game time never stops for any of these
   TWIST: {
     // the first "moved your traps" banner (cycle 1, chamber 1) stays up at least this long, s
@@ -1016,7 +1045,8 @@ const CONFIG = {
   // trapped under half the budget, the arrow stands on a free tile of his path in the open room ("Spend 18 more") and goes to > only when
   // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
   // in place of "Cruelty 12/60"; G.cruelty stays the points spent
-  FEATURES: { keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // cards1 (owner 2026-12-13 20:55): inPlace = batch A, cardScenes + fleeBanner = batch B (off = the old cards)
+  FEATURES: { inPlace: true, cardScenes: true, fleeBanner: true, keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1421,6 +1451,8 @@ const TEXT = {
   keepGo: 'SEND AS IS', keepBuild: 'BUILD',
   // keep3 throne room: the word over the map table, the word at the way out, the line under the floor
   keepWalkL: 'BUILD', keepWalkR: 'AS IS >', keepHow: 'The map: build. Walk out: the same dungeon, the Hero fills the new room.',
+  // cards1: the arrows on a walked choice's buttons (walk left for the left one, right for the right one)
+  stageL: '< ', stageR: ' >',
   // gate1 (owner 17:15): the three banners outside the door, plain words (you / your); the HUD name of the place
   gLand: 'Your dungeon. Your traps. The Hero moved them. Climb back to your throne.',
   gWhy: 'Every point of Cruelty you spent is in your slash now.',
@@ -1888,7 +1920,7 @@ function createGame(cfg, text, seed) {
     // a counter the shell watches to save the continue point when it changes
     choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
     hearts: cfg.HEARTS, bossDeaths: 0, bossTry: 0, bossTryCi: -1, bossTryCycle: 0, climbTime: 0, banked: 0, lastScore: 0,
-    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, keepT: 0, keepX: 0, keepPx: 0, keepGoal: 0, keepFx: 1, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
+    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, keepT: 0, keepX: 0, keepPx: 0, keepGoal: 0, keepFx: 1, stX: 0, stPx: 0, stGoal: 0, stFx: 1, fleeT: 0, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
     lastSrc: '', lastName: '', lastVia: '', lastCursed: false, overYours: true, uiVersion: 0,
     // batch 8a: this climb's hits by source (your creations, the Hero, the bonfire); cleared when a climb starts
     climbHits: [0, 0, 0],
@@ -2670,7 +2702,22 @@ function createGame(cfg, text, seed) {
   // screen stays through Test on Hero and its card (lockBuild and startBuild / setupRoom end or start the tutorial's parts)
   // b1: the input guard of the card on show (the death card waits longer)
   function cardMin() { return G.state === 'over' ? cfg.OVER_MIN : cfg.CARD_MIN; }
-  function showCard(lines, next) { G.state = 'card'; G.cardLines = lines; G.cardNext = next; G.cardT = 0; G.scene = -1; G.sceneT = 0; G.uiVersion++; }
+  function showCard(lines, next) { G.state = 'card'; G.cardLines = lines; G.cardNext = next; G.cardT = 0; G.scene = -1; G.sceneT = 0; G.uiVersion++; stageReset(); }
+  // cards1: how the card on show is played (the logic stays the card's: state, cardNext, choiceKind, goNext): 'place' over the build
+  // screen (batch A), 'pit' / 'throne' / 'end' in the throne room (batch B), '' = the card
+  function stageOf() {
+    const s = G.state, nx = G.cardNext, k = G.choiceKind, F = cfg.FEATURES;
+    if ((s !== 'card' && s !== 'over') || G.scene >= 0) return '';
+    if (F.inPlace && s === 'card' && (nx === 'backToBuild' || (nx === 'choice' && (k === 'lock' || k === 'test')))) return 'place';
+    if (!F.cardScenes) return '';
+    if (s === 'over' || nx === 'retry' || (nx === 'choice' && (k === 'rise' || k === 'cont'))) return 'pit';
+    if (nx === 'choice' && k === '') return 'end';
+    if (s === 'card' && (nx === 'cycle' || nx === 'title')) return 'throne';
+    return '';
+  }
+  // a pit or end choice is walked (the old keys, buttons and Enter still pick)
+  function stageWalks() { const k = stageOf(); return G.cardNext === 'choice' && (k === 'pit' || k === 'end'); }
+  function stageReset() { const S = cfg.STAGE; G.stX = G.stPx = stageOf() === 'end' ? S.END_X0 : S.PIT_X0; G.stGoal = 0; G.stFx = 1; }
   function goNext(id) {
     while (G.lockPend) lockStep();
     G.scene = -1; G.sceneT = 0;
@@ -3604,6 +3651,7 @@ function createGame(cfg, text, seed) {
     for (let i = 0; i < n; i++) spawnSide('imp', i, n, boss);
   }
   function setupRoom(i) {
+    G.fleeT = 0;
     const ch = chambers[i];
     applyTempo(ch);
     clearPools();
@@ -3807,7 +3855,7 @@ function createGame(cfg, text, seed) {
   // ---------- damage ----------
   function hurt(owner, name, tell) {
     const p = player;
-    if (p.inv > 0 || p.dashInv > 0 || (G.state !== 'room' && G.state !== 'test')) return false;
+    if (p.inv > 0 || p.dashInv > 0 || (G.state !== 'room' && G.state !== 'test') || G.fleeT > 0) return false;
     if (G.tut >= TUT_BUILD && G.tut < TAUNT0 && G.tutT < cfg.TUT.MIN_SHOW && G.state === 'room' && cfg.TUT.SAFE) return false;
     // exploit sweep 2026-12-03 (dash spammer hit by a saw 0.27 s after entry): nothing hurts in a room's first ENTRY_GRACE s (fairness: >= 0.4 s to see it)
     if (G.state === 'room' && room.t < (cfg.FEATURES.safeStart && G.cycle === 1 && G.ci === c1i() ? cfg.SAFE_START : cfg.ENTRY_GRACE)) return false;
@@ -3863,7 +3911,7 @@ function createGame(cfg, text, seed) {
     G.climbDead = cfg.FEATURES.riseAgain;
     // E4f: past a retaken throne the last line offers the continue (CONTINUE / NEW RUN buttons) instead of "rise again"
     if (contReady()) { if (G.choiceKind === 'rise') G.cardLines.push(''); G.cardLines[G.cardLines.length - 1] = text.contCost.replace('{c}', String(cont.cycle)).replace('{n}', String(contPen())); G.cardNext = 'choice'; if (!cfg.FEATURES.noRebuild || G.choiceKind !== 'rise') G.choiceKind = 'cont'; G.choice = 0; }
-    G.cardT = 0; G.state = 'over'; G.uiVersion++;
+    G.cardT = 0; G.state = 'over'; G.uiVersion++; stageReset();
     emit('over', score);
   }
   // batch 8a: the fatal blow explained: what it was, what put you there, the curse, how to read it next time; the chamber card adds this climb's hits by source
@@ -3894,6 +3942,8 @@ function createGame(cfg, text, seed) {
   function heroDefeated() {
     hero.on = false;
     if (hero.phase >= 2) G.p3ck = false;
+    // cards1 fleeBanner: no card; his line as a banner in the chamber, the next chamber after FLEE.T s (his shots go with him)
+    if (hero.phase === 1 && cfg.FEATURES.fleeBanner) { for (let i = 0; i < shots.length; i++) if (shots[i].owner === 'hero') shots[i].on = false; G.fleeT = cfg.FLEE.T; sayBanner('flee', cfg.FLEE.T); G.uiVersion++; emit('fled', hero.kind); return; }
     if (hero.phase === 1) { showCard([text.heroFlee1, hero.kind >= 0 && hero.kind < 4 ? text.flee[hero.kind] : text.heroFlee2], 'next'); return; }
     learnFromClimb(); sfx(X_VICTORY);
     const s = scoreCycle(G.hearts);
@@ -3939,11 +3989,14 @@ function createGame(cfg, text, seed) {
     else if (G.scene >= 0) updateScene(dt);
     else if (G.state === 'card' || G.state === 'over') {
       G.cardT += dt;
-      if (G.cardNext === 'choice') updateChoice();
+      if (G.cardNext === 'choice') { if (!(stageWalks() && stageWalk(dt))) updateChoice(); }
       else if (G.cardNext === 'pact') updatePact();
       else if (G.cardNext === 'take') updateTake();
       else if ((input.tap || input.confirm) && G.cardT >= cardMin()) { sfx(X_UI_OK); goNext(G.cardNext); }
-    } else if (G.state === 'room') { roomStep(dt); if (G.state === 'room' && room.kind !== 'gate') { barkRoom(); tauntRoom(); barkStep(dt); } }
+    } else if (G.state === 'room') {
+      roomStep(dt); if (G.state === 'room' && room.kind !== 'gate') { barkRoom(); tauntRoom(); barkStep(dt); }
+      if (G.fleeT > 0 && G.state === 'room') { G.fleeT -= dt; if (G.fleeT <= 0) { G.fleeT = 0; goNext('next'); } }
+    }
     else if (G.state === 'test') updateTest(dt);
     clearEdges();
   }
@@ -3960,7 +4013,7 @@ function createGame(cfg, text, seed) {
     }
     if (G.sceneT < scn.end[i]) return;
     while (G.lockPend) lockStep();
-    scn.seen |= bit; G.scene = -1; G.sceneT = 0; G.cardT = 0; G.uiVersion++;
+    scn.seen |= bit; G.scene = -1; G.sceneT = 0; G.cardT = 0; G.uiVersion++; stageReset();
     emit('sceneEnd', i);
     // T1 batch 4 ("Betrayal: scene only"): with the taunts on, the ambush leaves no lines under it, so the climb starts as the scene ends
     if (cfg.FEATURES.taunts && G.state === 'card' && !G.cardLines.length) goNext(G.cardNext);
@@ -3971,13 +4024,36 @@ function createGame(cfg, text, seed) {
     const l2 = cont.armed ? text.contFled.replace('{c}', String(cont.cycle)).replace('{n}', String(contPen())) : text.contFree.replace('{c}', String(cont.cycle)).replace('{s}', String(cont.banked));
     G.choice = 0; G.choiceKind = 'cont'; showCard([text.contTitle, '', l2], 'choice');
   }
+  // what the left (0) and right (1) choice lead to
+  function choiceOn(k) { return k === 'keep' ? 'keepGo' : k === 'rise' ? 'rise' : k === 'cont' ? 'cont' : (k === 'lock' ? 'lockGo' : (k === 'test' ? 'testGo' : (cfg.FEATURES.pact ? 'pact' : 'cycle'))); }
+  function choiceOff(k) { return k === 'keep' ? 'keepBuild' : k === 'rise' && cfg.FEATURES.noRebuild ? 'title' : k === 'cont' || k === 'rise' ? 'restart' : (k === 'lock' || k === 'test' ? 'backToBuild' : 'end'); }
+  // cards1: a pit or end choice walked: left / right (keys, stick) move her and pick that side; a tap off the buttons walks to its side.
+  // Pit: left onto the grate = the left button, out right = the right one. End: out left = GO ON, back to the throne = END HERE.
+  // true when she reached one (the card is left)
+  function stageWalk(dt) {
+    const S = cfg.STAGE, end = stageOf() === 'end', L0 = end ? S.END_L : S.PIT_X, R0 = end ? S.END_R : S.PIT_R;
+    G.stPx = G.stX;
+    if (input.tap && !inRect(ui.choice[0], input.tx, input.ty) && !inRect(ui.choice[1], input.tx, input.ty)) G.stGoal = input.tx < G.stX ? -1 : 1;
+    if (G.cardT < (end ? S.SIT : S.CLIMB + S.STEP_T)) return false;
+    // the stick walks her past 0.5, where it picked a button on the card (a light lean picks nothing, as before)
+    let m = input.mx;
+    if (Math.abs(m) > 0.5) G.stGoal = 0; else m = G.stGoal;
+    if (m === 0) return false;
+    const c = m < 0 ? 0 : 1;
+    G.stX += Math.sign(m) * Math.min(1, Math.abs(m)) * S.SPEED * dt; G.stFx = m < 0 ? -1 : 1;
+    if (G.choice !== c) { G.choice = c; G.uiVersion++; sfx(X_UI_MOVE); }
+    if (G.stX > L0 && G.stX < R0) return false;
+    G.stX = G.stX <= L0 ? L0 : R0;
+    if (G.cardT < cardMin()) return false;
+    sfx(X_UI_OK); goNext(c === 0 ? choiceOn(G.choiceKind) : choiceOff(G.choiceKind));
+    return true;
+  }
   function updateChoice() {
     if (input.sel === 0 || input.sel === 1) { if (G.choice !== input.sel) { G.choice = input.sel; G.uiVersion++; sfx(X_UI_MOVE); } }
     else if (input.mx < -0.5 && G.choice !== 0) { G.choice = 0; G.uiVersion++; sfx(X_UI_MOVE); }
     else if (input.mx > 0.5 && G.choice !== 1) { G.choice = 1; G.uiVersion++; sfx(X_UI_MOVE); }
     if (G.cardT < cardMin()) return;
-    const k = G.choiceKind, ask = k === 'lock' || k === 'test';
-    const on = k === 'keep' ? 'keepGo' : k === 'rise' ? 'rise' : k === 'cont' ? 'cont' : (k === 'lock' ? 'lockGo' : (k === 'test' ? 'testGo' : (cfg.FEATURES.pact ? 'pact' : 'cycle'))), off = k === 'keep' ? 'keepBuild' : k === 'rise' && cfg.FEATURES.noRebuild ? 'title' : k === 'cont' || k === 'rise' ? 'restart' : (ask ? 'backToBuild' : 'end');
+    const k = G.choiceKind, ask = k === 'lock' || k === 'test', on = choiceOn(k), off = choiceOff(k);
     if (ask && input.pause) { input.pause = false; sfx(X_UI_OK); goNext(off); return; }
     if (input.tap) { if (inRect(ui.choice[0], input.tx, input.ty)) { sfx(X_UI_OK); goNext(on); } else if (inRect(ui.choice[1], input.tx, input.ty)) { sfx(X_UI_OK); goNext(off); } }
     else if (input.confirm) { sfx(X_UI_OK); goNext(G.choice === 0 ? on : off); }
@@ -5046,7 +5122,7 @@ function createGame(cfg, text, seed) {
     climbL, SHAPES, shapeMask, startTest, setShape: function (i, sh) { layouts[i].shape = sh; evalLayout(layouts[i]); recalcCruelty(); G.uiVersion++; },
     rc, rcCount, rcOffer, rcTake, rcReset, rcStep, rcSlash, rcDash, rcBlock, woundHero, startHero, setupRoom, setRangerTo, thornAt, crumble, startPhase3, hurt, buildOk, TYPES, COUNTERS, update, queueTap, fireCol, fire2Col, doorOpenAt, corX, corY, lanterns, teslas, saws, lasers, laserMask, lanternR, DIRECTED, spikeState, padState, beatPh, flagsAt, solid, slashDamage, chamberNumber, killEnemy, placeAt, lockBuild, hover,
     tapAt, aimAt, tapSnap, snapped: function () { return [snC, snR]; }, heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
-    startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
+    startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, stageOf, choiceOn, choiceOff, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
     hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, inArc, slashX, slashY, TUT_N, TUT_BUILD, TUT_GUARD, TAUNT0, TAUNT_N, KAY0, T_CRUEL, T_AGE, T_SPIKE, ages, slashDamage, T_LEARN, T_IMP, T_GREED, T_COR, T_CORW, T_NOFILL, T_FILL, TUT_ALL, c1i, SFX_EVENTS
   };
@@ -6302,6 +6378,8 @@ const GLX = (function () {
   // k, switches); a different value or dirty (resize, context restored, tab shown, a load finished, cap change) draws the next allowed vsync
   const RK_N = 22;
   const rkv = new Float64Array(RK_N).fill(-9), rkn = new Float64Array(RK_N);
+  // cards1: the stage kind read by wantDraw
+  let stK = '';
   const STATE_IX = { title: 1, build: 2, card: 3, over: 4, room: 5, test: 6, keep: 7 };
   let dirty = true;
   // E4c0 frame cap: mode, drawing every 2nd vsync now, vsync parity, since when over / under the limits, last p95, the drawn-frame samples
@@ -7387,30 +7465,32 @@ const GLX = (function () {
   const cardTxt = [], cardSrc = [];
   // a card's lines wrapped at UI.CARD_TEXT_W (at spaces) into cardTxt / cardSrc, then placed: the old spacing and centre, tightened
   // only when the text would leave its area (the screen, above the tap line, above the buttons). Results in cardS
+  // cards1: a staged card's caption area (top and bottom rows; -1 = the card's own), blank lines dropped
+  let capA = -1, capB = -1, capW = 0;
   function cardLayout(lines, next, tap) {
     cardTxt.length = 0; cardSrc.length = 0;
     let widest = 0;
     for (let i = 0; i < lines.length; i++) {
       const s = lines[i] || '';
-      if (uiTw(s) <= UI.CARD_TEXT_W) { cardTxt.push(s); cardSrc.push(i); widest = Math.max(widest, uiTw(s)); continue; }
+      if (uiTw(s) <= (capW || UI.CARD_TEXT_W)) { cardTxt.push(s); cardSrc.push(i); widest = Math.max(widest, uiTw(s)); continue; }
       const words = s.split(' ');
       let line = '';
       for (let j = 0; j < words.length; j++) {
         const tryL = line ? line + ' ' + words[j] : words[j];
-        if (line && uiTw(tryL) > UI.CARD_TEXT_W) { cardTxt.push(line); cardSrc.push(i); widest = Math.max(widest, uiTw(line)); line = words[j]; } else line = tryL;
+        if (line && uiTw(tryL) > (capW || UI.CARD_TEXT_W)) { cardTxt.push(line); cardSrc.push(i); widest = Math.max(widest, uiTw(line)); line = words[j]; } else line = tryL;
       }
       cardTxt.push(line); cardSrc.push(i); widest = Math.max(widest, uiTw(line));
     }
     // text area in ink rows (a line centred at y has ink rows y - 4 .. y + 6 with its shadow)
-    if (cfg.FEATURES.cardArt && art.on && (cardS.over || next === 'retry')) for (let i = cardTxt.length - 1; i > 1; i--) if (!cardTxt[i]) { cardTxt.splice(i, 1); cardSrc.splice(i, 1); }
+    if ((cfg.FEATURES.cardArt && art.on && (cardS.over || next === 'retry')) || capA >= 0) for (let i = cardTxt.length - 1; i > 1; i--) if (!cardTxt[i]) { cardTxt.splice(i, 1); cardSrc.splice(i, 1); }
     const n = cardTxt.length, pad = UI.CARD_PAD, u = core.ui;
-    const b = next === 'choice' ? u.choice[0].y - 1 - pad : (next === 'take' ? u.take[0].y - 1 - pad : next === 'pact' ? u.pact[0].y - 1 - pad : (tap ? H - UI.CARD_TAP_DY - 4 - 1 - pad : H - 1 - pad));
+    const b = capB >= 0 ? capB : next === 'choice' ? u.choice[0].y - 1 - pad : (next === 'take' ? u.take[0].y - 1 - pad : next === 'pact' ? u.pact[0].y - 1 - pad : (tap ? H - UI.CARD_TAP_DY - 4 - 1 - pad : H - 1 - pad));
     // hook1 cardArt: a death card keeps its top for the place she died, when its lines leave room
-    cardS.pic = cfg.FEATURES.cardArt && art.on && (cardS.over || next === 'retry') && (n - 1) * 12 + 11 <= b - UI.DEATH_H - 3 ? 1 : 0;
-    const a = cardS.pic ? UI.DEATH_H + 4 : pad;
+    cardS.pic = capA < 0 && cfg.FEATURES.cardArt && art.on && (cardS.over || next === 'retry') && (n - 1) * 12 + 11 <= b - UI.DEATH_H - 3 ? 1 : 0;
+    const a = capA >= 0 ? capA : cardS.pic ? UI.DEATH_H + 4 : pad;
     let sp = UI.CARD_SP;
     if (n > 1 && (n - 1) * sp + 11 > b - a + 1) sp = Math.floor((b - a + 1 - 11) / (n - 1));
-    let y0 = next === 'pact' || next === 'take' ? UI.CARD_PACT_Y : (cardS.pic ? (a + b) / 2 : H / 2) - (n - 1) * sp / 2;
+    let y0 = next === 'pact' || next === 'take' ? UI.CARD_PACT_Y : (cardS.pic || capA >= 0 ? (a + b) / 2 : H / 2) - (n - 1) * sp / 2;
     if (y0 + (n - 1) * sp + 6 > b) y0 = b - 6 - (n - 1) * sp;
     if (y0 - 4 < a) y0 = a + 4;
     cardS.n = n; cardS.sp = sp; cardS.y0 = y0; cardS.widest = widest; cardS.areaTop = a; cardS.areaBottom = b;
@@ -7420,9 +7500,11 @@ const GLX = (function () {
   function refreshCardUi() {
     const g = uiCx, s = G.state, rot = rotateNeeded ? 1 : 0;
     // only the tap line appeared (CARD_MIN after the card): drawn onto the card as it is (its rows are kept free by cardLayout)
-    if (cardS.st === s && cardS.ver === G.uiVersion && cardS.rot === rot && cardS.tap === 0 && cardTap() === 1) { cardS.tap = 1; uiTextMid(g, cardTapText(), W / 2, H - UI.CARD_TAP_DY, C.dim); return; }
+    if (cardS.st === s && cardS.ver === G.uiVersion && cardS.rot === rot && cardS.tap === 0 && cardTap() === 1) { cardS.tap = 1; const sk = stageK(); if (sk && sk !== 'place') stageTapBand(g); uiTextMid(g, cardTapText(), W / 2, cardTapY(), C.dim); return; }
     cardS.st = s; cardS.ver = G.uiVersion; cardS.tap = cardTap(); cardS.rot = rot;
-    uiR(g, 0, 0, W, H, C.card);
+    // cards1: a staged card's layer is cleared, not filled (stageCardUi), so it is painted once per refresh
+    const stg = !rotateNeeded && (s === 'card' || s === 'over') ? stageK() : '';
+    if (!stg) uiR(g, 0, 0, W, H, C.card);
     if (rotateNeeded) {
       if (rotCan) { const rw = rotCan.width, sc3 = Math.max(1, Math.min(UI.ROT_SCALE, Math.floor((W - 16) / rw))); g.drawImage(rotCan, 0, 0, rw, 16, Math.floor(W / 2 - rw * sc3 / 2), Math.floor(H / 2 - 8 * sc3), rw * sc3, 16 * sc3); }
       else uiTextMid(g, TEXT.rotate, W / 2, H / 2, C.text);
@@ -7436,6 +7518,7 @@ const GLX = (function () {
     }
     if (s !== 'card' && s !== 'over') return;
     cardS.over = s === 'over';
+    if (stg) { stageCardUi(g); return; }
     if (cfg.FEATURES.cardArt && art.on && s === 'card' && G.cardNext === 'take') takeBack(g);
     cardLayout(G.cardLines, G.cardNext, s === 'card' && G.cardNext !== 'choice' && G.cardNext !== 'pact' && G.cardNext !== 'take');
     if (cardS.pic) deathPic(g);
@@ -7462,6 +7545,37 @@ const GLX = (function () {
     } else if (s === 'card' && G.cardNext === 'take') takeRows(g);
     else if (cardS.tap) uiTextMid(g, cardTapText(), W / 2, H - UI.CARD_TAP_DY, C.dim);
   }
+  // cards1: a staged card's layer, transparent over the build screen or the throne room: the lines in a box (the message box over the
+  // build, a caption over the room), the choice buttons as on the card, the tap line on its own band
+  function stageCardUi(g) {
+    const s = G.state, k = stageK(), S = cfg.STAGE, P = cfg.PLACE, nx = G.cardNext, tap = s === 'card' && nx !== 'choice';
+    g.clearRect(0, 0, W, H);
+    const cap = k === 'pit' ? S.CAP_PIT : k === 'end' ? S.CAP_END : k === 'throne' ? S.CAP_THRONE : null;
+    capA = cap ? cap[1] : -1; capB = cap ? cap[3] : -1; capW = cap ? cap[2] - cap[0] - 2 * P.PAD : 0;
+    cardLayout(G.cardLines, nx, tap && k !== 'place');
+    capA = -1; capB = -1; capW = 0;
+    const b = core.ui.choice, pad = P.PAD, ch = nx === 'choice' && k === 'place', cx = cap ? Math.round((cap[0] + cap[2]) / 2) : W / 2;
+    let x0 = cx - cardS.widest / 2 - pad, x1 = cx + cardS.widest / 2 + pad, y0 = cardS.top - pad, y1 = cardS.bottom + pad;
+    if (ch) { x0 = Math.min(x0, b[0].x - pad); x1 = Math.max(x1, b[1].x + b[1].w + pad); y1 = b[0].y + b[0].h + pad; }
+    // the message box's tap line sits under its text (placeTapY), inside the box
+    placeTapY = Math.round(cardS.bottom + 9);
+    if (k === 'place' && tap) y1 = placeTapY + 7 + pad;
+    x0 = Math.max(0, Math.round(x0)); x1 = Math.min(W, Math.round(x1)); y0 = Math.max(0, Math.round(y0)); y1 = Math.min(H, Math.round(y1));
+    g.globalAlpha = k === 'place' ? P.ALPHA : S.ALPHA; uiR(g, x0, y0, x1 - x0, y1 - y0, k === 'place' ? P.BOX : S.BOX); g.globalAlpha = 1;
+    if (k === 'place') { uiR(g, x0, y0, x1 - x0, 1, P.RIM); uiR(g, x0, y1 - 1, x1 - x0, 1, P.RIM); uiR(g, x0, y0, 1, y1 - y0, P.RIM); uiR(g, x1 - 1, y0, 1, y1 - y0, P.RIM); }
+    for (let i = 0; i < cardS.n; i++) if (cardTxt[i]) uiTextMid(g, cardTxt[i], cx, Math.round(cardS.y0 + i * cardS.sp), cardSrc[i] === 0 ? (s === 'over' ? C.you : C.hero) : C.text);
+    if (nx === 'choice') {
+      for (let i = 0; i < 2; i++) {
+        const sel = G.choice === i, lit = sel || G.choiceKind === 'lock' || G.choiceKind === 'test' || G.choiceKind === 'rise';
+        uiR(g, b[i].x, b[i].y, b[i].w, b[i].h, lit ? C.btnOn : C.btn);
+        if (sel) uiR(g, b[i].x, b[i].y + b[i].h - 2, b[i].w, 2, i === 0 ? C.you : C.ivory);
+        uiTextMid(g, k === 'place' ? choiceLbl(i) : (i === 0 ? TEXT.stageL + choiceLbl(0) : choiceLbl(1) + TEXT.stageR), Math.round(b[i].x + b[i].w / 2), Math.round(b[i].y + b[i].h / 2), lit ? C.text : C.dim);
+      }
+    } else if (cardS.tap) { if (k !== 'place') stageTapBand(g); uiTextMid(g, cardTapText(), W / 2, cardTapY(), C.dim); }
+  }
+  let placeTapY = 0;
+  function cardTapY() { return stageK() === 'place' ? placeTapY : H - UI.CARD_TAP_DY; }
+  function stageTapBand(g) { const w = uiTw(cardTapText()) + 12; g.globalAlpha = cfg.STAGE.ALPHA; uiR(g, Math.round(W / 2 - w / 2), H - UI.CARD_TAP_DY - 7, Math.round(w), 15, cfg.STAGE.BOX); g.globalAlpha = 1; }
   // rg: the take-one-back rows: the trap's icon, its name (with how many she built), what she gets
   function takeName(k) { const n = Math.min(3, core.rcCount(k, -1)); return TEXT.names[core.TYPES[k]] + (n > 1 ? ' x' + n : ''); }
   // hook1 cardArt: the chamber she just climbed, dark, behind the cards
@@ -9149,7 +9263,7 @@ const GLX = (function () {
     hud.mid = kind === 'gate' ? TEXT.gateHud : kind === 'boss1' ? TEXT.midBoss : (kind === 'boss2' ? TEXT.throne : TEXT.chamber + ' ' + core.chamberNumber(G.ci) + '/' + (G.nRooms * 2));
     hud.left = TEXT.cycle + ' ' + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '');
     hud.right = TEXT.cruelty + ' ' + G.cruelty;
-    hud.banner = G.banner === 'gLand' || G.banner === 'gWhy' || G.banner === 'gSlash' ? TEXT[G.banner] : G.banner && TEXT.fightBan[G.banner] ? fightBanner() : G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : G.banner === 'crumble' ? TEXT.crumbleBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? remixText(core.chambers[G.ci] ? core.chambers[G.ci].room : 0, TEXT.names[G.banner]) : '')));
+    hud.banner = G.banner === 'flee' ? (core.hero.kind >= 0 && core.hero.kind < 4 ? TEXT.flee[core.hero.kind] : TEXT.heroFlee2) : G.banner === 'gLand' || G.banner === 'gWhy' || G.banner === 'gSlash' ? TEXT[G.banner] : G.banner && TEXT.fightBan[G.banner] ? fightBanner() : G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : G.banner === 'crumble' ? TEXT.crumbleBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? remixText(core.chambers[G.ci] ? core.chambers[G.ci].room : 0, TEXT.names[G.banner]) : '')));
     if (G.state === 'test') { hud.mid = TEXT.testHud + ': ' + G.testHits; hud.left = TEXT.shapes[core.layouts[G.buildRoom].shape]; }
     if (uiS.on) { refreshHudUi(); layerUp(uiH); ctx.upload(uiBan); }
   }
@@ -9283,7 +9397,7 @@ const GLX = (function () {
     if (s === 'title') { if (fe.mode !== FE_OFF) feDraw(); else drawTitle(); }
     else if (s === 'build') drawBuild();
     else if (s === 'keep') drawKeep();
-    else if (s === 'card' || s === 'over') { if (G.scene >= 0) drawScene(); else drawCard(); }
+    else if (s === 'card' || s === 'over') { if (G.scene >= 0) drawScene(); else if (stageK()) drawStage(); else drawCard(); }
     else if (s === 'test') drawRoom(alpha);
     else drawRoom(alpha);
     st.rects = drawCount; st.spr = sprCount; st.fig = figCount; if (drawCount > st.maxRects) st.maxRects = drawCount; st.draws++;
@@ -9333,6 +9447,28 @@ const GLX = (function () {
     txt(TEXT.keepWalkL, B[0] + B[2] / 2, B[1] - 8, C.text, 'center');
     txt(TEXT.keepWalkR, W - 26, K.FEET_Y - 34, C.text, 'center');
     txt(TEXT.keepHow, W / 2, H - 9, C.dim, 'center');
+  }
+  // cards1: the stage of the card on show, '' when it draws as the card (no UI layer, or the throne room picture not loaded)
+  function stageK() { const k = core.stageOf(); if (!k || !uiS.on) return ''; if (k === 'place') return k; const rm = feImg[3]; return art.on && rm && rm.naturalWidth > 0 ? k : ''; }
+  // cards1: place = the build screen as it was, the message box layer over it; pit / end / throne = the throne room, the caption layer,
+  // her: climbing out of the grate and stepping right (pit), sitting (throne, the start of end), walking the floor row (pit, end)
+  function drawStage() {
+    const k = stageK();
+    if (k === 'place') { drawBuildUi(); cardBlit(); return; }
+    const S = cfg.STAGE, t = G.cardT, sit = feImg[4], side = feImg[FE.SIDE_I];
+    ctx.drawImage(feImg[3], 0, 0, W, H); drawCount++;
+    cardBlit();
+    if (k === 'throne' || (k === 'end' && t < S.SIT)) { if (sit && sit.naturalWidth > 0) { ctx.drawImage(sit, FE.KAY_AT[0], FE.KAY_AT[1]); drawCount++; } return; }
+    let x = G.stX, y = k === 'end' ? S.END_Y : S.PIT_Y, fi = 0, fx = G.stFx;
+    const climb = k === 'pit' && t < S.CLIMB;
+    if (climb) { x = S.PIT_X; y = S.PIT_Y + Math.round((1 - t / S.CLIMB) * 32); }
+    else if (k === 'pit' && t < S.CLIMB + S.STEP_T && G.stX === S.PIT_X0) { x = S.PIT_X + (S.PIT_X0 - S.PIT_X) * (t - S.CLIMB) / S.STEP_T; fi = 1 + ((t * cfg.ART.WALK_FPS) | 0) % 6; fx = 1; }
+    else if (G.stX !== G.stPx) fi = 1 + ((t * cfg.ART.WALK_FPS) | 0) % 6;
+    const top = Math.round(y - cfg.GATE.SIDE_GROUND), h = climb ? Math.max(0, Math.min(32, S.PIT_Y + 1 - top)) : 32;
+    if (h <= 0) return;
+    if (!climb && cfg.FEATURES.footShadow) footShadow(x, y);
+    if (side && side.naturalWidth > 0) { ctx.drawImage(side, ((fx < 0 ? 7 : 0) + fi) * 32, 0, 32, h, Math.round(x - 16), top, 32, h); drawCount++; }
+    else R(Math.round(x - 5), top + 32 - h, 10, h, C.you);
   }
   function drawCard() {
     if (uiS.on) { cardBlit(); return; }
@@ -10606,6 +10742,8 @@ const GLX = (function () {
     if (dirty) return true;
     // keep3: the throne room walk is live (her walk cycle, the seated-to-standing change)
     if (!rotateNeeded && (s === 'test' || s === 'keep' || (s === 'room' && !G.paused) || (s === 'card' && G.scene >= 0))) return true;
+    // cards1: a pit or end stage is live (she climbs, steps and walks); throne and place change only with the card (uiVersion, cardT)
+    if (!rotateNeeded && (s === 'card' || s === 'over') && G.scene < 0 && (stK = stageK()) && (stK === 'pit' || stK === 'end')) return true;
     for (let i = 0; i < RK_N; i++) if (rkn[i] !== rkv[i]) return true;
     return false;
   }
