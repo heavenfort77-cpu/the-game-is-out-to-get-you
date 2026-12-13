@@ -7856,7 +7856,16 @@ const GLX = (function () {
     const one = [TEXT.title1, TEXT.title2, TEXT.title2b, TEXT.title3, TEXT.rotate, TEXT.tapOn, TEXT.endBack, TEXT.paused];
     for (let i = 0; i < one.length; i++) fit(one[i], W / 2 - half(one[i]), 2, W - 2);
     const u = core.ui, btns = [[TEXT.endGo, u.choice[0]], [TEXT.endStop, u.choice[1]], [TEXT.contGo, u.choice[0]], [TEXT.contNew, u.choice[1]], [TEXT.riseGo, u.choice[0]], [TEXT.riseBuild, u.choice[1]], [TEXT.keepGo, u.choice[0]], [TEXT.keepBuild, u.choice[1]], [TEXT.pactGo, u.pactGo]];
-    for (let i = 0; i < 4; i++) btns.push([TEXT.pactOpts[i], u.pact[i]]);
+    // cards1 batch C: in the throne room the pact tiles carry their numbers and the caption names the tile (one line); SEAL on its plaque;
+    // the take plaques carry number, name and count; the walked choices carry their arrows
+    if (cfg.FEATURES.cardScenes) {
+      const TB = cfg.STAGE.TAKE_BTN, tb = { x: TB[0], y: TB[1], w: TB[2], h: TB[3] };
+      for (let i = 0; i < 4; i++) { btns.push([String(i + 1), u.pact[i]]); const l = (i + 1) + '. ' + TEXT.pactOpts[i] + ': ' + TEXT.pactUnsigned; fit(l, W / 2 - half(l), 2, W - 2); }
+      fit(TEXT.pactHow, W / 2 - half(TEXT.pactHow), 2, W - 2);
+      btns.push([TEXT.pactGo + TEXT.stageR, u.pactGo]);
+      for (let i = 0; i < 12; i++) btns.push(['3 ' + TEXT.names[core.TYPES[i]] + ' x3', tb]);
+      btns.push([TEXT.stageL + TEXT.riseGo, u.choice[0]], [TEXT.riseQuit + TEXT.stageR, u.choice[1]], [TEXT.stageL + TEXT.contGo, u.choice[0]], [TEXT.contNew + TEXT.stageR, u.choice[1]], [TEXT.stageL + TEXT.endGo, u.choice[0]], [TEXT.endStop + TEXT.stageR, u.choice[1]]);
+    } else for (let i = 0; i < 4; i++) btns.push([TEXT.pactOpts[i], u.pact[i]]);
     for (let i = 0; i < btns.length; i++) { const b = btns[i][1], cx = Math.round(b.x + b.w / 2); fit(btns[i][0], cx - half(btns[i][0]), b.x + 1, b.x + b.w - 1); }
     return out;
   }
