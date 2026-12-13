@@ -629,6 +629,13 @@ const CONFIG = {
     PACT_X: [120, 152, 264, 296], PACT_Y: 184, PACT_FEET: 190, PACT_X0: 208, PACT_L: 12, PACT_HALF: 7, PACT_R: 404,
     // a tile's tap rect: half width, top, height px; the SEAL plaque: left, top, width, height px
     PACT_TAP: [16, 154, 52], PACT_GO: [296, 100, 116, 26],
+    // pact2 (FEATURES.pactPlaques, owner 2026-12-14 "I would press the pact that show"): the four named plaques beside the throne:
+    // left column x, first row top, width, height, right column x, px between row tops (1-2 left, 3-4 right, as their floor tiles)
+    PACT_PLQ: [6, 80, 164, 26, 246, 30],
+    // pact2: the SEAL plaque under the right column: left, top, width, height px
+    PACT_GO2: [246, 140, 164, 26],
+    // pact2: the floor tiles' tap rects under the plaques: half width, top, height px (clear of the SEAL plaque above)
+    PACT_TAP2: [16, 168, 38],
     // pact caption: left, top, right, bottom px
     CAP_PACT: [0, 2, 416, 74] },
   // cards1 batch B (FEATURES.fleeBanner): the mid boss's flee line as a banner in his chamber for T s (game time, nothing hurts her),
@@ -1064,7 +1071,7 @@ const CONFIG = {
   // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
   // in place of "Cruelty 12/60"; G.cruelty stays the points spent
   // cards1 (owner 2026-12-13 20:55): inPlace = batch A, cardScenes + fleeBanner = batch B (off = the old cards)
-  FEATURES: { inPlace: true, cardScenes: true, fleeBanner: true, keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { pactPlaques: true, inPlace: true, cardScenes: true, fleeBanner: true, keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1475,6 +1482,9 @@ const TEXT = {
   stageL: '< ', stageR: ' >',
   // cards1 batch C: the pact walked on its four floor tiles (the caption's last line: how, or the tile she stands on)
   pactHow: 'Stop on a tile (or tap one) to sign. Walk out right or SEAL to seal the pact.', pactSigned: 'signed', pactUnsigned: 'not signed',
+  // pact2: the plaque names (the full names stay in pactOpts for the caption and the reveal) and the caption's how line
+  pactShort: ['More Sidekicks', 'Hotter bonfire', 'Fewer hearts', 'He heals, fights longer'],
+  pactHow2: 'Press a pact to sign or unsign. SEAL when done.',
   // gate1 (owner 17:15): the three banners outside the door, plain words (you / your); the HUD name of the place
   gLand: 'Your dungeon. Your traps. The Hero moved them. Climb back to your throne.',
   gWhy: 'Every point of Cruelty you spent is in your slash now.',
@@ -1802,12 +1812,20 @@ function createGame(cfg, text, seed) {
     // cards1 batch C: the pact in the throne room: the four tiles' tap rects and the SEAL plaque (set below when cardScenes is on)
     // rg: the take-one-back card: three rows (34 px tall)
     take: [{ x: 28, y: 64, w: cfg.W - 56, h: 34 }, { x: 28, y: 106, w: cfg.W - 56, h: 34 }, { x: 28, y: 148, w: cfg.W - 56, h: 34 }],
-    grid: { x: 0, y: 0, w: 0, h: 0, ox: 0, oy: 0 }
+    grid: { x: 0, y: 0, w: 0, h: 0, ox: 0, oy: 0 },
+    // pact2: the floor tiles' tap rects when the plaques hold ui.pact (empty otherwise)
+    pactT: []
   };
   if (cfg.FEATURES.cardScenes) {
     const S = cfg.STAGE, Tp = S.PACT_TAP, Gp = S.PACT_GO;
     for (let i = 0; i < 4; i++) { const b = ui.pact[i]; b.x = S.PACT_X[i] - Tp[0]; b.y = Tp[1]; b.w = 2 * Tp[0]; b.h = Tp[2]; }
     ui.pactGo.x = Gp[0]; ui.pactGo.y = Gp[1]; ui.pactGo.w = Gp[2]; ui.pactGo.h = Gp[3];
+    // pact2: the plaques take ui.pact (what 1-4 and the press checks use); the floor tiles' rects move to ui.pactT and stay tappable
+    if (cfg.FEATURES.pactPlaques) {
+      const P = S.PACT_PLQ, G2 = S.PACT_GO2;
+      for (let i = 0; i < 4; i++) { const b = ui.pact[i]; ui.pactT.push({ x: b.x, y: S.PACT_TAP2[1], w: b.w, h: S.PACT_TAP2[2] }); b.x = i < 2 ? P[0] : P[4]; b.y = P[1] + (i % 2) * P[5]; b.w = P[2]; b.h = P[3]; }
+      ui.pactGo.x = G2[0]; ui.pactGo.y = G2[1]; ui.pactGo.w = G2[2]; ui.pactGo.h = G2[3];
+    }
   }
   const scratch = new Uint8Array(COLS * ROWS), threat = new Uint8Array(COLS * ROWS), climbRoute = new Uint8Array(COLS * ROWS);
   const bfsPrev = new Int16Array(COLS * ROWS), bfsQ = new Int16Array(COLS * ROWS), routeList = new Int16Array(COLS * ROWS);
@@ -1948,7 +1966,7 @@ function createGame(cfg, text, seed) {
     // a counter the shell watches to save the continue point when it changes
     choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
     hearts: cfg.HEARTS, bossDeaths: 0, bossTry: 0, bossTryCi: -1, bossTryCycle: 0, climbTime: 0, banked: 0, lastScore: 0,
-    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, keepT: 0, keepX: 0, keepPx: 0, keepGoal: 0, keepFx: 1, stX: 0, stPx: 0, stGoal: 0, stFx: 1, stTile: -1, stLit: 0, fleeT: 0, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
+    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, keepT: 0, keepX: 0, keepPx: 0, keepGoal: 0, keepFx: 1, stX: 0, stPx: 0, stGoal: 0, stFx: 1, stTile: -1, stLit: 0, stTo: -1, pactLast: -1, fleeT: 0, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
     lastSrc: '', lastName: '', lastVia: '', lastCursed: false, overYours: true, uiVersion: 0,
     // batch 8a: this climb's hits by source (your creations, the Hero, the bonfire); cleared when a climb starts
     climbHits: [0, 0, 0],
@@ -2748,7 +2766,7 @@ function createGame(cfg, text, seed) {
   }
   // a pit or end choice is walked (the old keys, buttons and Enter still pick)
   function stageWalks() { const k = stageOf(); return G.cardNext === 'choice' && (k === 'pit' || k === 'end'); }
-  function stageReset() { const S = cfg.STAGE, k = stageOf(); G.stX = G.stPx = k === 'end' ? S.END_X0 : k === 'pact' ? S.PACT_X0 : S.PIT_X0; G.stGoal = 0; G.stFx = 1; G.stTile = -1; G.stLit = 0; }
+  function stageReset() { const S = cfg.STAGE, k = stageOf(); G.stX = G.stPx = k === 'end' ? S.END_X0 : k === 'pact' ? S.PACT_X0 : S.PIT_X0; G.stGoal = 0; G.stFx = 1; G.stTile = -1; G.stLit = 0; G.stTo = -1; G.pactLast = -1; }
   // batch C pact: left / right (keys, stick past 0.5) walk her along the floor row; stopping on a tile signs or unsigns that punishment
   // (walking over one changes nothing); out right past PACT_R seals. 1-4, taps on the tiles, Enter and SEAL work as on the card.
   // true when she sealed
@@ -2756,12 +2774,17 @@ function createGame(cfg, text, seed) {
     const S = cfg.STAGE, X = S.PACT_X;
     G.stPx = G.stX;
     if (G.cardT < cfg.CARD_MIN) return false;
-    const m = Math.abs(input.mx) > 0.5 ? input.mx : 0;
-    if (m !== 0) { G.stX = Math.max(S.PACT_L, G.stX + Math.sign(m) * Math.min(1, Math.abs(m)) * S.SPEED * dt); G.stFx = m < 0 ? -1 : 1; G.stLit = 0; }
+    const m = Math.abs(input.mx) > 0.5 ? input.mx : 0, plq = cfg.FEATURES.pactPlaques;
+    if (m !== 0) { G.stX = Math.max(S.PACT_L, G.stX + Math.sign(m) * Math.min(1, Math.abs(m)) * S.SPEED * dt); G.stFx = m < 0 ? -1 : 1; G.stLit = 0; G.stTo = -1; }
+    // pact2: after a press she walks to that pact's tile and stops on it (the press already signed it)
+    else if (plq && G.stTo >= 0) {
+      const d = X[G.stTo] - G.stX, st = S.SPEED * dt;
+      if (Math.abs(d) <= st) { G.stX = X[G.stTo]; G.stTo = -1; } else { G.stX += Math.sign(d) * st; G.stFx = d < 0 ? -1 : 1; }
+    }
     let on = -1;
     for (let i = 0; i < 4; i++) if (Math.abs(G.stX - X[i]) <= S.PACT_HALF) on = i;
     if (on !== G.stTile) { G.stTile = on; G.uiVersion++; }
-    if (m === 0 && on >= 0 && !G.stLit) { G.stLit = 1; G.pactSel ^= 1 << on; G.uiVersion++; sfx(X_UI_MOVE); }
+    if (!plq && m === 0 && on >= 0 && !G.stLit) { G.stLit = 1; G.pactSel ^= 1 << on; G.uiVersion++; sfx(X_UI_MOVE); }
     if (G.stX < S.PACT_R) return false;
     sfx(X_UI_OK); goNext('pactSeal');
     return true;
@@ -4109,11 +4132,13 @@ function createGame(cfg, text, seed) {
     else if (input.confirm) { sfx(X_UI_OK); goNext(G.choice === 0 ? on : off); }
   }
   // pact card: 1-4 or a tap toggles a punishment; Enter or SEAL confirms
+  // pact2: a press signs or unsigns pact b, names it in the caption and (in the throne room) sends her to its tile
+  function pactPress(b) { G.pactSel ^= 1 << b; G.pactLast = b; G.uiVersion++; sfx(X_UI_MOVE); if (cfg.FEATURES.pactPlaques && stageOf() === 'pact') G.stTo = b; }
   function updatePact() {
-    if (input.sel >= 0 && input.sel < 4) { G.pactSel ^= 1 << input.sel; G.uiVersion++; sfx(X_UI_MOVE); }
+    if (input.sel >= 0 && input.sel < 4) pactPress(input.sel);
     if (G.cardT < cfg.CARD_MIN) return;
     if (input.tap) {
-      for (let b = 0; b < 4; b++) if (inRect(ui.pact[b], input.tx, input.ty)) { G.pactSel ^= 1 << b; G.uiVersion++; sfx(X_UI_MOVE); }
+      for (let b = 0; b < 4; b++) if (inRect(ui.pact[b], input.tx, input.ty) || (ui.pactT.length && inRect(ui.pactT[b], input.tx, input.ty))) pactPress(b);
       if (inRect(ui.pactGo, input.tx, input.ty)) { sfx(X_UI_OK); goNext('pactSeal'); }
     } else if (input.confirm) { sfx(X_UI_OK); goNext('pactSeal'); }
   }
@@ -7628,7 +7653,8 @@ const GLX = (function () {
   // batch C captions: take = title, line, what the picked one gives; pact = title, line, the tile she stands on (or how)
   function takeCap() { const R2 = core.rc; return [TEXT.takeTitle, TEXT.takeSub, R2.optN ? TEXT.take[R2.opt[G.choice]] : '']; }
   function pactCap() {
-    const i = G.stTile, on = i >= 0 && (G.pactSel & (1 << i)) !== 0;
+    const plq = cfg.FEATURES.pactPlaques, i = plq ? G.pactLast : G.stTile, on = i >= 0 && (G.pactSel & (1 << i)) !== 0;
+    if (plq) return [TEXT.pactTitle, TEXT.pactSub + cfg.PACT_MULT, i >= 0 ? (i + 1) + '. ' + TEXT.pactOpts[i] + ': ' + (on ? TEXT.pactSigned : TEXT.pactUnsigned) : TEXT.pactHow2];
     return [TEXT.pactTitle, TEXT.pactSub + cfg.PACT_MULT, i >= 0 ? (i + 1) + '. ' + TEXT.pactOpts[i] + ': ' + (on ? TEXT.pactSigned : TEXT.pactUnsigned) : TEXT.pactHow];
   }
   // take: the bare map table with her traps on it (the picked one lifted, gold under it), the three plaques (as the choice buttons)
@@ -7652,6 +7678,14 @@ const GLX = (function () {
       const on = (G.pactSel & (1 << i)) !== 0, x = S.PACT_X[i] - 8;
       g.drawImage(pr, (on ? 64 : 0) + i * 16, 30, 16, 16, x, S.PACT_Y, 16, 16);
       uiTextMid(g, String(i + 1), S.PACT_X[i], S.PACT_Y - 8, on ? C.you : C.dim);
+      // pact2: its plaque: its tile at the left (burning when signed), number and short name, lit and underlined when signed
+      if (cfg.FEATURES.pactPlaques) {
+        const b = core.ui.pact[i], ty = b.y + ((b.h - 16) >> 1);
+        uiR(g, b.x, b.y, b.w, b.h, on ? C.btnOn : C.btn);
+        if (on) uiR(g, b.x, b.y + b.h - 2, b.w, 2, C.you);
+        g.drawImage(pr, (on ? 64 : 0) + i * 16, 30, 16, 16, b.x + 5, ty, 16, 16);
+        uiTextMid(g, (i + 1) + ' ' + TEXT.pactShort[i], Math.round(b.x + 13 + b.w / 2), Math.round(b.y + b.h / 2), on ? C.text : C.dim);
+      }
     }
     uiR(g, p.x, p.y, p.w, p.h, C.you); uiTextMid(g, TEXT.pactGo + TEXT.stageR, Math.round(p.x + p.w / 2), Math.round(p.y + p.h / 2), C.ivory);
   }
@@ -7862,6 +7896,11 @@ const GLX = (function () {
       const TB = cfg.STAGE.TAKE_BTN, tb = { x: TB[0], y: TB[1], w: TB[2], h: TB[3] };
       for (let i = 0; i < 4; i++) { btns.push([String(i + 1), u.pact[i]]); const l = (i + 1) + '. ' + TEXT.pactOpts[i] + ': ' + TEXT.pactUnsigned; fit(l, W / 2 - half(l), 2, W - 2); }
       fit(TEXT.pactHow, W / 2 - half(TEXT.pactHow), 2, W - 2);
+      // pact2: the plaques (text centred 13 px right of the plaque's middle, clear of its tile) and the how line
+      if (cfg.FEATURES.pactPlaques) {
+        fit(TEXT.pactHow2, W / 2 - half(TEXT.pactHow2), 2, W - 2);
+        for (let i = 0; i < 4; i++) { const b = u.pact[i], l = (i + 1) + ' ' + TEXT.pactShort[i]; fit(l, b.x + 13 + b.w / 2 - half(l), b.x + 23, b.x + b.w - 2); }
+      }
       btns.push([TEXT.pactGo + TEXT.stageR, u.pactGo]);
       for (let i = 0; i < 12; i++) btns.push(['3 ' + TEXT.names[core.TYPES[i]] + ' x3', tb]);
       btns.push([TEXT.stageL + TEXT.riseGo, u.choice[0]], [TEXT.riseQuit + TEXT.stageR, u.choice[1]], [TEXT.stageL + TEXT.contGo, u.choice[0]], [TEXT.contNew + TEXT.stageR, u.choice[1]], [TEXT.stageL + TEXT.endGo, u.choice[0]], [TEXT.endStop + TEXT.stageR, u.choice[1]]);

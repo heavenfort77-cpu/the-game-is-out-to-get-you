@@ -142,24 +142,30 @@ function boss2Win(mut, rng) {
   check('C1 take: key 1 still takes the first (lv ' + d.rc.lv[w2] + ')', d.rc.lv[w2] > 0, String(d.rc.lv[w2]));
 }
 {
-  // the pact, from Red's GO ON
-  const c = boss2Win((f) => { f.FEATURES.multiverse = false; }, B.CONFIG.ENDING_RANGER), G = c.G;
-  for (let n = 0; n < 900 && G.cardNext === 'choice'; n++) { c.input.mx = -1; c.update(S); } c.input.mx = 0;
-  const k1 = c.stageOf(), S0 = c.cfg.STAGE, x0 = G.stX;
-  // walk right over tile 3 without stopping, stop on tile 4
-  let n = 0; for (; n < 600 && G.stX < S0.PACT_X[3] - 2; n++) { c.input.mx = 1; c.update(S); } c.input.mx = 0;
-  const passed = (G.pactSel & 4) === 0; step(c, 2);
-  const sel1 = G.pactSel;
-  // key 1 and a tap on tile 2 as on the card
-  key(c, (q) => { q.sel = 0; }); key(c, (q) => { q.tap = true; [q.tx, q.ty] = at(c.ui.pact[1]); });
+  // the pact, from Red's GO ON. pact2 (owner 2026-12-14): the named plaques are what you press; stopping on a tile signs nothing
+  const run = () => { const c = boss2Win((f) => { f.FEATURES.multiverse = false; }, B.CONFIG.ENDING_RANGER), G = c.G;
+    for (let n = 0; n < 900 && G.cardNext === 'choice'; n++) { c.input.mx = -1; c.update(S); } c.input.mx = 0; return c; };
+  const c = run(), G = c.G, k1 = c.stageOf(), S0 = c.cfg.STAGE, x0 = G.stX;
+  // walk right over tile 3 and stop on tile 4: nothing signed
+  let n = 0; for (; n < 600 && G.stX < S0.PACT_X[3] - 2; n++) { c.input.mx = 1; c.update(S); } c.input.mx = 0; step(c, 2);
+  const walked = G.pactSel;
+  // a tap on plaque 3 signs it and she walks to tile 3 (arriving there changes nothing)
+  key(c, (q) => { q.tap = true; [q.tx, q.ty] = at(c.ui.pact[2]); }); const sel1 = G.pactSel, cap1 = G.pactLast; step(c, 120);
+  const atTile = Math.abs(G.stX - S0.PACT_X[2]) <= S0.PACT_HALF, sel1b = G.pactSel;
+  // key 1, a tap on floor tile 2, plaque 3 again (unsigns)
+  key(c, (q) => { q.sel = 0; }); key(c, (q) => { q.tap = true; [q.tx, q.ty] = at(c.ui.pactT[1]); }); key(c, (q) => { q.tap = true; [q.tx, q.ty] = at(c.ui.pact[2]); });
   const sel2 = G.pactSel;
   for (n = 0; n < 900 && G.cardNext === 'pact'; n++) { c.input.mx = 1; c.update(S); } c.input.mx = 0;
-  check('C2 pact: on the floor tiles (' + k1 + ', from x ' + x0 + '); walking over tile 3 signs nothing (' + passed + '), stopping on tile 4 signs it (' + sel1 + '); key 1 and a tap on tile 2 (' + sel2 + '); out right seals (' + G.state + '/' + G.cardNext + ', pact ' + G.pact + ')',
-    k1 === 'pact' && x0 === S0.PACT_X0 && passed && sel1 === 8 && sel2 === 11 && G.cardNext === 'cycle' && G.pact === 11, [k1, x0, passed, sel1, sel2, G.cardNext, G.pact].join(' '));
-  const ru = c.ui.pact.map((r) => [r.x, r.y, r.w, r.h]), go = c.ui.pactGo;
-  const apart = ru.every((r, j) => r[2] >= 24 && r[3] >= 24 && (!j || r[0] >= ru[j - 1][0] + ru[j - 1][2])) && go.w >= 24 && go.h >= 24;
-  check('C2 pact tap targets: four tile rects and SEAL apart, each >= 24 px (44 CSS px on a 390 px tall phone) (' + JSON.stringify(ru) + ')', apart, JSON.stringify([ru, go]));
+  check('C2 pact: plaques (' + k1 + ', from x ' + x0 + '); walking onto tile 4 signs nothing (' + walked + '); plaque 3 signs (' + sel1 + ', caption names pact ' + (cap1 + 1) + '), she walks to tile 3 (' + atTile + ', still ' + sel1b + '); key 1, tile 2, plaque 3 again (' + sel2 + '); out right seals (' + G.cardNext + ', pact ' + G.pact + ')',
+    k1 === 'pact' && x0 === S0.PACT_X0 && walked === 0 && sel1 === 4 && cap1 === 2 && atTile && sel1b === 4 && sel2 === 3 && G.cardNext === 'cycle' && G.pact === 3, [k1, x0, walked, sel1, cap1, atTile, sel1b, sel2, G.cardNext, G.pact].join(' '));
+  const d = run(); step(d, 60); key(d, (q) => { q.tap = true; [q.tx, q.ty] = at(d.ui.pact[3]); }); key(d, (q) => { q.tap = true; [q.tx, q.ty] = at(d.ui.pactGo); });
+  check('C2 pact: SEAL plaque seals (' + d.G.cardNext + ', pact ' + d.G.pact + ')', d.G.cardNext === 'cycle' && d.G.pact === 8, [d.G.cardNext, d.G.pact].join(' '));
+  const rs = c.ui.pact.concat(c.ui.pactT, [c.ui.pactGo]).map((r) => [r.x, r.y, r.w, r.h]);
+  const hit = (p, q) => p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3];
+  const ok = rs.every((r, j) => r[2] >= 24 && r[3] >= 24 && r[0] >= 0 && r[1] >= 0 && r[0] + r[2] <= 416 && r[1] + r[3] <= 208 && rs.every((q, k) => k === j || !hit(r, q)));
+  check('C2 pact tap targets: 4 plaques, 4 tiles, SEAL on screen, none overlapping, each >= 24 px (44 CSS px on a 390 px tall phone)', ok, JSON.stringify(rs));
 }
+
 // ---------- switches off, strings ----------
 {
   const c = game((f) => { f.FEATURES.inPlace = false; f.FEATURES.cardScenes = false; }), G = c.G; c.startBuild(); fill(c);
