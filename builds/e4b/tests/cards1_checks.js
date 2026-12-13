@@ -128,6 +128,38 @@ function boss2Win(mut, rng) {
   check('B6 Red: GO ON / END HERE beside the throne (' + L.k1 + ', ' + L.ck + '); out left = GO ON (' + L.st + '); back to the throne = END HERE (' + R.st + ', the score on the throne: ' + R.k2 + ')',
     L.k1 === 'end' && L.ck === 'choice/' && (L.st === 'card/pact' || L.st === 'build/' || L.st.startsWith('keep') || L.st.startsWith('build')) && R.st === 'card/title' && (R.k2 === 'throne' || R.c.G.scene >= 0), [L.k1, L.ck, L.st, R.st, R.k2].join(' '));
 }
+// ---------- batch C (art approved 2026-12-13 22:35): take at the map table, the pact on four floor tiles ----------
+{
+  const c = climbTo(), G = c.G; let i = 0; while (c.chambers[i].kind !== 'remix') i++; G.ci = i;
+  const ok = c.rcOffer(), k1 = c.stageOf(), n = c.rc.optN, b = c.ui.take.slice(0, n).map((r) => [r.x, r.y, r.w, r.h]);
+  const apart = b.every((r, j) => r[0] >= 0 && r[0] + r[2] <= 416 && r[1] + r[3] <= 208 && r[3] >= 24 && (!j || r[0] >= b[j - 1][0] + b[j - 1][2]));
+  G.cardT = 9; key(c, (q) => { q.mx = 1; }); key(c, (q) => { q.mx = 0; });
+  const pick = G.choice, want = c.rc.opt[pick]; key(c, (q) => { q.tap = true; [q.tx, q.ty] = at(c.ui.take[pick]); });
+  check('C1 take: at the map table (' + k1 + ', ' + n + ' offered), plaques apart on screen (' + JSON.stringify(b) + '), right moves the pick (' + pick + '), a tap on its plaque takes it (lv ' + c.rc.lv[want] + ', ' + G.state + ')',
+    ok && k1 === 'take' && n >= 1 && apart && (n < 2 || pick === 1) && c.rc.lv[want] > 0 && G.state !== 'card', [ok, k1, n, apart, pick, c.rc.lv[want], G.state].join(' '));
+  const d = climbTo(), H = d.G; let j = 0; while (d.chambers[j].kind !== 'remix') j++; H.ci = j; d.rcOffer(); H.cardT = 9; const w2 = d.rc.opt[0];
+  key(d, (q) => { q.sel = 0; });
+  check('C1 take: key 1 still takes the first (lv ' + d.rc.lv[w2] + ')', d.rc.lv[w2] > 0, String(d.rc.lv[w2]));
+}
+{
+  // the pact, from Red's GO ON
+  const c = boss2Win((f) => { f.FEATURES.multiverse = false; }, B.CONFIG.ENDING_RANGER), G = c.G;
+  for (let n = 0; n < 900 && G.cardNext === 'choice'; n++) { c.input.mx = -1; c.update(S); } c.input.mx = 0;
+  const k1 = c.stageOf(), S0 = c.cfg.STAGE, x0 = G.stX;
+  // walk right over tile 3 without stopping, stop on tile 4
+  let n = 0; for (; n < 600 && G.stX < S0.PACT_X[3] - 2; n++) { c.input.mx = 1; c.update(S); } c.input.mx = 0;
+  const passed = (G.pactSel & 4) === 0; step(c, 2);
+  const sel1 = G.pactSel;
+  // key 1 and a tap on tile 2 as on the card
+  key(c, (q) => { q.sel = 0; }); key(c, (q) => { q.tap = true; [q.tx, q.ty] = at(c.ui.pact[1]); });
+  const sel2 = G.pactSel;
+  for (n = 0; n < 900 && G.cardNext === 'pact'; n++) { c.input.mx = 1; c.update(S); } c.input.mx = 0;
+  check('C2 pact: on the floor tiles (' + k1 + ', from x ' + x0 + '); walking over tile 3 signs nothing (' + passed + '), stopping on tile 4 signs it (' + sel1 + '); key 1 and a tap on tile 2 (' + sel2 + '); out right seals (' + G.state + '/' + G.cardNext + ', pact ' + G.pact + ')',
+    k1 === 'pact' && x0 === S0.PACT_X0 && passed && sel1 === 8 && sel2 === 11 && G.cardNext === 'cycle' && G.pact === 11, [k1, x0, passed, sel1, sel2, G.cardNext, G.pact].join(' '));
+  const ru = c.ui.pact.map((r) => [r.x, r.y, r.w, r.h]), go = c.ui.pactGo;
+  const apart = ru.every((r, j) => r[2] >= 24 && r[3] >= 24 && (!j || r[0] >= ru[j - 1][0] + ru[j - 1][2])) && go.w >= 24 && go.h >= 24;
+  check('C2 pact tap targets: four tile rects and SEAL apart, each >= 24 px (44 CSS px on a 390 px tall phone) (' + JSON.stringify(ru) + ')', apart, JSON.stringify([ru, go]));
+}
 // ---------- switches off, strings ----------
 {
   const c = game((f) => { f.FEATURES.inPlace = false; f.FEATURES.cardScenes = false; }), G = c.G; c.startBuild(); fill(c);
