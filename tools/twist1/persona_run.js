@@ -33,6 +33,7 @@ const LESSONS = [
   [/Shoves you into your own traps/, [['HERS', 9, 'plain']]],
   [/your grid glows|Killed by: /, [['HERS', 12, 'plain']]],
   [/^His spikes glow/, [['MOVED', 2, 'voice']]],
+  [/^\[bladeFed picture\]/, [['WHY', 0, 'picture']]],
   [/Corrupted\. Now that toy answers to me/, [['HERS', 6, 'voice'], ['MOVED', 12, 'voice']]]
 ];
 const ITEMS = ['HERS', 'MOVED', 'WHY', 'GOAL', 'SLASH', 'DASH', 'BEAT', 'GUARDS', 'FIRE'];
@@ -96,8 +97,18 @@ function sceneExposures() {
   for (const st of s.steps) if (st.do === 'say') out.push({ ch: 'scene', text: st.text.join(' '), t0: st.t - 99, up: st.for, calm: st.for, alone: st.for, ci: 0, kind: 'ambush scene' });
   const turnT = (B.CONFIG.SCENE && B.CONFIG.SCENE.TURN && B.CONFIG.SCENE.TURN.T) || 5.4;
   out.push({ ch: 'scene', text: scripts.captions[0], t0: -turnT, up: turnT, calm: turnT, alone: 0, ci: 0, kind: 'turn scene (caption over 8 flying traps, x2 stamp, iris)', busy: true });
+  // why1 bladeFed: a picture, no words: from the first pip landing to full black (times from CONFIG.SCENE.TURN and .BLADE, 8 traps shown)
+  if (PIC.on) out.push({ ch: 'pic', text: '[bladeFed picture]', t0: -turnT + PIC.from, up: PIC.to - PIC.from, calm: PIC.to - PIC.from, alone: 0, ci: 0, kind: 'picture: her spent Cruelty flies into her slash' });
   return out;
 }
+
+// why1: pictures. A picture lands for a type that watches the turn scene when it has LOOK s free of reading in its window; readers who
+// read one thing at a time read the caption first (notice + words / wps from the scene's start). MODEL: says seen, not understood.
+const PIC = (() => { const SCN = B.CONFIG.SCENE || {}, TU = SCN.TURN || {}, BL = SCN.BLADE, M = JSON.parse(process.env.MUT || '{}');
+  const on = !!(BL && ((M.FEATURES && M.FEATURES.bladeFed) || (B.CONFIG.FEATURES && B.CONFIG.FEATURES.bladeFed)));
+  if (!on) return { on: false };
+  const stamp = TU.START + (TU.MAX - 1) * TU.STEP + TU.FLY + TU.STAMP;
+  return { on: true, from: stamp + BL.AT + BL.FLY, to: TU.T - 0.12, look: 1.0, words: words(scripts.captions[0]) }; })();
 
 // ---------- player types (sources: PERSONAS.md) ----------
 // wps words/s; notice s before reading starts; ch which channels are read; pressure reads while under attack; multi reads two
@@ -106,11 +117,11 @@ const P = {
   careful:   { say: 'reads every word, 3 words/s', wps: 3, notice: 0.4, ch: 'bark banner card scene', pressure: true, multi: true, kinds: 'plain voice third', need: 1 },
   overload:  { say: 'reads, but one thing at a time and not while being hit', wps: 3, notice: 0.4, ch: 'bark banner card scene', pressure: false, multi: false, kinds: 'plain voice third', need: 1 },
   skipper:   { say: 'reads no instruction text at all', wps: 0, notice: 0, ch: '', pressure: false, multi: false, kinds: '', need: 1 },
-  masher:    { say: 'presses everything, confirms cards at once, reads only what sits still in calm', wps: 4, notice: 1.0, ch: 'banner', pressure: false, multi: false, kinds: 'plain', gloss: 4, need: 1 },
+  masher:    { skipScene: true, say: 'presses everything, confirms cards at once, reads only what sits still in calm', wps: 4, notice: 1.0, ch: 'banner', pressure: false, multi: false, kinds: 'plain', gloss: 4, need: 1 },
   glosser:   { say: 'reads the first 4 words of each text', wps: 4, notice: 0.4, ch: 'bark banner card scene', pressure: false, multi: true, kinds: 'plain voice third', gloss: 4, need: 1 },
   nongamer:  { say: 'new to games: slow, eyes on the keys, takes text literally', wps: 2.5, notice: 1.0, ch: 'bark banner card scene', pressure: false, multi: false, kinds: 'plain', need: 1 },
   esl:       { say: 'English is a second language: 1.8 words/s, jokes and sneers do not land', wps: 1.8, notice: 0.4, ch: 'bark banner card scene', pressure: false, multi: false, kinds: 'plain third', need: 1 },
-  jamrater:  { say: 'rates 30 games tonight: fast reader, skips cutscenes and cards, leaves after 2 deaths', wps: 4, notice: 0.4, ch: 'bark banner', pressure: false, multi: false, kinds: 'plain voice', need: 1, quitDeaths: 2 },
+  jamrater:  { skipScene: true, say: 'rates 30 games tonight: fast reader, skips cutscenes and cards, leaves after 2 deaths', wps: 4, notice: 0.4, ch: 'bark banner', pressure: false, multi: false, kinds: 'plain voice', need: 1, quitDeaths: 2 },
   veteran:   { say: 'tower-defence player: sure the traps are for the Hero, needs it said plainly twice', wps: 4, notice: 0.4, ch: 'bark banner card scene', pressure: true, multi: true, kinds: 'plain', need: 2 },
   storyfan:  { say: 'watches the cutscene, treats the talk in play as flavour', wps: 3, notice: 0.4, ch: 'banner card scene', pressure: false, multi: false, kinds: 'plain voice third', need: 1 },
   phone:     { say: 'on a phone: thumbs on the sticks, small strip, never reads under attack', wps: 3, notice: 1.0, ch: 'bark banner card scene', pressure: false, multi: false, kinds: 'plain voice third', need: 1 }
@@ -118,6 +129,12 @@ const P = {
 
 let FIRST = 'banner';
 function takes(pp, e, wordIdx, kind) {
+  if (e.ch === 'pic') {
+    if (pp.skipScene) return 'skips the scene';
+    const readEnd = pp.multi || !pp.wps || !pp.ch.includes('scene') ? 0 : pp.notice + Math.min(PIC.words, pp.gloss || 99) / pp.wps;
+    const free = PIC.to - Math.max(PIC.from, readEnd);
+    return free + 1e-6 >= PIC.look ? '' : 'reading the caption: ' + Math.max(0, free).toFixed(1) + ' s free of ' + (PIC.to - PIC.from).toFixed(1);
+  }
   if (!pp.ch.includes(e.ch) || !pp.kinds.includes(kind)) return pp.ch.includes(e.ch) ? 'wording (' + kind + ')' : 'does not read ' + e.ch;
   if (pp.gloss && wordIdx > pp.gloss) return 'past word ' + pp.gloss;
   if (e.ch === 'scene' && e.busy && !pp.multi) return 'watching the traps fly';
