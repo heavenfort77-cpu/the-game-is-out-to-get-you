@@ -1,4 +1,26 @@
-# START HERE (handoff 2026-12-13 22:20, cards1 session)
+# START HERE (handoff 2026-12-14 00:30, cards1 batch C)
+Branch `why1` (head after this commit), game sha256 44408fa33446 (commit 5d35112). Not merged, no CI run, no zips. Backups:
+builds/e4b/game_before_cards1.html (before A/B), game_before_cards2.html (before C). Zips must also carry assets/scene/cards1_props.png.
+
+## cards1 batch C (owner 2026-12-13 22:35 "yes" to the three art samples): every card on the plan is now played
+- assets/scene/cards1_props.png (FE.PROPS_I, optional): keep table, take table, 8 pact tiles; sources art/approved/cards1_2026-12-13.
+- Keep: the map table art replaces the box (KEEP.TABLE 64 x 30, centre MAP_X).
+- Take: she sits on the throne; her offered traps on the map table below it (picked one lifted); three plaques; 1-3, up/down, Enter,
+  taps as on the card. Pact: she walks the floor; stopping on a tile signs / unsigns it (walking over changes nothing); 1-4, tile taps,
+  Enter, SEAL plaque; out right seals. Caption names the tile she stands on. Screenshots docs/cards1/shots/c1-c3.
+- The label-fit hook measures what the stages draw (137 labels, 0 over).
+
+## Checks on 44408fa33446 (local)
+run.js 132/133 (balance targets, pre-existing); cards1 16/16; keep1 6/6; gate1 7/7; twist1 8/8; voice1 12/12; hook1 5/5; arrow1, you1
+pass; browser1 100/105; browser2 136/139; screenshots no page errors.
+- Pre-existing (fail on the backup too): T1 barks, E4d tutorial safety x2, E4e1 chamber barks, ret1 desktop.
+- perf1 phone phase 3 allocation 1.08 KB/s in browser1 (limit 1); rerun standalone: this build 0.59 desktop / 0.36 phone, the backup
+  0.86 / 0.43. Reads near the limit vary; not proven to be ours.
+- heaviest scene: lanterns 7 (needs >= 8) in browser2, 6 in an earlier run, >= 8 in two others. Guess, not proven: the scene setup runs
+  startBuild at cycle 2, which (keep1) restores last cycle's dungeon, so fewer tiles are free for lanterns.
+- c5 A swap per kind: glyph under 12 in browser2 runs (11, none); 50 standalone on this build and the backup. Not proven.
+
+# (earlier) START HERE (handoff 2026-12-13 22:20, cards1 session)
 Branch `why1`, one writer of builds/e4b/index.html. Game sha256 65e7161bee81 (commit 37d6b8a); checks and docs up to the head commit.
 NOT merged to main or twist1, no CI run, no zips. Commits as heavenfort77-cpu + noreply. Backup: builds/e4b/game_before_cards1.html.
 
