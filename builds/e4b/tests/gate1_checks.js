@@ -68,5 +68,17 @@ if (!B.CONFIG.GATE) { check('gate1 the build has a gate', false, 'no CONFIG.GATE
   }
   check('gate1 the bot goes through the gate into chamber 1 in 6 of 6 seeds (' + res.join(', ') + ')', ok === 6, res.join(', '));
 }
+// 7 (gate3): she rolls out of the tower door down to X0, then only walks the bridge deck: right goes up the slope, sealed she stops short
+{
+  const { c, cfg } = mk(47), G = c.G, GT = cfg.GATE, F = GT.FEET;
+  const deckY = (x) => F[0][1] + (F[1][1] - F[0][1]) * (x - F[0][0]) / (F[1][0] - F[0][0]) - cfg.HUD - cfg.ART.FEET_YOU;
+  const x0 = c.player.x; let off = 0, maxX = 0, yUp = true, lastY = 1e9;
+  for (let t = 0; t < GT.ROLL + 0.1; t += STEP) { c.player.inv = 99; c.update(STEP); off = Math.max(off, Math.abs(c.player.y - deckY(c.player.x))); }
+  const landed = c.player.x;
+  for (let t = 0; t < 8; t += STEP) { c.input.mx = 1; c.input.my = -1; c.player.inv = 99; c.update(STEP); off = Math.max(off, Math.abs(c.player.y - deckY(c.player.x))); maxX = Math.max(maxX, c.player.x); if (c.player.y > lastY + 1e-6) yUp = false; lastY = c.player.y; }
+  c.input.mx = 0; c.input.my = 0;
+  check('gate3 she rolls out of the door (' + x0.toFixed(0) + ' -> ' + landed.toFixed(0) + '), walks up the deck (feet off the deck at most ' + off.toFixed(2) + ' px), sealed she stops at ' + maxX.toFixed(0),
+    G.state === 'room' && c.room.kind === 'gate' && Math.abs(x0 - GT.XDOOR) < 1 && Math.abs(landed - GT.X0) < 2 && off < 0.01 && yUp && maxX <= GT.XSEAL + 1e-6, JSON.stringify({ x0, landed, off, maxX, yUp }));
+}
 console.log(pass + ' of ' + total + ' gate1 checks pass');
 process.exit(pass === total ? 0 : 1);

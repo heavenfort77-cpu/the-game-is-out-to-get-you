@@ -563,10 +563,15 @@ const CONFIG = {
   // once the last banner is up. Game time runs; nothing waits on a line except the sealed door. AT game s after landing each banner shows;
   // HOLD s each banner stays; PIP_AT s after the WHY banner the pips start (PER Cruelty per pip, MAX pips, STEP s apart, FLY s flight)
   GATE: { AT: [0.3, 6.3, 11.0], HOLD: 5.2, PIP_AT: 0.4, PER: 5, MAX: 12, STEP: 0.07, FLY: 0.45,
-    // gate2 (owner 17:53 "use the opening title tower"): the title's tower picture is the gate; she walks its bridge to the tower door.
-    // WALK walkable cells [c0, r0, c1, r1] (all else wall, unseen), measured on assets/scene/tower_bg.png with the room grid over it;
-    // DOOR the tower door cell [c, r] (sealed until the slash; reaching it leaves); START where she lands, tiles [x, y]
-    WALK: [[8, 9, 17, 10], [17, 8, 18, 9]], DOOR: [18, 8], START: [8.6, 10.2] },
+    // gate3 (owner 18:07 "she should roll out of the tower and be walking up the slope", 18:08 "floating across not walking across"):
+    // the title's tower picture, its bridge and door at 2x so she is door-sized; CROP the source rect of assets/scene/tower_bg.png drawn over
+    // the whole screen; FEET the bridge deck her feet follow, two screen points [x, y] (measured on the 2x crop); she rolls out of the door
+    // down to X0 in ROLL s, then walks: left / right move her along the deck; sealed she stops at XSEAL; open, XDOOR takes her in;
+    // PLATE the slash plate's centre x and bottom y (over the door)
+    CROP: [130, 100, 208, 104], FEET: [[40, 200], [314, 126]], X0: 64, XSEAL: 306, XDOOR: 318, ROLL: 1.4, PLATE: [333, 82],
+    // gate3 (owner 18:07 "current angle fail"): her side-view sheet (FE.SIDE_I): cells 0-6 facing right, 7-13 left, 14-17 the roll;
+    // SIDE_GROUND rows from the cell top to her soles; ROLL_FPS roll frames per second
+    SIDE_GROUND: 31, ROLL_FPS: 12 },
   // twist1 (owner 2026-12-13 14:13). Game time never stops for any of these
   TWIST: {
     // the first "moved your traps" banner (cycle 1, chamber 1) stays up at least this long, s
@@ -1178,7 +1183,10 @@ const CONFIG = {
   // E4c2 front end: files, layout and timings (start screen E1 approved 10:29, intro E2 approved 10:35, V logo v2 approved 15:00, music level 13:42)
   FE: {
     // images, loaded with the UI font (own cap, one retry each): logo missing = no splash; any other missing = the old title
-    FILES: ['assets/scene/v_logo_strip.png', 'assets/scene/tower_bg.png', 'assets/scene/menu_ui.png', 'assets/scene/throne_room.png', 'assets/scene/kaymuse_sit.png'],
+    FILES: ['assets/scene/v_logo_strip.png', 'assets/scene/tower_bg.png', 'assets/scene/menu_ui.png', 'assets/scene/throne_room.png', 'assets/scene/kaymuse_sit.png',
+      'assets/scene/kaymuse_side.png'],
+    // gate3: FILES index of her side-view sheet (optional like the logo: missing = her usual sprite outside the door)
+    SIDE_I: 5,
     // image load cap, seconds
     LOAD_CAP: 4,
     // V logo strip: frames, columns, cell size (416 x 208 plus a 2 px gutter)
@@ -2694,6 +2702,16 @@ function createGame(cfg, text, seed) {
     room.holdD += Math.abs(player.x - player.px) + Math.abs(player.y - player.py);
     if ((cfg.TWIST.HOLD_MAX - G.bannerT >= cfg.TWIST.HOLD_MIN && room.holdD >= cfg.TWIST.HOLD_WALK) || G.bannerT <= dt) { room.hold = false; G.twistSeen = true; G.bannerT = 0; }
   }
+  // gate3: her centre's y for feet at screen x on the bridge deck (world y = screen y - HUD)
+  function gateY(x) { const F = cfg.GATE.FEET; return F[0][1] + (F[1][1] - F[0][1]) * (x - F[0][0]) / (F[1][0] - F[0][0]) - cfg.HUD - cfg.ART.FEET_YOU; }
+  // gate3 (after her step): the roll out of the door, then only along the deck; sealed she stops short of the door, open she goes in
+  function gatePost() {
+    const GT = cfg.GATE, p = player;
+    if (room.t < GT.ROLL) { const k = room.t / GT.ROLL; p.x = GT.XDOOR + (GT.X0 - GT.XDOOR) * k * (2 - k); }
+    else p.x = Math.max(GT.X0 - 24, Math.min(room.exitOpen ? GT.XDOOR + 6 : GT.XSEAL, p.x));
+    p.y = gateY(p.x);
+    if (room.exitOpen && p.x >= GT.XDOOR) nextChamber();
+  }
   // gate1: the banners at GATE.AT, one at a time; the door opens on a slash made after the last banner showed
   function gateStep() {
     const GT = cfg.GATE;
@@ -2701,7 +2719,7 @@ function createGame(cfg, text, seed) {
       G.banner = room.gateK === 0 ? 'gLand' : room.gateK === 1 ? 'gWhy' : 'gSlash'; G.bannerT = GT.HOLD; G.bannerN++; room.gateK++;
       if (room.gateK === GT.AT.length) room.gateS0 = G.slashN;
     }
-    if (!room.exitOpen && room.gateK === GT.AT.length && G.slashN > room.gateS0) { room.exitOpen = true; G.gateDone = true; G.bannerT = 0; map[GT.DOOR[1] * COLS + GT.DOOR[0]] = 0; room.version++; }
+    if (!room.exitOpen && room.gateK === GT.AT.length && G.slashN > room.gateS0) { room.exitOpen = true; G.gateDone = true; G.bannerT = 0; }
   }
   // twist1 C: until her first slash the SLASH line waits again SLASH_EVERY s after it left, while a monster is near or guards lock the door
   function slashAskStep(dt) {
@@ -3576,11 +3594,8 @@ function createGame(cfg, text, seed) {
     // gate1: the door is sealed until her first slash after the last banner
     if (ch.kind === 'gate') {
       room.exitOpen = false; room.gateK = 0; room.gateS0 = G.slashN;
-      // gate2: the tower bridge: walls everywhere but the walk cells; the door cell is shut until the seal breaks
-      const GT = cfg.GATE;
-      map.fill(F_WALL);
-      for (let k = 0; k < GT.WALK.length; k++) { const w = GT.WALK[k]; for (let r = w[1]; r <= w[3]; r++) for (let c = w[0]; c <= w[2]; c++) map[r * COLS + c] = 0; }
-      map[GT.DOOR[1] * COLS + GT.DOOR[0]] = F_WALL;
+      // gate3: no walls outside: the bridge deck (gatePost) is the only path
+      map.fill(0);
     }
     seenScan();
     // E4e1 fix 2 (owner 2026-12-03 00:50): a chamber whose exit waits for the guards says so in the banner after its entry banner
@@ -3594,7 +3609,8 @@ function createGame(cfg, text, seed) {
     computeDistField();
     const p = player;
     p.x = p.px = 1.5 * T; p.y = p.py = 6 * T; p.fx = 1;
-    if (ch.kind === 'gate') { p.x = p.px = cfg.GATE.START[0] * T; p.y = p.py = cfg.GATE.START[1] * T; }
+    // gate3: she starts in the tower door (the roll takes her down the bridge)
+    if (ch.kind === 'gate') { p.x = p.px = cfg.GATE.XDOOR; p.y = p.py = gateY(cfg.GATE.XDOOR); }
     p.fy = 0; p.inv = 0; p.dashT = 0; p.dashInv = 0; p.dashCd = 0;
     p.slashT = 0; p.slashCd = 0; p.kbT = 0; p.cursed = false; p.creditT = 0; p.held = 0; p.charmT = 0; p.ccT = 0; p.slashBuf = 0; p.dashBuf = 0; p.aim = false; p.aimNext = false;
     rcRoom();
@@ -3974,6 +3990,7 @@ function createGame(cfg, text, seed) {
       else for (let k = 0; k < SEEN_KINDS.length; k++) if (room.seenHas & (1 << k) && !(G.seenMask & (1 << k))) { G.seenMask |= 1 << k; G.banner = 'seen'; G.seenKey = SEEN_KINDS[k]; G.bannerT = cfg.BANNER_TIME; G.bannerN++; room.seenN++; break; }
     }
     updatePlayer(dt);
+    if (room.kind === 'gate') gatePost();
     if (G.state !== 'room') return;
     updateTurrets(dt);
     updateShots(dt);
@@ -3996,9 +4013,8 @@ function createGame(cfg, text, seed) {
     sfxWorld();
     // 7c item 5: a player touching the open doorway is pulled through before it shuts
     if (room.doorOpen && player.x + cfg.PLAYER_SIZE / 2 > (COLS - 1) * T - 1 && player.y > 5 * T && player.y < 7 * T) player.x = (COLS - 1) * T + 3;
-    // gate2: outside, she leaves through the tower door
-    if (G.state === 'room' && room.kind === 'gate') { if (room.exitOpen && player.x >= cfg.GATE.DOOR[0] * T + 4 && player.y < (cfg.GATE.DOOR[1] + 1) * T) nextChamber(); }
-    else if (G.state === 'room' && player.x > (COLS - 1) * T + 2 && !rcOffer()) nextChamber();
+    // gate3: outside, she leaves through the tower door (gatePost)
+    if (G.state === 'room' && room.kind !== 'gate' && player.x > (COLS - 1) * T + 2 && !rcOffer()) nextChamber();
   }
 
   function updatePlayer(dt) {
@@ -7722,14 +7738,14 @@ const GLX = (function () {
     if (fe.state !== 'loading') return;
     const i = e.target.feSlot;
     if (!feRetry[i]) { feRetry[i] = 1; e.target.src = FE.FILES[i]; return; }
-    if (i === 0) { fe.got++; if (fe.got === fe.want) fe.state = 'images'; return; }
+    if (i === 0 || i === FE.SIDE_I) { fe.got++; if (fe.got === fe.want) fe.state = 'images'; return; }
     feOff('file ' + FE.FILES[i]);
   }
   function onFeTimeout() {
     if (fe.state !== 'loading') return;
     // only the logo missing at the cap: go on without the splash
     let others = true;
-    for (let i = 1; i < feImg.length; i++) if (!feImg[i].complete || !feImg[i].naturalWidth) others = false;
+    for (let i = 1; i < feImg.length; i++) if (i !== FE.SIDE_I && (!feImg[i].complete || !feImg[i].naturalWidth)) others = false;
     if (others) { fe.logo = false; fe.state = 'images'; } else feOff('timeout');
   }
   function feOff(why) { clearTimeout(fe.timer); fe.state = 'fallback'; fe.failed = why; fe.on = false; fe.mode = FE_OFF; dirty = true; }
@@ -8768,11 +8784,11 @@ const GLX = (function () {
   // and raster it, part UI.ROOM_BANDS uploads the layer. Same draws in the same order, so the same pixels
   let roomPart = UI.ROOM_BANDS + 1, roomPartVer = -1;
   // gate2: the tower picture stands in for the room layer outside the door (decided as the room layer's first band is built, not per frame)
-  let gateImg = false;
+  let gateImg = false, gateSide = false;
   function buildRoomLayer() { for (let i = 0; i <= UI.ROOM_BANDS; i++) buildRoomPart(i); }
   function buildRoomPart(i) {
     const nb = UI.ROOM_BANDS;
-    if (i === 0) { roomPartVer = room.version; gateImg = room.kind === 'gate' && !!feImg[1] && feImg[1].naturalWidth > 0; }
+    if (i === 0) { roomPartVer = room.version; gateImg = room.kind === 'gate' && !!feImg[1] && feImg[1].naturalWidth > 0; gateSide = gateImg && !!feImg[FE.SIDE_I] && feImg[FE.SIDE_I].naturalWidth > 0; }
     if (i < nb) {
       if (art.on) buildRoomLayerArt(Math.round(i * cfg.ROWS / nb), Math.round((i + 1) * cfg.ROWS / nb));
       else if (i === 0) buildRoomLayerBoxes();
@@ -9308,7 +9324,7 @@ const GLX = (function () {
     // E4c0: with the UI on, the opaque HUD canvas (uiH) covers this strip
     if (!uiS.on) R(0, 0, W, OY, C.hud);
     // gate2: outside the door the title's tower is the whole picture (the room layer is walls only there); without it, the room layer
-    if (gateImg) { ctx.drawImage(feImg[1], 0, 0, W, H); drawCount++; } else { ctx.drawImage(off, 0, OY); drawCount++; }
+    if (gateImg) { const C = cfg.GATE.CROP; ctx.drawImage(feImg[1], C[0], C[1], C[2], C[3], 0, 0, W, H); drawCount++; } else { ctx.drawImage(off, 0, OY); drawCount++; }
     if (art.on) drawRoomArt(alpha); else drawRoomBoxes(alpha);
     if (uiS.on) { drawRoomUi(alpha); if (G.tut >= 0 && G.state === 'room') drawTut(); if (room.kind === 'gate') gateDraw(alpha); return; }
     // E4e1 fix 1: no hearts, Dash meter or touch controls in Test on Hero
@@ -10252,7 +10268,8 @@ const GLX = (function () {
   // Kaymuse (8 dirs, walk frames while moving, HIT_FX hop and red frames); in Test on Hero the dummy is this cycle's ranger
   function artPlayer(alpha, t) {
     const px = lerp(player.px, player.x, alpha), py = OY + lerp(player.py, player.y, alpha), HF = cfg.HIT_FX;
-    const d8 = player.slashT > 0 ? dir8(core.slashX(), core.slashY()) : dir8(player.fx, player.fy), fi = walkFrame(player.x - player.px, player.y - player.py, t, 0), feet = py + cfg.ART.FEET_YOU;
+    // gate3: on the bridge she faces left or right (a side view), and tumbles through all eight while she rolls out of the door
+    const gate = room.kind === 'gate', d8 = gate ? (room.t < cfg.GATE.ROLL ? ((room.t * 14) | 0) % 8 : ((player.slashT > 0 ? core.slashX() : player.fx) < 0 ? 4 : 0)) : player.slashT > 0 ? dir8(core.slashX(), core.slashY()) : dir8(player.fx, player.fy), fi = walkFrame(player.x - player.px, player.y - player.py, t, 0), feet = py + cfg.ART.FEET_YOU;
     const age = G.state === 'room' && player.inv > 0 ? cfg.HIT_IFRAMES - player.inv : -1;
     const inFx = age >= 0 && age < Math.max(HF.RED_END, HF.HOP1_T + HF.HOP2_T);
     const blink = player.inv > 0 && ((player.inv * 12) | 0) % 2 === 0 && !inFx;
@@ -10263,13 +10280,16 @@ const GLX = (function () {
       else {
         const hop = hitHop(age), red = age >= 0 && (age < HF.RED_SOLID || (age < HF.RED_END && ((age * HF.FLICKER_HZ * 2) | 0) % 2 === 0));
         if (hop > 0) R(px - HF.SHADOW_W / 2, feet - HF.SHADOW_H / 2, HF.SHADOW_W, HF.SHADOW_H, HF.SHADOW);
-        if (cfg.FEATURES.crowd && ctx.mark && !dim && (cfg.FEATURES.youRim || crowdNear())) {
+        if (cfg.FEATURES.crowd && ctx.mark && !dim && !(gate && gateSide) && (cfg.FEATURES.youRim || crowdNear())) {
           const sx = (d8 * 7 + fi) * 32, fy = feet - hop - groundK;
           ctx.mark(-6.5e7, cfg.CROWD.RIM_R, cfg.CROWD.RIM_G, cfg.CROWD.RIM_B);
           blit(IMG_SPR, sx, 0, 32, 32, px - 17, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 15, fy); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy - 1); blit(IMG_SPR, sx, 0, 32, 32, px - 16, fy + 1);
           ctx.mark(0, 255, 255, 255);
         }
-        charSpr(IMG_SPR, red ? 1 : 0, d8, fi, px, feet - hop, groundK);
+        // gate3: outside the door her side view (walk right / left, the roll out of the door)
+        if (gate && gateSide) { const GT = cfg.GATE, cell = room.t < GT.ROLL ? 14 + ((room.t * GT.ROLL_FPS) | 0) % 4 : (d8 === 4 ? 7 : 0) + fi;
+          ctx.drawImage(feImg[FE.SIDE_I], cell * 32, 0, 32, 32, Math.round(px - 16), Math.round(feet - hop - GT.SIDE_GROUND), 32, 32); drawCount++; }
+        else charSpr(IMG_SPR, red ? 1 : 0, d8, fi, px, feet - hop, groundK);
         if (player.cursed) R(px - 3, py - cfg.ART.MARK_Y - hop, 6, 3, C.mystic);
         // youMark: a down arrow over her head at the start of each chamber (still while her lines hold the game time)
         if (cfg.FEATURES.youMark && G.state === 'room' && (room.t < cfg.YOU_MARK_T || G.tut >= 0)) {
@@ -11329,7 +11349,7 @@ const GLX = (function () {
   function gateDraw(alpha) {
     const GT = cfg.GATE, C = cfg.SCENE.BLADE.CROP, n = Math.min(GT.MAX, Math.round(G.cruelty / GT.PER));
     if (room.gateK >= 2 && n > 0) {
-      const a0 = room.t - GT.AT[1] - GT.PIP_AT, bw = Math.max(48, n * 4 + 8), bh = 34, x0 = Math.round((GT.DOOR[0] + 0.5) * T - bw / 2), y0 = OY + GT.DOOR[1] * T - bh - 8;
+      const a0 = room.t - GT.AT[1] - GT.PIP_AT, bw = Math.max(48, n * 4 + 8), bh = 34, x0 = Math.round(GT.PLATE[0] - bw / 2), y0 = GT.PLATE[1] - bh;
       const sx = lerp(player.px, player.x, alpha), sy = OY + lerp(player.py, player.y, alpha) - 8, rx = x0 + ((bw - (n - 1) * 4) >> 1), ry = y0 + bh - 6;
       R(x0 - 1, y0 - 1, bw + 2, bh + 2, UI.HUD_GOLD); R(x0, y0, bw, bh, FE.BOX_COL[0]);
       ctx.drawImage(artImg[sprImg[A_SLASH[0]]], sprX[A_SLASH[0]] + C[0], sprY[A_SLASH[0]] + C[1], C[2], C[3], x0 + ((bw - C[2]) >> 1), y0 + 2, C[2], C[3]); drawCount++;
