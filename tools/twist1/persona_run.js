@@ -34,6 +34,14 @@ const LESSONS = [
   [/your grid glows|Killed by: /, [['HERS', 12, 'plain']]],
   [/^His spikes glow/, [['MOVED', 2, 'voice']]],
   [/^\[bladeFed picture\]/, [['WHY', 0, 'picture']]],
+  // voice1: Kaymuse's spoken lines (ids as FE.VOICE); word index where the lesson is complete; kinds as for text
+  [/^\[voice:what\]/, [['HERS', 3, 'voice']]],
+  [/^\[voice:why\]/, [['WHY', 5, 'voice']]],
+  [/^\[voice:moved\]/, [['MOVED', 3, 'plain']]],
+  [/^\[voice:slash/, [['SLASH', 4, 'plain']]],
+  [/^\[voice:fire\]/, [['FIRE', 4, 'plain']]],
+  [/^\[voice:guards\]/, [['GUARDS', 5, 'plain']]],
+  [/^\[voice:cruel\]/, [['HERS', 4, 'voice'], ['WHY', 8, 'voice']]],
   [/Corrupted\. Now that toy answers to me/, [['HERS', 6, 'voice'], ['MOVED', 12, 'voice']]]
 ];
 const ITEMS = ['HERS', 'MOVED', 'WHY', 'GOAL', 'SLASH', 'DASH', 'BEAT', 'GUARDS', 'FIRE'];
@@ -105,10 +113,45 @@ function sceneExposures() {
 // why1: pictures. A picture lands for a type that watches the turn scene when it has LOOK s free of reading in its window; readers who
 // read one thing at a time read the caption first (notice + words / wps from the scene's start). MODEL: says seen, not understood.
 const PIC = (() => { const SCN = B.CONFIG.SCENE || {}, TU = SCN.TURN || {}, BL = SCN.BLADE, M = JSON.parse(process.env.MUT || '{}');
-  const on = !!(BL && ((M.FEATURES && M.FEATURES.bladeFed) || (B.CONFIG.FEATURES && B.CONFIG.FEATURES.bladeFed)));
+  const on = !!(BL && ((M.FEATURES && M.FEATURES.bladeFed !== undefined) ? M.FEATURES.bladeFed : (B.CONFIG.FEATURES && B.CONFIG.FEATURES.bladeFed)));
   if (!on) return { on: false };
   const stamp = TU.START + (TU.MAX - 1) * TU.STEP + TU.FLY + TU.STAMP;
   return { on: true, from: stamp + BL.AT + BL.FLY, to: TU.T - 0.12, look: 1.0, words: words(scripts.captions[0]) }; })();
+
+// voice1: the voice, a channel with no reading. The game says line k when the text it is tied to shows (new player's first climb, as in
+// the shell's voTick), one line at a time in order; lengths from voice/durations.json. MODEL: every type has sound on (owner 2026-12-13:
+// sound-off players rely on text and pictures); a spoken line lands if the type accepts its wording (hear, else kinds, else all) and,
+// for the turn scene's lines, does not skip the scene. Speech needs no free eyes and is not cut by a second text.
+const VOX = (() => { const M = JSON.parse(process.env.MUT || '{}'), on = !!((M.FEATURES && M.FEATURES.voice !== undefined) ? M.FEATURES.voice : (B.CONFIG.FEATURES && B.CONFIG.FEATURES.voice));
+  if (!on || !B.CONFIG.FE || !B.CONFIG.FE.VOICE) return { on: false };
+  let dur = {}; try { dur = JSON.parse(fs.readFileSync(path.join(path.dirname(FILE), 'voice/durations.json'), 'utf8')); } catch (err) { /* no lengths: 3 s each */ }
+  return { on: true, dur, text: { what: 'My own dungeon. My own traps.', why: 'All that cruelty... my blade now.', moved: 'He moved them. Same room, new places.',
+    slash_key: 'Slash! E, or click.', slash2_key: 'Slash them. E, or click. Now.', fire: 'Fire behind me. Move.', guards: 'Guards first. Then the door.',
+    cruel: 'The crueller my dungeon, the harder I slash.' } }; })();
+function voiceExposures(ex) {
+  if (!VOX.on) return [];
+  const want = [], said = {};
+  const turnT = (B.CONFIG.SCENE && B.CONFIG.SCENE.TURN && B.CONFIG.SCENE.TURN.T) || 5.4;
+  want.push({ k: 'what', t: -turnT + (B.CONFIG.SCENE.TURN.START - 0.5), scene: true });
+  if (PIC.on) want.push({ k: 'why', t: -turnT + PIC.from, scene: true });
+  let slashN = 0;
+  for (const e of ex) {
+    const x = e.text;
+    if (e.ch === 'bark' && /^Press SLASH/.test(x)) want.push({ k: slashN++ ? 'slash2_key' : 'slash_key', t: e.t0, ci: e.ci });
+    else if (e.ch === 'bark' && /^Fire comes from behind/.test(x)) want.push({ k: 'fire', t: e.t0, ci: e.ci, once: true });
+    else if (/^The door is locked|^Guards first/.test(x)) want.push({ k: 'guards', t: e.t0, ci: e.ci, once: true });
+    else if (e.ch === 'banner' && /^The Hero moved your traps/.test(x)) want.push({ k: 'moved', t: e.t0, ci: e.ci, once: true });
+    else if (/^The crueller my dungeon/.test(x)) want.push({ k: 'cruel', t: e.t0, ci: e.ci, once: true });
+  }
+  want.sort((a, b) => a.t - b.t);
+  const out = []; let end = -1e9;
+  for (const w of want) {
+    if (w.once && said[w.k]) continue; said[w.k] = 1;
+    const t0 = Math.max(w.t, end), d = VOX.dur[w.k] || 3; end = t0 + d;
+    out.push({ ch: 'voice', text: '[voice:' + w.k + '] ' + VOX.text[w.k], t0, up: d, calm: d, alone: d, ci: w.ci || 0, kind: 'spoken', scene: !!w.scene });
+  }
+  return out;
+}
 
 // ---------- player types (sources: PERSONAS.md) ----------
 // wps words/s; notice s before reading starts; ch which channels are read; pressure reads while under attack; multi reads two
@@ -129,6 +172,11 @@ const P = {
 
 let FIRST = 'banner';
 function takes(pp, e, wordIdx, kind) {
+  if (e.ch === 'voice') {
+    if (e.scene && pp.skipScene) return 'skips the scene';
+    const hk = pp.hear || pp.kinds || 'plain voice third';
+    return hk.includes(kind) ? '' : 'wording heard (' + kind + ')';
+  }
   if (e.ch === 'pic') {
     if (pp.skipScene) return 'skips the scene';
     const readEnd = pp.multi || !pp.wps || !pp.ch.includes('scene') ? 0 : pp.notice + Math.min(PIC.words, pp.gloss || 99) / pp.wps;
@@ -147,7 +195,7 @@ function takes(pp, e, wordIdx, kind) {
 }
 
 function judge(pp, run) {
-  const all = sceneExposures().concat(run.ex).sort((a, b) => a.t0 - b.t0);
+  const all = sceneExposures().concat(run.ex, voiceExposures(run.ex)).sort((a, b) => a.t0 - b.t0);
   const got = {}, cnt = {}, misses = {};
   let deaths = 0;
   for (const e of all) {
