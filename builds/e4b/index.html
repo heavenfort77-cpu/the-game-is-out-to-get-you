@@ -575,6 +575,18 @@ const CONFIG = {
     // (FE.SIDE_I): cells 0-6 facing right, 7-13 left, 14-17 the roll;
     // SIDE_GROUND rows from the cell top to her soles; ROLL_FPS roll frames per second
     SIDE_GROUND: 31, ROLL_FPS: 12 },
+  // keep3 (owner 2026-12-13 20:24 "no card if any thing is a card. make it a scene"; 20:31 "she acts it out"; switch FEATURES.keepScene):
+  // the kept dungeon's choice is played in the throne room (assets/scene/throne_room.png over the whole screen). She sits SIT s while her
+  // line plays, then stands on the carpet at X0 and walks the floor row FEET_Y (screen px of her soles); reaching MAP_X opens the build,
+  // walking out past EXIT_X sends last cycle's dungeon unchanged; SPEED px/s (her climb speed, PLAYER_SPEED); a tap left of the middle
+  // walks her to the map, right of the middle out
+  KEEP: { SIT: 0.8, X0: 208, FEET_Y: 186, MAP_X: 58, EXIT_X: 404, SPEED: 85,
+    // the map table, a box prototype until its art is approved: left x, top y, width, height px
+    TABLE: [34, 158, 48, 28],
+    // table colours: wood, parchment, the trap dots on the map
+    COL: ['#3a2a22', '#c8b48a', '#a01e32'],
+    // her traps on the map: x, y pairs px from the parchment's left and the table top
+    DOTS: [6, 4, 14, 7, 22, 3, 30, 8, 36, 5, 11, 9] },
   // twist1 (owner 2026-12-13 14:13). Game time never stops for any of these
   TWIST: {
     // the first "moved your traps" banner (cycle 1, chamber 1) stays up at least this long, s
@@ -1004,7 +1016,7 @@ const CONFIG = {
   // trapped under half the budget, the arrow stands on a free tile of his path in the open room ("Spend 18 more") and goes to > only when
   // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
   // in place of "Cruelty 12/60"; G.cruelty stays the points spent
-  FEATURES: { keepDungeon: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1407,6 +1419,8 @@ const TEXT = {
   // keep2: the choice card when last cycle's dungeon is back, and its buttons
   keepAsk: 'Same traps. Same me. Again.', keepSub: 'Send last cycle\'s dungeon unchanged (the Hero fills the new room), or build?',
   keepGo: 'SEND AS IS', keepBuild: 'BUILD',
+  // keep3 throne room: the word over the map table, the word at the way out, the line under the floor
+  keepWalkL: 'BUILD', keepWalkR: 'AS IS >', keepHow: 'The map: build. Walk out: the same dungeon, the Hero fills the new room.',
   // gate1 (owner 17:15): the three banners outside the door, plain words (you / your); the HUD name of the place
   gLand: 'Your dungeon. Your traps. The Hero moved them. Climb back to your throne.',
   gWhy: 'Every point of Cruelty you spent is in your slash now.',
@@ -1874,7 +1888,7 @@ function createGame(cfg, text, seed) {
     // a counter the shell watches to save the continue point when it changes
     choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
     hearts: cfg.HEARTS, bossDeaths: 0, bossTry: 0, bossTryCi: -1, bossTryCycle: 0, climbTime: 0, banked: 0, lastScore: 0,
-    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
+    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, keepT: 0, keepX: 0, keepPx: 0, keepGoal: 0, keepFx: 1, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
     lastSrc: '', lastName: '', lastVia: '', lastCursed: false, overYours: true, uiVersion: 0,
     // batch 8a: this climb's hits by source (your creations, the Hero, the bonfire); cleared when a climb starts
     climbHits: [0, 0, 0],
@@ -2311,7 +2325,20 @@ function createGame(cfg, text, seed) {
     G.uiVersion++;
     emit('build', G.cycle);
     // keep2: the player decides whether this cycle is a build at all
-    if (G.kept) { G.choice = 0; G.choiceKind = 'keep'; showCard([text.keepAsk, '', text.keepSub], 'choice'); }
+    if (G.kept && cfg.FEATURES.keepScene) { G.state = 'keep'; G.keepT = 0; G.keepX = G.keepPx = cfg.KEEP.X0; G.keepGoal = 0; G.keepFx = 1; }
+    else if (G.kept) { G.choice = 0; G.choiceKind = 'keep'; showCard([text.keepAsk, '', text.keepSub], 'choice'); }
+  }
+  // keep3: the throne room walk; left / right (keys, stick) move her, a tap sets where she walks; the map builds, out right sends
+  function updateKeep(dt) {
+    const K = cfg.KEEP;
+    G.keepT += dt; G.keepPx = G.keepX;
+    if (input.tap) G.keepGoal = input.tx < cfg.W / 2 ? -1 : 1;
+    if (G.keepT < K.SIT) return;
+    let m = input.mx;
+    if (Math.abs(m) > 0.2) G.keepGoal = 0; else m = G.keepGoal;
+    if (m !== 0) { G.keepX += Math.sign(m) * Math.min(1, Math.abs(m)) * K.SPEED * dt; G.keepFx = m < 0 ? -1 : 1; }
+    if (G.keepX <= K.MAP_X) { sfx(X_UI_OK); goNext('keepBuild'); }
+    else if (G.keepX >= K.EXIT_X) { sfx(X_UI_OK); goNext('keepGo'); }
   }
   function inRect(b, x, y) { return x >= b.x && y >= b.y && x < b.x + b.w && y < b.y + b.h; }
   function buildMsg(key) { G.buildMsg = key; G.buildMsgOk = false; G.buildMsgT = cfg.BUILD_MSG_TIME; G.uiVersion++; }
@@ -3908,7 +3935,8 @@ function createGame(cfg, text, seed) {
       // audit1: the ghost follows a tool, room or layout change without a pointer move
       if (G.state === 'build' && G.hc >= 0 && (G.ghostTool !== G.tool || G.ghostVer !== G.uiVersion || G.ghostRoom !== G.buildRoom)) ghostSet();
       if (G.state === 'build') { barkBuild(); arrowStep(); barkStep(dt); }
-    } else if (G.scene >= 0) updateScene(dt);
+    } else if (G.state === 'keep') updateKeep(dt);
+    else if (G.scene >= 0) updateScene(dt);
     else if (G.state === 'card' || G.state === 'over') {
       G.cardT += dt;
       if (G.cardNext === 'choice') updateChoice();
@@ -6274,7 +6302,7 @@ const GLX = (function () {
   // k, switches); a different value or dirty (resize, context restored, tab shown, a load finished, cap change) draws the next allowed vsync
   const RK_N = 22;
   const rkv = new Float64Array(RK_N).fill(-9), rkn = new Float64Array(RK_N);
-  const STATE_IX = { title: 1, build: 2, card: 3, over: 4, room: 5, test: 6 };
+  const STATE_IX = { title: 1, build: 2, card: 3, over: 4, room: 5, test: 6, keep: 7 };
   let dirty = true;
   // E4c0 frame cap: mode, drawing every 2nd vsync now, vsync parity, since when over / under the limits, last p95, the drawn-frame samples
   // (ms, time stamp) of the last second, the vsync estimate (smallest callback gap of the last second)
@@ -8121,7 +8149,7 @@ const GLX = (function () {
       if (first && st === 'room' && G.banner === 'guards') voOnce(VO_GUARDS);
     }
     // keep1: her line when last cycle's dungeon is back on the build screen (once per cycle)
-    if ((st === 'build' || (st === 'card' && G.choiceKind === 'keep')) && G.kept && vo.againCy !== G.cycle) { vo.againCy = G.cycle; voSay(VO_AGAIN); }
+    if ((st === 'build' || st === 'keep' || (st === 'card' && G.choiceKind === 'keep')) && G.kept && vo.againCy !== G.cycle) { vo.againCy = G.cycle; voSay(VO_AGAIN); }
     // gate1: the Hero says the first two banners, she says the SLASH one (naming her button); the Hero again when the seal breaks
     if (st === 'room' && room.kind === 'gate') {
       if (G.banner === 'gLand' && G.bannerT > 0) voOnce(VO_H1);
@@ -9254,6 +9282,7 @@ const GLX = (function () {
     const s = G.state;
     if (s === 'title') { if (fe.mode !== FE_OFF) feDraw(); else drawTitle(); }
     else if (s === 'build') drawBuild();
+    else if (s === 'keep') drawKeep();
     else if (s === 'card' || s === 'over') { if (G.scene >= 0) drawScene(); else drawCard(); }
     else if (s === 'test') drawRoom(alpha);
     else drawRoom(alpha);
@@ -9284,6 +9313,26 @@ const GLX = (function () {
     txt(TEXT.title2, W / 2, 90, C.text, 'center');
     txt(TEXT.title2b, W / 2, 104, C.dim, 'center');
     txt(TEXT.title3, W / 2, 140, C.text, 'center');
+  }
+  // keep3: the throne room, her on the throne, then her side view walking; the map table (box prototype), the two words, her line
+  function drawKeep() {
+    const K = cfg.KEEP, B = K.TABLE, t = G.keepT, rm = feImg[3], sit = feImg[4], side = feImg[FE.SIDE_I];
+    if (rm && rm.naturalWidth > 0) { ctx.drawImage(rm, 0, 0, W, H); drawCount++; } else R(0, 0, W, H, C.card);
+    R(B[0] + 4, B[1] + 8, 4, B[3] - 8, K.COL[0]); R(B[0] + B[2] - 8, B[1] + 8, 4, B[3] - 8, K.COL[0]); R(B[0], B[1] + 4, B[2], 5, K.COL[0]);
+    R(B[0] + 3, B[1], B[2] - 6, 7, K.COL[1]);
+    for (let i = 0; i < K.DOTS.length; i += 2) R(B[0] + 3 + K.DOTS[i], B[1] + K.DOTS[i + 1] - 3, 2, 2, K.COL[2]);
+    if (t < K.SIT && sit && sit.naturalWidth > 0) { ctx.drawImage(sit, FE.KAY_AT[0], FE.KAY_AT[1]); drawCount++; }
+    else {
+      const x = G.keepX, moving = Math.abs(G.keepX - G.keepPx) > 0.01, fi = moving ? 1 + ((t * cfg.ART.WALK_FPS) | 0) % 6 : 0;
+      if (cfg.FEATURES.footShadow) footShadow(x, K.FEET_Y);
+      if (side && side.naturalWidth > 0) { ctx.drawImage(side, ((G.keepFx < 0 ? 7 : 0) + fi) * 32, 0, 32, 32, Math.round(x - 16), Math.round(K.FEET_Y - cfg.GATE.SIDE_GROUND), 32, 32); drawCount++; }
+      else R(Math.round(x - 5), K.FEET_Y - 24, 10, 24, C.you);
+    }
+    ctx.globalAlpha = 0.75; R(0, 4, W, 14, C.card); R(0, H - 16, W, 14, C.card); ctx.globalAlpha = 1;
+    txt(TEXT.keepAsk, W / 2, 11, C.you, 'center');
+    txt(TEXT.keepWalkL, B[0] + B[2] / 2, B[1] - 8, C.text, 'center');
+    txt(TEXT.keepWalkR, W - 26, K.FEET_Y - 34, C.text, 'center');
+    txt(TEXT.keepHow, W / 2, H - 9, C.dim, 'center');
   }
   function drawCard() {
     if (uiS.on) { cardBlit(); return; }
@@ -10555,7 +10604,8 @@ const GLX = (function () {
     // T1: the next-step arrow, its tab and its bob step (the build screen redraws only when the arrow moves a pixel)
     rkn[20] = s === 'build' && G.arrow ? G.arrow * 1000 + G.arrowRoom * 100 + arrBob() : 0;
     if (dirty) return true;
-    if (!rotateNeeded && (s === 'test' || (s === 'room' && !G.paused) || (s === 'card' && G.scene >= 0))) return true;
+    // keep3: the throne room walk is live (her walk cycle, the seated-to-standing change)
+    if (!rotateNeeded && (s === 'test' || s === 'keep' || (s === 'room' && !G.paused) || (s === 'card' && G.scene >= 0))) return true;
     for (let i = 0; i < RK_N; i++) if (rkn[i] !== rkv[i]) return true;
     return false;
   }

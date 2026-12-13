@@ -392,6 +392,8 @@
       // ask1: on the LOCK & ARM / TEST ON HERO confirm window the bot picks the first button (SEND HIM IN / START TEST)
       if (s === 'card' && (G.choiceKind === 'lock' || G.choiceKind === 'test')) { if (G.cardT >= cfg.CARD_MIN) { inp.sel = 0; inp.confirm = true; } return; }
       // keep2 (2026-12-13): a kept dungeon's choice: the bot builds (opts.keep: sends it as it is)
+      // keep3: the throne room: the bot walks left to the map and builds (opts.keep: walks out, sending the dungeon unchanged)
+      if (s === 'keep') { inp.mx = opts.keep ? 1 : -1; return; }
       if (s === 'card' && G.choiceKind === 'keep') { if (G.cardT >= cfg.CARD_MIN) { inp.sel = opts.keep ? 0 : 1; inp.confirm = true; } return; }
       if (s === 'card' || s === 'over') { if (G.cardT >= cfg.CARD_MIN) inp.confirm = true; return; }
       if (s !== 'room' || G.paused) return;

@@ -51,8 +51,10 @@ function freshCfg(mut) { const c = JSON.parse(JSON.stringify(BASE.CONFIG)); c.ST
 // audit1: confirm the card up (CARD_MIN passed); with the shipped split betrayal cards (kid1), on through the whole chain to the climb
 // b1: past the guard of the card on show (the death card's OVER_MIN is longer than the 1 s this used)
 function passCard(core, dt) { for (let i = 0; i < 8; i++) { const was = core.G.cardNext; core.G.cardT = Math.max(1, core.G.state === 'over' ? core.cfg.OVER_MIN || 0 : 0); core.input.confirm = true; core.update(dt || 1 / 60); if (was !== 'cardq' || core.G.state !== 'card') break; }  passKeep(core, dt); }
-// keep2 (owner 2026-12-13 19:58): from cycle 2 the kept dungeon asks SEND AS IS / BUILD; the cycle drivers pick BUILD, the keep1 path these checks were written on
-function passKeep(core, dt) { if (core.G.state === 'card' && core.G.choiceKind === 'keep') { core.G.cardT = 1; core.input.sel = 1; core.input.confirm = true; core.update(dt || 1 / 60); } }
+// keep2/keep3 (owner 2026-12-13 19:58, 20:24): from cycle 2 the kept dungeon asks SEND AS IS / BUILD (throne room walk, or the card with
+// keepScene off); the cycle drivers pick BUILD, the keep1 path these checks were written on
+function passKeep(core, dt) { for (let k = 0; k < 1200 && core.G.state === 'keep'; k++) { core.input.mx = -1; core.update(dt || 1 / 60); } core.input.mx = 0;
+  if (core.G.state === 'card' && core.G.choiceKind === 'keep') { core.G.cardT = 1; core.input.sel = 1; core.input.confirm = true; core.update(dt || 1 / 60); } }
 // the betrayal and death lines as one card (kid1 splitCards / plainDeath off): for checks that read a card's lines; the kid1 check
 // proves the split cards carry exactly these lines, and the shipped full death card is the one from cycle 2 on
 function oneCardCfg(mut) { return freshCfg((c) => { c.FEATURES.splitCards = false; c.FEATURES.plainDeath = false; if (mut) mut(c); }); }
