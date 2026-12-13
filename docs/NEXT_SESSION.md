@@ -1,4 +1,31 @@
-# START HERE (handoff 2026-12-13 21:00, owner 20:55 "follow what panel say. move to new session to build")
+# START HERE (handoff 2026-12-13 22:20, cards1 session)
+Branch `why1`, one writer of builds/e4b/index.html. Game sha256 65e7161bee81 (commit 37d6b8a); checks and docs up to the head commit.
+NOT merged to main or twist1, no CI run, no zips. Commits as heavenfort77-cpu + noreply. Backup: builds/e4b/game_before_cards1.html.
+
+## cards1 built (owner 20:55 "follow what panel say"): docs/cards1/PLAN.md, screenshots docs/cards1/shots (tools/cards1_shots.js)
+- Batch A, FEATURES.inPlace: Lock confirm, Test confirm, test result = a gold-rimmed message box over the build screen (CONFIG.PLACE).
+- Batch B, FEATURES.cardScenes: death, boss retry, rise again, continue = throne room, she climbs out of the grate; a choice is walked
+  (left onto the grate = RISE AGAIN / CONTINUE, out right = GIVE UP / NEW RUN). Victory, pact result, ending score = she sits on the
+  throne, caption left of it. GO ON / END HERE = out left / back to the throne. CONFIG.STAGE. Keys, buttons, taps, Enter unchanged.
+- FEATURES.fleeBanner: the mid boss's flee line is a banner in his chamber for FLEE.T 2.6 s (nothing hurts her), then the next chamber.
+- No change needed: no-fill, betrayal lines, card queue (never shown with scenes + taunts on; proof in PLAN.md, check A4).
+- Card logic unchanged (state, cardNext, choiceKind, goNext). Every switch off = the old card.
+
+## Waiting for the owner
+- Art samples (art/cards1/samples.py, art/cards1/out): map table (keep), map table with offered pieces (take), 4 pact floor tiles.
+  Pact and take stay cards until approved; keep's table stays the box prototype until approved.
+- Not built: the mid boss visibly running off (he vanishes as before; the hero figure draws only while hero.on).
+
+## Checks on 65e7161bee81 (local, this machine has /usr/bin/google-chrome)
+run.js 132/133; browser1 101/105; browser2 136/139; cards1 12/12, keep1 6/6, gate1 7/7, twist1 8/8, voice1 12/12, hook1 5/5 (after
+its check was moved), arrow1, you1 pass; screenshots no page errors; perf1 desktop + phone pass; render audit pass.
+- Fail on the backup too (pre-existing, not cards1): balance targets (mid 0.24, weak 0.13 boss restarts); T1 barks; E4d tutorial
+  safety x2 (chamber 1 is the gate now); E4e1 chamber barks (0 held of 0, same); ret1 desktop (expects build after cycle 1, keep3
+  opens the keep scene).
+- c5 A swap per kind: failed once inside browser2 ("glyph none"), passed standalone 6/6 on this build and the backup. Cause not proven.
+- tests/cmp_copy.js was stopping browser.js on why1 ("the FEATURES line changed", why1 put switches first): fixed in 5bdb21d.
+
+# (earlier) START HERE (handoff 2026-12-13 21:00, owner 20:55 "follow what panel say. move to new session to build")
 The voice1/why1 session hands over. The next session is the ONE writer of builds/e4b/index.html, on branch `why1` (off twist1 e11f6fb).
 why1 head b5cbdb4, game sha256 36e0a2e07c4f. NOT merged to main or twist1, no CI run on why1, no zips. Commits as heavenfort77-cpu + noreply.
 
