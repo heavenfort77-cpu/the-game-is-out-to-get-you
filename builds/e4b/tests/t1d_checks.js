@@ -124,18 +124,24 @@ module.exports = function t1dChecks(html, check, mutate) {
     const G = c.G, p = c.player;
     if (G.tut !== 8 && nextShown(c, 8) < 0) bad.push('tut9 not first in chamber 1');
     // walk her along her row toward the first trap ahead: tut11 fires and the ring lands on that trap
-    let ring = null;
-    for (let i = 0; i < 1200 && G.state === 'room'; i++) {
-      p.inv = 99; c.input.right = true; c.held && (c.held.right = 1);
-      const tgt = c.climbL.pieces.slice(0, c.climbL.np).sort((a, b) => a.c - b.c).find((q) => (q.c + 0.5) * c.cfg.TILE >= p.x);
-      if (tgt) { p.x = Math.max(p.x, (tgt.c + 0.5) * c.cfg.TILE - 40); p.y = (tgt.r + 0.5) * c.cfg.TILE; }
-      step(c);
-      if (G.ringC >= 0) { ring = [G.ringC, G.ringR]; break; }
-    }
-    if (!ring) bad.push('no ring in chamber 1');
+    const ringWalk = () => {
+      for (let i = 0; i < 1200 && G.state === 'room'; i++) {
+        p.inv = 99; c.input.right = true; c.held && (c.held.right = 1);
+        const tgt = c.climbL.pieces.slice(0, c.climbL.np).sort((a, b) => a.c - b.c).find((q) => (q.c + 0.5) * c.cfg.TILE >= p.x);
+        if (tgt) { p.x = Math.max(p.x, (tgt.c + 0.5) * c.cfg.TILE - 40); p.y = (tgt.r + 0.5) * c.cfg.TILE; }
+        step(c);
+        if (G.ringC >= 0) return [G.ringC, G.ringR];
+      }
+      return null;
+    };
+    // twist1 D (owner 2026-12-13 14:13): with lessLessons DASH and its ring are taught in chamber 2, never in chamber 1
+    const less = c.cfg.FEATURES.lessLessons, at = less ? 2 : 1;
+    if (less) { if (ringWalk()) bad.push('a ring in chamber 1 (DASH is taught from chamber 2)'); goto(c, 1); }
+    const ring = ringWalk();
+    if (!ring) bad.push('no ring in chamber ' + at);
     else if (!c.climbL.pieces.slice(0, c.climbL.np).some((q) => q.c === ring[0] && q.r === ring[1])) bad.push('ring not on a trap tile ' + ring);
-    goto(c, 1);
-    if (G.ringC >= 0) bad.push('ring kept outside chamber 1');
+    goto(c, at);
+    if (G.ringC >= 0) bad.push('ring kept outside chamber ' + at);
   }
 
   check('T1 batch 4 taunts: betrayal card lines move to the Hero taunt barks in the chamber each applies to; scene only; chamber 1 ring', bad.length === 0, bad.join('; '));

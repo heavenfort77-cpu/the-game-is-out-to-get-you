@@ -208,7 +208,8 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
       }
     }
     check('E4e1 chamber barks (T1): the room time runs on every step with a bark up (' + held + ' held of ' + up + '); a replaced bark was up >= ' + C.NEXT_MIN + ' s, an ending one ' + C.BARK_SHOW + ' s (lines ' + lines.join(',') + ', ' + rec.length + ' steps)',
-      rec.length >= 600 && up > 0 && held === 0 && bad.length === 0 && lines[0] === 8, bad.slice(0, 4).join(' | ') + ' rec ' + rec.length);
+      // twist1 (owner 2026-12-13 14:13): with twistHold the strip waits behind the held banner, so the first line may be SLASH, fire or the guard line
+      rec.length >= 600 && up > 0 && held === 0 && bad.length === 0 && (BASE.CONFIG.FEATURES.twistHold ? [8, 9, 11, 13].includes(lines[0]) : lines[0] === 8), bad.slice(0, 4).join(' | ') + ' rec ' + rec.length);
   });
 
   // 4. T1 build barks (no target: the arrow points): her box (name tag included) sits at TUT.BOX_LOW on every build line, clear of the

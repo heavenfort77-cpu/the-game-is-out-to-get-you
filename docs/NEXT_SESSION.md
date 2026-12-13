@@ -1,6 +1,16 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-13, batch `twist1` to start)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-13, batch `twist1` built on branch `twist1`, waiting for the owner's merge word)
 
-## START HERE: batch `twist1` off main (owner 2026-12-13 13:58 "start in new session")
+## START HERE: `twist1` on branch `twist1` (owner 2026-12-13 14:13 "b. and d. and c."), game 49a4936f9590. main still d8835e362e40
+Full notes with causes, numbers and what got worse: docs/twist1/NOTES.md. Switches: twistHold, slashFirst, lessLessons (CONFIG.TWIST).
+- Checks: twist1_checks 8/8, run.js 129/130 (balance, known), e4e1_checks 9/9 (local browser). Chamber 1: 12/8/12 texts -> 5/3/6,
+  two texts at once 13.3 s -> 2.2 s (seed 21), twist banner 2.2 s -> 4.6-5.3 s.
+- NOT run: browser.js PART=1/2 (CI suite `suite-vfx1` dispatched on ref twist1: read ci-out suite/<run>/ before any merge), real GPU, phone, human.
+- No zips: nothing merged. On merge: zips in the same reply.
+- Owner decides: merge; "Walk to the door" order; the guard line after the guards died; a non-text signal for players who read nothing.
+- Back-up: builds/e4b/game_before_twist1.html. A line added to FEATURES goes into tests/cmp_copy.js (done).
+
+## PREVIOUS
+### twist1 brief (done) (owner 2026-12-13 13:58 "start in new session")
 Goal: a first-time player understands that she now climbs the dungeon she built. Darius256 (itch, 2026-12-13) finished without getting it:
 "didn't quite understand the initial stage ... considering the gameplay that follows", "still don't quite understand ... an important game
 mechanic introduced at the beginning". The twist itself stays hidden before it happens (owner: screenshots withheld on purpose).

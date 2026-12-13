@@ -125,7 +125,9 @@ module.exports = function t1bChecks(html, check, mutate) {
       c.lockBuild(); G.scene = -1; c.goNext('climb');
       if (G.state !== 'room') errs.push('not in chamber 1 (state ' + G.state + ')');
       step(c);
-      if (G.tut !== 8) errs.push('chamber 1 opens with line ' + G.tut + ' want 8 (tut9)');
+      // twist1 B (owner 2026-12-13 14:13): with twistHold chamber 1 opens with the held "moved your traps" banner alone, tut9 follows
+      if (cfg.FEATURES.twistHold) { if (G.tut !== -1 || !c.room.hold || G.banner !== 'moved') errs.push('chamber 1 opens with line ' + G.tut + ', hold ' + c.room.hold + ', banner ' + G.banner + ': want the held banner alone'); }
+      else if (G.tut !== 8) errs.push('chamber 1 opens with line ' + G.tut + ' want 8 (tut9)');
       // game time runs while chamber barks are up (keep her alive and in place: this checks the clock, not the fight)
       let held = 0, up = 0, t0 = c.room.t;
       const roomShown = [];
@@ -137,6 +139,7 @@ module.exports = function t1bChecks(html, check, mutate) {
       }
       if (up === 0) errs.push('no chamber bark up in chamber 1');
       if (held > 0) errs.push(held + ' of ' + up + ' steps with a chamber bark up held the room time');
+      if (roomShown.indexOf(8) < 0) errs.push('tut9 never shown in chamber 1 (shown ' + roomShown.join(',') + ')');
       if (roomShown.indexOf(11) < 0) errs.push('fire line never shown by room.t ' + c.room.t.toFixed(1) + ' (shown ' + roomShown.join(',') + ')');
       // cycle 2: no barks
       const d = mk(true, 2), dG = d.G; dG.tutDone = 0; d.startBuild(); step(d, 2); place(d, 0); step(d, 200);

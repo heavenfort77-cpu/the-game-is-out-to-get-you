@@ -558,6 +558,24 @@ const CONFIG = {
   OVER_MIN: 1.2,
   // Remix banner time, seconds
   BANNER_TIME: 2.2,
+  // twist1 (owner 2026-12-13 14:13). Game time never stops for any of these
+  TWIST: {
+    // the first "moved your traps" banner (cycle 1, chamber 1) stays up at least this long, s
+    HOLD_MIN: 4.5,
+    // and until she has walked this far, px (3 tiles)
+    HOLD_WALK: 48,
+    // and this long at most, s
+    HOLD_MAX: 9,
+    // a new player's first climb: in chamber 1 any line, and later a tutorial line, is replaced by a waiting line only after this
+    // long, s (TUT.NEXT_MIN elsewhere; the fire line never waits this)
+    C1_MIN: 4.2,
+    // until her first slash the SLASH line returns this long after it left, s, while a monster is near or guards lock the door
+    SLASH_EVERY: 6,
+    // cycle 1 with the tutorial on: Hero taunts and her extra lines shown per chamber at most (the rest wait for a later chamber)
+    TAUNTS_PER_ROOM: 1,
+    // cycle 1 with the tutorial on: first-sight name banners per chamber at most
+    SEEN_PER_ROOM: 1
+  },
   // f1 crowd: monsters nearer than R px (centres) to each other are eased apart, nearer than YOU px to her or HERO px to the Hero eased
   // away, at SPEED px/s at most; RIM px: something this near gives her the pale rim (colour RIM_R, RIM_G, RIM_B); BLINK: how visible she
   // is in the off half of her hurt blink (she used to vanish)
@@ -947,7 +965,12 @@ const CONFIG = {
   // contact on his walk took bot clears 10 -> 4 of 24 (full build, good), cheap 11 -> 0 (/home/claude/clar1/climb_gh1.txt vs climb_noTouch.txt)
   // you1 (owner 2026-12-11 00:00 "do this"): clickAim = a mouse click in the climb slashes toward the pointer (E and touch: the way she
   // faces). youLight = a pool of pale light round her, so she stands out from the floor (CONFIG.YOU_LIGHT)
-  FEATURES: { arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // twist1 (owner 2026-12-13 14:13 "b. and d. and c.", after the persona run: Project claude/TWIST1_PERSONA_RUN_2026-12-13.md):
+  // twistHold = the first "The Hero moved your traps" banner stays until read or walked (CONFIG.TWIST), the strip waits behind the banner.
+  // slashFirst = the locked-door line never comes before the SLASH line, and the SLASH line returns until her first slash.
+  // lessLessons = chamber 1 of cycle 1 teaches walk, slash, guards, fire and the door only: DASH, the Hero's taunts, her slash line and
+  // the first-sight banners start in chamber 2; a tutorial line the chamber change cut short comes back
+  FEATURES: { twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1765,7 +1788,7 @@ function createGame(cfg, text, seed) {
   let routeLen = 0;
   // c5: centres of this chamber's corrupted pieces (not monsters: they walk), count in room.corN
   const COR_MAX = 32, corX = new Float32Array(COR_MAX), corY = new Float32Array(COR_MAX);
-  const room = { stN: 0, stK: new Int16Array(cfg.AGES.N), stC: new Int8Array(cfg.AGES.N), stD: new Int8Array(cfg.AGES.N), corN: 0, flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
+  const room = { hold: false, holdD: 0, tauntN: 0, seenN: 0, stN: 0, stK: new Int16Array(cfg.AGES.N), stC: new Int8Array(cfg.AGES.N), stD: new Int8Array(cfg.AGES.N), corN: 0, flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
     ctAt: -9, ctRoom: -1, ctDone: false, popT: 9, popC: 0, popR: 0, popRad: 0, kfAt: -9, kfI: -1, kfSeq: 0,
@@ -1775,7 +1798,7 @@ function createGame(cfg, text, seed) {
     // a counter the shell watches to save the continue point when it changes
     choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
     hearts: cfg.HEARTS, bossDeaths: 0, bossTry: 0, bossTryCi: -1, bossTryCycle: 0, climbTime: 0, banked: 0, lastScore: 0,
-    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0,
+    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
     lastSrc: '', lastName: '', lastVia: '', lastCursed: false, overYours: true, uiVersion: 0,
     // batch 8a: this climb's hits by source (your creations, the Hero, the bonfire); cleared when a climb starts
     climbHits: [0, 0, 0],
@@ -2596,6 +2619,32 @@ function createGame(cfg, text, seed) {
   // fp2: after the taunts, two lines of her own made at run time: the slash line (26), the stain line (27)
   // fix1: the Hero's off-beat spikes (28), the one line that goes before every other and stays its full time
   const KAY0 = TAUNT0 + TAUNT_N, T_CRUEL = KAY0, T_AGE = KAY0 + 1, T_SPIKE = KAY0 + 2;
+  // twist1: a new player's first climb: cycle 1, tutorial on, its climb part still due when chamber 1 was entered (G.tutNew, setupRoom).
+  // A returning player (stored parts) gets none of twist1
+  function tutNew() { return G.tutNew && G.tutOn && cfg.FEATURES.tutorial && G.cycle === 1; }
+  // twist1: chamber i of that climb is chamber 1 (i: 0)
+  function tutC1(i) { return tutNew() && i === 0; }
+  // twist1 D lessLessons: chamber 1 of a new player's first climb
+  function lessC1() { return cfg.FEATURES.lessLessons && tutC1(room.entryIndex); }
+  // twist1 C slashFirst applies: a new player's first climb
+  function slashFirstOn() { return cfg.FEATURES.slashFirst && tutNew(); }
+  // twist1 D: every chamber of a new player's first climb
+  function lessAll() { return cfg.FEATURES.lessLessons && tutNew(); }
+  // twist1 B twistHold: the banner ends once it has been up HOLD_MIN and she has walked HOLD_WALK, or at HOLD_MAX
+  function twistHoldStep(dt) {
+    room.holdD += Math.abs(player.x - player.px) + Math.abs(player.y - player.py);
+    if ((cfg.TWIST.HOLD_MAX - G.bannerT >= cfg.TWIST.HOLD_MIN && room.holdD >= cfg.TWIST.HOLD_WALK) || G.bannerT <= dt) { room.hold = false; G.twistSeen = true; G.bannerT = 0; }
+  }
+  // twist1 C: until her first slash the SLASH line waits again SLASH_EVERY s after it left, while a monster is near or guards lock the door
+  function slashAskStep(dt) {
+    if (!slashFirstOn() || G.slashN > 0 || !(G.barkSeen & 512) || G.tut === 9 || (G.barkPend & 512)) { G.slashAsk = 0; return; }
+    let near = tutGuardDue();
+    const nr = cfg.TUT.NEAR * cfg.TUT.NEAR, x = player.x, y = player.y;
+    for (let k = 0; k < enemies.length && !near; k++) { const e = enemies[k]; if (e.on && (e.x - x) * (e.x - x) + (e.y - y) * (e.y - y) < nr) near = true; }
+    if (!near) return;
+    G.slashAsk += dt;
+    if (G.slashAsk >= cfg.TWIST.SLASH_EVERY) { G.slashAsk = 0; G.barkPend |= 512; G.slashAgain = true; }
+  }
   // the guard line is due: a plain or remix chamber whose exit is shut until its guards die
   function tutGuardDue() {
     return (room.kind === 'plain' || room.kind === 'remix') && room.guards > 0 && !room.exitOpen;
@@ -2614,10 +2663,27 @@ function createGame(cfg, text, seed) {
       if (G.testRan) { G.barkPend &= ~64; if (G.tut === 6) G.tut = -1; }
       if (layouts[0].np > 0) { G.barkPend &= ~1; if (G.tut === 0) G.tut = -1; }
     }
-    if (!G.barkPend || (G.tut >= 0 && G.tutT < (G.tut === T_SPIKE ? cfg.TUT.BARK_SHOW : cfg.TUT.NEXT_MIN))) return;
-    let i = G.barkPend & (1 << T_SPIKE) ? T_SPIKE : 0;
+    if (G.state === 'room') {
+      slashAskStep(dt);
+      // twist1 D: this chamber has had its taunts: the others wait (not marked seen, their events fire them again later)
+      if (room.tauntN >= cfg.TWIST.TAUNTS_PER_ROOM && lessAll()) G.barkPend &= ~(TAUNT_MASK | (1 << T_CRUEL) | (1 << T_AGE));
+    }
+    // the fire line is a hazard's line: it never waits the longer chamber 1 time, nor behind the held banner or another line
+    const fire = G.state === 'room' && (G.barkPend & 2048) !== 0;
+    if (!G.barkPend || (G.tut >= 0 && G.tutT < (G.tut === T_SPIKE ? cfg.TUT.BARK_SHOW : G.state === 'room' && !fire && (lessC1() || (lessAll() && G.tut < TUT_ALL)) ? cfg.TWIST.C1_MIN : cfg.TUT.NEXT_MIN))) return;
+    const held = G.state === 'room' && room.hold && !fire;
+    // twist1 B: while the twist banner is held the strip shows only the SLASH line (a monster or shot is on her)
+    if (held) { if (!(G.barkPend & 512)) return; }
+    // twist1 C: the locked-door line never comes before the SLASH line
+    else if (G.state === 'room' && slashFirstOn() && ((G.barkPend >> TUT_GUARD) & 1) && !(G.barkSeen & 512)) { G.barkSeen |= 512; G.barkPend |= 512; }
+    // twist1 C: while guards lock the door the order is SLASH, then the locked-door line, then the rest
+    const gf = G.state === 'room' && slashFirstOn() && ((G.barkPend >> TUT_GUARD) & 1) === 1;
+    let i = G.barkPend & (1 << T_SPIKE) ? T_SPIKE : fire && (cfg.FEATURES.lessLessons || room.hold) ? 11 : held || ((gf || G.slashAgain) && (G.barkPend & 512)) ? 9 : gf ? TUT_GUARD : 0;
+    // a SLASH line asked for again goes before the lines still waiting
+    if (i === 9) G.slashAgain = false;
     while (!(G.barkPend & (1 << i))) i++;
     G.barkPend &= ~(1 << i); G.tut = i; G.tutT = 0;
+    if (i >= TAUNT0 && i !== T_SPIKE) room.tauntN++;
     if (i >= TAUNT0) G.barkSeen |= 1 << i;
     if (i === TUT_GUARD) G.tutDone |= 4;
     if ((G.barkSeen & BARK_ROOM) === BARK_ROOM && !(G.barkPend & TUT_MASK)) G.tutDone |= 2;
@@ -2641,9 +2707,9 @@ function createGame(cfg, text, seed) {
       for (let k = 0; k < enemies.length; k++) { const e = enemies[k]; if (e.on && (e.x - x) * (e.x - x) + (e.y - y) * (e.y - y) < nr) { bark(9); break; } }
       if (!(G.barkSeen & 512)) for (let k = 0; k < shots.length; k++) { const o = shots[k]; if (o.on && (o.x - x) * (o.x - x) + (o.y - y) * (o.y - y) < nr) { bark(9); break; } }
     }
-    if (!(G.barkSeen & 1024)) for (let k = 0; k < climbL.np; k++) {
+    if (!(G.barkSeen & 1024) && !lessC1()) for (let k = 0; k < climbL.np; k++) {
       const p = climbL.pieces[k], px = (p.c + 0.5) * cfg.TILE, py = (p.r + 0.5) * cfg.TILE;
-      if (px >= x && (px - x) * (px - x) + (py - y) * (py - y) < nr) { bark(10); if (cfg.FEATURES.ring1 && G.ci === 0) { G.ringC = p.c; G.ringR = p.r; } break; }
+      if (px >= x && (px - x) * (px - x) + (py - y) * (py - y) < nr) { bark(10); if (cfg.FEATURES.ring1 && (G.ci === 0 || cfg.FEATURES.lessLessons)) { G.ringC = p.c; G.ringR = p.r; } break; }
     }
     if (fireCol(room.t) >= 0) bark(11);
     if (room.exitOpen && room.doorOpen) bark(12);
@@ -2652,7 +2718,7 @@ function createGame(cfg, text, seed) {
   function tauntRoom() {
     ageRoom();
     const b = 1 << T_IMP;
-    if (!cfg.FEATURES.taunts || !G.tauntTx[T_IMP - TAUNT0] || (G.barkSeen & b) || (G.barkPend & b)) return;
+    if (!cfg.FEATURES.taunts || !G.tauntTx[T_IMP - TAUNT0] || (G.barkSeen & b) || (G.barkPend & b) || lessC1()) return;
     const nr = cfg.TUT.NEAR * cfg.TUT.NEAR, x = player.x, y = player.y;
     for (let k = 0; k < enemies.length; k++) { const e = enemies[k]; if (e.on && e.type === 'imp' && (e.x - x) * (e.x - x) + (e.y - y) * (e.y - y) < nr) { bark(T_IMP); return; } }
   }
@@ -3398,10 +3464,11 @@ function createGame(cfg, text, seed) {
     for (let r = 0; r < ROWS; r++) { map[r * COLS] = F_WALL; map[r * COLS + COLS - 1] = F_WALL; }
     map[5 * COLS + COLS - 1] = F_EXIT; map[6 * COLS + COLS - 1] = F_EXIT;
     room.kind = ch.kind; room.layout = ch.room; room.counter = ch.counter; room.t = 0; room.guards = 0; room.entryIndex = i;
-    G.banner = ''; G.bannerT = 0; room.charmK = -1; room.charmT = 0;
+    G.banner = ''; G.bannerT = 0; room.charmK = -1; room.charmT = 0; room.hold = false; room.holdD = 0; room.tauntN = 0; room.seenN = 0;
+    if (i === 0 && !G.tutNew) G.tutNew = G.tutOn && cfg.FEATURES.tutorial && G.cycle === 1 && !(G.tutDone & 2);
     // 7c item 2: +BOSS_HEAL at each boss door (entering from the chamber before; a retry has already refilled)
     if (cfg.FEATURES.bossHeal && (ch.kind === 'boss1' || ch.kind === 'boss2') && G.hearts < cfg.HEARTS) G.hearts = Math.min(cfg.HEARTS, G.hearts + cfg.BOSS_HEAL);
-    if (ch.kind === 'plain') { relocate(layouts[ch.room], climbL); applyLayout(climbL); G.banner = 'moved'; G.bannerT = cfg.BANNER_TIME; }
+    if (ch.kind === 'plain') { relocate(layouts[ch.room], climbL); applyLayout(climbL); G.banner = 'moved'; G.bannerT = cfg.BANNER_TIME; if (cfg.FEATURES.twistHold && tutC1(i) && !G.twistSeen) { room.hold = true; G.bannerT = cfg.TWIST.HOLD_MAX; } }
     else if (ch.kind === 'remix') { relocate(layouts[ch.room], climbL, cfg.FEATURES.remixFlip); applyLayout(climbL); applyCounter(ch.counter, climbL); G.banner = ch.counter; G.bannerT = cfg.BANNER_TIME; }
     else if (ch.kind === 'boss1') {
       if (cfg.FEATURES.bossPieces) placeBossPieces();
@@ -3440,6 +3507,8 @@ function createGame(cfg, text, seed) {
     p.x = p.px = 1.5 * T; p.y = p.py = 6 * T; p.fx = 1; p.fy = 0; p.inv = 0; p.dashT = 0; p.dashInv = 0; p.dashCd = 0;
     p.slashT = 0; p.slashCd = 0; p.kbT = 0; p.cursed = false; p.creditT = 0; p.held = 0; p.charmT = 0; p.ccT = 0; p.slashBuf = 0; p.dashBuf = 0; p.aim = false; p.aimNext = false;
     rcRoom();
+    // twist1 D: a climb tutorial line up less than NEXT_MIN when the chamber changes (or she dies) is due again
+    if (lessAll() && G.tut >= TUT_BUILD && G.tut < TUT_N && G.tutT < cfg.TUT.NEXT_MIN) G.barkSeen &= ~(1 << G.tut);
     // E4d tutorial, chamber part: the first chamber of a new player's first climb (its game time is held while a line is up)
     G.tut = -1;
     // c5: the takeover plays once per corruption, in the first chamber holding corrupted pieces; a retry of it does not replay it
@@ -3450,6 +3519,8 @@ function createGame(cfg, text, seed) {
       if (cn > 0) { G.ctDone = true; G.ctRoom = i; G.ctAt = cfg.ART.TAKE[3]; }
     }
     // T1 barks: the bark of the last room goes with it; chamber 1 opens with tut9, a guard-locked chamber with the guard line
+    // twist1 D: a climb tutorial line still waiting when the chamber changes (or she dies) is due again
+    if (lessAll()) G.barkSeen &= ~(G.barkPend & BARK_ROOM);
     G.tut = -1; G.barkPend = 0;
     if (i === 0 && ch.kind === 'plain') bark(TUT_BUILD);
     if (tutGuardDue()) bark(TUT_GUARD);
@@ -3458,8 +3529,11 @@ function createGame(cfg, text, seed) {
     // chamber, greed in the first remix chamber (the counters), corruption in the takeover chamber; no ring outside chamber 1
     if (i !== 0) G.ringC = -1;
     if (cfg.FEATURES.taunts) {
-      if (i === 0) { bark(T_LEARN); bark(T_NOFILL); }
-      if (ch.kind === 'plain' && ch.room >= 0) bark(T_FILL + ch.room);
+      // twist1 D: in cycle 1 with the tutorial on, chamber 1 has no taunt; from chamber 2 the unseen ones (learned, no fill, this room's
+      // fill) are due at every entry and TWIST.TAUNTS_PER_ROOM lets one through per chamber
+      const lc = lessAll();
+      if (lc ? i >= 1 : i === 0) { bark(T_LEARN); bark(T_NOFILL); }
+      if (ch.room >= 0 && (lc ? i >= 1 : ch.kind === 'plain')) bark(T_FILL + ch.room);
       if (ch.kind === 'remix') bark(T_GREED);
       if (G.ctRoom === i) { bark(T_COR); bark(T_CORW); }
     }
@@ -3799,12 +3873,13 @@ function createGame(cfg, text, seed) {
   function updateRoom(dt) {
     room.t += dt; G.climbTime += dt;
     chaseT -= dt; if (chaseT <= 0) { chaseT = cfg.CHASE_EVERY; computeChase(); }
+    if (room.hold) twistHoldStep(dt);
     if (G.bannerT > 0) G.bannerT -= dt;
     else if (room.guardBan) { room.guardBan = false; if (!room.exitOpen) { G.banner = 'guards'; G.bannerT = cfg.BANNER_TIME; G.bannerN++; } }
     // kid1: the next first-sight name banner (kinds present in this room and not yet named this climb; the bonfire as it first warns)
-    else if (cfg.FEATURES.seenBanner) {
-      if (room.fire && room.t >= cfg.FIRE_DELAY - cfg.FIRE_WARN && !(G.seenMask & SEEN_FIRE)) { G.seenMask |= SEEN_FIRE; G.banner = 'seen'; G.seenKey = 'fire'; G.bannerT = cfg.BANNER_TIME; G.bannerN++; }
-      else for (let k = 0; k < SEEN_KINDS.length; k++) if (room.seenHas & (1 << k) && !(G.seenMask & (1 << k))) { G.seenMask |= 1 << k; G.banner = 'seen'; G.seenKey = SEEN_KINDS[k]; G.bannerT = cfg.BANNER_TIME; G.bannerN++; break; }
+    else if (cfg.FEATURES.seenBanner && !lessC1() && !(lessAll() && room.seenN >= cfg.TWIST.SEEN_PER_ROOM)) {
+      if (room.fire && room.t >= cfg.FIRE_DELAY - cfg.FIRE_WARN && !(G.seenMask & SEEN_FIRE)) { G.seenMask |= SEEN_FIRE; G.banner = 'seen'; G.seenKey = 'fire'; G.bannerT = cfg.BANNER_TIME; G.bannerN++; room.seenN++; }
+      else for (let k = 0; k < SEEN_KINDS.length; k++) if (room.seenHas & (1 << k) && !(G.seenMask & (1 << k))) { G.seenMask |= 1 << k; G.banner = 'seen'; G.seenKey = SEEN_KINDS[k]; G.bannerT = cfg.BANNER_TIME; G.bannerN++; room.seenN++; break; }
     }
     updatePlayer(dt);
     if (G.state !== 'room') return;
@@ -3858,7 +3933,7 @@ function createGame(cfg, text, seed) {
     }
     // you1 clickAim: the press that fires is the last one; its aim point (room px, a mouse click's) is kept with it through the buffer
     if (input.slash) { p.aimNext = input.aim && cfg.FEATURES.clickAim; p.aimX = input.ax; p.aimY = input.ay; }
-    if ((input.slash || p.slashBuf > 0) && p.slashCd <= 0) { aimSlash(p, ml); p.slashT = cfg.SLASH_TIME; p.slashCd = cfg.SLASH_COOLDOWN; p.slashBuf = 0; p.slashId++; sfx(X_SLASH); if (rc.any) rcSlash(); }
+    if ((input.slash || p.slashBuf > 0) && p.slashCd <= 0) { aimSlash(p, ml); p.slashT = cfg.SLASH_TIME; p.slashCd = cfg.SLASH_COOLDOWN; p.slashBuf = 0; p.slashId++; G.slashN++; sfx(X_SLASH); if (rc.any) rcSlash(); }
     let vx, vy;
     if (p.kbT > 0) { p.kbT -= dt; vx = p.kbVx; vy = p.kbVy; }
     else if (p.dashT > 0) { p.dashT -= dt; vx = p.dvx * (p.held ? cfg.GRAB_SLOW : 1); vy = p.dvy * (p.held ? cfg.GRAB_SLOW : 1); }
@@ -3902,7 +3977,7 @@ function createGame(cfg, text, seed) {
         p.kbT = 0.12; p.kbVx = -slashX() * 130; p.kbVy = -slashY() * 130;
         continue;
       }
-      e.hp -= dmg; e.flash = 0.12; p.cursed = false; sfx(X_HIT); hitStop(cfg.HITSTOP_HIT); bark(T_CRUEL);
+      e.hp -= dmg; e.flash = 0.12; p.cursed = false; sfx(X_HIT); hitStop(cfg.HITSTOP_HIT); if (!lessC1()) bark(T_CRUEL);
       if (rc.lv[R_TESLA]) rcArc(e.x, e.y, i);
       if (e.hp <= 0) killEnemy(e);
       // audit2 (owner 23:32): the slash shoves the minion away from her (a Shield Wall link stays put)
