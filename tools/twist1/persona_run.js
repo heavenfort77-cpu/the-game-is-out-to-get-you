@@ -42,6 +42,13 @@ const LESSONS = [
   [/^\[voice:fire\]/, [['FIRE', 4, 'plain']]],
   [/^\[voice:guards\]/, [['GUARDS', 5, 'plain']]],
   [/^\[voice:cruel\]/, [['HERS', 4, 'voice'], ['WHY', 8, 'voice']]],
+  // gate1: the Hero's lines (plain: you / your) and the gate's banners
+  [/^\[voice:h1\]/, [['HERS', 8, 'plain'], ['MOVED', 11, 'plain']]],
+  [/^\[voice:h2\]/, [['WHY', 10, 'plain']]],
+  [/^\[voice:h3\]/, [['GOAL', 5, 'plain']]],
+  [/^Your dungeon\. Your traps\. The Hero moved them/, [['HERS', 4, 'plain'], ['MOVED', 8, 'plain'], ['GOAL', 13, 'plain']]],
+  [/^Every point of Cruelty you spent/, [['WHY', 10, 'plain']]],
+  [/^The door is sealed\. SLASH/, [['SLASH', 6, 'plain']]],
   [/Corrupted\. Now that toy answers to me/, [['HERS', 6, 'voice'], ['MOVED', 12, 'voice']]]
 ];
 const ITEMS = ['HERS', 'MOVED', 'WHY', 'GOAL', 'SLASH', 'DASH', 'BEAT', 'GUARDS', 'FIRE'];
@@ -67,7 +74,7 @@ function record(seed, skill, mute) {
     for (const o of c.shots) if (o.on && (o.x - p.x) ** 2 + (o.y - p.y) ** 2 < nr) return true;
     return false;
   };
-  const start = (ch, text, extra) => { open[ch] = Object.assign({ ch, text, t0: t - tClimb, up: 0, calm: 0, alone: 0, ci: G.ci + 1, kind: G.state === 'room' ? c.room.kind : G.state }, extra); };
+  const start = (ch, text, extra) => { open[ch] = Object.assign({ ch, text, t0: t - tClimb, up: 0, calm: 0, alone: 0, ci: G.ci + 1 - (G.gateOn ? 1 : 0), kind: G.state === 'room' ? c.room.kind : G.state }, extra); };
   const stop = (ch) => { if (open[ch]) { if (open[ch].text) ex.push(open[ch]); open[ch] = null; } };
   let curBark = -1, curBan = '', curCard = '';
   for (; t < 900; t += STEP) {
@@ -79,7 +86,7 @@ function record(seed, skill, mute) {
     if (tClimb < 0 && G.state === 'room') tClimb = t;
     if (tClimb < 0) continue;
     if (G.hearts < lastHearts) hitT = t; lastHearts = G.hearts; deaths = G.stats.deaths + G.stats.bossDeaths;
-    if (G.ci !== prevCi) { ciT.push([G.ci + 1, c.room.kind, +(t - tClimb).toFixed(1)]); prevCi = G.ci; }
+    if (G.ci !== prevCi) { ciT.push([G.ci + 1 - (G.gateOn ? 1 : 0), c.room.kind, +(t - tClimb).toFixed(1)]); prevCi = G.ci; }
     if (G.ci > maxCi) maxCi = G.ci;
     // bark strip
     const bi = G.state === 'room' ? G.tut : -1;
@@ -93,10 +100,10 @@ function record(seed, skill, mute) {
     const pr = G.state === 'room' && pressure();
     const n = (open.bark ? 1 : 0) + (open.banner ? 1 : 0);
     for (const ch of ['bark', 'banner', 'card']) if (open[ch]) { open[ch].up += STEP; if (!pr) open[ch].calm += STEP; if (ch === 'card' || n === 1) open[ch].alone += STEP; }
-    if (G.state === 'room' && G.ci === 0 && t - tClimb < 15) { dens.t += STEP; if (n === 2) dens.two += STEP; if (n === 0) dens.none += STEP; }
+    if (G.state === 'room' && G.ci === (G.gateOn ? 1 : 0) && c.room.t < 15) { dens.t += STEP; if (n === 2) dens.two += STEP; if (n === 0) dens.none += STEP; }
   }
   stop('bark'); stop('banner'); stop('card');
-  return { seed, skill, mute, ex, dens, deaths, maxCi: maxCi + 1, total: G.chamberCount, ciT, done: G.cycle > 1, t: +(t - tClimb).toFixed(0), state: G.state };
+  return { seed, skill, mute, ex, dens, deaths, maxCi: maxCi + 1 - (G.gateOn ? 1 : 0), total: G.chamberCount - (G.gateOn ? 1 : 0), ciT, done: G.cycle > 1, t: +(t - tClimb).toFixed(0), state: G.state };
 }
 
 // ---------- the cutscene before chamber 1 (browser only; times from the script data and CONFIG.SCENE.TURN, not run here) ----------
@@ -127,17 +134,25 @@ const VOX = (() => { const M = JSON.parse(process.env.MUT || '{}'), on = !!((M.F
   let dur = {}; try { dur = JSON.parse(fs.readFileSync(path.join(path.dirname(FILE), 'voice/durations.json'), 'utf8')); } catch (err) { /* no lengths: 3 s each */ }
   return { on: true, dur, text: { what: 'My own dungeon. My own traps.', why: 'All that cruelty... my blade now.', moved: 'He moved them. Same room, new places.',
     slash_key: 'Slash! E, or click.', slash2_key: 'Slash them. E, or click. Now.', fire: 'Fire behind me. Move.', guards: 'Guards first. Then the door.',
-    cruel: 'The crueller my dungeon, the harder I slash.' } }; })();
+    cruel: 'The crueller my dungeon, the harder I slash.', h1: 'Welcome home, Demon Lord. Your dungeon. Your traps. I moved them.',
+    h2: 'Every point of cruelty you spent... is in your blade now. Use it.', h3: 'Go on. Through that door. Climb your own cruelty.' } }; })();
 function voiceExposures(ex) {
   if (!VOX.on) return [];
   const want = [], said = {};
   const turnT = (B.CONFIG.SCENE && B.CONFIG.SCENE.TURN && B.CONFIG.SCENE.TURN.T) || 5.4;
   want.push({ k: 'what', t: -turnT + (B.CONFIG.SCENE.TURN.START - 0.5), scene: true });
-  if (PIC.on) want.push({ k: 'why', t: -turnT + PIC.from, scene: true });
+  const gate = ex.some((e) => e.ch === 'banner' && /^Your dungeon\. Your traps\./.test(e.text));
+  if (PIC.on && !gate) want.push({ k: 'why', t: -turnT + PIC.from, scene: true });
   let slashN = 0;
   for (const e of ex) {
     const x = e.text;
-    if (e.ch === 'bark' && /^Press SLASH/.test(x)) want.push({ k: slashN++ ? 'slash2_key' : 'slash_key', t: e.t0, ci: e.ci });
+    if (e.ch === 'banner' && /^Your dungeon\. Your traps\./.test(x)) want.push({ k: 'h1', t: e.t0, ci: e.ci, once: true });
+    else if (e.ch === 'banner' && /^Every point of Cruelty you spent/.test(x)) want.push({ k: 'h2', t: e.t0, ci: e.ci, once: true });
+    else if ((e.ch === 'banner' && /^The door is sealed/.test(x)) || (e.ch === 'bark' && /^Press SLASH/.test(x))) {
+      want.push({ k: slashN++ ? 'slash2_key' : 'slash_key', t: e.t0, ci: e.ci });
+      // the Hero's "through that door" as the seal breaks (the bot breaks it at once; a person a little later)
+      if (/^The door is sealed/.test(x)) want.push({ k: 'h3', t: e.t0 + 0.1, ci: e.ci, once: true });
+    }
     else if (e.ch === 'bark' && /^Fire comes from behind/.test(x)) want.push({ k: 'fire', t: e.t0, ci: e.ci, once: true });
     else if (/^The door is locked|^Guards first/.test(x)) want.push({ k: 'guards', t: e.t0, ci: e.ci, once: true });
     else if (e.ch === 'banner' && /^The Hero moved your traps/.test(x)) want.push({ k: 'moved', t: e.t0, ci: e.ci, once: true });
@@ -147,7 +162,7 @@ function voiceExposures(ex) {
   const out = []; let end = -1e9;
   for (const w of want) {
     if (w.once && said[w.k]) continue; said[w.k] = 1;
-    const t0 = Math.max(w.t, end), d = VOX.dur[w.k] || 3; end = t0 + d;
+    const t0 = Math.max(w.t, end), d = VOX.dur[w.k] || VOX.dur['kay_' + w.k] || VOX.dur['hero_' + w.k] || 3; end = t0 + d;
     out.push({ ch: 'voice', text: '[voice:' + w.k + '] ' + VOX.text[w.k], t0, up: d, calm: d, alone: d, ci: w.ci || 0, kind: 'spoken', scene: !!w.scene });
   }
   return out;
