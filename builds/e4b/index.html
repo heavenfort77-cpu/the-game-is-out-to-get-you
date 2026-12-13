@@ -1326,6 +1326,8 @@ const CONFIG = {
     SFX_STEPS0: 10, KEY_SFX: 'tgiootgy.sfx',
     // the same sound at most SFX_CAP times per SFX_CAP_WIN seconds (audio clock)
     SFX_CAP: 2, SFX_CAP_WIN: 0.05,
+    // voice2 (owner 2026-12-14 00:55 "Nicole"): Kaymuse's lines are Kokoro TTS af_nicole (Apache 2.0), speed 0.88, the voice1 chain
+    // (render: tools/voice2/render_all.py, lines tools/voice2/lines.json). Was voice1: Piper TTS en_GB-cori-high
     // voice1 (owner 2026-12-13 16:50 "yes to all", 16:55 slash names its button): Kaymuse's lines, files VOICE_PATH; Piper TTS en_GB-cori-high
     // (LibriVox data, public domain), render chain in Project claude/VOICE1_PLAN_2026-12-13.md. Order = ids in voice1 (lesson 0-9, villain 10-19)
     // gate1 (17:15): ids 20-22 the Hero's lines outside the door (Piper en_US-john-medium, LibriVox, public domain)
@@ -1370,7 +1372,7 @@ const TEXT = {
   optSfx: 'Effects volume', optVoice: 'Voice volume', optHint2: 'Up / down: row. Left / right or drag a bar',
   creditsTitle: 'CREDITS',
   credits: ['Font: Ark Pixel Font, TakWolf (OFL), digits edited', 'Effects: pixelfx by Patch (MIT), adapting', 'Sprite Fusion by Hugo Duprez (MIT); three.js r187 (MIT)',
-    "Music: 'Smile for the Spikes', 'A Hollow Coronation'", 'made by the developer with Google Gemini (Lyria)', 'Voice: Piper TTS, en_GB-cori-high (public domain data)', 'Made by heavenfort77'],
+    "Music: 'Smile for the Spikes', 'A Hollow Coronation'", 'made by the developer with Google Gemini (Lyria)', 'Voices: Kokoro TTS (Apache 2.0) and Piper TTS', 'Made by heavenfort77'],
   introName: 'Kaymuse',
   intro: ['Another Hero. Another "chosen one". How original.', "Fine. I'll build him a dungeon so cruel he begs to be un-chosen."],
   // T1: tut4, tut12, tut13 and msgTurnHint each lose an "it" (owner rule it1 2026-12-04: no "it" in player text; v2 had 4); the Remove
