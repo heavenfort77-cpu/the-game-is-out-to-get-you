@@ -965,6 +965,8 @@ const CONFIG = {
   // contact on his walk took bot clears 10 -> 4 of 24 (full build, good), cheap 11 -> 0 (/home/claude/clar1/climb_gh1.txt vs climb_noTouch.txt)
   // you1 (owner 2026-12-11 00:00 "do this"): clickAim = a mouse click in the climb slashes toward the pointer (E and touch: the way she
   // faces). youLight = a pool of pale light round her, so she stands out from the floor (CONFIG.YOU_LIGHT)
+  // voice1 (owner 2026-12-13 16:4x: "the singing only use for building, the rest use other instrumental", picked 'A Hollow Coronation'):
+  // singBuildOnly = music track 0 (sung) on the title and build screens only (owner 16:45: title keeps it), track 1 everywhere else
   // why1 (owner 2026-12-13 16:20 "ok" to the WHY panel, Project claude/PANEL_WHY_2026-12-13.md): bladeFed = at the end of the turn her
   // spent Cruelty leaves the bar as pips (SC.BLADE) and lands as her slash above the door: the build is also her blade. OFF until approved
   // twist1 (owner 2026-12-13 14:13 "b. and d. and c.", after the persona run: Project claude/TWIST1_PERSONA_RUN_2026-12-13.md):
@@ -976,7 +978,7 @@ const CONFIG = {
   // trapped under half the budget, the arrow stands on a free tile of his path in the open room ("Spend 18 more") and goes to > only when
   // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
   // in place of "Cruelty 12/60"; G.cruelty stays the points spent
-  FEATURES: { bladeFed: false, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { singBuildOnly: true, bladeFed: false, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1210,7 +1212,7 @@ const CONFIG = {
     KEY_VOL: 'tgiootgy.vol', KEY_INTRO: 'tgiootgy.intro',
     // E4f: the continue point (JSON: cycle, banked, pact, cruelty points, continues, armed, learned marbles)
     KEY_CONT: 'tgiootgy.cont',
-    // music: [0] menus and building, [1] climb and bosses
+    // music: [0] title and building (sung; only there with FEATURES.singBuildOnly), [1] test, cards, scenes, climb and bosses (instrumental)
     MUSIC: ['music/smile_for_the_spikes.mp3', 'music/a_hollow_coronation.mp3'],
     // per-track gain to about -24 LUFS: measured -11.3 / -10.7 LUFS integrated (lead, ffmpeg ebur128, 2026-12-02 13:42; owner "lower the volume")
     MUSIC_DB: [-12.7, -13.3],
@@ -11186,7 +11188,9 @@ const GLX = (function () {
   // music per frame: the track the state wants, pause on / off (numbers only; the audio calls run on a change)
   function musTick() {
     if (!mus.ctx) return;
-    const s = G.state, w = s === 'room' ? 1 : (s === 'build' || s === 'title' || s === 'test') ? 0 : mus.want;
+    // voice1 singBuildOnly (owner 2026-12-13 16:4x; 16:45 "title still use smile for the spike"): the sung track on the title and build
+    // screens only; everything else the instrumental
+    const s = G.state, w = cfg.FEATURES.singBuildOnly ? (s === 'build' || s === 'title' ? 0 : 1) : s === 'room' ? 1 : (s === 'build' || s === 'title' || s === 'test') ? 0 : mus.want;
     if (w >= 0 && w !== mus.want) musSwitch(w);
     else if (w >= 0 && mus.cur !== w && mus.buf[w]) musSwitch(w);
     const p = G.paused ? 1 : 0;
