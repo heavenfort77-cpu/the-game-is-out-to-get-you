@@ -107,3 +107,12 @@ for nm, im in (('keep', a), ('take', b), ('pact', c)):
 pal = set(room.getdata())
 bad = [p for im in [keep_t, take_t] + tiles_off + tiles_on for p in im.getdata() if p[3] and p not in pal]
 print('outside the room palette:', len(set(bad)), 'colours (the trap icons are the game\'s own)')
+
+# ---- approved 2026-12-13 22:35 ("yes"): the game's props sheet assets/scene/cards1_props.png, 128 x 46 ----
+# (0, 0) the keep table (her route on the map), (64, 0) the take table (bare map: the offered pieces are drawn on it in the game),
+# row 30: the four pact tiles dark (x 0, 16, 32, 48) then burning (x 64, 80, 96, 112)
+sheet = img(128, 46)
+sheet.alpha_composite(keep_t, (0, 0)); sheet.alpha_composite(table('take'), (64, 0))
+for k in range(4): sheet.alpha_composite(tiles_off[k], (k * 16, 30)); sheet.alpha_composite(tiles_on[k], (64 + k * 16, 30))
+sheet.save(os.path.join(B, 'assets', 'scene', 'cards1_props.png'))
+print('props sheet', sheet.size)

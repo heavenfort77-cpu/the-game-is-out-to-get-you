@@ -581,8 +581,9 @@ const CONFIG = {
   // walking out past EXIT_X sends last cycle's dungeon unchanged; SPEED px/s (her climb speed, PLAYER_SPEED); a tap left of the middle
   // walks her to the map, right of the middle out
   KEEP: { SIT: 0.8, X0: 208, FEET_Y: 186, MAP_X: 58, EXIT_X: 404, SPEED: 85,
-    // the map table, a box prototype until its art is approved: left x, top y, width, height px
-    TABLE: [34, 158, 48, 28],
+    // the map table (art approved 2026-12-13 22:35, assets/scene/cards1_props.png; the box prototype when the sheet is missing): left x,
+    // top y, width, height px (its centre is MAP_X)
+    TABLE: [26, 158, 64, 30],
     // table colours: wood, parchment, the trap dots on the map
     COL: ['#3a2a22', '#c8b48a', '#a01e32'],
     // her traps on the map: x, y pairs px from the parchment's left and the table top
@@ -612,7 +613,24 @@ const CONFIG = {
     // caption box per kind: left, top, right, bottom px (pit and end: across the room above her; throne: a column left of the throne)
     CAP_PIT: [0, 2, 416, 118], CAP_END: [0, 2, 416, 84], CAP_THRONE: [6, 24, 182, 184],
     // caption box colour and opacity over the room
-    BOX: '#0c0812', ALPHA: 0.78 },
+    BOX: '#0c0812', ALPHA: 0.78,
+    // cards1 batch C (art approved 2026-12-13 22:35, FE.PROPS_I sheet: keep table at 0,0, take table at 64,0, pact tiles dark at y 30
+    // x 0-63, burning x 64-127, 64 x 30 tables, 16 px tiles). Take: she sits on the throne; the take table's top left px in the room
+    TAKE_AT: [176, 124],
+    // the offered pieces on it: first icon's left px from the table's left, px between icons, icon top px from the table top, px the
+    // picked one is lifted
+    TAKE_ICON: [8, 17, 2, 2],
+    // the three plaques (tap or 1-3): left of the first, top, width, height, px between plaque lefts (fewer offered: centred)
+    TAKE_BTN: [20, 166, 120, 30, 128],
+    // take caption: left, top, right, bottom px
+    CAP_TAKE: [0, 2, 416, 64],
+    // pact: the four tiles' centre x, their top row (16 px tall), her soles row (on a tile's lower half, so its glow shows under her), where she starts, the left end of her walk, how near
+    // (px) counts as on a tile; walking out right past PACT_R seals
+    PACT_X: [120, 152, 264, 296], PACT_Y: 184, PACT_FEET: 190, PACT_X0: 208, PACT_L: 12, PACT_HALF: 7, PACT_R: 404,
+    // a tile's tap rect: half width, top, height px; the SEAL plaque: left, top, width, height px
+    PACT_TAP: [16, 154, 52], PACT_GO: [296, 100, 116, 26],
+    // pact caption: left, top, right, bottom px
+    CAP_PACT: [0, 2, 416, 74] },
   // cards1 batch B (FEATURES.fleeBanner): the mid boss's flee line as a banner in his chamber for T s (game time, nothing hurts her),
   // then the next chamber
   FLEE: { T: 2.6 },
@@ -1235,9 +1253,11 @@ const CONFIG = {
   FE: {
     // images, loaded with the UI font (own cap, one retry each): logo missing = no splash; any other missing = the old title
     FILES: ['assets/scene/v_logo_strip.png', 'assets/scene/tower_bg.png', 'assets/scene/menu_ui.png', 'assets/scene/throne_room.png', 'assets/scene/kaymuse_sit.png',
-      'assets/scene/kaymuse_side.png'],
+      'assets/scene/kaymuse_side.png', 'assets/scene/cards1_props.png'],
     // gate3: FILES index of her side-view sheet (optional like the logo: missing = her usual sprite outside the door)
     SIDE_I: 5,
+    // cards1 batch C: FILES index of the props sheet (optional: missing = keep's box table, and take / pact stay cards)
+    PROPS_I: 6,
     // image load cap, seconds
     LOAD_CAP: 4,
     // V logo strip: frames, columns, cell size (416 x 208 plus a 2 px gutter)
@@ -1453,6 +1473,8 @@ const TEXT = {
   keepWalkL: 'BUILD', keepWalkR: 'AS IS >', keepHow: 'The map: build. Walk out: the same dungeon, the Hero fills the new room.',
   // cards1: the arrows on a walked choice's buttons (walk left for the left one, right for the right one)
   stageL: '< ', stageR: ' >',
+  // cards1 batch C: the pact walked on its four floor tiles (the caption's last line: how, or the tile she stands on)
+  pactHow: 'Stop on a tile (or tap one) to sign. Walk out right or SEAL to seal the pact.', pactSigned: 'signed', pactUnsigned: 'not signed',
   // gate1 (owner 17:15): the three banners outside the door, plain words (you / your); the HUD name of the place
   gLand: 'Your dungeon. Your traps. The Hero moved them. Climb back to your throne.',
   gWhy: 'Every point of Cruelty you spent is in your slash now.',
@@ -1777,10 +1799,16 @@ function createGame(cfg, text, seed) {
     // 7c item 7: pact card: 4 toggles (2 x 2) and SEAL (30 px tall = 56 CSS px on an 844x390 phone)
     pact: [{ x: 8, y: 66, w: 196, h: 30 }, { x: 212, y: 66, w: 196, h: 30 }, { x: 8, y: 102, w: 196, h: 30 }, { x: 212, y: 102, w: 196, h: 30 }],
     pactGo: { x: cfg.W / 2 - 70, y: 156, w: 140, h: 30 },
+    // cards1 batch C: the pact in the throne room: the four tiles' tap rects and the SEAL plaque (set below when cardScenes is on)
     // rg: the take-one-back card: three rows (34 px tall)
     take: [{ x: 28, y: 64, w: cfg.W - 56, h: 34 }, { x: 28, y: 106, w: cfg.W - 56, h: 34 }, { x: 28, y: 148, w: cfg.W - 56, h: 34 }],
     grid: { x: 0, y: 0, w: 0, h: 0, ox: 0, oy: 0 }
   };
+  if (cfg.FEATURES.cardScenes) {
+    const S = cfg.STAGE, Tp = S.PACT_TAP, Gp = S.PACT_GO;
+    for (let i = 0; i < 4; i++) { const b = ui.pact[i]; b.x = S.PACT_X[i] - Tp[0]; b.y = Tp[1]; b.w = 2 * Tp[0]; b.h = Tp[2]; }
+    ui.pactGo.x = Gp[0]; ui.pactGo.y = Gp[1]; ui.pactGo.w = Gp[2]; ui.pactGo.h = Gp[3];
+  }
   const scratch = new Uint8Array(COLS * ROWS), threat = new Uint8Array(COLS * ROWS), climbRoute = new Uint8Array(COLS * ROWS);
   const bfsPrev = new Int16Array(COLS * ROWS), bfsQ = new Int16Array(COLS * ROWS), routeList = new Int16Array(COLS * ROWS);
   // E4e1 fix 9: tiles a spawn search has queued
@@ -1920,7 +1948,7 @@ function createGame(cfg, text, seed) {
     // a counter the shell watches to save the continue point when it changes
     choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
     hearts: cfg.HEARTS, bossDeaths: 0, bossTry: 0, bossTryCi: -1, bossTryCycle: 0, climbTime: 0, banked: 0, lastScore: 0,
-    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, keepT: 0, keepX: 0, keepPx: 0, keepGoal: 0, keepFx: 1, stX: 0, stPx: 0, stGoal: 0, stFx: 1, fleeT: 0, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
+    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, keepT: 0, keepX: 0, keepPx: 0, keepGoal: 0, keepFx: 1, stX: 0, stPx: 0, stGoal: 0, stFx: 1, stTile: -1, stLit: 0, fleeT: 0, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
     lastSrc: '', lastName: '', lastVia: '', lastCursed: false, overYours: true, uiVersion: 0,
     // batch 8a: this climb's hits by source (your creations, the Hero, the bonfire); cleared when a climb starts
     climbHits: [0, 0, 0],
@@ -2713,11 +2741,31 @@ function createGame(cfg, text, seed) {
     if (s === 'over' || nx === 'retry' || (nx === 'choice' && (k === 'rise' || k === 'cont'))) return 'pit';
     if (nx === 'choice' && k === '') return 'end';
     if (s === 'card' && (nx === 'cycle' || nx === 'title')) return 'throne';
+    // batch C (art approved 2026-12-13 22:35): take one back at the map table, the pact on four floor tiles
+    if (s === 'card' && nx === 'take') return 'take';
+    if (s === 'card' && nx === 'pact') return 'pact';
     return '';
   }
   // a pit or end choice is walked (the old keys, buttons and Enter still pick)
   function stageWalks() { const k = stageOf(); return G.cardNext === 'choice' && (k === 'pit' || k === 'end'); }
-  function stageReset() { const S = cfg.STAGE; G.stX = G.stPx = stageOf() === 'end' ? S.END_X0 : S.PIT_X0; G.stGoal = 0; G.stFx = 1; }
+  function stageReset() { const S = cfg.STAGE, k = stageOf(); G.stX = G.stPx = k === 'end' ? S.END_X0 : k === 'pact' ? S.PACT_X0 : S.PIT_X0; G.stGoal = 0; G.stFx = 1; G.stTile = -1; G.stLit = 0; }
+  // batch C pact: left / right (keys, stick past 0.5) walk her along the floor row; stopping on a tile signs or unsigns that punishment
+  // (walking over one changes nothing); out right past PACT_R seals. 1-4, taps on the tiles, Enter and SEAL work as on the card.
+  // true when she sealed
+  function pactWalk(dt) {
+    const S = cfg.STAGE, X = S.PACT_X;
+    G.stPx = G.stX;
+    if (G.cardT < cfg.CARD_MIN) return false;
+    const m = Math.abs(input.mx) > 0.5 ? input.mx : 0;
+    if (m !== 0) { G.stX = Math.max(S.PACT_L, G.stX + Math.sign(m) * Math.min(1, Math.abs(m)) * S.SPEED * dt); G.stFx = m < 0 ? -1 : 1; G.stLit = 0; }
+    let on = -1;
+    for (let i = 0; i < 4; i++) if (Math.abs(G.stX - X[i]) <= S.PACT_HALF) on = i;
+    if (on !== G.stTile) { G.stTile = on; G.uiVersion++; }
+    if (m === 0 && on >= 0 && !G.stLit) { G.stLit = 1; G.pactSel ^= 1 << on; G.uiVersion++; sfx(X_UI_MOVE); }
+    if (G.stX < S.PACT_R) return false;
+    sfx(X_UI_OK); goNext('pactSeal');
+    return true;
+  }
   function goNext(id) {
     while (G.lockPend) lockStep();
     G.scene = -1; G.sceneT = 0;
@@ -2995,6 +3043,8 @@ function createGame(cfg, text, seed) {
     G.choice = 0; G.choiceKind = ''; rc.nav = 0;
     // hook1 cardArt: three standing cards side by side, centred
     if (cfg.FEATURES.cardArt) { const TC = cfg.UI.TAKE_CARD; for (let i = 0; i < 3; i++) { const b = ui.take[i]; b.x = TC[0] + (3 - rc.optN) * (TC[2] >> 1) + i * TC[2]; b.y = TC[1]; b.w = 120; b.h = 132; } }
+    // cards1 batch C: in the throne room the three plaques under the map table (fewer offered: centred)
+    if (cfg.FEATURES.cardScenes) { const TB = cfg.STAGE.TAKE_BTN; for (let i = 0; i < 3; i++) { const b = ui.take[i]; b.x = TB[0] + (3 - rc.optN) * (TB[4] >> 1) + i * TB[4]; b.y = TB[1]; b.w = TB[2]; b.h = TB[3]; } }
     showCard([text.takeTitle, text.takeSub], 'take');
     return true;
   }
@@ -3990,7 +4040,7 @@ function createGame(cfg, text, seed) {
     else if (G.state === 'card' || G.state === 'over') {
       G.cardT += dt;
       if (G.cardNext === 'choice') { if (!(stageWalks() && stageWalk(dt))) updateChoice(); }
-      else if (G.cardNext === 'pact') updatePact();
+      else if (G.cardNext === 'pact') { if (!(stageOf() === 'pact' && pactWalk(dt))) updatePact(); }
       else if (G.cardNext === 'take') updateTake();
       else if ((input.tap || input.confirm) && G.cardT >= cardMin()) { sfx(X_UI_OK); goNext(G.cardNext); }
     } else if (G.state === 'room') {
@@ -7550,9 +7600,9 @@ const GLX = (function () {
   function stageCardUi(g) {
     const s = G.state, k = stageK(), S = cfg.STAGE, P = cfg.PLACE, nx = G.cardNext, tap = s === 'card' && nx !== 'choice';
     g.clearRect(0, 0, W, H);
-    const cap = k === 'pit' ? S.CAP_PIT : k === 'end' ? S.CAP_END : k === 'throne' ? S.CAP_THRONE : null;
+    const cap = k === 'pit' ? S.CAP_PIT : k === 'end' ? S.CAP_END : k === 'throne' ? S.CAP_THRONE : k === 'take' ? S.CAP_TAKE : k === 'pact' ? S.CAP_PACT : null;
     capA = cap ? cap[1] : -1; capB = cap ? cap[3] : -1; capW = cap ? cap[2] - cap[0] - 2 * P.PAD : 0;
-    cardLayout(G.cardLines, nx, tap && k !== 'place');
+    cardLayout(k === 'take' ? takeCap() : k === 'pact' ? pactCap() : G.cardLines, nx, tap && k !== 'place' && k !== 'take' && k !== 'pact');
     capA = -1; capB = -1; capW = 0;
     const b = core.ui.choice, pad = P.PAD, ch = nx === 'choice' && k === 'place', cx = cap ? Math.round((cap[0] + cap[2]) / 2) : W / 2;
     let x0 = cx - cardS.widest / 2 - pad, x1 = cx + cardS.widest / 2 + pad, y0 = cardS.top - pad, y1 = cardS.bottom + pad;
@@ -7571,7 +7621,39 @@ const GLX = (function () {
         if (sel) uiR(g, b[i].x, b[i].y + b[i].h - 2, b[i].w, 2, i === 0 ? C.you : C.ivory);
         uiTextMid(g, k === 'place' ? choiceLbl(i) : (i === 0 ? TEXT.stageL + choiceLbl(0) : choiceLbl(1) + TEXT.stageR), Math.round(b[i].x + b[i].w / 2), Math.round(b[i].y + b[i].h / 2), lit ? C.text : C.dim);
       }
-    } else if (cardS.tap) { if (k !== 'place') stageTapBand(g); uiTextMid(g, cardTapText(), W / 2, cardTapY(), C.dim); }
+    } else if (k === 'take') stageTake(g);
+    else if (k === 'pact') stagePact(g);
+    else if (cardS.tap) { if (k !== 'place') stageTapBand(g); uiTextMid(g, cardTapText(), W / 2, cardTapY(), C.dim); }
+  }
+  // batch C captions: take = title, line, what the picked one gives; pact = title, line, the tile she stands on (or how)
+  function takeCap() { const R2 = core.rc; return [TEXT.takeTitle, TEXT.takeSub, R2.optN ? TEXT.take[R2.opt[G.choice]] : '']; }
+  function pactCap() {
+    const i = G.stTile, on = i >= 0 && (G.pactSel & (1 << i)) !== 0;
+    return [TEXT.pactTitle, TEXT.pactSub + cfg.PACT_MULT, i >= 0 ? (i + 1) + '. ' + TEXT.pactOpts[i] + ': ' + (on ? TEXT.pactSigned : TEXT.pactUnsigned) : TEXT.pactHow];
+  }
+  // take: the bare map table with her traps on it (the picked one lifted, gold under it), the three plaques (as the choice buttons)
+  function stageTake(g) {
+    const S = cfg.STAGE, A = S.TAKE_AT, I = S.TAKE_ICON, R2 = core.rc, pr = feImg[FE.PROPS_I];
+    g.drawImage(pr, 64, 0, 64, 30, A[0], A[1], 64, 30);
+    for (let i = 0; i < R2.optN; i++) {
+      const o = R2.opt[i] * 4, sel = G.choice === i, x = A[0] + I[0] + i * I[1], y = A[1] + I[2] - (sel ? I[3] : 0);
+      g.drawImage(uiImg[UI_ATLAS], rcIc[o], rcIc[o + 1], rcIc[o + 2], rcIc[o + 3], x, y, rcIc[o + 2], rcIc[o + 3]);
+      if (sel) uiR(g, x, A[1] + I[2] + rcIc[o + 3], rcIc[o + 2], 1, UI.GOLD[2]);
+      const b = core.ui.take[i];
+      uiR(g, b.x, b.y, b.w, b.h, sel ? C.btnOn : C.btn);
+      if (sel) uiR(g, b.x, b.y + b.h - 2, b.w, 2, C.you);
+      uiTextMid(g, (i + 1) + ' ' + takeName(R2.opt[i]), Math.round(b.x + b.w / 2), Math.round(b.y + b.h / 2), sel ? C.text : C.dim);
+    }
+  }
+  // pact: the four tiles (burning when signed) with their numbers, the SEAL plaque
+  function stagePact(g) {
+    const S = cfg.STAGE, pr = feImg[FE.PROPS_I], p = core.ui.pactGo;
+    for (let i = 0; i < 4; i++) {
+      const on = (G.pactSel & (1 << i)) !== 0, x = S.PACT_X[i] - 8;
+      g.drawImage(pr, (on ? 64 : 0) + i * 16, 30, 16, 16, x, S.PACT_Y, 16, 16);
+      uiTextMid(g, String(i + 1), S.PACT_X[i], S.PACT_Y - 8, on ? C.you : C.dim);
+    }
+    uiR(g, p.x, p.y, p.w, p.h, C.you); uiTextMid(g, TEXT.pactGo + TEXT.stageR, Math.round(p.x + p.w / 2), Math.round(p.y + p.h / 2), C.ivory);
   }
   let placeTapY = 0;
   function cardTapY() { return stageK() === 'place' ? placeTapY : H - UI.CARD_TAP_DY; }
@@ -7903,14 +7985,14 @@ const GLX = (function () {
     if (fe.state !== 'loading') return;
     const i = e.target.feSlot;
     if (!feRetry[i]) { feRetry[i] = 1; e.target.src = FE.FILES[i]; return; }
-    if (i === 0 || i === FE.SIDE_I) { fe.got++; if (fe.got === fe.want) fe.state = 'images'; return; }
+    if (i === 0 || i === FE.SIDE_I || i === FE.PROPS_I) { fe.got++; if (fe.got === fe.want) fe.state = 'images'; return; }
     feOff('file ' + FE.FILES[i]);
   }
   function onFeTimeout() {
     if (fe.state !== 'loading') return;
     // only the logo missing at the cap: go on without the splash
     let others = true;
-    for (let i = 1; i < feImg.length; i++) if (i !== FE.SIDE_I && (!feImg[i].complete || !feImg[i].naturalWidth)) others = false;
+    for (let i = 1; i < feImg.length; i++) if (i !== FE.SIDE_I && i !== FE.PROPS_I && (!feImg[i].complete || !feImg[i].naturalWidth)) others = false;
     if (others) { fe.logo = false; fe.state = 'images'; } else feOff('timeout');
   }
   function feOff(why) { clearTimeout(fe.timer); fe.state = 'fallback'; fe.failed = why; fe.on = false; fe.mode = FE_OFF; dirty = true; }
@@ -9432,9 +9514,12 @@ const GLX = (function () {
   function drawKeep() {
     const K = cfg.KEEP, B = K.TABLE, t = G.keepT, rm = feImg[3], sit = feImg[4], side = feImg[FE.SIDE_I];
     if (rm && rm.naturalWidth > 0) { ctx.drawImage(rm, 0, 0, W, H); drawCount++; } else R(0, 0, W, H, C.card);
-    R(B[0] + 4, B[1] + 8, 4, B[3] - 8, K.COL[0]); R(B[0] + B[2] - 8, B[1] + 8, 4, B[3] - 8, K.COL[0]); R(B[0], B[1] + 4, B[2], 5, K.COL[0]);
-    R(B[0] + 3, B[1], B[2] - 6, 7, K.COL[1]);
-    for (let i = 0; i < K.DOTS.length; i += 2) R(B[0] + 3 + K.DOTS[i], B[1] + K.DOTS[i + 1] - 3, 2, 2, K.COL[2]);
+    if (propsOk()) { ctx.drawImage(feImg[FE.PROPS_I], 0, 0, B[2], B[3], B[0], B[1], B[2], B[3]); drawCount++; }
+    else {
+      R(B[0] + 4, B[1] + 8, 4, B[3] - 8, K.COL[0]); R(B[0] + B[2] - 8, B[1] + 8, 4, B[3] - 8, K.COL[0]); R(B[0], B[1] + 4, B[2], 5, K.COL[0]);
+      R(B[0] + 3, B[1], B[2] - 6, 7, K.COL[1]);
+      for (let i = 0; i < K.DOTS.length; i += 2) R(B[0] + 3 + K.DOTS[i], B[1] + K.DOTS[i + 1] - 3, 2, 2, K.COL[2]);
+    }
     if (t < K.SIT && sit && sit.naturalWidth > 0) { ctx.drawImage(sit, FE.KAY_AT[0], FE.KAY_AT[1]); drawCount++; }
     else {
       const x = G.keepX, moving = Math.abs(G.keepX - G.keepPx) > 0.01, fi = moving ? 1 + ((t * cfg.ART.WALK_FPS) | 0) % 6 : 0;
@@ -9449,7 +9534,9 @@ const GLX = (function () {
     txt(TEXT.keepHow, W / 2, H - 9, C.dim, 'center');
   }
   // cards1: the stage of the card on show, '' when it draws as the card (no UI layer, or the throne room picture not loaded)
-  function stageK() { const k = core.stageOf(); if (!k || !uiS.on) return ''; if (k === 'place') return k; const rm = feImg[3]; return art.on && rm && rm.naturalWidth > 0 ? k : ''; }
+  function stageK() { const k = core.stageOf(); if (!k || !uiS.on) return ''; if (k === 'place') return k; const rm = feImg[3]; if ((k === 'take' || k === 'pact') && !propsOk()) return ''; return art.on && rm && rm.naturalWidth > 0 ? k : ''; }
+  // batch C: the approved props sheet is in (keep's table, take's table, the pact tiles)
+  function propsOk() { const im = feImg[FE.PROPS_I]; return !!im && im.naturalWidth > 0; }
   // cards1: place = the build screen as it was, the message box layer over it; pit / end / throne = the throne room, the caption layer,
   // her: climbing out of the grate and stepping right (pit), sitting (throne, the start of end), walking the floor row (pit, end)
   function drawStage() {
@@ -9458,8 +9545,8 @@ const GLX = (function () {
     const S = cfg.STAGE, t = G.cardT, sit = feImg[4], side = feImg[FE.SIDE_I];
     ctx.drawImage(feImg[3], 0, 0, W, H); drawCount++;
     cardBlit();
-    if (k === 'throne' || (k === 'end' && t < S.SIT)) { if (sit && sit.naturalWidth > 0) { ctx.drawImage(sit, FE.KAY_AT[0], FE.KAY_AT[1]); drawCount++; } return; }
-    let x = G.stX, y = k === 'end' ? S.END_Y : S.PIT_Y, fi = 0, fx = G.stFx;
+    if (k === 'throne' || k === 'take' || (k === 'end' && t < S.SIT)) { if (sit && sit.naturalWidth > 0) { ctx.drawImage(sit, FE.KAY_AT[0], FE.KAY_AT[1]); drawCount++; } return; }
+    let x = G.stX, y = k === 'end' ? S.END_Y : k === 'pact' ? S.PACT_FEET : S.PIT_Y, fi = 0, fx = G.stFx;
     const climb = k === 'pit' && t < S.CLIMB;
     if (climb) { x = S.PIT_X; y = S.PIT_Y + Math.round((1 - t / S.CLIMB) * 32); }
     else if (k === 'pit' && t < S.CLIMB + S.STEP_T && G.stX === S.PIT_X0) { x = S.PIT_X + (S.PIT_X0 - S.PIT_X) * (t - S.CLIMB) / S.STEP_T; fi = 1 + ((t * cfg.ART.WALK_FPS) | 0) % 6; fx = 1; }
@@ -10743,7 +10830,7 @@ const GLX = (function () {
     // keep3: the throne room walk is live (her walk cycle, the seated-to-standing change)
     if (!rotateNeeded && (s === 'test' || s === 'keep' || (s === 'room' && !G.paused) || (s === 'card' && G.scene >= 0))) return true;
     // cards1: a pit or end stage is live (she climbs, steps and walks); throne and place change only with the card (uiVersion, cardT)
-    if (!rotateNeeded && (s === 'card' || s === 'over') && G.scene < 0 && (stK = stageK()) && (stK === 'pit' || stK === 'end')) return true;
+    if (!rotateNeeded && (s === 'card' || s === 'over') && G.scene < 0 && (stK = stageK()) && (stK === 'pit' || stK === 'end' || stK === 'pact')) return true;
     for (let i = 0; i < RK_N; i++) if (rkn[i] !== rkv[i]) return true;
     return false;
   }
