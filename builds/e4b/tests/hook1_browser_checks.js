@@ -79,8 +79,10 @@ module.exports = async function hook1Browser({ errors, check, GAME }) {
     const apart = card.t.every((b, i) => b[0] >= 0 && b[0] + b[2] <= 416 && b[1] + b[3] <= 208 && (!i || b[0] >= card.t[i - 1][0] + card.t[i - 1][2]));
     await frames(4);
     const deadPic = await pg.evaluate(() => { const c = window.__game.core, G = c.G; G.state = 'room'; G.ci = 0; c.setupRoom(0); G.hearts = 1; c.room.t = 20; for (let i = 0; i < 3 && G.state === 'room'; i++) { c.player.inv = 0; c.hurt('yours', 'spike', 0); } return G.state; });
-    await frames(6); const pic = await pg.evaluate(() => window.__game.cardPic());
-    check('hook1 the cards: all 12 powers\' words fit, the three cards stand apart on screen, left and right pick; the death card has its picture', card.over.length === 0 && apart && card.pick.join() === '0,1,0' && deadPic === 'over' && pic === 1 && mine.length === 0, JSON.stringify([card, apart, deadPic, pic, mine]));
+    // cards1 (owner 2026-12-13 20:55, game changed on purpose): with cardScenes on the death is played in the throne room (she climbs out
+    // of the grate, stage 'pit') in place of the card with the picture of where she died; with it off the card keeps its picture
+    await frames(6); const pic = await pg.evaluate(() => { const c = window.__game.core; return c.cfg.FEATURES.cardScenes ? (c.stageOf() === 'pit' ? 'pit' : 'no pit ' + c.stageOf()) : window.__game.cardPic(); });
+    check('hook1 the cards: all 12 powers\' words fit, the three cards stand apart on screen, left and right pick; the death card has its picture (cards1: the pit stage)', card.over.length === 0 && apart && card.pick.join() === '0,1,0' && deadPic === 'over' && (pic === 1 || pic === 'pit') && mine.length === 0, JSON.stringify([card, apart, deadPic, pic, mine]));
     // 5 the rooms
     const rooms = [];
     for (let n = 0; n < 6; n++) {
