@@ -2740,7 +2740,8 @@ OLDFIGHT = false;
       if (!card || Gc.state !== 'room' || hc.phase !== 3 || !hc.on) bad.push('retry: card ' + card + ', state ' + Gc.state + ', phase ' + hc.phase); }
     // (g) switch off and (h) boss1
     { const d = mk(false); kill(d); const won = d.G.state === 'card' && d.hero.phase === 2;
-      const e = mk(true, 'boss1'); kill(e); const fled = e.G.state === 'card' && e.hero.phase === 1;
+      // cards1 (owner 2026-12-13 20:55, game changed on purpose): with fleeBanner the mid boss flees on a banner in his chamber, not a card
+      const e = mk(true, 'boss1'); kill(e); const fled = e.hero.phase === 1 && (e.cfg.FEATURES.fleeBanner ? e.G.state === 'room' && e.G.fleeT > 0 && e.G.banner === 'flee' : e.G.state === 'card');
       if (!won) bad.push('switch off: state ' + d.G.state + ' phase ' + d.hero.phase);
       if (!fled) bad.push('boss1: state ' + e.G.state + ' phase ' + e.hero.phase); }
     check(NAME + ' (' + rows.join(', ') + ')', bad.length === 0, bad.join('; '));
