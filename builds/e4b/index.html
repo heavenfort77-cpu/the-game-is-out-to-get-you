@@ -965,6 +965,8 @@ const CONFIG = {
   // contact on his walk took bot clears 10 -> 4 of 24 (full build, good), cheap 11 -> 0 (/home/claude/clar1/climb_gh1.txt vs climb_noTouch.txt)
   // you1 (owner 2026-12-11 00:00 "do this"): clickAim = a mouse click in the climb slashes toward the pointer (E and touch: the way she
   // faces). youLight = a pool of pale light round her, so she stands out from the floor (CONFIG.YOU_LIGHT)
+  // voice1 voice (owner 2026-12-13 16:50 "yes to all"): Kaymuse speaks the lessons (WHAT, WHY, HOW) in a new player's first climb, the
+  // slash line naming its button (keyboard or touch), and now and then a villain line (FE.VOICE*, FE.VILL_*); bladeFed ON (owner 16:50)
   // voice1 (owner 2026-12-13 16:4x: "the singing only use for building, the rest use other instrumental", picked 'A Hollow Coronation'):
   // singBuildOnly = music track 0 (sung) on the title and build screens only (owner 16:45: title keeps it), track 1 everywhere else
   // why1 (owner 2026-12-13 16:20 "ok" to the WHY panel, Project claude/PANEL_WHY_2026-12-13.md): bladeFed = at the end of the turn her
@@ -978,7 +980,7 @@ const CONFIG = {
   // trapped under half the budget, the arrow stands on a free tile of his path in the open room ("Spend 18 more") and goes to > only when
   // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
   // in place of "Cruelty 12/60"; G.cruelty stays the points spent
-  FEATURES: { singBuildOnly: true, bladeFed: false, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1228,8 +1230,25 @@ const CONFIG = {
     SFX_STEPS0: 10, KEY_SFX: 'tgiootgy.sfx',
     // the same sound at most SFX_CAP times per SFX_CAP_WIN seconds (audio clock)
     SFX_CAP: 2, SFX_CAP_WIN: 0.05,
-    // options panel rows: label y, slider [x, y, w]; the music row first (E4e2: two rows)
-    OPT_LABEL_Y: [52, 94], OPT_SLIDER: [[108, 62, 200], [108, 104, 200]], OPT_HINT_Y: 130
+    // voice1 (owner 2026-12-13 16:50 "yes to all", 16:55 slash names its button): Kaymuse's lines, files VOICE_PATH; Piper TTS en_GB-cori-high
+    // (LibriVox data, public domain), render chain in Project claude/VOICE1_PLAN_2026-12-13.md. Order = ids in voice1 (lesson 0-9, villain 10-19)
+    VOICE: ['what', 'why', 'moved', 'slash_key', 'slash_touch', 'slash2_key', 'slash2_touch', 'guards', 'fire', 'cruel',
+      'v01', 'v02', 'v03', 'v04', 'v05', 'v06', 'v07', 'v08', 'v09', 'v10'],
+    // voice file path ({k} = a name above)
+    VOICE_PATH: 'voice/kay_{k}.mp3',
+    // voice bus trim, linear (files -16 LUFS, music near -24 LUFS)
+    VOICE_VOL: 0.6,
+    // the music under a line, dB; its duck in and out, time constants s
+    VOICE_DUCK_DB: -8, VOICE_DUCK_IN: 0.03, VOICE_DUCK_OUT: 0.15,
+    // villain lines (owner 16:48 "occasionally"): climb seconds between two; seconds into a chamber before one; calm = nothing within
+    // VILL_CALM_R px of her and not just hit; calm checks per second
+    VILL_GAP: 40, VILL_FIRST: 10, VILL_CALM_R: 64, VILL_CHECK: 4,
+    // voice volume steps at start (of VOL_STEPS) and its storage key
+    VOICE_STEPS0: 10, KEY_VOICE: 'tgiootgy.voice',
+    // credits panel: px between lines (voice1: 7 lines)
+    CRED_STEP: 13,
+    // options panel rows: label y, slider [x, y, w]; music, effects, voice (voice1: three rows)
+    OPT_LABEL_Y: [52, 82, 112], OPT_SLIDER: [[108, 62, 200], [108, 92, 200], [108, 122, 200]], OPT_HINT_Y: 141
   },
   // Colours: dark obsidian and crimson (you) vs gold and ivory (Hero)
   COL: {
@@ -1251,10 +1270,10 @@ const TEXT = {
   // E4c2 options and credits (team drafts); her intro line (E2 approved 2026-12-02 10:35, room.py)
   optTitle: 'OPTIONS', optMusic: 'Music volume', back: 'BACK',
   // E4e2: the second options row; the hint names up / down for the row
-  optSfx: 'Effects volume', optHint2: 'Up / down: row. Left / right or drag a bar',
+  optSfx: 'Effects volume', optVoice: 'Voice volume', optHint2: 'Up / down: row. Left / right or drag a bar',
   creditsTitle: 'CREDITS',
   credits: ['Font: Ark Pixel Font, TakWolf (OFL), digits edited', 'Effects: pixelfx by Patch (MIT), adapting', 'Sprite Fusion by Hugo Duprez (MIT); three.js r187 (MIT)',
-    "Music: 'Smile for the Spikes', 'A Hollow Coronation'", 'made by the developer with Google Gemini (Lyria)', 'Made by heavenfort77'],
+    "Music: 'Smile for the Spikes', 'A Hollow Coronation'", 'made by the developer with Google Gemini (Lyria)', 'Voice: Piper TTS, en_GB-cori-high (public domain data)', 'Made by heavenfort77'],
   introName: 'Kaymuse',
   intro: ['Another Hero. Another "chosen one". How original.', "Fine. I'll build him a dungeon so cruel he begs to be un-chosen."],
   // T1: tut4, tut12, tut13 and msgTurnHint each lose an "it" (owner rule it1 2026-12-04: no "it" in player text; v2 had 4); the Remove
@@ -6277,7 +6296,7 @@ const GLX = (function () {
   const K_CARD = idTable(2), K_TAKE = idTable(12), K_PIP = idTable(2), K_DEAD = idTable(3), K_FLOOR = idTable(48), K_DECO = idTable(18);
   // hook1 turnScene: the betrayal's traps (type, from, to, its twin's place), the x2 in blocks
   const TN_MAX = 12;
-  const tn = { scene: -1, n: 0, snd: 0, bn: 0, bsnd: 0, k: new Uint8Array(TN_MAX), c: new Uint8Array(TN_MAX), r: new Uint8Array(TN_MAX), x: new Uint8Array(TN_MAX), y: new Uint8Array(TN_MAX), x2: new Uint8Array(TN_MAX), y2: new Uint8Array(TN_MAX) };
+  const tn = { scene: -1, n: 0, snd: 0, bn: 0, bsnd: 0, vo: 0, k: new Uint8Array(TN_MAX), c: new Uint8Array(TN_MAX), r: new Uint8Array(TN_MAX), x: new Uint8Array(TN_MAX), y: new Uint8Array(TN_MAX), x2: new Uint8Array(TN_MAX), y2: new Uint8Array(TN_MAX) };
   const TN_X2 = [0, 0, 4, 0, 1, 1, 3, 1, 2, 2, 1, 3, 3, 3, 0, 4, 4, 4, 7, 0, 8, 0, 6, 1, 9, 1, 9, 2, 8, 3, 7, 4, 6, 5, 6, 6, 7, 6, 8, 6, 9, 6];
   const tnO = new Uint8Array(2);
   function hkSet(tab, keys) { for (let i = 0; i < keys.length; i++) { const r = ART_INDEX.hk[keys[i]]; tab[i] = reg(IMG_HK, r); if (tab[i] < 0) art.failed = 'missing ' + keys[i]; } }
@@ -7582,7 +7601,7 @@ const GLX = (function () {
   // modes: 0 off (old title), 1 loading (dark), 2 splash, 3 menu, 4 options, 5 credits, 6 intro
   const FE = cfg.FE, FE_OFF = 0, FE_LOAD = 1, FE_SPLASH = 2, FE_MENU = 3, FE_OPT = 4, FE_CRED = 5, FE_INTRO = 6;
   const fe = { on: false, state: 'off', mode: FE_OFF, t: 0, idx: 0, ver: 0, cver: -1, ckey: -1, sel: 0, torch: 0, vol: FE.VOL_STEPS, introSeen: false, skipOk: false,
-    sfx: FE.SFX_STEPS0, row: 0, dragRow: 0, go: false, drag: -1, got: 0, want: 0, timer: 0, logo: false, key: 0, total: 0, tapCan: null, tapOld: false };
+    sfx: FE.SFX_STEPS0, voice: FE.VOICE_STEPS0, row: 0, dragRow: 0, go: false, drag: -1, got: 0, want: 0, timer: 0, logo: false, key: 0, total: 0, tapCan: null, tapOld: false };
   const feImg = [], feRetry = new Uint8Array(8);
   // cumulative end times of the logo frames and of the intro frames, seconds (built once)
   const logoEnd = new Float32Array(FE.LOGO_N), introEnd = new Float32Array(FE.ZOOM_N + 1 + FE.IRIS_N + FE.PUSH_N + FE.TYPE_N);
@@ -7604,6 +7623,8 @@ const GLX = (function () {
       if (v !== null && v !== '') { const n = Number(v); if (n >= 0 && n <= FE.VOL_STEPS) fe.vol = Math.round(n); }
       const sv = window.localStorage.getItem(FE.KEY_SFX);
       if (sv !== null && sv !== '') { const n = Number(sv); if (n >= 0 && n <= FE.VOL_STEPS) fe.sfx = Math.round(n); }
+      const vv = window.localStorage.getItem(FE.KEY_VOICE);
+      if (vv !== null && vv !== '') { const n = Number(vv); if (n >= 0 && n <= FE.VOL_STEPS) fe.voice = Math.round(n); }
       fe.introSeen = window.localStorage.getItem(FE.KEY_INTRO) === '1';
       // E4d: tutorial parts done (0-7: 1 build, 2 chamber, 4 guard line), cutscenes seen (bits); E4e1: a player who has done the chamber
       // part (also a save from the previous release, 3) is a returning player, so the guard line is skipped too
@@ -7624,7 +7645,7 @@ const GLX = (function () {
     try { const o = core.contGet(); if (o) window.localStorage.setItem(FE.KEY_CONT, JSON.stringify(o)); else window.localStorage.removeItem(FE.KEY_CONT); } catch (err) { /* storage blocked */ }
   }
   function fePrefsSave() {
-    try { window.localStorage.setItem(FE.KEY_VOL, String(fe.vol)); window.localStorage.setItem(FE.KEY_SFX, String(fe.sfx)); window.localStorage.setItem(FE.KEY_INTRO, fe.introSeen ? '1' : '0'); } catch (err) { /* storage blocked */ }
+    try { window.localStorage.setItem(FE.KEY_VOL, String(fe.vol)); window.localStorage.setItem(FE.KEY_SFX, String(fe.sfx)); window.localStorage.setItem(FE.KEY_VOICE, String(fe.voice)); window.localStorage.setItem(FE.KEY_INTRO, fe.introSeen ? '1' : '0'); } catch (err) { /* storage blocked */ }
   }
   // images load at start beside the UI font; the dark loading screen shows until both are in (cap FE.LOAD_CAP, then the old title)
   // test hook (listed): window.__noFrontEnd set before load = the old title, no music (the checks of the other screens run unchanged)
@@ -7725,13 +7746,15 @@ const GLX = (function () {
   // the volume of options row 0 (music) or 1 (effects; E4e2), with a tick
   function feVol(v, row) {
     v = v < 0 ? 0 : v > FE.VOL_STEPS ? FE.VOL_STEPS : v;
-    if (v === (row ? fe.sfx : fe.vol)) return;
-    if (row) { fe.sfx = v; sfxVolume(); } else { fe.vol = v; musVolume(); }
+    if (v === feRowVol(row)) return;
+    if (row === 2) { fe.voice = v; voVolume(); } else if (row) { fe.sfx = v; sfxVolume(); } else { fe.vol = v; musVolume(); }
     fe.ver++; fePrefsSave(); sfxUi(SX_UI_MOVE);
   }
+  // voice1: the volume of options row r (0 music, 1 effects, 2 voice)
+  function feRowVol(r) { return r === 2 ? fe.voice : r ? fe.sfx : fe.vol; }
   // the menu, options or credits screen into feCan (only when fe.ver changed: hover, torch frame, volume, mode)
   // P6: what feCan shows, as one number (screen, selection, torch frame, volumes, options row); equal key = nothing to paint or upload
-  function feShowKey(m) { return ((((m * 3 + fe.sel) * 3 + fe.torch % 3) * 11 + fe.vol) * 11 + fe.sfx) * 2 + fe.row; }
+  function feShowKey(m) { return (((((m * 3 + fe.sel) * 3 + fe.torch % 3) * 11 + fe.vol) * 11 + fe.sfx) * 11 + fe.voice) * 3 + fe.row; }
   function feCompose(m) {
     fe.cver = fe.ver; fe.ckey = feShowKey(m);
     const g = feCx, P = FE.PLATE;
@@ -7758,16 +7781,16 @@ const GLX = (function () {
     if (m === FE_OPT) {
       uiTextMid(g, TEXT.optTitle, W / 2, p[1] + 18, B[5]);
       // E4e2: music and effects rows; the selected row's label in gold
-      for (let r = 0; r < 2; r++) {
-        const s = FE.OPT_SLIDER[r], seg = s[2] / FE.VOL_STEPS, v = r ? fe.sfx : fe.vol;
-        uiTextMid(g, r ? TEXT.optSfx : TEXT.optMusic, W / 2, FE.OPT_LABEL_Y[r], r === fe.row ? B[5] : C.text);
+      for (let r = 0; r < 3; r++) {
+        const s = FE.OPT_SLIDER[r], seg = s[2] / FE.VOL_STEPS, v = feRowVol(r);
+        uiTextMid(g, r === 2 ? TEXT.optVoice : r ? TEXT.optSfx : TEXT.optMusic, W / 2, FE.OPT_LABEL_Y[r], r === fe.row ? B[5] : C.text);
         uiR(g, s[0] - 1, s[1] - 1, s[2] + 2, 12, B[0]);
         for (let i = 0; i < FE.VOL_STEPS; i++) uiR(g, s[0] + i * seg + 1, s[1] + 1, seg - 2, 8, i < v ? C.you : B[3]);
       }
       uiTextMid(g, TEXT.optHint2, W / 2, FE.OPT_HINT_Y, C.dim);
     } else {
       uiTextMid(g, TEXT.creditsTitle, W / 2, p[1] + 18, B[5]);
-      for (let i = 0; i < TEXT.credits.length; i++) uiTextMid(g, TEXT.credits[i], W / 2, p[1] + 40 + i * 15, C.text);
+      for (let i = 0; i < TEXT.credits.length; i++) uiTextMid(g, TEXT.credits[i], W / 2, p[1] + 40 + i * FE.CRED_STEP, C.text);
     }
     const b = FE.BACK;
     uiR(g, b[0], b[1], b[2], b[3], B[0]); uiR(g, b[0] + 1, b[1] + 1, b[2] - 2, b[3] - 2, B[1]); uiR(g, b[0] + 2, b[1] + 2, b[2] - 4, b[3] - 4, C.btnOn);
@@ -7775,7 +7798,7 @@ const GLX = (function () {
   }
 
   // ---------- E4c2 music: Web Audio, two looping tracks, one master gain (the volume slider); unlocked by the first key or tap ----------
-  const mus = { ctx: null, master: null, g: [null, null], buf: [null, null], src: [null, null], state: 'off', want: -1, cur: -1, unlocked: false,
+  const mus = { ctx: null, master: null, duck: null, g: [null, null], buf: [null, null], src: [null, null], state: 'off', want: -1, cur: -1, unlocked: false,
     paused: 0, hidden: 0, tries: [0, 0], timer: 0, nodes: 0, failed: '', silent: null, gestures: 0, resumeErr: '' };
   function musDb(i) { return Math.pow(10, FE.MUSIC_DB[i] / 20); }
   function musLoad() {
@@ -7786,9 +7809,9 @@ const GLX = (function () {
     if (!AC || !window.fetch) { mus.state = 'off'; mus.failed = 'no Web Audio'; return; }
     try {
       mus.ctx = new AC();
-      mus.master = mus.ctx.createGain(); mus.master.gain.value = fe.vol / FE.VOL_STEPS; mus.master.connect(mus.ctx.destination);
+      mus.master = mus.ctx.createGain(); mus.master.gain.value = fe.vol / FE.VOL_STEPS; mus.duck = mus.ctx.createGain(); mus.duck.connect(mus.ctx.destination); mus.master.connect(mus.duck);
       for (let i = 0; i < 2; i++) { mus.g[i] = mus.ctx.createGain(); mus.g[i].gain.value = 0; mus.g[i].connect(mus.master); }
-      mus.nodes = 3;
+      mus.nodes = 4;
       // E4e1 fix 10: the one-sample silent buffer an unlock gesture plays (the iOS unlock)
       mus.silent = mus.ctx.createBuffer(1, 1, 22050);
     } catch (err) { mus.ctx = null; mus.state = 'off'; mus.failed = 'context'; return; }
@@ -7851,6 +7874,7 @@ const GLX = (function () {
     if (!mus.ctx) return;
     const gp = mus.master.gain, now = mus.ctx.currentTime;
     gp.cancelScheduledValues(now); gp.setTargetAtTime(mus.paused ? 0 : fe.vol / FE.VOL_STEPS, now, FE.PAUSE_FADE);
+    voVolume();
   }
   function musPause(p) { mus.paused = p; musVolume(); }
   function musHidden(h) {
@@ -7896,6 +7920,133 @@ const GLX = (function () {
     const n = G.sfx, sn = sfxS.seen;
     if (sfxS.state === 'off') { for (let k = 0; k < SFX_N; k++) sn[k] = n[k]; return; }
     for (let k = 0; k < SFX_N; k++) if (n[k] !== sn[k]) { sn[k] = n[k]; sfxS.frameCalls++; sfxPlay(k); }
+  }
+  // ---------- voice1: Kaymuse's voice (owner 2026-12-13 16:50), files FE.VOICE on the music context, through mus.duck ----------
+  // lesson lines (ids 0-9) say what the banner or strip says, in a new player's first climb; one line at a time: a lesson line waits behind
+  // the one playing (a queue of VO_Q, in order, no line twice) and cuts a villain line short; a villain line (10-19) only into silence
+  const VO_N = FE.VOICE.length, VO_WHAT = 0, VO_WHY = 1, VO_MOVED = 2, VO_SK = 3, VO_S2K = 5, VO_GUARDS = 7, VO_FIRE = 8, VO_CRUEL = 9;
+  // villain ids: VO_V0 the first; v02 (throne retaken) and v09 (risen again) are tied to events; the rest a shuffled bag
+  const VO_Q = 4, VO_V0 = 10, VO_RETAKE = 11, VO_RISE = 18, VO_BAG = [10, 12, 13, 14, 15, 16, 17, 19];
+  const vo = { state: 'off', buf: [], got: 0, tries: new Uint8Array(VO_N), gain: null, src: null, endAt: 0, cur: -1, q: new Int8Array(VO_Q), qn: 0, said: new Uint8Array(VO_N),
+    logId: new Int16Array(64), logT: new Float32Array(64), logN: 0, tut: -2, bannerN: -2, slashN: 0, deaths: -1, gst: '', scene: -2,
+    villLast: -1e9, villRoom: -1, calmAt: 0, bag: new Uint8Array(VO_BAG.length), bagI: VO_BAG.length, lastV: -1 };
+  // starts once the effects have rendered (nothing else decoding); a page opened from disk cannot fetch: no voice, the text still shows
+  function voLoad() {
+    if (vo.state !== 'off' || !mus.ctx) return;
+    if (location.protocol === 'file:') { vo.state = 'failed'; return; }
+    try { vo.gain = mus.ctx.createGain(); vo.gain.gain.value = mus.paused ? 0 : FE.VOICE_VOL * fe.voice / FE.VOL_STEPS; vo.gain.connect(mus.ctx.destination); }
+    catch (err) { vo.state = 'failed'; return; }
+    vo.state = 'loading';
+    for (let i = 0; i < VO_N; i++) voFetch(i);
+  }
+  function voFetch(i) {
+    fetch(FE.VOICE_PATH.replace('{k}', FE.VOICE[i])).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+      .then(function (ab) { return new Promise(function (ok, no) { mus.ctx.decodeAudioData(ab, ok, no); }); })
+      .then(function (b) { vo.buf[i] = b; vo.got++; vo.state = vo.got === VO_N ? 'ready' : 'partial'; })
+      .catch(function () { if (vo.tries[i] < 1) { vo.tries[i]++; voFetch(i); } });
+  }
+  function voVolume() { if (vo.gain) vo.gain.gain.setTargetAtTime(mus.paused ? 0 : FE.VOICE_VOL * fe.voice / FE.VOL_STEPS, mus.ctx.currentTime, FE.PAUSE_FADE); }
+  // a new player's first climb (the same test the core uses for G.tutNew, true from the turn scene on)
+  function voFirst() { return cfg.FEATURES.voice && G.cycle === 1 && G.tutOn && cfg.FEATURES.tutorial && (G.tutNew || !(G.tutDone & 2)); }
+  // line i now (event time): one source per line, the music ducked for its length
+  function voStart(i) {
+    const now = mus.ctx.currentTime, b = vo.buf[i], s = mus.ctx.createBufferSource();
+    s.buffer = b; s.connect(vo.gain); s.start(now);
+    if (vo.src) { try { vo.src.stop(now); } catch (err) { /* already ended */ } }
+    vo.src = s; vo.cur = i; vo.endAt = now + b.duration;
+    const d = mus.duck.gain;
+    d.cancelScheduledValues(now); d.setTargetAtTime(Math.pow(10, FE.VOICE_DUCK_DB / 20), now, FE.VOICE_DUCK_IN); d.setTargetAtTime(1, now + b.duration, FE.VOICE_DUCK_OUT);
+    if (vo.said[i] < 255) vo.said[i]++;
+    const j = vo.logN & 63; vo.logId[j] = i; vo.logT[j] = G.climbTime; vo.logN++;
+  }
+  // line i if it can play: a lesson line waits behind a lesson line, cuts a villain line; a villain line only into silence
+  function voSay(i) {
+    if (!cfg.FEATURES.voice || !vo.buf[i] || G.paused || mus.hidden) return false;
+    if ((mus.ctx.currentTime < vo.endAt && !(i < VO_V0 && vo.cur >= VO_V0)) || (i >= VO_V0 && vo.qn > 0)) { if (i < VO_V0) voQueue(i); return false; }
+    voStart(i); return true;
+  }
+  function voQueued(i) { for (let k = 0; k < vo.qn; k++) if (vo.q[k] === i) return true; return false; }
+  // a lesson line waits its turn (full queue: the oldest waiting line is dropped)
+  function voQueue(i) {
+    if (voQueued(i)) return;
+    if (vo.qn === VO_Q) { for (let k = 1; k < VO_Q; k++) vo.q[k - 1] = vo.q[k]; vo.qn--; }
+    vo.q[vo.qn++] = i;
+  }
+  function voOnce(i) { if (!vo.said[i] && !voQueued(i)) voSay(i); }
+  // nothing within VILL_CALM_R px of her and she was not just hit
+  function voCalm() {
+    const p = core.player, r2 = FE.VILL_CALM_R * FE.VILL_CALM_R, en = core.enemies, sh = core.shots;
+    if (p.inv > 0) return false;
+    for (let k = 0; k < en.length; k++) { const e = en[k]; if (e.on && (e.x - p.x) * (e.x - p.x) + (e.y - p.y) * (e.y - p.y) < r2) return false; }
+    for (let k = 0; k < sh.length; k++) { const q = sh[k]; if (q.on && (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y) < r2) return false; }
+    return true;
+  }
+  // a new order for the villain bag (event time), its first not the line just said
+  function voShuffle() {
+    const b = vo.bag, n = b.length;
+    for (let k = 0; k < n; k++) b[k] = k;
+    for (let k = n - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)), t = b[k]; b[k] = b[j]; b[j] = t; }
+    if (VO_BAG[b[0]] === vo.lastV) { const t = b[0]; b[0] = b[n - 1]; b[n - 1] = t; }
+    vo.bagI = 0;
+  }
+  // now and then in a climb: not in chamber 1 of a new player's first climb, one per chamber, VILL_GAP s apart, calm, no lesson line up
+  function voVillain() {
+    const t = G.climbTime, rid = G.cycle * 64 + room.entryIndex;
+    if (t - vo.villLast < FE.VILL_GAP || room.t < FE.VILL_FIRST || rid === vo.villRoom || t < vo.calmAt) return;
+    if (vo.qn > 0 || mus.ctx.currentTime < vo.endAt || (G.tut >= 0 && G.tut < core.TAUNT0) || (voFirst() && room.entryIndex === 0)) return;
+    vo.calmAt = t + 1 / FE.VILL_CHECK;
+    if (!voCalm()) return;
+    if (vo.bagI >= VO_BAG.length) voShuffle();
+    const i = VO_BAG[vo.bag[vo.bagI]];
+    if (voSay(i)) { vo.bagI++; vo.lastV = i; vo.villLast = t; vo.villRoom = rid; }
+  }
+  // per frame (numbers only; audio calls only when a line starts): load, the waiting line, the lines tied to what the game shows
+  function voTick() {
+    if (!cfg.FEATURES.voice || !mus.ctx) return;
+    if (vo.state === 'off') { if (sfxS.state === 'ready' || sfxS.state === 'failed') voLoad(); return; }
+    if (vo.state === 'failed' || vo.got === 0) return;
+    if (vo.tut === -2) { vo.tut = G.tut; vo.bannerN = G.bannerN; vo.scene = G.sceneN; }
+    const st = G.state;
+    if (st !== vo.gst) {
+      // scene-owned: a line waiting from the climb never plays on the build screen or the title
+      if (st === 'build' || st === 'title') vo.qn = 0;
+      // v09: back in a chamber after a death
+      if (st === 'room') { if (vo.deaths >= 0 && G.stats.deaths > vo.deaths) voSay(VO_RISE); vo.deaths = G.stats.deaths; }
+      vo.gst = st;
+    }
+    if (vo.qn > 0 && mus.ctx.currentTime >= vo.endAt && !G.paused) {
+      const p = vo.q[0];
+      for (let k = 1; k < vo.qn; k++) vo.q[k - 1] = vo.q[k];
+      vo.qn--;
+      if (vo.buf[p]) voStart(p);
+    }
+    const first = voFirst();
+    if (G.tut !== vo.tut) {
+      vo.tut = G.tut;
+      if (G.tut >= 0 && st === 'room') {
+        // HOW: the SLASH line names her button (touch after a touch, else keyboard and mouse); asked again, the second line
+        if (first && G.tut === 9) voSay((vo.slashN++ ? VO_S2K : VO_SK) + (touchUsed ? 1 : 0));
+        else if (first && G.tut === 11) voOnce(VO_FIRE);
+        else if (first && G.tut === core.TUT_GUARD) voOnce(VO_GUARDS);
+        else if (G.tut === core.T_CRUEL) voOnce(VO_CRUEL);
+      }
+    }
+    if (G.bannerN !== vo.bannerN) {
+      vo.bannerN = G.bannerN;
+      if (first && st === 'room' && G.banner === 'guards') voOnce(VO_GUARDS);
+    }
+    // MOVED: while the moved banner is up in a chamber, once the turn scene is over (the banner is set as the chamber is made, under the scene)
+    if (first && st === 'room' && G.scene < 0 && G.banner === 'moved' && G.bannerT > 0 && !vo.said[VO_MOVED]) voOnce(VO_MOVED);
+    // v02: the throne retaken (each start of the 'retake' scene, G.sceneN)
+    if (G.sceneN !== vo.scene) { vo.scene = G.sceneN; if (G.scene >= 0 && G.scene === sc.retake) voSay(VO_RETAKE); }
+    if (st === 'room' && !G.paused) voVillain();
+  }
+  // test hook data (read-only): state, files in, lines said (id, climb time), the ones waiting, the duck and voice gains
+  function voInfo() {
+    const n = Math.min(64, vo.logN), plays = [];
+    for (let k = vo.logN - n; k < vo.logN; k++) plays.push([vo.logId[k & 63], FE.VOICE[vo.logId[k & 63]], +vo.logT[k & 63].toFixed(2)]);
+    return { state: vo.state, got: vo.got, n: VO_N, plays, pend: Array.from(vo.q.subarray(0, vo.qn)), cur: vo.cur, duck: mus.duck ? mus.duck.gain.value : -1,
+      gain: vo.gain ? vo.gain.gain.value : -1, vol: fe.voice, touch: touchUsed };
   }
   // test hook data (read-only): state, plays per event name order, total, nodes the music made
   function sfxInfo() {
@@ -10352,9 +10503,10 @@ const GLX = (function () {
       return;
     }
     if (m === FE_OPT) {
-      if (code === 'ArrowLeft' || code === 'KeyA') feVol((fe.row ? fe.sfx : fe.vol) - 1, fe.row);
-      else if (code === 'ArrowRight' || code === 'KeyD') feVol((fe.row ? fe.sfx : fe.vol) + 1, fe.row);
-      else if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowDown' || code === 'KeyS') { fe.row = 1 - fe.row; fe.ver++; sfxUi(SX_UI_MOVE); }
+      if (code === 'ArrowLeft' || code === 'KeyA') feVol(feRowVol(fe.row) - 1, fe.row);
+      else if (code === 'ArrowRight' || code === 'KeyD') feVol(feRowVol(fe.row) + 1, fe.row);
+      else if (code === 'ArrowUp' || code === 'KeyW') { fe.row = (fe.row + 2) % 3; fe.ver++; sfxUi(SX_UI_MOVE); }
+      else if (code === 'ArrowDown' || code === 'KeyS') { fe.row = (fe.row + 1) % 3; fe.ver++; sfxUi(SX_UI_MOVE); }
       else if (ok || back) { sfxUi(SX_UI_BACK); feEnter(FE_MENU); }
       return;
     }
@@ -10375,7 +10527,7 @@ const GLX = (function () {
     if ((m === FE_OPT || m === FE_CRED) && x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) { sfxUi(SX_UI_BACK); feEnter(FE_MENU); return; }
     if (m === FE_OPT) {
       // E4e2: two bars, each with a touch band of half the gap between them
-      for (let r = 0; r < 2; r++) { const s = FE.OPT_SLIDER[r]; if (y >= s[1] - 12 && y < s[1] + 22 && x >= s[0] - 12 && x < s[0] + s[2] + 12) { if (fe.row !== r) { fe.row = r; fe.ver++; } fe.drag = id; fe.dragRow = r; feDragTo(x); return; } }
+      for (let r = 0; r < 3; r++) { const s = FE.OPT_SLIDER[r]; if (y >= s[1] - 12 && y < s[1] + 22 && x >= s[0] - 12 && x < s[0] + s[2] + 12) { if (fe.row !== r) { fe.row = r; fe.ver++; } fe.drag = id; fe.dragRow = r; feDragTo(x); return; } }
       return;
     }
     if (m === FE_CRED) { sfxUi(SX_UI_BACK); feEnter(FE_MENU); return; }
@@ -10583,7 +10735,7 @@ const GLX = (function () {
     }
   }
   function turnInit() {
-    tn.scene = G.sceneN; tn.n = 0; tn.snd = 0; tn.bsnd = 0;
+    tn.scene = G.sceneN; tn.n = 0; tn.snd = 0; tn.bsnd = 0; tn.vo = 0;
     // why1 bladeFed: one pip per PER Cruelty she spent
     tn.bn = cfg.FEATURES.bladeFed ? Math.min(SC.BLADE.MAX, Math.round(G.cruelty / SC.BLADE.PER)) : 0;
     // the room on her screen; if she left that one empty, the first she filled
@@ -10634,6 +10786,8 @@ const GLX = (function () {
       else { held = i; hx = x; hy = y; }
     }
     if (landed > tn.snd) { tn.snd = landed; sfxPlay(SX_TURN); }
+    // voice1 WHAT: her line as the first traps go
+    if (!(tn.vo & 1) && u >= V.START - 0.5 && voFirst()) { tn.vo |= 1; voOnce(VO_WHAT); }
     if (held >= 0) S(K_GLOVE[core.ranger.i], hx + 4, hy + 2);
     // the tabs double
     const tb = (u - landAll) / V.TABS;
@@ -10666,6 +10820,8 @@ const GLX = (function () {
         R(x - 1, y - 1, 3, 3, UI.CRUEL_FILL); R(x - 1, y - 1, 3, 1, UI.CRUEL_HI);
       }
       if (landedB === tn.bn && tn.bsnd === 0) { tn.bsnd = 1; sfxPlay(SX_CUT); }
+      // voice1 WHY: her line as the first pip lands (waits behind the WHAT line)
+      if (landedB > 0 && !(tn.vo & 2) && voFirst()) { tn.vo |= 2; voOnce(VO_WHY); }
     }
     // her caption, on its own band
     R(0, H - 40, W, 40, FE.BOX_COL[0]); R(0, H - 40, W, 1, UI.HUD_GOLD);
@@ -11230,6 +11386,7 @@ const GLX = (function () {
       // E4e2: the SFX render starts once the music decode is not running; then the core's sound events of this frame
       if (sfxS.state === 'off' && mus.ctx && mus.state !== 'loading') sfxStart();
       sfxPump();
+      voTick();
       const hold = uiSync(dt), after = refreshed || holdN > 0;
       holdN = hold ? holdN + 1 : 0;
       capS.prevDrew = false;
@@ -11288,6 +11445,7 @@ const GLX = (function () {
     // E4c2 read-only: front end (mode 0 off, 1 loading, 2 splash, 3 menu, 4 options, 5 credits, 6 intro) and music state
     fe: function () { return { state: fe.state, on: fe.on, failed: fe.failed || '', mode: fe.mode, idx: fe.idx, sel: fe.sel, vol: fe.vol, introSeen: fe.introSeen, logo: fe.logo, game: G.state }; },
     music: musInfo,
+    voice: voInfo,
     // E4e2 read-only: SFX state, plays per event (core.SFX_EVENTS order), total, effects gain and volume
     sfx: sfxInfo,
     // hook1 read-only: per power the widest of its card's name and lines (px, 112 at most) and how many lines (3 at most); the death
@@ -11295,7 +11453,7 @@ const GLX = (function () {
     takeFit: function () { const o = []; for (let k = 0; k < 12; k++) { takeWrap(k); let w = uiTw(TEXT.names[core.TYPES[k]]); for (let j = 0; j < takeLn.length; j++) w = Math.max(w, uiTw(takeLn[j])); o.push([w, takeLn.length]); } return o; },
     cardPic: function () { return cardS.pic; },
     // E4c2 read-only: widest options / credits text in px (font widths), and how many were measured
-    textW: function () { if (!uiS.on) return null; const t = [TEXT.optTitle, TEXT.optMusic, TEXT.optSfx, TEXT.optHint2, TEXT.back, TEXT.creditsTitle].concat(TEXT.credits); let m = 0; for (let i = 0; i < t.length; i++) m = Math.max(m, uiTw(t[i])); return { max: m, n: t.length }; },
+    textW: function () { if (!uiS.on) return null; const t = [TEXT.optTitle, TEXT.optMusic, TEXT.optSfx, TEXT.optVoice, TEXT.optHint2, TEXT.back, TEXT.creditsTitle].concat(TEXT.credits); let m = 0; for (let i = 0; i < t.length; i++) m = Math.max(m, uiTw(t[i])); return { max: m, n: t.length }; },
     k: function () { return k; },
     // E4d read-only: cutscenes (load state, scripts, cycle map, the scene on show: time, caption / cut reached, frames, the widest say
     // line in px) and the tutorial (line up, time, parts done, its target rectangle, her box top)

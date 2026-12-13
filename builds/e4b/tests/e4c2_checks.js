@@ -210,7 +210,9 @@ module.exports = async function e4c2Checks({ errors, check, GAME }) {
       " setInterval(function () { var g = window.__game; if (g && g.music) { var m = g.music(); L.s.push([performance.now(), m.ctx, m.state]); } }, 100); })();" });
     const pg = await ctx.newPage(), errs = [], tracks = [];
     pg.on('pageerror', (e) => errs.push(String(e)));
-    pg.on('response', (r) => { if (/\.mp3$/.test(r.url())) tracks.push(r.status() + ' ' + r.url().replace(/^https?:\/\/[^/]+/, '')); });
+    // voice1 (2026-12-13): voice lines are mp3 too; music tracks and voice files are listed apart, each must come from the sub-path
+    const voiceT = [];
+    pg.on('response', (r) => { if (/\.mp3$/.test(r.url())) (/\/voice\//.test(r.url()) ? voiceT : tracks).push(r.status() + ' ' + r.url().replace(/^https?:\/\/[^/]+/, '')); });
     let before = null, after = null;
     try {
       await pg.goto('http://127.0.0.1:' + sub.address().port + '/some/dir/index.html');
@@ -223,7 +225,7 @@ module.exports = async function e4c2Checks({ errors, check, GAME }) {
       after = post.length ? { ctx: post[post.length - 1][1], state: post[post.length - 1][2], n: post.length, un: L.un } : null;
     } catch (e) { errs.push('driver: ' + (e && e.message || e)); }
     check('E4c2 music from a sub-path page (E4e1 fix 10): both tracks fetched relative to /some/dir/ (' + tracks.join(', ') + '), music ' + (after && after.state) + ', context ' + (before && before.ctx) + ' before, ' + (after && after.ctx) + ' after one tap; unlock calls: ' + (after && after.un.join(' ')),
-      tracks.length === 2 && tracks.every((t) => /^200 \/some\/dir\/music\//.test(t)) && !!before && before.ctx === 'suspended' && !!after && after.state === 'loaded' && after.ctx === 'running' && after.un.some((u) => /@(pointerup:touch|touchend|click)$/.test(u)) && errs.length === 0,
+      tracks.length === 2 && tracks.every((t) => /^200 \/some\/dir\/music\//.test(t)) && voiceT.every((t) => /^200 \/some\/dir\/voice\//.test(t)) && !!before && before.ctx === 'suspended' && !!after && after.state === 'loaded' && after.ctx === 'running' && after.un.some((u) => /@(pointerup:touch|touchend|click)$/.test(u)) && errs.length === 0,
       JSON.stringify({ tracks, before: before && { state: before.state, ctx: before.ctx }, after: after && { state: after.state, ctx: after.ctx }, errs: errs.slice(0, 3) }));
     errors.push(...errs);
     await ctx.close(); await gb.close(); sub.close();

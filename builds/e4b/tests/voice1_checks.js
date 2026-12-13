@@ -1,7 +1,8 @@
 // voice1 checks (owner 2026-12-13 16:4x / 16:45): the sung track (0) plays on the title and build screens only; the test run, cards,
 // scenes and the climb play the instrumental (1). With FEATURES.singBuildOnly off, the old mapping (room 1; build, title, test 0).
 // The state is set and the game's own frame loop picks the track (musTick); the check waits on __game.music().want, never the clock.
-// Standalone: node tests/voice1_checks.js [game.html]; exits 1 on any FAIL.
+// voice1 voice (16:50 / 16:55): files load, WHAT / WHY in the turn, the moved line, SLASH naming keys or touch, fire and guard lines,
+// villain rules, the off switch. Standalone: node tests/voice1_checks.js [game.html]; exits 1 on any FAIL.
 const path = require('path'), http = require('http'), fs = require('fs');
 const PW = process.env.PW || '/opt/npm-tools/node_modules/playwright';
 const GAME = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html')), dir = path.dirname(GAME), name = path.basename(GAME);
@@ -15,7 +16,7 @@ const TY = { '.html': 'text/html', '.json': 'application/json', '.png': 'image/p
   let fails = 0;
   const check = (n, ok, info) => { out.push((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + info)); if (!ok) fails++; };
   try {
-    const pg = await (await br.newContext({ viewport: { width: 832, height: 416 } })).newPage();
+    const pg = await (await br.newContext({ viewport: { width: 832, height: 416 }, hasTouch: true })).newPage();
     pg.on('pageerror', (e) => errs.push(String(e)));
     await pg.goto('http://127.0.0.1:' + srv.address().port + '/');
     await pg.waitForFunction(() => window.__game && window.__game.stats.frames > 5 && window.__game.scene().state === 'ready' && window.__game.coreWarm() === -1, null, { timeout: 120000 });
@@ -31,6 +32,57 @@ const TY = { '.html': 'text/html', '.json': 'application/json', '.png': 'image/p
     for (const st of Object.keys(OFF)) gotOff[st] = await want(st, false);
     check('voice1 singBuildOnly on: sung track on title and build only, instrumental on test, card, room', Object.keys(ON).every((k) => got[k] === ON[k]), JSON.stringify(got));
     check('voice1 singBuildOnly off: old mapping (title, build, test sung; room instrumental)', Object.keys(OFF).every((k) => gotOff[k] === OFF[k]), JSON.stringify(gotOff));
+    // ---- the voice (owner 16:50 / 16:55). Lines are real audio: waits are on __game.voice() state, capped, never a fixed sleep ----
+    const V = () => pg.evaluate(() => window.__game.voice());
+    const until = async (fn, ms) => { const t0 = Date.now(); for (;;) { const v = await V(); if (fn(v)) return v; if (Date.now() - t0 > ms) return v; await pg.waitForTimeout(150); } };
+    const said = (v, name) => v.plays.some((q) => q[1] === name);
+    let v = await until((x) => x.state === 'ready', 60000);
+    check('voice1 all ' + v.n + ' voice files load and decode', v.state === 'ready' && v.got === v.n, JSON.stringify({ state: v.state, got: v.got }));
+    await pg.evaluate(() => { window.__game.core.cfg.FEATURES.singBuildOnly = true; });
+    // new player's first turn: WHAT then WHY over the turn scene, the music ducked under a line
+    await pg.evaluate(() => { const c = window.__game.core, G = c.G; window.__game.setTimeScale(0); G.tutOn = true; G.tutDone = 0; c.cfg.FEATURES.voice = true; c.cfg.FEATURES.bladeFed = true;
+      for (let room = 0; room < G.nRooms; room++) for (const t of ['spike', 'turret', 'skeleton']) for (let k = 30; k < 280; k++) { const L = c.layouts[room], x = k % 26, y = (k / 26) | 0, n = L.np; if (!c.fits(L, t, x, y) || c.placeAt(room, t, x, y) !== '' || L.np <= n) continue; break; }
+      G.uiVersion++; c.lockBuild(); });
+    const at = (u) => pg.evaluate(async (u) => { const g = window.__game, G = g.core.G, cap = g.scene().capT; let n = 0;
+      while (G.scene >= 0 && G.sceneT < cap + u && n++ < 4000) g.core.update(1 / 60);
+      const f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); return G.state; }, u);
+    let duckMin = 9;
+    for (let u = 0.2; u <= 5.6; u += 0.2) { await at(u); const x = await V(); if (x.duck < duckMin) duckMin = x.duck; }
+    v = await until((x) => said(x, 'why'), 8000);
+    const w0 = v.plays.findIndex((q) => q[1] === 'what'), w1 = v.plays.findIndex((q) => q[1] === 'why');
+    check('voice1 WHAT then WHY in a new player\'s turn scene, the music ducked under them (duck ' + duckMin.toFixed(2) + ')', w0 >= 0 && w1 > w0 && duckMin < 0.5, JSON.stringify(v.plays));
+    // chamber 1: the moved banner's line
+    await pg.evaluate(async () => { const g = window.__game, G = g.core.G; let n = 0; while (G.state !== 'room' && n++ < 4000) g.core.update(1 / 60); });
+    v = await until((x) => said(x, 'moved'), 15000);
+    check('voice1 chamber 1: "He moved them" with the moved banner', said(v, 'moved'), JSON.stringify({ plays: v.plays, state: await pg.evaluate(() => window.__game.core.G.state + ' ' + window.__game.core.G.banner) }));
+    // HOW: the strip's SLASH line -> the keyboard take; again -> the second take; fire and guard lines
+    const strip = (i) => pg.evaluate(async (i) => { const g = window.__game, G = g.core.G; G.tut = -1; let f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); G.tut = i < 0 ? g.core.TUT_GUARD : i; f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); }, i);
+    await strip(9); v = await until((x) => said(x, 'slash_key'), 12000);
+    await strip(9); v = await until((x) => said(x, 'slash2_key'), 12000);
+    await strip(11); v = await until((x) => said(x, 'fire'), 12000);
+    await strip(-1); v = await until((x) => said(x, 'guards'), 12000);
+    check('voice1 HOW: SLASH names the keys ("E, or click"), asked again the second take; the fire and guard lines', ['slash_key', 'slash2_key', 'fire', 'guards'].every((k) => said(v, k)), JSON.stringify(v.plays));
+    // villain: never in chamber 1 of a new player's first climb; calm in a later chamber -> one line, then none again in that chamber
+    const calm = () => pg.evaluate(async () => { const g = window.__game, c = g.core, G = c.G; G.tut = -1; c.room.t = 30; G.climbTime += 100; c.player.inv = 0;
+      for (const e of c.enemies) e.on = false; for (const q of c.shots) q.on = false; const f0 = g.stats.frames; while (g.stats.frames - f0 < 4) await new Promise((r) => requestAnimationFrame(r)); });
+    await until((x) => x.cur < 0 || true, 10); await pg.waitForTimeout(6000);
+    const nV = (x) => x.plays.filter((q) => q[0] >= 10).length;
+    let v0 = await V(); await calm(); await pg.waitForTimeout(1500); let v1 = await V();
+    const noC1 = nV(v1) === nV(v0);
+    await pg.evaluate(() => { const G = window.__game.core.G; G.tutOn = false; });
+    await calm(); v1 = await until((x) => nV(x) > nV(v0), 4000);
+    const one = nV(v1) === nV(v0) + 1;
+    await pg.waitForTimeout(6000); await calm(); await pg.waitForTimeout(1500); const v2 = await V();
+    check('voice1 villain: none in chamber 1 of a new player\'s climb, one when calm later, not a second in the same chamber', noC1 && one && nV(v2) === nV(v1), JSON.stringify({ noC1, one, n: [nV(v0), nV(v1), nV(v2)], last: v2.plays.slice(-3) }));
+    // touch: after a touch the SLASH line names the touch button
+    await pg.evaluate(() => { const G = window.__game.core.G; G.tutOn = true; });
+    await pg.touchscreen.tap(200, 200); await pg.waitForTimeout(6000);
+    await strip(9); v = await until((x) => x.plays.some((q) => q[1] === 'slash2_touch' || q[1] === 'slash_touch'), 12000);
+    check('voice1 touch: after a touch the SLASH line names the touch button', v.touch && v.plays.some((q) => q[1] === 'slash2_touch'), JSON.stringify({ touch: v.touch, last: v.plays.slice(-2) }));
+    // off: no line
+    await pg.waitForTimeout(6000); const nOff = (await V()).plays.length;
+    await pg.evaluate(() => { window.__game.core.cfg.FEATURES.voice = false; }); await strip(11); await strip(9); await pg.waitForTimeout(2000);
+    check('voice1 FEATURES.voice off: no line', (await V()).plays.length === nOff, String(nOff));
     check('voice1 no page error', errs.length === 0, errs.slice(0, 2).join(' | '));
   } catch (e) { check('voice1 ran', false, String(e)); }
   await br.close(); srv.close();
