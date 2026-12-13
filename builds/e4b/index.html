@@ -982,6 +982,9 @@ const CONFIG = {
   // contact on his walk took bot clears 10 -> 4 of 24 (full build, good), cheap 11 -> 0 (/home/claude/clar1/climb_gh1.txt vs climb_noTouch.txt)
   // you1 (owner 2026-12-11 00:00 "do this"): clickAim = a mouse click in the climb slashes toward the pointer (E and touch: the way she
   // faces). youLight = a pool of pale light round her, so she stands out from the floor (CONFIG.YOU_LIGHT)
+  // keep1 keepDungeon (owner 2026-12-13 19:41 "option 1": building from empty every cycle is repetitive and known to be futile): from cycle 2
+  // the build screen opens with the dungeon she locked last cycle; only the new room is empty; old traps count against the Cruelty
+  // budget, so what is left to spend is the new room's share plus anything unspent; LOCK keeps the rest
   // gate1 gate (owner 2026-12-13 17:15): a new player's first climb lands outside the door first (chamber kind 'gate', CONFIG.GATE)
   // voice1 voice (owner 2026-12-13 16:50 "yes to all"): Kaymuse speaks the lessons (WHAT, WHY, HOW) in a new player's first climb, the
   // slash line naming its button (keyboard or touch), and now and then a villain line (FE.VOICE*, FE.VILL_*); bladeFed ON (owner 16:50)
@@ -998,7 +1001,7 @@ const CONFIG = {
   // trapped under half the budget, the arrow stands on a free tile of his path in the open room ("Spend 18 more") and goes to > only when
   // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
   // in place of "Cruelty 12/60"; G.cruelty stays the points spent
-  FEATURES: { gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { keepDungeon: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1255,7 +1258,7 @@ const CONFIG = {
     // (LibriVox data, public domain), render chain in Project claude/VOICE1_PLAN_2026-12-13.md. Order = ids in voice1 (lesson 0-9, villain 10-19)
     // gate1 (17:15): ids 20-22 the Hero's lines outside the door (Piper en_US-john-medium, LibriVox, public domain)
     VOICE: ['kay_what', 'kay_why', 'kay_moved', 'kay_slash_key', 'kay_slash_touch', 'kay_slash2_key', 'kay_slash2_touch', 'kay_guards', 'kay_fire', 'kay_cruel',
-      'kay_v01', 'kay_v02', 'kay_v03', 'kay_v04', 'kay_v05', 'kay_v06', 'kay_v07', 'kay_v08', 'kay_v09', 'kay_v10', 'hero_h1', 'hero_h2', 'hero_h3'],
+      'kay_v01', 'kay_v02', 'kay_v03', 'kay_v04', 'kay_v05', 'kay_v06', 'kay_v07', 'kay_v08', 'kay_v09', 'kay_v10', 'hero_h1', 'hero_h2', 'hero_h3', 'kay_again'],
     // voice file path ({k} = a name above)
     VOICE_PATH: 'voice/{k}.mp3',
     // voice bus trim, linear (files -16 LUFS, music near -24 LUFS)
@@ -1396,6 +1399,8 @@ const TEXT = {
   throne: 'Throne Room',
   remix: 'REMIX',
   moved: 'The Hero moved your traps. Same room, new places.',
+  // keep1: the build screen of cycle 2 on, when last cycle's dungeon is back
+  keepMsg: 'Same traps. Same me. Again. Only the new room is empty.',
   // gate1 (owner 17:15): the three banners outside the door, plain words (you / your); the HUD name of the place
   gLand: 'Your dungeon. Your traps. The Hero moved them. Climb back to your throne.',
   gWhy: 'Every point of Cruelty you spent is in your slash now.',
@@ -1863,7 +1868,7 @@ function createGame(cfg, text, seed) {
     // a counter the shell watches to save the continue point when it changes
     choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
     hearts: cfg.HEARTS, bossDeaths: 0, bossTry: 0, bossTryCi: -1, bossTryCycle: 0, climbTime: 0, banked: 0, lastScore: 0,
-    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
+    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
     lastSrc: '', lastName: '', lastVia: '', lastCursed: false, overYours: true, uiVersion: 0,
     // batch 8a: this climb's hits by source (your creations, the Hero, the bonfire); cleared when a climb starts
     climbHits: [0, 0, 0],
@@ -2288,11 +2293,15 @@ function createGame(cfg, text, seed) {
     G.tool = 0; G.cat = 0; G.buildRoom = 0; G.buildMsg = ''; G.buildMsgT = 0; G.nfT = 0; G.refT = 0; G.hc = -1; G.hr = -1; G.roomSeen = 1; G.testRan = false;
     layoutBuild();
     recalcCruelty();
+    // keep1: last cycle's dungeon comes back; the build opens on the first new room (the one left to fill)
+    G.kept = cfg.FEATURES.keepDungeon && G.cycle > 1 && snap.n > 0 && snap.cy === G.cycle - 1;
+    if (G.kept) { restoreBuild(); if (snap.n < G.nRooms) { G.buildRoom = snap.n; G.roomSeen |= 1 << snap.n; } }
     // T1 barks: the first build screen of a new player opens with tut1 (the shell sets tutOn and the parts done from storage)
     G.tut = -1; G.barkPend = 0;
     if (!(G.tutDone & 1)) G.barkSeen &= ~0xff;
     bark(0);
     G.arrow = 0; arrowStep();
+    if (G.kept) buildHint('keepMsg');
     G.uiVersion++;
     emit('build', G.cycle);
   }
@@ -2411,9 +2420,9 @@ function createGame(cfg, text, seed) {
     showCard([text.testAsk.replace('{n}', String(G.buildRoom + 1)).replace('{s}', String(cfg.TEST_TIME)), '', text.testSafe], 'choice');
   }
   // kid1: the build as locked (your pieces, pillars and room shapes), restored when you rise again after a death
-  const snap = { n: 0, rooms: pool(MAX_ROOMS, () => ({ shape: 0, pc: [], pl: [] })) };
+  const snap = { n: 0, cy: 0, rooms: pool(MAX_ROOMS, () => ({ shape: 0, pc: [], pl: [] })) };
   function snapBuild() {
-    snap.n = G.nRooms;
+    snap.n = G.nRooms; snap.cy = G.cycle;
     for (let i = 0; i < G.nRooms; i++) { const L = layouts[i], q = snap.rooms[i]; q.shape = L.shape; q.pc.length = 0; q.pl.length = 0;
       for (let j = 0; j < L.np; j++) if (!L.pieces[j].hero) q.pc.push([L.pieces[j].type, L.pieces[j].c, L.pieces[j].r, L.pieces[j].dir]);
       for (let j = 0; j < L.npl; j++) q.pl.push([L.pillars[j].c, L.pillars[j].r]); }
@@ -7989,10 +7998,10 @@ const GLX = (function () {
   // the one playing (a queue of VO_Q, in order, no line twice) and cuts a villain line short; a villain line (10-19) only into silence
   const VO_N = FE.VOICE.length, VO_WHAT = 0, VO_WHY = 1, VO_MOVED = 2, VO_SK = 3, VO_S2K = 5, VO_GUARDS = 7, VO_FIRE = 8, VO_CRUEL = 9;
   // villain ids: VO_V0 the first; v02 (throne retaken) and v09 (risen again) are tied to events; the rest a shuffled bag
-  const VO_Q = 4, VO_H1 = 20, VO_H2 = 21, VO_H3 = 22, VO_V0 = 10, VO_RETAKE = 11, VO_RISE = 18, VO_BAG = [10, 12, 13, 14, 15, 16, 17, 19];
+  const VO_Q = 4, VO_H1 = 20, VO_H2 = 21, VO_H3 = 22, VO_AGAIN = 23, VO_V0 = 10, VO_RETAKE = 11, VO_RISE = 18, VO_BAG = [10, 12, 13, 14, 15, 16, 17, 19];
   const vo = { state: 'off', buf: [], got: 0, tries: new Uint8Array(VO_N), gain: null, src: null, endAt: 0, cur: -1, q: new Int8Array(VO_Q), qn: 0, said: new Uint8Array(VO_N),
     logId: new Int16Array(64), logT: new Float32Array(64), logN: 0, tut: -2, bannerN: -2, slashN: 0, deaths: -1, gst: '', scene: -2,
-    villLast: -1e9, villRoom: -1, gateSl: 0, calmAt: 0, bag: new Uint8Array(VO_BAG.length), bagI: VO_BAG.length, lastV: -1 };
+    villLast: -1e9, villRoom: -1, gateSl: 0, againCy: 0, calmAt: 0, bag: new Uint8Array(VO_BAG.length), bagI: VO_BAG.length, lastV: -1 };
   // starts once the effects have rendered (nothing else decoding); a page opened from disk cannot fetch: no voice, the text still shows
   function voLoad() {
     if (vo.state !== 'off' || !mus.ctx) return;
@@ -8100,6 +8109,8 @@ const GLX = (function () {
       vo.bannerN = G.bannerN;
       if (first && st === 'room' && G.banner === 'guards') voOnce(VO_GUARDS);
     }
+    // keep1: her line when last cycle's dungeon is back on the build screen (once per cycle)
+    if (st === 'build' && G.kept && vo.againCy !== G.cycle) { vo.againCy = G.cycle; voSay(VO_AGAIN); }
     // gate1: the Hero says the first two banners, she says the SLASH one (naming her button); the Hero again when the seal breaks
     if (st === 'room' && room.kind === 'gate') {
       if (G.banner === 'gLand' && G.bannerT > 0) voOnce(VO_H1);
