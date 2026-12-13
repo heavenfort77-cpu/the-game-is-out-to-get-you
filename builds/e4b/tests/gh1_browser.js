@@ -70,6 +70,8 @@ module.exports = async function gh1Browser({ errors, check, GAME, BEFORE }) {
       const { ctx, pg, errs } = await open(DEV[0][1]);
       const r = await pg.evaluate(() => { const c = window.__game.core, G = c.G; G.tutOn = true; c.goNext('build'); for (let i = 0; i < 6; i++) c.setShape(i, 0);
         for (let i = 0; i < G.nRooms; i++) { const L = c.layouts[i]; for (let k = 0; k < 312; k++) { if (!L.route[k]) continue; const x = k % 26, y = (k / 26) | 0; if (!c.fits(L, 'spike', x, y)) continue; const n = L.np; c.placeAt(i, 'spike', x, y); if (L.np > n && !c.layoutOk(L)) { c.placeAt(i, 'erase', x, y); continue; } if (L.np > n) break; } }
+        // arrow1 (2026-12-13, game changed on purpose): arrowSpend moves the arrow off > here; this check is the label on > (tests/arrow1_browser.js has the tile)
+        c.cfg.FEATURES.arrowSpend = false;
         G.roomSeen = (1 << G.nRooms) - 1; G.testRan = true; G.tut = -1; G.barkPend = 0; G.uiVersion++; return G.cruelty + '/' + G.budget; });
       await frame(pg); await frame(pg);
       const a = await pg.evaluate(() => window.__game.arrow());

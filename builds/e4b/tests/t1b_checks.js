@@ -70,7 +70,10 @@ module.exports = function t1bChecks(html, check, mutate) {
         if (ri < G.nRooms - 1) { if (A(c) !== K.ARR_STEP) errs.push('room ' + (ri + 1) + ' has a trap: arrow ' + A(c) + ' want stepper'); tap(c, c.ui.stepR); step(c); }
       }
       if (G.cruelty >= G.budget / 2) errs.push('test set-up: half the budget spent too early');
-      if (A(c) !== K.ARR_STEP) errs.push('every room has a trap, ' + G.cruelty + ' of ' + G.budget + ' spent: arrow ' + A(c) + ' want stepper');
+      // arrow1 (owner 2026-12-13 15:10, game changed on purpose): under half the budget the arrow is on a free path tile of the open
+      // room (arrowSpend), no longer on the stepper; with that switch off it is the stepper as before
+      if (A(c) !== (c.cfg.FEATURES.arrowSpend ? K.ARR_TILE : K.ARR_STEP)) errs.push('every room has a trap, ' + G.cruelty + ' of ' + G.budget + ' spent: arrow ' + A(c) + ' want ' + (c.cfg.FEATURES.arrowSpend ? 'a path tile' : 'stepper'));
+      { const sp0 = c.cfg.FEATURES.arrowSpend; c.cfg.FEATURES.arrowSpend = false; step(c); if (A(c) !== K.ARR_STEP) errs.push('arrowSpend off, every room has a trap: arrow ' + A(c) + ' want stepper'); c.cfg.FEATURES.arrowSpend = sp0; step(c); }
       const bud = G.budget; G.budget = G.cruelty * 2; step(c); note('half spent');
       if (A(c) !== K.ARR_LOCK) errs.push('half the budget spent: arrow ' + A(c) + ' want LOCK');
       G.budget = bud;

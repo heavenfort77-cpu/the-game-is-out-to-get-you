@@ -1,19 +1,17 @@
-# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-13, next batch `arrow1` on branch `twist1`; twist1 itself waits for the owner's merge word)
+# NEXT SESSION: The Game Is Out To Get You (handoff 2026-12-13 16:10, branch `twist1`: twist1 + arrow1 built, both wait for the owner's merge word)
 
-## START HERE: batch `arrow1` on branch `twist1` (owner 2026-12-13 15:10 "open in new session then continue")
-Taken as yes to both items offered at 14:58; if the owner meant otherwise, ask once. No code written for them yet.
-1. **Arrow points at what clears it** (FEATURES.arrowSpend). Cause: index.html arrowNow(): every room has a trap and cruelty <
-   budget * LOCK_SEND_AT -> returns ARR_STEP (the ">" button) with "18 more Cruelty"; pressing ">" spends nothing, so the arrow never
-   moves. Proof: instruction audit on d8835e36 and 49a4936f, literal player: LOOP x12, UNSAID x2250, 6 extra traps before LOCK.
-   Fix: in that state the arrow goes to a free tile of the Hero's path in the current room (ARR_TILE) with "Spend {r} more"
-   (TEXT.arrowMore); to ">" only when the current room is full (MAX_PIECES) or has no free path tile; the half-budget rule stays.
-   Check: the audit's literal player reaches LOCK with 0 LOOP notes; with the switch off the LOOP note is back. The label is drawn in
-   the browser (arrMoreDraw, index.html ~8163 and ~11097): gh1_browser.js covers it, update it on purpose.
-2. **Cruelty counts down** (FEATURES.cruelLeft). Now "Cruelty 12/60" (spent, counts up). Wanted: "Cruelty left: 60" falling as traps
-   are placed. Find every place the number shows (TEXT.budget / TEXT.cruelty, the HUD bake, room tabs n/8 stay, lock card
-   "Cruelty spent: {u} of {b}" + "Unspent"), keep G.cruelty as spent in the logic, change only what is drawn. Twist stays hidden
-   (audit1 core check). Sample to the owner at play size (desktop + phone) before merge: it changes the look of the build screen.
-- Each its own switch, own check, cmp_copy.js F0 line, back-up builds/e4b/game_before_arrow1.html, then audit + persona run again.
+## START HERE: `arrow1` BUILT on branch `twist1`, game 3f1398c8965a (main still d8835e362e40). Waits for the owner: look + merge
+Notes with causes, numbers and what was changed on purpose: docs/arrow1/NOTES.md. Switches: arrowSpend, cruelLeft. Back-up game_before_arrow1.html.
+- arrowSpend: under half the budget with every room trapped, the arrow is on a free path tile of the open room with "Spend 18 more";
+  ">" only when that room takes no more. Audit literal player: LOOP x12 -> 0, UNSAID x2250 -> 0, extra traps 6 -> 0.
+- cruelLeft: header "Cruelty left: 48" (counts down). With 6 room tabs the short form "Cruelty: {r}" (TEXT.cruelLeftTight) is used:
+  the long form ran under ">" (found by tests/arrow1_browser.js). Owner has the samples (docs/arrow1/sample_*.png); no answer yet.
+- Checks local on 3f1398c8: run.js 132/133 (balance, known), arrow1_checks 3/3, arrow1_browser 4/4, gh1_browser 4/4, twist1_checks 8/8.
+- CI: suite 7 (run 49078872689, commit 116e116): run.txt 129/130 (balance); browser2 134/135, FAIL b5 "GPU light map = Canvas2D light
+  pool" 0.881% px (the same check failed in suite 4 at 0.894%; local runs pass it; cause not proven, not in docs/gh1/NOTES.md);
+  browser1 was still running at 15:20. A new suite for the arrow1 commit is dispatched after the push: read ci-out for it FIRST.
+- NOT run: real GPU, real phone, a human.
+- Owner decides: the look of both (samples sent 2026-12-13); merge twist1 + arrow1 (then zips in the same reply).
 
 ## `twist1` (same branch, built 2026-12-13): game 49a4936f9590, commit 116e116. main still d8835e362e40
 Full notes with causes, numbers and what got worse: docs/twist1/NOTES.md. Switches: twistHold, slashFirst, lessLessons (CONFIG.TWIST).

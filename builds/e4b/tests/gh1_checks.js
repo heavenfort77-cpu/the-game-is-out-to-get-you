@@ -32,7 +32,8 @@ module.exports = function gh1Checks(html, check) {
 
   // ---- 1. the arrow says how much more Cruelty it waits for; "Traps cost Cruelty" comes with the first trap
   both('gh1 arrowWhy: every room trapped under half the budget, the arrow on > says how much more (one spike per room: 12 of 60 -> 18 more; 0 once it moves to LOCK); "Traps cost Cruelty" queues with the first trap', 'arrowWhy', (mut) => {
-    const errs = [], c = mk(7, mut, true), G = c.G;
+    // arrow1 (2026-12-13, game changed on purpose): arrowSpend moves the arrow off > in this state; this check is arrowWhy alone on >
+    const errs = [], c = mk(7, (cf) => { cf.FEATURES.arrowSpend = false; mut(cf); }, true), G = c.G;
     one(c, 0, 'spike');
     for (let k = 0; k < 3; k++) c.update(S);
     if (!(G.barkSeen & 16) && G.tut !== 4) errs.push('first trap: "Traps cost Cruelty" not queued (seen ' + G.barkSeen + ')');

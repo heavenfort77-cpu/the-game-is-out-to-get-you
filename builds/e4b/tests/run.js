@@ -3012,6 +3012,8 @@ require('./fp2_checks.js')(html, check);
 require('./rg_checks.js')(html, check);
 // gh1 (owner 2026-12-11 13:22 "do all fix"): Ghost522's feedback: arrow reason, drag aim, monster slow, ranger touch, slower floor (tests/gh1_checks.js)
 require('./gh1_checks.js')(html, check);
+// arrow1 (owner 2026-12-13 15:10): the arrow points at what clears it, the Cruelty header counts down (tests/arrow1_checks.js)
+require('./arrow1_checks.js')(html, check);
 // fix1 (owner 2026-12-10 22:52): her line before the Hero's off-beat spikes, her turret beside her (tests/fix1_checks.js)
 require('./fix1_checks.js')(html, check);
 // you1 (owner 2026-12-11 00:00): a mouse click slashes toward the pointer, E and touch the way she faces (tests/you1_checks.js)

@@ -970,7 +970,11 @@ const CONFIG = {
   // slashFirst = the locked-door line never comes before the SLASH line, and the SLASH line returns until her first slash.
   // lessLessons = chamber 1 of cycle 1 teaches walk, slash, guards, fire and the door only: DASH, the Hero's taunts, her slash line and
   // the first-sight banners start in chamber 2; a tutorial line the chamber change cut short comes back
-  FEATURES: { twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // arrow1 (owner 2026-12-13 15:10 "open in new session then continue", testers Darius256 and Ghost522): arrowSpend = with every room
+  // trapped under half the budget, the arrow stands on a free tile of his path in the open room ("Spend 18 more") and goes to > only when
+  // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
+  // in place of "Cruelty 12/60"; G.cruelty stays the points spent
+  FEATURES: { arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1308,6 +1312,12 @@ const TEXT = {
   msgAimHint: 'Drag from the trap to aim. Tap the trap to turn.',
   // gh1 arrowWhy: under the arrow on >, the Cruelty still to spend before it moves to LOCK & ARM
   arrowMore: '{r} more Cruelty',
+  // arrow1 arrowSpend: over the arrow on a free path tile, the Cruelty still to spend before it moves to LOCK & ARM
+  arrowSpend: 'Spend {r} more',
+  // arrow1 cruelLeft: the build header, Cruelty not yet spent
+  cruelLeft: 'Cruelty left: {r}',
+  // arrow1 cruelLeft: the same where 6 room tabs leave no room for the long form
+  cruelLeftTight: 'Cruelty: {r}',
   msgPillars: 'No pillars left in this room.',
   // jam bots 2026-12-03: said 4 (MAX_PIECES is 8) and gave no way on; an impatient tapper hit it 33 times in Room 1
   msgFull: 'Full! 8 traps max. Tap another Room up top.',
@@ -2726,6 +2736,16 @@ function createGame(cfg, text, seed) {
   // HERO > the > stepper > LOCK & ARM. Other builds: the room tab new this cycle until opened, else LOCK & ARM once nothing is left
   // (jam2's lockNudge). Never both
   const ARR_TILE = 1, ARR_TAB = 2, ARR_TEST = 3, ARR_STEP = 4, ARR_LOCK = 5;
+  // arrow1 arrowSpend: can room L take one more trap on his path (a piece slot left and a free route tile to build on)
+  function spendTile(L) {
+    if (L.np >= cfg.MAX_PIECES) return false;
+    for (let k = 0; k < L.route.length; k++) {
+      if (!L.route[k]) continue;
+      const c = k % COLS, r = (k / COLS) | 0;
+      if (buildable(L, c, r) && occupiedBy(L, c, r) === -1) return true;
+    }
+    return false;
+  }
   function arrowNow() {
     G.arrowMore = 0;
     if (!cfg.FEATURES.nextArrow) return 0;
@@ -2740,6 +2760,8 @@ function createGame(cfg, text, seed) {
         if (empty >= 0 || (G.cruelty < G.budget * cfg.LOCK_SEND_AT && !allFull())) {
           // gh1 arrowWhy: every room has a trap, so only the Cruelty holds the arrow here: how much more, shown under it
           if (cfg.FEATURES.arrowWhy && empty < 0) G.arrowMore = Math.ceil(G.budget * cfg.LOCK_SEND_AT - G.cruelty);
+          // arrow1 arrowSpend: the arrow points at what clears it: a free tile of his path here; > only when this room can take no more
+          if (cfg.FEATURES.arrowSpend && empty < 0 && spendTile(layouts[G.buildRoom])) { G.arrowRoom = G.buildRoom; return ARR_TILE; }
           return cfg.FEATURES.roomStep ? ARR_STEP : 0;
         }
       }
@@ -6864,7 +6886,15 @@ const GLX = (function () {
     }
     // T1 roomStep: < > flanking the tabs: steady stone slab, idle rim (never gold: gold and bobbing mean "do this next")
     if (cfg.FEATURES.roomStep) { uiStep(g, ui.stepL, -1); uiStep(g, ui.stepR, 1); }
-    uiText(g, TEXT.hudCycle + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '') + '  ' + TEXT.budget + ' ' + G.cruelty + '/' + G.budget, W - 4, 4, UI.TXT_BODY, 'right');
+    // arrow1 cruelLeft: Cruelty not yet spent, counting down. Beside 6 room tabs the long form would run under the > button
+    // (C12 BRUTAL: from x 268, > ends at 275), so there the short form (TEXT.cruelLeftTight) is used; baked with the tab row, not per frame
+    const hudHead = TEXT.hudCycle + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '') + '  ';
+    let hudCruel = TEXT.budget + ' ' + G.cruelty + '/' + G.budget;
+    if (cfg.FEATURES.cruelLeft) {
+      hudCruel = TEXT.cruelLeft.replace('{r}', String(G.budget - G.cruelty));
+      if (cfg.FEATURES.roomStep && W - 4 - uiTw(hudHead + hudCruel) < ui.stepR.x + ui.stepR.w + 3) hudCruel = TEXT.cruelLeftTight.replace('{r}', String(G.budget - G.cruelty));
+    }
+    uiText(g, hudHead + hudCruel, W - 4, 4, UI.TXT_BODY, 'right');
     const bw = UI.CRUEL_W, bx = W - 4 - bw, fill = Math.floor((bw - 2) * Math.min(1, G.budget > 0 ? G.cruelty / G.budget : 0));
     uiR(g, bx, 18, bw, 4, UI.OUTLINE); uiR(g, bx + 1, 19, bw - 2, 2, UI.CRUEL_TRACK); uiR(g, bx + 1, 19, fill, 2, UI.CRUEL_FILL); uiR(g, bx + 1, 19, fill, 1, UI.CRUEL_HI);
     g.drawImage(uiGrid, 0, 0);
@@ -8161,12 +8191,12 @@ const GLX = (function () {
   // ---------- T1 next-step arrow (owner 2026-12-09): one bobbing gold arrow; its tile is picked when the preview is worked out ----------
   const AR = cfg.ARROW, arr = { t: 0, c: -1, r: -1, can: null, dx: 0, dy: 0, dc: -1 };
   // gh1 arrowWhy: the label under the arrow on > ("18 more Cruelty"), drawn into its canvas only when the number changes
-  const arrMore = { can: null, n: -1, w: 0, shown: 0 };
-  function arrMoreDraw(n) {
+  const arrMore = { can: null, n: -1, w: 0, shown: 0, tile: false };
+  function arrMoreDraw(n, tile) {
     if (!arrMore.can) arrMore.can = uiCanvas(120, 16);
-    const g = arrMore.can.getContext('2d'), s = TEXT.arrowMore.replace('{r}', String(n)), w = uiTw(s) + 6;
+    const g = arrMore.can.getContext('2d'), s = (tile ? TEXT.arrowSpend : TEXT.arrowMore).replace('{r}', String(n)), w = uiTw(s) + 6;
     g.clearRect(0, 0, 120, 16); uiR(g, 0, 1, w, 14, UI.OUTLINE); uiText(g, s, 3, 0, UI.TXT_ON, 'left');
-    arrMore.n = n; arrMore.w = w; ctx.upload(arrMore.can);
+    arrMore.n = n; arrMore.tile = tile; arrMore.w = w; ctx.upload(arrMore.can);
   }
   // the floor tile for the arrow (Room 1 empty, first build): a route tile in the tint (where the picked trap hits him; route only without),
   // in the grid view, clear of her bark box when one is; the one nearest the grid's middle column
@@ -8179,11 +8209,20 @@ const GLX = (function () {
       if (!L.route[k] || (fitTilesN && !fitTiles[k])) continue;
       const c = k % COLS, r = (k / COLS) | 0;
       if (!uiInWin(c, r) || r === cfg.BUILD_R0) continue;
+      if (cfg.FEATURES.arrowSpend && core.occupiedBy(L, c, r) !== -1) continue;
       const y = gy + r * BT, d = Math.abs(c - mid) + r * 0.01;
       if (y + BT <= TU.BOX_LOW - 8) { if (d < best) { best = d; arr.c = c; arr.r = r; } }
       else if (d < bestLow) { bestLow = d; lowC = c; lowR = r; }
     }
     if (arr.c < 0) { arr.c = lowC; arr.r = lowR; }
+    // arrow1 arrowSpend: the picked tool hits him nowhere free (or is Remove): any free tile of his path, so the arrow is never missing
+    if (arr.c < 0 && cfg.FEATURES.arrowSpend) {
+      for (let k = 0; k < L.route.length && arr.c < 0; k++) {
+        if (!L.route[k]) continue;
+        const c = k % COLS, r = (k / COLS) | 0;
+        if (uiInWin(c, r) && core.buildable(L, c, r) && core.occupiedBy(L, c, r) === -1) { arr.c = c; arr.r = r; }
+      }
+    }
   }
   // the arrow sprite once (UI font time): cells down 11 x 10 (x 0), up 11 x 10 (x 11), right 10 x 11 (x 22); gold fill, 1 px dark edge
   // (shaft 3 px wide rows 1-4, head rows 5-9 from 9 px down to the 1 px tip)
@@ -8856,7 +8895,7 @@ const GLX = (function () {
     }
     // T1 roomStep: < > flanking the tabs (fallback look: plain buttons)
     if (cfg.FEATURES.roomStep) for (let d = 0; d < 2; d++) { const b = d ? ui.stepR : ui.stepL; BR(b.x, b.y, b.w, b.h, C.btn); BX(d ? '>' : '<', b.x + b.w / 2, b.y + b.h / 2, C.dim, 'center'); }
-    BX('C' + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '') + '  ' + TEXT.budget + ' ' + G.cruelty + '/' + G.budget, W - 4, 13, C.text, 'right');
+    BX('C' + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '') + '  ' + (cfg.FEATURES.cruelLeft ? TEXT.cruelLeft.replace('{r}', String(G.budget - G.cruelty)) : TEXT.budget + ' ' + G.cruelty + '/' + G.budget), W - 4, 13, C.text, 'right');
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
       const x = gx + c * BTL, y = gy + r * BTL;
       let col = (c + r) % 2 ? C.floor2 : C.floor;
@@ -11094,10 +11133,12 @@ const GLX = (function () {
     else return;
     arr.dx = x; arr.dy = y; arr.dc = cell;
     arrMore.shown = 0;
-    if (a === core.ARR_STEP && G.arrowMore > 0) {
-      if (arrMore.n !== G.arrowMore) arrMoreDraw(G.arrowMore);
+    // arrow1 arrowSpend: on a path tile the label sits over the arrow (the arrow points down at the tile); on > it stays under it
+    const onTile = a === core.ARR_TILE;
+    if ((a === core.ARR_STEP || onTile) && G.arrowMore > 0) {
+      if (arrMore.n !== G.arrowMore || arrMore.tile !== onTile) arrMoreDraw(G.arrowMore, onTile);
       const lx2 = Math.max(2, Math.min(W - arrMore.w - 2, x + 5 - (arrMore.w >> 1)));
-      ctx.drawImage(arrMore.can, 0, 0, arrMore.w, 16, lx2, y + 12, arrMore.w, 16); drawCount++; arrMore.shown = arrMore.n;
+      ctx.drawImage(arrMore.can, 0, 0, arrMore.w, 16, lx2, onTile ? y - 17 : y + 12, arrMore.w, 16); drawCount++; arrMore.shown = arrMore.n;
     }
     if (cell < 2) ctx.drawImage(arr.can, cell * 11, 0, 11, 10, x, y, 11, 10);
     else ctx.drawImage(arr.can, 22, 0, 10, 11, x, y, 10, 11);
