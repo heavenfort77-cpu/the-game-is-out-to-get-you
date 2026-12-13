@@ -12,7 +12,8 @@ module.exports = function t1bChecks(html, check, mutate) {
   const B = new Function(src + '\nreturn { CONFIG, TEXT, createGame };')();
   const STEP = 1 / 60;
   const mk = (tutOn, cycle, seed, mut) => {
-    const cfg = JSON.parse(JSON.stringify(B.CONFIG)); cfg.STEP = STEP; if (mut) mut(cfg);
+    // gate1 (2026-12-13): these checks test chamber 1's lessons directly; the gate before it is tested in gate1_checks.js
+    const cfg = JSON.parse(JSON.stringify(B.CONFIG)); cfg.STEP = STEP; if (cfg.FEATURES) cfg.FEATURES.gate = false; if (mut) mut(cfg);
     const core = B.createGame(cfg, B.TEXT, seed || 7), G = core.G;
     G.tutOn = tutOn; G.tutDone = 0; G.cycle = cycle || 1; core.startBuild();
     for (let i = 0; i < 6; i++) core.setShape(i, 0);

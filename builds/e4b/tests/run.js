@@ -2122,7 +2122,8 @@ OLDFIGHT = false;
   const NAME = 'path1: only blocking the route is refused (red ghost first); a spike grid that threatens nothing is fine; Lock / Test open; climb pieces still threaten';
   try {
     const errs = [];
-    const c = BASE.createGame(freshCfg((cf) => { cf.LEGAL_ANY = true; }), BASE.TEXT, 31), G = c.G;
+    // gate1 (2026-12-13): this check is about the first plain chamber's pieces; the gate is tested in gate1_checks.js
+    const c = BASE.createGame(freshCfg((cf) => { cf.LEGAL_ANY = true; if (cf.FEATURES) cf.FEATURES.gate = false; }), BASE.TEXT, 31), G = c.G;
     c.G.tutOn = false; c.startBuild(); pin(c, 0);
     const L = c.layouts[0], BT = c.cfg.BUILD_TILE, px = (cc, rr) => [c.ui.grid.ox + (cc + 0.5) * BT, c.ui.grid.oy + (rr + 0.5) * BT];
     // a spike grid off the route and every gate threatens nothing (the old rule's red piece)
@@ -2973,7 +2974,8 @@ require('./t1b_checks.js')(html, check);
 {
   const M = {
     // T1 batch 4 (game changed on purpose): the chamber step also runs tauntRoom(); the mutant is the same (a bark holds the chamber)
-    'a bark holds the chamber': (x) => x.replace("roomStep(dt); if (G.state === 'room') { barkRoom(); tauntRoom(); barkStep(dt); }", "if (G.tut < 0) roomStep(dt); if (G.state === 'room') { barkRoom(); tauntRoom(); barkStep(dt); }"),
+    // gate1 (game changed on purpose, 2026-12-13): the chamber step skips the lines outside the door; the mutant is the same
+    'a bark holds the chamber': (x) => x.replace("roomStep(dt); if (G.state === 'room' && room.kind !== 'gate') { barkRoom(); tauntRoom(); barkStep(dt); }", "if (G.tut < 0) roomStep(dt); if (G.state === 'room' && room.kind !== 'gate') { barkRoom(); tauntRoom(); barkStep(dt); }"),
     'a bark fires again': (x) => x.replace('G.barkSeen |= 1 << i; G.barkPend |= 1 << i;', 'G.barkPend |= 1 << i;'),
     'the arrow skips TEST': (x) => x.replace('if (!G.testRan) return G.testOk ? ARR_TEST : 0;', '')
   };

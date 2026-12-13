@@ -558,6 +558,11 @@ const CONFIG = {
   OVER_MIN: 1.2,
   // Remix banner time, seconds
   BANNER_TIME: 2.2,
+  // gate1 (owner 2026-12-13 17:15 "drop outside the dungeon before going in"): a new player's first climb opens outside the dungeon door:
+  // no traps, no monsters; three plain banners (her traps, why, slash) with the Hero's and her voice; the door opens on her first slash
+  // once the last banner is up. Game time runs; nothing waits on a line except the sealed door. AT game s after landing each banner shows;
+  // HOLD s each banner stays; PIP_AT s after the WHY banner the pips start (PER Cruelty per pip, MAX pips, STEP s apart, FLY s flight)
+  GATE: { AT: [0.3, 6.3, 11.0], HOLD: 5.2, PIP_AT: 0.4, PER: 5, MAX: 12, STEP: 0.07, FLY: 0.45 },
   // twist1 (owner 2026-12-13 14:13). Game time never stops for any of these
   TWIST: {
     // the first "moved your traps" banner (cycle 1, chamber 1) stays up at least this long, s
@@ -965,6 +970,7 @@ const CONFIG = {
   // contact on his walk took bot clears 10 -> 4 of 24 (full build, good), cheap 11 -> 0 (/home/claude/clar1/climb_gh1.txt vs climb_noTouch.txt)
   // you1 (owner 2026-12-11 00:00 "do this"): clickAim = a mouse click in the climb slashes toward the pointer (E and touch: the way she
   // faces). youLight = a pool of pale light round her, so she stands out from the floor (CONFIG.YOU_LIGHT)
+  // gate1 gate (owner 2026-12-13 17:15): a new player's first climb lands outside the door first (chamber kind 'gate', CONFIG.GATE)
   // voice1 voice (owner 2026-12-13 16:50 "yes to all"): Kaymuse speaks the lessons (WHAT, WHY, HOW) in a new player's first climb, the
   // slash line naming its button (keyboard or touch), and now and then a villain line (FE.VOICE*, FE.VILL_*); bladeFed ON (owner 16:50)
   // voice1 (owner 2026-12-13 16:4x: "the singing only use for building, the rest use other instrumental", picked 'A Hollow Coronation'):
@@ -980,7 +986,7 @@ const CONFIG = {
   // trapped under half the budget, the arrow stands on a free tile of his path in the open room ("Spend 18 more") and goes to > only when
   // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
   // in place of "Cruelty 12/60"; G.cruelty stays the points spent
-  FEATURES: { voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1232,10 +1238,11 @@ const CONFIG = {
     SFX_CAP: 2, SFX_CAP_WIN: 0.05,
     // voice1 (owner 2026-12-13 16:50 "yes to all", 16:55 slash names its button): Kaymuse's lines, files VOICE_PATH; Piper TTS en_GB-cori-high
     // (LibriVox data, public domain), render chain in Project claude/VOICE1_PLAN_2026-12-13.md. Order = ids in voice1 (lesson 0-9, villain 10-19)
-    VOICE: ['what', 'why', 'moved', 'slash_key', 'slash_touch', 'slash2_key', 'slash2_touch', 'guards', 'fire', 'cruel',
-      'v01', 'v02', 'v03', 'v04', 'v05', 'v06', 'v07', 'v08', 'v09', 'v10'],
+    // gate1 (17:15): ids 20-22 the Hero's lines outside the door (Piper en_US-john-medium, LibriVox, public domain)
+    VOICE: ['kay_what', 'kay_why', 'kay_moved', 'kay_slash_key', 'kay_slash_touch', 'kay_slash2_key', 'kay_slash2_touch', 'kay_guards', 'kay_fire', 'kay_cruel',
+      'kay_v01', 'kay_v02', 'kay_v03', 'kay_v04', 'kay_v05', 'kay_v06', 'kay_v07', 'kay_v08', 'kay_v09', 'kay_v10', 'hero_h1', 'hero_h2', 'hero_h3'],
     // voice file path ({k} = a name above)
-    VOICE_PATH: 'voice/kay_{k}.mp3',
+    VOICE_PATH: 'voice/{k}.mp3',
     // voice bus trim, linear (files -16 LUFS, music near -24 LUFS)
     VOICE_VOL: 0.6,
     // the music under a line, dB; its duck in and out, time constants s
@@ -1374,6 +1381,11 @@ const TEXT = {
   throne: 'Throne Room',
   remix: 'REMIX',
   moved: 'The Hero moved your traps. Same room, new places.',
+  // gate1 (owner 17:15): the three banners outside the door, plain words (you / your); the HUD name of the place
+  gLand: 'Your dungeon. Your traps. The Hero moved them. Climb back to your throne.',
+  gWhy: 'Every point of Cruelty you spent is in your slash now.',
+  gSlash: 'The door is sealed. SLASH to break the seal.',
+  gateHud: 'Outside',
   // f1 remixFlip: the remix chamber's banner ({n} = the room)
   remixBan: 'Room {n}, upside down. His new trick:',
   // owner 2026-12-03 00:50 (E4e1 fix 2): the banner of a chamber whose exit waits for the guards
@@ -1826,7 +1838,7 @@ function createGame(cfg, text, seed) {
   let routeLen = 0;
   // c5: centres of this chamber's corrupted pieces (not monsters: they walk), count in room.corN
   const COR_MAX = 32, corX = new Float32Array(COR_MAX), corY = new Float32Array(COR_MAX);
-  const room = { hold: false, holdD: 0, tauntN: 0, seenN: 0, stN: 0, stK: new Int16Array(cfg.AGES.N), stC: new Int8Array(cfg.AGES.N), stD: new Int8Array(cfg.AGES.N), corN: 0, flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
+  const room = { gateK: 0, gateS0: 0, hold: false, holdD: 0, tauntN: 0, seenN: 0, stN: 0, stK: new Int16Array(cfg.AGES.N), stC: new Int8Array(cfg.AGES.N), stD: new Int8Array(cfg.AGES.N), corN: 0, flA: -9, flB: -9, seenHas: 0, tempo: 1, doorOpen: false, fire2: false, bossN: 0, charmK: -1, charmT: 0, fire: false, kind: '', layout: -1, counter: '', t: 0, exitOpen: false, guards: 0, safeWindow: 0, hazCount: 0, version: 0, entryIndex: 0, sideN: 0, walls: 0, sideT: 0, wallGrp: 0, guardBan: false };
   const G = {
     state: 'title', paused: false, cycle: 1, nRooms: 4, tool: 0, cat: 0, buildRoom: 0, budget: 12, cruelty: 0, chamberCount: 0, ci: 0,
     ctAt: -9, ctRoom: -1, ctDone: false, popT: 9, popC: 0, popR: 0, popRad: 0, kfAt: -9, kfI: -1, kfSeq: 0,
@@ -1836,7 +1848,7 @@ function createGame(cfg, text, seed) {
     // a counter the shell watches to save the continue point when it changes
     choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
     hearts: cfg.HEARTS, bossDeaths: 0, bossTry: 0, bossTryCi: -1, bossTryCycle: 0, climbTime: 0, banked: 0, lastScore: 0,
-    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
+    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
     lastSrc: '', lastName: '', lastVia: '', lastCursed: false, overYours: true, uiVersion: 0,
     // batch 8a: this climb's hits by source (your creations, the Hero, the bonfire); cleared when a climb starts
     climbHits: [0, 0, 0],
@@ -2460,6 +2472,9 @@ function createGame(cfg, text, seed) {
     G.ctDone = false;
     const n = G.nRooms;
     let k = 0;
+    // gate1: outside the door first, a new player's first climb only, once (a death does not bring it back)
+    G.gateOn = cfg.FEATURES.gate && G.cycle === 1 && G.tutOn && cfg.FEATURES.tutorial && !(G.tutDone & 2) && !G.gateDone;
+    if (G.gateOn) { const g0 = chambers[k++]; g0.kind = 'gate'; g0.room = 0; g0.counter = ''; }
     for (let i = 0; i < n; i++) {
       const a = chambers[k++]; a.kind = 'plain'; a.room = i; a.counter = '';
       const b = chambers[k++]; b.kind = 'remix'; b.room = i; b.counter = drawCounter(layouts[i]);
@@ -2661,7 +2676,9 @@ function createGame(cfg, text, seed) {
   // A returning player (stored parts) gets none of twist1
   function tutNew() { return G.tutNew && G.tutOn && cfg.FEATURES.tutorial && G.cycle === 1; }
   // twist1: chamber i of that climb is chamber 1 (i: 0)
-  function tutC1(i) { return tutNew() && i === 0; }
+  function tutC1(i) { return tutNew() && i === c1i(); }
+  // gate1: the climb index of chamber 1 (1 when the gate comes first)
+  function c1i() { return G.gateOn ? 1 : 0; }
   // twist1 D lessLessons: chamber 1 of a new player's first climb
   function lessC1() { return cfg.FEATURES.lessLessons && tutC1(room.entryIndex); }
   // twist1 C slashFirst applies: a new player's first climb
@@ -2672,6 +2689,15 @@ function createGame(cfg, text, seed) {
   function twistHoldStep(dt) {
     room.holdD += Math.abs(player.x - player.px) + Math.abs(player.y - player.py);
     if ((cfg.TWIST.HOLD_MAX - G.bannerT >= cfg.TWIST.HOLD_MIN && room.holdD >= cfg.TWIST.HOLD_WALK) || G.bannerT <= dt) { room.hold = false; G.twistSeen = true; G.bannerT = 0; }
+  }
+  // gate1: the banners at GATE.AT, one at a time; the door opens on a slash made after the last banner showed
+  function gateStep() {
+    const GT = cfg.GATE;
+    if (room.gateK < GT.AT.length && room.t >= GT.AT[room.gateK]) {
+      G.banner = room.gateK === 0 ? 'gLand' : room.gateK === 1 ? 'gWhy' : 'gSlash'; G.bannerT = GT.HOLD; G.bannerN++; room.gateK++;
+      if (room.gateK === GT.AT.length) room.gateS0 = G.slashN;
+    }
+    if (!room.exitOpen && room.gateK === GT.AT.length && G.slashN > room.gateS0) { room.exitOpen = true; G.gateDone = true; G.bannerT = 0; }
   }
   // twist1 C: until her first slash the SLASH line waits again SLASH_EVERY s after it left, while a monster is near or guards lock the door
   function slashAskStep(dt) {
@@ -2747,7 +2773,7 @@ function createGame(cfg, text, seed) {
     }
     if (!(G.barkSeen & 1024) && !lessC1()) for (let k = 0; k < climbL.np; k++) {
       const p = climbL.pieces[k], px = (p.c + 0.5) * cfg.TILE, py = (p.r + 0.5) * cfg.TILE;
-      if (px >= x && (px - x) * (px - x) + (py - y) * (py - y) < nr) { bark(10); if (cfg.FEATURES.ring1 && (G.ci === 0 || cfg.FEATURES.lessLessons)) { G.ringC = p.c; G.ringR = p.r; } break; }
+      if (px >= x && (px - x) * (px - x) + (py - y) * (py - y) < nr) { bark(10); if (cfg.FEATURES.ring1 && (G.ci === c1i() || cfg.FEATURES.lessLessons)) { G.ringC = p.c; G.ringR = p.r; } break; }
     }
     if (fireCol(room.t) >= 0) bark(11);
     if (room.exitOpen && room.doorOpen) bark(12);
@@ -3543,6 +3569,8 @@ function createGame(cfg, text, seed) {
     room.hazCount = n;
     agePlace();
     room.exitOpen = room.guards === 0 && !hero.on;
+    // gate1: the door is sealed until her first slash after the last banner
+    if (ch.kind === 'gate') { room.exitOpen = false; room.gateK = 0; room.gateS0 = G.slashN; }
     seenScan();
     // E4e1 fix 2 (owner 2026-12-03 00:50): a chamber whose exit waits for the guards says so in the banner after its entry banner
     room.guardBan = !room.exitOpen && (ch.kind === 'plain' || ch.kind === 'remix');
@@ -3703,7 +3731,7 @@ function createGame(cfg, text, seed) {
     if (p.inv > 0 || p.dashInv > 0 || (G.state !== 'room' && G.state !== 'test')) return false;
     if (G.tut >= TUT_BUILD && G.tut < TAUNT0 && G.tutT < cfg.TUT.MIN_SHOW && G.state === 'room' && cfg.TUT.SAFE) return false;
     // exploit sweep 2026-12-03 (dash spammer hit by a saw 0.27 s after entry): nothing hurts in a room's first ENTRY_GRACE s (fairness: >= 0.4 s to see it)
-    if (G.state === 'room' && room.t < (cfg.FEATURES.safeStart && G.cycle === 1 && G.ci === 0 ? cfg.SAFE_START : cfg.ENTRY_GRACE)) return false;
+    if (G.state === 'room' && room.t < (cfg.FEATURES.safeStart && G.cycle === 1 && G.ci === c1i() ? cfg.SAFE_START : cfg.ENTRY_GRACE)) return false;
     if (G.state === 'test') { G.testHits++; p.inv = 0.6; burst(p.x, p.y, true, 6); G.uiVersion++; sfx(X_HIT); return true; }
     if (rcBlock()) return true;
     G.lastCursed = p.cursed; sfx(p.cursed ? X_CURSED : X_HURT); hitStop(cfg.HITSTOP_HURT);
@@ -3835,7 +3863,7 @@ function createGame(cfg, text, seed) {
       else if (G.cardNext === 'pact') updatePact();
       else if (G.cardNext === 'take') updateTake();
       else if ((input.tap || input.confirm) && G.cardT >= cardMin()) { sfx(X_UI_OK); goNext(G.cardNext); }
-    } else if (G.state === 'room') { roomStep(dt); if (G.state === 'room') { barkRoom(); tauntRoom(); barkStep(dt); } }
+    } else if (G.state === 'room') { roomStep(dt); if (G.state === 'room' && room.kind !== 'gate') { barkRoom(); tauntRoom(); barkStep(dt); } }
     else if (G.state === 'test') updateTest(dt);
     clearEdges();
   }
@@ -3922,6 +3950,7 @@ function createGame(cfg, text, seed) {
   }
   function updateRoom(dt) {
     room.t += dt; G.climbTime += dt;
+    if (room.kind === 'gate') gateStep();
     chaseT -= dt; if (chaseT <= 0) { chaseT = cfg.CHASE_EVERY; computeChase(); }
     if (room.hold) twistHoldStep(dt);
     if (G.bannerT > 0) G.bannerT -= dt;
@@ -4937,7 +4966,7 @@ function createGame(cfg, text, seed) {
     tapAt, aimAt, tapSnap, snapped: function () { return [snC, snR]; }, heroPlace, drawCounter, evalLayout, layoutOk, fits, inBuild, DX, DY, fitMap, lockGuarded,
     startBuild, layoutBuild, scoreCycle, cont, contGet, contLoad, contReady, contPen, spawnEnemy, ranger, learnHits, learnBag, LEARN_KEYS, learnedLine, goNext, sigKey, applyCounter,
     STYLES, drawStyle, placeWall, spawnSide, findGate, gateBest, markGates, warmStep,
-    hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, inArc, slashX, slashY, TUT_N, TUT_BUILD, TUT_GUARD, TAUNT0, TAUNT_N, KAY0, T_CRUEL, T_AGE, T_SPIKE, ages, slashDamage, T_LEARN, T_IMP, T_GREED, T_COR, T_CORW, T_NOFILL, T_FILL, TUT_ALL, SFX_EVENTS
+    hitMap, bark, ARR_TILE, ARR_TAB, ARR_TEST, ARR_STEP, ARR_LOCK, scn, setScenes, sceneFor, redPiece, ghostEval, allFull, occupiedBy, buildable, chase, computeChase, covered, applySlash, inArc, slashX, slashY, TUT_N, TUT_BUILD, TUT_GUARD, TAUNT0, TAUNT_N, KAY0, T_CRUEL, T_AGE, T_SPIKE, ages, slashDamage, T_LEARN, T_IMP, T_GREED, T_COR, T_CORW, T_NOFILL, T_FILL, TUT_ALL, c1i, SFX_EVENTS
   };
 }
 /*CORE-END*/
@@ -7511,7 +7540,7 @@ const GLX = (function () {
     warmPending = true;
   }
   function uiRoomLabel(kind, cycle, n, of) {
-    const name = kind === 'boss1' ? TEXT.hudMidBoss : (kind === 'boss2' ? TEXT.hudThrone : TEXT.chamber + ' ' + n + '/' + of);
+    const name = kind === 'gate' ? TEXT.gateHud : kind === 'boss1' ? TEXT.hudMidBoss : (kind === 'boss2' ? TEXT.hudThrone : TEXT.chamber + ' ' + n + '/' + of);
     return TEXT.hudCycle + cycle + ' ' + name;
   }
   // E4b2 fit check (hook time): every HUD label and strip pattern line, at its widest case, inside its slot with the real Ark widths
@@ -7926,10 +7955,10 @@ const GLX = (function () {
   // the one playing (a queue of VO_Q, in order, no line twice) and cuts a villain line short; a villain line (10-19) only into silence
   const VO_N = FE.VOICE.length, VO_WHAT = 0, VO_WHY = 1, VO_MOVED = 2, VO_SK = 3, VO_S2K = 5, VO_GUARDS = 7, VO_FIRE = 8, VO_CRUEL = 9;
   // villain ids: VO_V0 the first; v02 (throne retaken) and v09 (risen again) are tied to events; the rest a shuffled bag
-  const VO_Q = 4, VO_V0 = 10, VO_RETAKE = 11, VO_RISE = 18, VO_BAG = [10, 12, 13, 14, 15, 16, 17, 19];
+  const VO_Q = 4, VO_H1 = 20, VO_H2 = 21, VO_H3 = 22, VO_V0 = 10, VO_RETAKE = 11, VO_RISE = 18, VO_BAG = [10, 12, 13, 14, 15, 16, 17, 19];
   const vo = { state: 'off', buf: [], got: 0, tries: new Uint8Array(VO_N), gain: null, src: null, endAt: 0, cur: -1, q: new Int8Array(VO_Q), qn: 0, said: new Uint8Array(VO_N),
     logId: new Int16Array(64), logT: new Float32Array(64), logN: 0, tut: -2, bannerN: -2, slashN: 0, deaths: -1, gst: '', scene: -2,
-    villLast: -1e9, villRoom: -1, calmAt: 0, bag: new Uint8Array(VO_BAG.length), bagI: VO_BAG.length, lastV: -1 };
+    villLast: -1e9, villRoom: -1, gateSl: 0, calmAt: 0, bag: new Uint8Array(VO_BAG.length), bagI: VO_BAG.length, lastV: -1 };
   // starts once the effects have rendered (nothing else decoding); a page opened from disk cannot fetch: no voice, the text still shows
   function voLoad() {
     if (vo.state !== 'off' || !mus.ctx) return;
@@ -7962,9 +7991,11 @@ const GLX = (function () {
   // line i if it can play: a lesson line waits behind a lesson line, cuts a villain line; a villain line only into silence
   function voSay(i) {
     if (!cfg.FEATURES.voice || !vo.buf[i] || G.paused || mus.hidden) return false;
-    if ((mus.ctx.currentTime < vo.endAt && !(i < VO_V0 && vo.cur >= VO_V0)) || (i >= VO_V0 && vo.qn > 0)) { if (i < VO_V0) voQueue(i); return false; }
+    if ((mus.ctx.currentTime < vo.endAt && !(voLesson(i) && !voLesson(vo.cur))) || (!voLesson(i) && vo.qn > 0)) { if (voLesson(i)) voQueue(i); return false; }
     voStart(i); return true;
   }
+  // a lesson line (hers 0-9, the Hero's 20-22) waits its turn; the villain lines (10-19) never wait
+  function voLesson(i) { return i < VO_V0 || i >= VO_H1; }
   function voQueued(i) { for (let k = 0; k < vo.qn; k++) if (vo.q[k] === i) return true; return false; }
   // a lesson line waits its turn (full queue: the oldest waiting line is dropped)
   function voQueue(i) {
@@ -7993,7 +8024,7 @@ const GLX = (function () {
   function voVillain() {
     const t = G.climbTime, rid = G.cycle * 64 + room.entryIndex;
     if (t - vo.villLast < FE.VILL_GAP || room.t < FE.VILL_FIRST || rid === vo.villRoom || t < vo.calmAt) return;
-    if (vo.qn > 0 || mus.ctx.currentTime < vo.endAt || (G.tut >= 0 && G.tut < core.TAUNT0) || (voFirst() && room.entryIndex === 0)) return;
+    if (vo.qn > 0 || mus.ctx.currentTime < vo.endAt || (G.tut >= 0 && G.tut < core.TAUNT0) || room.kind === 'gate' || (voFirst() && room.entryIndex <= core.c1i())) return;
     vo.calmAt = t + 1 / FE.VILL_CHECK;
     if (!voCalm()) return;
     if (vo.bagI >= VO_BAG.length) voShuffle();
@@ -8034,6 +8065,13 @@ const GLX = (function () {
     if (G.bannerN !== vo.bannerN) {
       vo.bannerN = G.bannerN;
       if (first && st === 'room' && G.banner === 'guards') voOnce(VO_GUARDS);
+    }
+    // gate1: the Hero says the first two banners, she says the SLASH one (naming her button); the Hero again when the seal breaks
+    if (st === 'room' && room.kind === 'gate') {
+      if (G.banner === 'gLand' && G.bannerT > 0) voOnce(VO_H1);
+      else if (G.banner === 'gWhy' && G.bannerT > 0) voOnce(VO_H2);
+      else if (G.banner === 'gSlash' && G.bannerT > 0 && !vo.gateSl) { vo.gateSl = 1; voSay((vo.slashN++ ? VO_S2K : VO_SK) + (touchUsed ? 1 : 0)); }
+      if (room.exitOpen) voOnce(VO_H3);
     }
     // MOVED: while the moved banner is up in a chamber, once the turn scene is over (the banner is set as the chamber is made, under the scene)
     if (first && st === 'room' && G.scene < 0 && G.banner === 'moved' && G.bannerT > 0 && !vo.said[VO_MOVED]) voOnce(VO_MOVED);
@@ -9022,10 +9060,10 @@ const GLX = (function () {
   function refreshHud() {
     hud.key = hudKey();
     const kind = room.kind;
-    hud.mid = kind === 'boss1' ? TEXT.midBoss : (kind === 'boss2' ? TEXT.throne : TEXT.chamber + ' ' + core.chamberNumber(G.ci) + '/' + (G.nRooms * 2));
+    hud.mid = kind === 'gate' ? TEXT.gateHud : kind === 'boss1' ? TEXT.midBoss : (kind === 'boss2' ? TEXT.throne : TEXT.chamber + ' ' + core.chamberNumber(G.ci) + '/' + (G.nRooms * 2));
     hud.left = TEXT.cycle + ' ' + G.cycle + (G.brutal ? ' ' + TEXT.brutal : '');
     hud.right = TEXT.cruelty + ' ' + G.cruelty;
-    hud.banner = G.banner && TEXT.fightBan[G.banner] ? fightBanner() : G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : G.banner === 'crumble' ? TEXT.crumbleBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? remixText(core.chambers[G.ci] ? core.chambers[G.ci].room : 0, TEXT.names[G.banner]) : '')));
+    hud.banner = G.banner === 'gLand' || G.banner === 'gWhy' || G.banner === 'gSlash' ? TEXT[G.banner] : G.banner && TEXT.fightBan[G.banner] ? fightBanner() : G.banner === 'moved' ? TEXT.moved : (G.banner === 'testStop' ? TEXT.testStop : G.banner === 'guards' ? TEXT.guardBanner : G.banner === 'crumble' ? TEXT.crumbleBanner : (G.banner === 'seen' ? TEXT.seen[G.seenKey] : (G.banner ? remixText(core.chambers[G.ci] ? core.chambers[G.ci].room : 0, TEXT.names[G.banner]) : '')));
     if (G.state === 'test') { hud.mid = TEXT.testHud + ': ' + G.testHits; hud.left = TEXT.shapes[core.layouts[G.buildRoom].shape]; }
     if (uiS.on) { refreshHudUi(); layerUp(uiH); ctx.upload(uiBan); }
   }
@@ -9254,7 +9292,7 @@ const GLX = (function () {
     if (!uiS.on) R(0, 0, W, OY, C.hud);
     ctx.drawImage(off, 0, OY); drawCount++;
     if (art.on) drawRoomArt(alpha); else drawRoomBoxes(alpha);
-    if (uiS.on) { drawRoomUi(alpha); if (G.tut >= 0 && G.state === 'room') drawTut(); return; }
+    if (uiS.on) { drawRoomUi(alpha); if (G.tut >= 0 && G.state === 'room') drawTut(); if (room.kind === 'gate') gateDraw(alpha); return; }
     // E4e1 fix 1: no hearts, Dash meter or touch controls in Test on Hero
     const climb = G.state !== 'test';
     if (climb) for (let i = 0; i < cfg.HEARTS; i++) R(6 + i * 10, 4, 8, 8, i < G.hearts ? C.you : C.btn);
@@ -10820,8 +10858,8 @@ const GLX = (function () {
         R(x - 1, y - 1, 3, 3, UI.CRUEL_FILL); R(x - 1, y - 1, 3, 1, UI.CRUEL_HI);
       }
       if (landedB === tn.bn && tn.bsnd === 0) { tn.bsnd = 1; sfxPlay(SX_CUT); }
-      // voice1 WHY: her line as the first pip lands (waits behind the WHAT line)
-      if (landedB > 0 && !(tn.vo & 2) && voFirst()) { tn.vo |= 2; voOnce(VO_WHY); }
+      // voice1 WHY: her line as the first pip lands (waits behind the WHAT line); gate1: not when the gate says it next
+      if (landedB > 0 && !(tn.vo & 2) && voFirst() && !G.gateOn) { tn.vo |= 2; voOnce(VO_WHY); }
     }
     // her caption, on its own band
     R(0, H - 40, W, 40, FE.BOX_COL[0]); R(0, H - 40, W, 1, UI.HUD_GOLD);
@@ -11266,6 +11304,24 @@ const GLX = (function () {
     }
     if (i === 11) return tutSet(0, OY, TU.FIRE_W * T, H - OY);
     return tutSet((cfg.COLS - 1) * T, OY + 5 * T, T, 2 * T);
+  }
+  // gate1: outside the door: during the WHY banner her spent Cruelty leaves her as pips and lands as a row under her slash on a plate over
+  // the door (the turn scene's plate, in the room); during the SLASH banner the key caps when no touch was used
+  function gateDraw(alpha) {
+    const GT = cfg.GATE, C = cfg.SCENE.BLADE.CROP, n = Math.min(GT.MAX, Math.round(G.cruelty / GT.PER));
+    if (room.gateK >= 2 && n > 0) {
+      const a0 = room.t - GT.AT[1] - GT.PIP_AT, bw = Math.max(48, n * 4 + 8), bh = 34, x0 = (cfg.COLS - 1) * T - bw - 4, y0 = OY + 5 * T - bh - 6;
+      const sx = lerp(player.px, player.x, alpha), sy = OY + lerp(player.py, player.y, alpha) - 8, rx = x0 + ((bw - (n - 1) * 4) >> 1), ry = y0 + bh - 6;
+      R(x0 - 1, y0 - 1, bw + 2, bh + 2, UI.HUD_GOLD); R(x0, y0, bw, bh, FE.BOX_COL[0]);
+      ctx.drawImage(artImg[sprImg[A_SLASH[0]]], sprX[A_SLASH[0]] + C[0], sprY[A_SLASH[0]] + C[1], C[2], C[3], x0 + ((bw - C[2]) >> 1), y0 + 2, C[2], C[3]); drawCount++;
+      for (let i = 0; i < n; i++) {
+        const a = a0 - i * GT.STEP;
+        if (a < 0) break;
+        const v = Math.min(1, a / GT.FLY), e = v * v * (3 - 2 * v), x = lerp(sx, rx + i * 4, e), y = lerp(sy, ry, e) - Math.sin(v * Math.PI) * 20;
+        R(x - 1, y - 1, 3, 3, UI.CRUEL_FILL); R(x - 1, y - 1, 3, 1, UI.CRUEL_HI);
+      }
+    }
+    if (G.banner === 'gSlash' && G.bannerT > 0 && !touchUsed) tutCaps(9);
   }
   function drawTut() {
     const i = G.tut, room = i >= core.TUT_BUILD;

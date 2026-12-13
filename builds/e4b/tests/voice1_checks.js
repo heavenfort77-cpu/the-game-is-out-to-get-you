@@ -48,20 +48,31 @@ const TY = { '.html': 'text/html', '.json': 'application/json', '.png': 'image/p
       const f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); return G.state; }, u);
     let duckMin = 9;
     for (let u = 0.2; u <= 5.6; u += 0.2) { await at(u); const x = await V(); if (x.duck < duckMin) duckMin = x.duck; }
-    v = await until((x) => said(x, 'why'), 8000);
-    const w0 = v.plays.findIndex((q) => q[1] === 'what'), w1 = v.plays.findIndex((q) => q[1] === 'why');
-    check('voice1 WHAT then WHY in a new player\'s turn scene, the music ducked under them (duck ' + duckMin.toFixed(2) + ')', w0 >= 0 && w1 > w0 && duckMin < 0.5, JSON.stringify(v.plays));
-    // chamber 1: the moved banner's line
+    v = await until((x) => said(x, 'kay_what'), 8000);
+    check('voice1 WHAT ("My own dungeon") in a new player\'s turn scene, the music ducked under it (duck ' + duckMin.toFixed(2) + ')', said(v, 'kay_what') && duckMin < 0.5, JSON.stringify(v.plays));
+    // gate1: outside the door: the Hero's WHAT and WHY lines with the banners, hers naming the SLASH button, the Hero again as the seal breaks
+    const play = (sec, right, slash) => pg.evaluate(async ([sec, right, slash]) => { const g = window.__game, c = g.core, G = c.G; let n = 0;
+      for (let t = 0; t < sec && n++ < 6000; t += 1 / 60) { c.player.inv = 9; G.hearts = c.cfg.HEARTS; if (right) { c.input.mx = 1; c.input.my = 0; } if (slash && c.room.kind === 'gate' && c.room.gateK >= c.cfg.GATE.AT.length && !c.room.exitOpen) c.input.slash = true; c.update(1 / 60); if (G.state !== 'room') break; }
+      c.input.mx = 0; const f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); return c.room.kind + ' ' + G.banner; }, [sec, right, slash]);
     await pg.evaluate(async () => { const g = window.__game, G = g.core.G; let n = 0; while (G.state !== 'room' && n++ < 4000) g.core.update(1 / 60); });
-    v = await until((x) => said(x, 'moved'), 15000);
-    check('voice1 chamber 1: "He moved them" with the moved banner', said(v, 'moved'), JSON.stringify({ plays: v.plays, state: await pg.evaluate(() => window.__game.core.G.state + ' ' + window.__game.core.G.banner) }));
+    const kind0 = await play(0.5);
+    for (let k = 0; k < 40; k++) { await play(0.5); v = await V(); if (said(v, 'hero_h2')) break; await pg.waitForTimeout(250); }
+    v = await until((x) => said(x, 'hero_h2'), 9000);
+    check('voice1 gate (' + kind0 + '): the Hero says "Your dungeon. Your traps." then the WHY line with the banners', said(v, 'hero_h1') && said(v, 'hero_h2') && v.plays.findIndex((q) => q[1] === 'hero_h1') < v.plays.findIndex((q) => q[1] === 'hero_h2'), JSON.stringify(v.plays));
+    for (let k = 0; k < 30; k++) { await play(0.5, false, true); v = await V(); if (said(v, 'hero_h3')) break; await pg.waitForTimeout(250); }
+    v = await until((x) => said(x, 'hero_h3'), 9000);
+    check('voice1 gate: the SLASH banner -> "Slash! E, or click."; the seal breaks -> the Hero\'s "Go on."', said(v, 'kay_slash_key') && said(v, 'hero_h3'), JSON.stringify(v.plays));
+    // chamber 1: the moved banner's line
+    let kind1 = '';
+    for (let k = 0; k < 40 && !/^plain/.test(kind1); k++) kind1 = await play(0.5, true);
+    v = await until((x) => said(x, 'kay_moved'), 15000);
+    check('voice1 chamber 1 after the gate (' + kind1 + '): "He moved them" with the moved banner', said(v, 'kay_moved'), JSON.stringify({ plays: v.plays }));
     // HOW: the strip's SLASH line -> the keyboard take; again -> the second take; fire and guard lines
     const strip = (i) => pg.evaluate(async (i) => { const g = window.__game, G = g.core.G; G.tut = -1; let f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); G.tut = i < 0 ? g.core.TUT_GUARD : i; f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); }, i);
-    await strip(9); v = await until((x) => said(x, 'slash_key'), 12000);
-    await strip(9); v = await until((x) => said(x, 'slash2_key'), 12000);
-    await strip(11); v = await until((x) => said(x, 'fire'), 12000);
-    await strip(-1); v = await until((x) => said(x, 'guards'), 12000);
-    check('voice1 HOW: SLASH names the keys ("E, or click"), asked again the second take; the fire and guard lines', ['slash_key', 'slash2_key', 'fire', 'guards'].every((k) => said(v, k)), JSON.stringify(v.plays));
+    await strip(9); v = await until((x) => x.plays.filter((q) => q[1] === 'kay_slash2_key').length >= 1, 12000);
+    await strip(11); v = await until((x) => said(x, 'kay_fire'), 12000);
+    await strip(-1); v = await until((x) => said(x, 'kay_guards'), 12000);
+    check('voice1 HOW: the strip SLASH line asked again -> the second key take; the fire and guard lines', ['kay_slash2_key', 'kay_fire', 'kay_guards'].every((k) => said(v, k)), JSON.stringify(v.plays));
     // villain: never in chamber 1 of a new player's first climb; calm in a later chamber -> one line, then none again in that chamber
     const calm = () => pg.evaluate(async () => { const g = window.__game, c = g.core, G = c.G; G.tut = -1; c.room.t = 30; G.climbTime += 100; c.player.inv = 0;
       for (const e of c.enemies) e.on = false; for (const q of c.shots) q.on = false; const f0 = g.stats.frames; while (g.stats.frames - f0 < 4) await new Promise((r) => requestAnimationFrame(r)); });
@@ -78,7 +89,7 @@ const TY = { '.html': 'text/html', '.json': 'application/json', '.png': 'image/p
     await pg.evaluate(() => { const G = window.__game.core.G; G.tutOn = true; });
     await pg.touchscreen.tap(200, 200); await pg.waitForTimeout(6000);
     await strip(9); v = await until((x) => x.plays.some((q) => q[1] === 'slash2_touch' || q[1] === 'slash_touch'), 12000);
-    check('voice1 touch: after a touch the SLASH line names the touch button', v.touch && v.plays.some((q) => q[1] === 'slash2_touch'), JSON.stringify({ touch: v.touch, last: v.plays.slice(-2) }));
+    check('voice1 touch: after a touch the SLASH line names the touch button', v.touch && v.plays.some((q) => q[1] === 'kay_slash2_touch'), JSON.stringify({ touch: v.touch, last: v.plays.slice(-2) }));
     // off: no line
     await pg.waitForTimeout(6000); const nOff = (await V()).plays.length;
     await pg.evaluate(() => { window.__game.core.cfg.FEATURES.voice = false; }); await strip(11); await strip(9); await pg.waitForTimeout(2000);

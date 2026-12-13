@@ -411,6 +411,8 @@
       // exploit probe (tests/exploit.js only): dash whenever it is ready and the bot is moving
       if (opts.dashSpam && p.dashCd <= 0 && (mx || my)) inp.dash = true;
       tryAttack();
+      // gate1 (2026-12-13): outside the door the seal breaks on a slash once the SLASH banner is up (what the banner and her voice ask)
+      if (room.kind === 'gate' && !room.exitOpen && cfg.GATE && room.gateK >= cfg.GATE.AT.length) inp.slash = true;
     }
   }
   root.makeBot = makeBot;

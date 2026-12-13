@@ -14,7 +14,8 @@ module.exports = function t1dChecks(html, check, mutate) {
   B.CONFIG.FEATURES.reclaim = false;
   const STEP = 1 / 60, TX = B.TEXT;
   const mk = (cycle, seed, mut) => {
-    const cfg = JSON.parse(JSON.stringify(B.CONFIG)); cfg.STEP = STEP; if (mut) mut(cfg);
+    // gate1 (2026-12-13): chamber 1 tested directly; the gate before it is tested in gate1_checks.js
+    const cfg = JSON.parse(JSON.stringify(B.CONFIG)); cfg.STEP = STEP; if (cfg.FEATURES) cfg.FEATURES.gate = false; if (mut) mut(cfg);
     const core = B.createGame(cfg, B.TEXT, seed || 11), G = core.G;
     G.tutOn = false; G.tutDone = 7; G.cycle = cycle || 2; core.startBuild();
     for (let i = 0; i < 6; i++) core.setShape(i, 0);

@@ -14,6 +14,8 @@ function check(name, ok, detail) { total++; if (ok) pass++; console.log((ok ? 'P
 // plays to the first step of chamber 1 with the game's bot, then hands the game back
 function toChamber1(seed, off) {
   const cfg = JSON.parse(JSON.stringify(B.CONFIG)); cfg.STEP = STEP;
+  // gate1 (2026-12-13): chamber 1 tested directly; the gate before it is tested in gate1_checks.js
+  if (cfg.FEATURES) cfg.FEATURES.gate = false;
   if (off) cfg.FEATURES[off] = false;
   const c = B.createGame(cfg, B.TEXT, seed); c.G.tutOn = true; c.startBuild();
   const bot = makeBot(c, { skill: 'mid', seed, build: ['spike', 'turret', 'skeleton', 'tar'], spots: [[5, 5], [10, 3], [15, 7], [19, 4]] });
