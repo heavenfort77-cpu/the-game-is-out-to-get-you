@@ -52,8 +52,8 @@ const TY = { '.html': 'text/html', '.json': 'application/json', '.png': 'image/p
     check('voice1 WHAT ("My own dungeon") in a new player\'s turn scene, the music ducked under it (duck ' + duckMin.toFixed(2) + ')', said(v, 'kay_what') && duckMin < 0.5, JSON.stringify(v.plays));
     // gate1: outside the door: the Hero's WHAT and WHY lines with the banners, hers naming the SLASH button, the Hero again as the seal breaks
     const play = (sec, right, slash) => pg.evaluate(async ([sec, right, slash]) => { const g = window.__game, c = g.core, G = c.G; let n = 0;
-      for (let t = 0; t < sec && n++ < 6000; t += 1 / 60) { c.player.inv = 9; G.hearts = c.cfg.HEARTS; if (right) { c.input.mx = 1; c.input.my = 0; } if (slash && c.room.kind === 'gate' && c.room.gateK >= c.cfg.GATE.AT.length && !c.room.exitOpen) c.input.slash = true; c.update(1 / 60); if (G.state !== 'room') break; }
-      c.input.mx = 0; const f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); return c.room.kind + ' ' + G.banner; }, [sec, right, slash]);
+      for (let t = 0; t < sec && n++ < 6000; t += 1 / 60) { c.player.inv = 9; G.hearts = c.cfg.HEARTS; if (right) { c.input.mx = 1; c.input.my = c.room.kind === 'gate' ? -0.5 : 0; } if (slash && c.room.kind === 'gate' && c.room.gateK >= c.cfg.GATE.AT.length && !c.room.exitOpen) c.input.slash = true; c.update(1 / 60); if (G.state !== 'room') break; }
+      c.input.mx = 0; c.input.my = 0; const f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); return c.room.kind + ' ' + G.banner; }, [sec, right, slash]);
     await pg.evaluate(async () => { const g = window.__game, G = g.core.G; let n = 0; while (G.state !== 'room' && n++ < 4000) g.core.update(1 / 60); });
     const kind0 = await play(0.5);
     for (let k = 0; k < 40; k++) { await play(0.5); v = await V(); if (said(v, 'hero_h2')) break; await pg.waitForTimeout(250); }

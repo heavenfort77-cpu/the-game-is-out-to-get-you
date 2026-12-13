@@ -562,7 +562,11 @@ const CONFIG = {
   // no traps, no monsters; three plain banners (her traps, why, slash) with the Hero's and her voice; the door opens on her first slash
   // once the last banner is up. Game time runs; nothing waits on a line except the sealed door. AT game s after landing each banner shows;
   // HOLD s each banner stays; PIP_AT s after the WHY banner the pips start (PER Cruelty per pip, MAX pips, STEP s apart, FLY s flight)
-  GATE: { AT: [0.3, 6.3, 11.0], HOLD: 5.2, PIP_AT: 0.4, PER: 5, MAX: 12, STEP: 0.07, FLY: 0.45 },
+  GATE: { AT: [0.3, 6.3, 11.0], HOLD: 5.2, PIP_AT: 0.4, PER: 5, MAX: 12, STEP: 0.07, FLY: 0.45,
+    // gate2 (owner 17:53 "use the opening title tower"): the title's tower picture is the gate; she walks its bridge to the tower door.
+    // WALK walkable cells [c0, r0, c1, r1] (all else wall, unseen), measured on assets/scene/tower_bg.png with the room grid over it;
+    // DOOR the tower door cell [c, r] (sealed until the slash; reaching it leaves); START where she lands, tiles [x, y]
+    WALK: [[8, 9, 17, 10], [17, 8, 18, 9]], DOOR: [18, 8], START: [8.6, 10.2] },
   // twist1 (owner 2026-12-13 14:13). Game time never stops for any of these
   TWIST: {
     // the first "moved your traps" banner (cycle 1, chamber 1) stays up at least this long, s
@@ -2697,7 +2701,7 @@ function createGame(cfg, text, seed) {
       G.banner = room.gateK === 0 ? 'gLand' : room.gateK === 1 ? 'gWhy' : 'gSlash'; G.bannerT = GT.HOLD; G.bannerN++; room.gateK++;
       if (room.gateK === GT.AT.length) room.gateS0 = G.slashN;
     }
-    if (!room.exitOpen && room.gateK === GT.AT.length && G.slashN > room.gateS0) { room.exitOpen = true; G.gateDone = true; G.bannerT = 0; }
+    if (!room.exitOpen && room.gateK === GT.AT.length && G.slashN > room.gateS0) { room.exitOpen = true; G.gateDone = true; G.bannerT = 0; map[GT.DOOR[1] * COLS + GT.DOOR[0]] = 0; room.version++; }
   }
   // twist1 C: until her first slash the SLASH line waits again SLASH_EVERY s after it left, while a monster is near or guards lock the door
   function slashAskStep(dt) {
@@ -3570,7 +3574,14 @@ function createGame(cfg, text, seed) {
     agePlace();
     room.exitOpen = room.guards === 0 && !hero.on;
     // gate1: the door is sealed until her first slash after the last banner
-    if (ch.kind === 'gate') { room.exitOpen = false; room.gateK = 0; room.gateS0 = G.slashN; }
+    if (ch.kind === 'gate') {
+      room.exitOpen = false; room.gateK = 0; room.gateS0 = G.slashN;
+      // gate2: the tower bridge: walls everywhere but the walk cells; the door cell is shut until the seal breaks
+      const GT = cfg.GATE;
+      map.fill(F_WALL);
+      for (let k = 0; k < GT.WALK.length; k++) { const w = GT.WALK[k]; for (let r = w[1]; r <= w[3]; r++) for (let c = w[0]; c <= w[2]; c++) map[r * COLS + c] = 0; }
+      map[GT.DOOR[1] * COLS + GT.DOOR[0]] = F_WALL;
+    }
     seenScan();
     // E4e1 fix 2 (owner 2026-12-03 00:50): a chamber whose exit waits for the guards says so in the banner after its entry banner
     room.guardBan = !room.exitOpen && (ch.kind === 'plain' || ch.kind === 'remix');
@@ -3582,7 +3593,9 @@ function createGame(cfg, text, seed) {
     sfxRoom();
     computeDistField();
     const p = player;
-    p.x = p.px = 1.5 * T; p.y = p.py = 6 * T; p.fx = 1; p.fy = 0; p.inv = 0; p.dashT = 0; p.dashInv = 0; p.dashCd = 0;
+    p.x = p.px = 1.5 * T; p.y = p.py = 6 * T; p.fx = 1;
+    if (ch.kind === 'gate') { p.x = p.px = cfg.GATE.START[0] * T; p.y = p.py = cfg.GATE.START[1] * T; }
+    p.fy = 0; p.inv = 0; p.dashT = 0; p.dashInv = 0; p.dashCd = 0;
     p.slashT = 0; p.slashCd = 0; p.kbT = 0; p.cursed = false; p.creditT = 0; p.held = 0; p.charmT = 0; p.ccT = 0; p.slashBuf = 0; p.dashBuf = 0; p.aim = false; p.aimNext = false;
     rcRoom();
     // twist1 D: a climb tutorial line up less than NEXT_MIN when the chamber changes (or she dies) is due again
@@ -3983,7 +3996,9 @@ function createGame(cfg, text, seed) {
     sfxWorld();
     // 7c item 5: a player touching the open doorway is pulled through before it shuts
     if (room.doorOpen && player.x + cfg.PLAYER_SIZE / 2 > (COLS - 1) * T - 1 && player.y > 5 * T && player.y < 7 * T) player.x = (COLS - 1) * T + 3;
-    if (G.state === 'room' && player.x > (COLS - 1) * T + 2 && !rcOffer()) nextChamber();
+    // gate2: outside, she leaves through the tower door
+    if (G.state === 'room' && room.kind === 'gate') { if (room.exitOpen && player.x >= cfg.GATE.DOOR[0] * T + 4 && player.y < (cfg.GATE.DOOR[1] + 1) * T) nextChamber(); }
+    else if (G.state === 'room' && player.x > (COLS - 1) * T + 2 && !rcOffer()) nextChamber();
   }
 
   function updatePlayer(dt) {
@@ -8752,10 +8767,12 @@ const GLX = (function () {
   // rows 0.2 + raster 0.5 + upload 0.5, every E4c2 fail on 6ccbb4b7 was this entry): parts 0 .. UI.ROOM_BANDS - 1 draw a band of rows
   // and raster it, part UI.ROOM_BANDS uploads the layer. Same draws in the same order, so the same pixels
   let roomPart = UI.ROOM_BANDS + 1, roomPartVer = -1;
+  // gate2: the tower picture stands in for the room layer outside the door (decided as the room layer's first band is built, not per frame)
+  let gateImg = false;
   function buildRoomLayer() { for (let i = 0; i <= UI.ROOM_BANDS; i++) buildRoomPart(i); }
   function buildRoomPart(i) {
     const nb = UI.ROOM_BANDS;
-    if (i === 0) roomPartVer = room.version;
+    if (i === 0) { roomPartVer = room.version; gateImg = room.kind === 'gate' && !!feImg[1] && feImg[1].naturalWidth > 0; }
     if (i < nb) {
       if (art.on) buildRoomLayerArt(Math.round(i * cfg.ROWS / nb), Math.round((i + 1) * cfg.ROWS / nb));
       else if (i === 0) buildRoomLayerBoxes();
@@ -9290,7 +9307,8 @@ const GLX = (function () {
     if (hud.key !== hudKey()) refreshHud();
     // E4c0: with the UI on, the opaque HUD canvas (uiH) covers this strip
     if (!uiS.on) R(0, 0, W, OY, C.hud);
-    ctx.drawImage(off, 0, OY); drawCount++;
+    // gate2: outside the door the title's tower is the whole picture (the room layer is walls only there); without it, the room layer
+    if (gateImg) { ctx.drawImage(feImg[1], 0, 0, W, H); drawCount++; } else { ctx.drawImage(off, 0, OY); drawCount++; }
     if (art.on) drawRoomArt(alpha); else drawRoomBoxes(alpha);
     if (uiS.on) { drawRoomUi(alpha); if (G.tut >= 0 && G.state === 'room') drawTut(); if (room.kind === 'gate') gateDraw(alpha); return; }
     // E4e1 fix 1: no hearts, Dash meter or touch controls in Test on Hero
@@ -9719,6 +9737,7 @@ const GLX = (function () {
   }
   // the stairwell opens on the beat and flashes before it shuts (same timing as the boxes)
   function artExitBeat(t) {
+    if (room.kind === 'gate') return;
     if (!(room.exitOpen && cfg.FEATURES.exitBeat && (room.kind === 'plain' || room.kind === 'remix'))) return;
     const dph = core.beatPh(t, cfg.SPIKE_WARN + cfg.SPIKE_UP), open = dph < cfg.EXIT_OPEN_T, flash = open && dph > cfg.EXIT_OPEN_T - cfg.EXIT_FLASH && ((t * 12) | 0) % 2 === 0;
     S(A_MISC[open && !flash ? M_EXIT_OPEN : M_EXIT_SHUT], (cfg.COLS - 1) * T, OY + 5 * T);
@@ -11310,7 +11329,7 @@ const GLX = (function () {
   function gateDraw(alpha) {
     const GT = cfg.GATE, C = cfg.SCENE.BLADE.CROP, n = Math.min(GT.MAX, Math.round(G.cruelty / GT.PER));
     if (room.gateK >= 2 && n > 0) {
-      const a0 = room.t - GT.AT[1] - GT.PIP_AT, bw = Math.max(48, n * 4 + 8), bh = 34, x0 = (cfg.COLS - 1) * T - bw - 4, y0 = OY + 5 * T - bh - 6;
+      const a0 = room.t - GT.AT[1] - GT.PIP_AT, bw = Math.max(48, n * 4 + 8), bh = 34, x0 = Math.round((GT.DOOR[0] + 0.5) * T - bw / 2), y0 = OY + GT.DOOR[1] * T - bh - 8;
       const sx = lerp(player.px, player.x, alpha), sy = OY + lerp(player.py, player.y, alpha) - 8, rx = x0 + ((bw - (n - 1) * 4) >> 1), ry = y0 + bh - 6;
       R(x0 - 1, y0 - 1, bw + 2, bh + 2, UI.HUD_GOLD); R(x0, y0, bw, bh, FE.BOX_COL[0]);
       ctx.drawImage(artImg[sprImg[A_SLASH[0]]], sprX[A_SLASH[0]] + C[0], sprY[A_SLASH[0]] + C[1], C[2], C[3], x0 + ((bw - C[2]) >> 1), y0 + 2, C[2], C[3]); drawCount++;

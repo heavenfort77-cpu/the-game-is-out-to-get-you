@@ -200,7 +200,7 @@
       return (v < 0 ? 999 : v) * T + Math.hypot(tx - x, ty - y) * 0.3;
     }
     function exitDist(x, y) {
-      if (eVer !== room.version || room.exitOpen !== eOpen) { eVer = room.version; eOpen = room.exitOpen; weighted(eField, [5 * cfg.COLS + cfg.COLS - 1, 6 * cfg.COLS + cfg.COLS - 1]); }
+      if (eVer !== room.version || room.exitOpen !== eOpen) { eVer = room.version; eOpen = room.exitOpen; weighted(eField, room.kind === 'gate' && cfg.GATE && cfg.GATE.DOOR ? [cfg.GATE.DOOR[1] * cfg.COLS + cfg.GATE.DOOR[0]] : [5 * cfg.COLS + cfg.COLS - 1, 6 * cfg.COLS + cfg.COLS - 1]); }
       const c = Math.floor(x / T), r = Math.floor(y / T), v = eField[r * cfg.COLS + c];
       // tie-break pulls past the doorway (it used to pull back to column 24 and hover in the exit)
       return (v < 0 ? 999 : v) * T + Math.hypot((cfg.COLS + 1) * T - x, 6 * T - y) * 0.05;
