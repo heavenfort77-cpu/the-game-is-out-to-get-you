@@ -48,8 +48,12 @@ const TY = { '.html': 'text/html', '.json': 'application/json', '.png': 'image/p
       const f0 = g.stats.frames; while (g.stats.frames - f0 < 3) await new Promise((r) => requestAnimationFrame(r)); return G.state; }, u);
     let duckMin = 9;
     for (let u = 0.2; u <= 5.6; u += 0.2) { await at(u); const x = await V(); if (x.duck < duckMin) duckMin = x.duck; }
-    v = await until((x) => said(x, 'kay_what'), 8000);
-    check('voice1 WHAT ("My own dungeon") in a new player\'s turn scene, the music ducked under it (duck ' + duckMin.toFixed(2) + ')', said(v, 'kay_what') && duckMin < 0.5, JSON.stringify(v.plays));
+    // pace1 (owner 2026-12-14 "too much too fast"): with the gate coming, the turn scene is silent (the gate's first banner and the Hero
+    // say WHAT next); without pace1, or with no gate, she says it over the turn scene with the music ducked
+    const silentTurn = await pg.evaluate(() => { const c = window.__game.core; return !!(c.cfg.FEATURES.pace1 && c.G.gateOn); });
+    v = silentTurn ? await V() : await until((x) => said(x, 'kay_what'), 8000);
+    check('voice1 WHAT in a new player\'s turn scene: ' + (silentTurn ? 'none (pace1: the gate says it next)' : 'said, the music ducked under it (duck ' + duckMin.toFixed(2) + ')'),
+      silentTurn ? !said(v, 'kay_what') : said(v, 'kay_what') && duckMin < 0.5, JSON.stringify(v.plays));
     // gate1: outside the door: the Hero's WHAT and WHY lines with the banners, hers naming the SLASH button, the Hero again as the seal breaks
     const play = (sec, right, slash) => pg.evaluate(async ([sec, right, slash]) => { const g = window.__game, c = g.core, G = c.G; let n = 0;
       for (let t = 0; t < sec && n++ < 6000; t += 1 / 60) { c.player.inv = 9; G.hearts = c.cfg.HEARTS; if (right) { c.input.mx = 1; c.input.my = c.room.kind === 'gate' ? -0.5 : 0; } if (slash && c.room.kind === 'gate' && c.room.gateK >= c.cfg.GATE.AT.length && !c.room.exitOpen) c.input.slash = true; c.update(1 / 60); if (G.state !== 'room') break; }
@@ -59,6 +63,9 @@ const TY = { '.html': 'text/html', '.json': 'application/json', '.png': 'image/p
     for (let k = 0; k < 40; k++) { await play(0.5); v = await V(); if (said(v, 'hero_h2')) break; await pg.waitForTimeout(250); }
     v = await until((x) => said(x, 'hero_h2'), 9000);
     check('voice1 gate (' + kind0 + '): the Hero says "Your dungeon. Your traps." then the WHY line with the banners', said(v, 'hero_h1') && said(v, 'hero_h2') && v.plays.findIndex((q) => q[1] === 'hero_h1') < v.plays.findIndex((q) => q[1] === 'hero_h2'), JSON.stringify(v.plays));
+    // pace1: the SLASH banner now comes when her reading time is up and the voice is quiet; the bot waits for its line before slashing
+    // (slashing inside the same 0.5 s chunk opened the door before a frame showed the banner)
+    for (let k = 0; k < 60; k++) { await play(0.5); v = await V(); if (said(v, 'kay_slash_key')) break; await pg.waitForTimeout(250); }
     for (let k = 0; k < 30; k++) { await play(0.5, false, true); v = await V(); if (said(v, 'hero_h3')) break; await pg.waitForTimeout(250); }
     v = await until((x) => said(x, 'hero_h3'), 9000);
     check('voice1 gate: the SLASH banner -> "Slash! E, or click."; the seal breaks -> the Hero\'s "Go on."', said(v, 'kay_slash_key') && said(v, 'hero_h3'), JSON.stringify(v.plays));

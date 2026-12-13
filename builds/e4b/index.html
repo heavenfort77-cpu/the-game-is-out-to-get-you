@@ -563,6 +563,11 @@ const CONFIG = {
   // no traps, no monsters; three plain banners (her traps, why, slash) with the Hero's and her voice; the door opens on her first slash
   // once the last banner is up. Game time runs; nothing waits on a line except the sealed door. AT game s after landing each banner shows;
   // HOLD s each banner stays; PIP_AT s after the WHY banner the pips start (PER Cruelty per pip, MAX pips, STEP s apart, FLY s flight)
+  // pace1 (owner 2026-12-14 00:57 "from falling to enter first room, the pace of words and audio is too much too fast"; measured: 5
+  // lines, 20.8 s of speech in 23 s, 0-0.4 s between them, banners on a fixed clock): VO_GAP s of quiet after any line before the next
+  // starts; outside the door a banner stays at least READ_MIN s + its words / READ_WPS, and the next one waits for the voice to finish
+  // (and VO_GAP); GATE_MAX s at most per banner if the voice never frees
+  PACE: { VO_GAP: 1.2, READ_MIN: 2.0, READ_WPS: 2.2, GATE_MAX: 14 },
   GATE: { AT: [0.3, 6.3, 11.0], HOLD: 5.2, PIP_AT: 0.4, PER: 5, MAX: 12, STEP: 0.07, FLY: 0.45,
     // gate3 (owner 18:07 "she should roll out of the tower and be walking up the slope", 18:08 "floating across not walking across"):
     // the title's tower picture, its bridge and door at 2x so she is door-sized; CROP the source rect of assets/scene/tower_bg.png drawn over
@@ -1071,7 +1076,7 @@ const CONFIG = {
   // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
   // in place of "Cruelty 12/60"; G.cruelty stays the points spent
   // cards1 (owner 2026-12-13 20:55): inPlace = batch A, cardScenes + fleeBanner = batch B (off = the old cards)
-  FEATURES: { pactPlaques: true, inPlace: true, cardScenes: true, fleeBanner: true, keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { pace1: true, pactPlaques: true, inPlace: true, cardScenes: true, fleeBanner: true, keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1968,7 +1973,7 @@ function createGame(cfg, text, seed) {
     // a counter the shell watches to save the continue point when it changes
     choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
     hearts: cfg.HEARTS, bossDeaths: 0, bossTry: 0, bossTryCi: -1, bossTryCycle: 0, climbTime: 0, banked: 0, lastScore: 0,
-    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, keepT: 0, keepX: 0, keepPx: 0, keepGoal: 0, keepFx: 1, stX: 0, stPx: 0, stGoal: 0, stFx: 1, stTile: -1, stLit: 0, stTo: -1, pactLast: -1, fleeT: 0, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
+    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, keepT: 0, keepX: 0, keepPx: 0, keepGoal: 0, keepFx: 1, stX: 0, stPx: 0, stGoal: 0, stFx: 1, stTile: -1, stLit: 0, stTo: -1, pactLast: -1, voBusy: false, fleeT: 0, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
     lastSrc: '', lastName: '', lastVia: '', lastCursed: false, overYours: true, uiVersion: 0,
     // batch 8a: this climb's hits by source (your creations, the Hero, the bonfire); cleared when a climb starts
     climbHits: [0, 0, 0],
@@ -2882,11 +2887,18 @@ function createGame(cfg, text, seed) {
     p.y = gateY(p.x);
     if (room.exitOpen && p.x >= GT.XDOOR) nextChamber();
   }
+  // pace1: words in gate banner k
+  function gateWords(k) { return TEXT[k === 0 ? 'gLand' : k === 1 ? 'gWhy' : 'gSlash'].split(' ').length; }
   // gate1: the banners at GATE.AT, one at a time; the door opens on a slash made after the last banner showed
   function gateStep() {
     const GT = cfg.GATE;
-    if (room.gateK < GT.AT.length && room.t >= GT.AT[room.gateK]) {
-      G.banner = room.gateK === 0 ? 'gLand' : room.gateK === 1 ? 'gWhy' : 'gSlash'; G.bannerT = GT.HOLD; G.bannerN++; room.gateK++;
+    // pace1: the first banner at AT[0]; each next one once the last was up its reading time and the voice is quiet (GATE_MAX at most);
+    // a banner stays until the next one (the last until the door opens)
+    const P = cfg.PACE, pace = cfg.FEATURES.pace1, k = room.gateK;
+    const due = !pace || k === 0 ? k < GT.AT.length && room.t >= GT.AT[k]
+      : k < GT.AT.length && room.t - room.gateAt >= P.READ_MIN + gateWords(k - 1) / P.READ_WPS && (!G.voBusy || room.t - room.gateAt >= P.GATE_MAX);
+    if (due) {
+      G.banner = room.gateK === 0 ? 'gLand' : room.gateK === 1 ? 'gWhy' : 'gSlash'; G.bannerT = pace ? 1e9 : GT.HOLD; G.bannerN++; room.gateK++; room.gateAt = room.t;
       if (room.gateK === GT.AT.length) room.gateS0 = G.slashN;
     }
     if (!room.exitOpen && room.gateK === GT.AT.length && G.slashN > room.gateS0) { room.exitOpen = true; G.gateDone = true; G.bannerT = 0; }
@@ -3766,7 +3778,7 @@ function createGame(cfg, text, seed) {
     room.exitOpen = room.guards === 0 && !hero.on;
     // gate1: the door is sealed until her first slash after the last banner
     if (ch.kind === 'gate') {
-      room.exitOpen = false; room.gateK = 0; room.gateS0 = G.slashN;
+      room.exitOpen = false; room.gateK = 0; room.gateS0 = G.slashN; room.gateAt = 0;
       // gate3: no walls outside: the bridge deck (gatePost) is the only path
       map.fill(0);
     }
@@ -8319,7 +8331,7 @@ const GLX = (function () {
   // line i if it can play: a lesson line waits behind a lesson line, cuts a villain line; a villain line only into silence
   function voSay(i) {
     if (!cfg.FEATURES.voice || !vo.buf[i] || G.paused || mus.hidden) return false;
-    if ((mus.ctx.currentTime < vo.endAt && !(voLesson(i) && !voLesson(vo.cur))) || (!voLesson(i) && vo.qn > 0)) { if (voLesson(i)) voQueue(i); return false; }
+    if ((mus.ctx.currentTime < vo.endAt + voGap() && !(voLesson(i) && !voLesson(vo.cur) && mus.ctx.currentTime < vo.endAt)) || (!voLesson(i) && vo.qn > 0)) { if (voLesson(i)) voQueue(i); return false; }
     voStart(i); return true;
   }
   // a lesson line (hers 0-9, the Hero's 20-22) waits its turn; the villain lines (10-19) never wait
@@ -8332,6 +8344,8 @@ const GLX = (function () {
     vo.q[vo.qn++] = i;
   }
   function voOnce(i) { if (!vo.said[i] && !voQueued(i)) voSay(i); }
+  // pace1: quiet after a line before the next one, s
+  function voGap() { return cfg.FEATURES.pace1 ? cfg.PACE.VO_GAP : 0; }
   // nothing within VILL_CALM_R px of her and she was not just hit
   function voCalm() {
     const p = core.player, r2 = FE.VILL_CALM_R * FE.VILL_CALM_R, en = core.enemies, sh = core.shots;
@@ -8352,7 +8366,7 @@ const GLX = (function () {
   function voVillain() {
     const t = G.climbTime, rid = G.cycle * 64 + room.entryIndex;
     if (t - vo.villLast < FE.VILL_GAP || room.t < FE.VILL_FIRST || rid === vo.villRoom || t < vo.calmAt) return;
-    if (vo.qn > 0 || mus.ctx.currentTime < vo.endAt || (G.tut >= 0 && G.tut < core.TAUNT0) || room.kind === 'gate' || (voFirst() && room.entryIndex <= core.c1i())) return;
+    if (vo.qn > 0 || mus.ctx.currentTime < vo.endAt + voGap() || (G.tut >= 0 && G.tut < core.TAUNT0) || room.kind === 'gate' || (voFirst() && room.entryIndex <= core.c1i())) return;
     vo.calmAt = t + 1 / FE.VILL_CHECK;
     if (!voCalm()) return;
     if (vo.bagI >= VO_BAG.length) voShuffle();
@@ -8361,6 +8375,8 @@ const GLX = (function () {
   }
   // per frame (numbers only; audio calls only when a line starts): load, the waiting line, the lines tied to what the game shows
   function voTick() {
+    // pace1: the core's gate waits while a line plays, waits or its quiet runs (never with voice off, failed or at volume 0)
+    G.voBusy = false;
     if (!cfg.FEATURES.voice || !mus.ctx) return;
     if (vo.state === 'off') { if (sfxS.state === 'ready' || sfxS.state === 'failed') voLoad(); return; }
     if (vo.state === 'failed' || vo.got === 0) return;
@@ -8373,7 +8389,7 @@ const GLX = (function () {
       if (st === 'room') { if (vo.deaths >= 0 && G.stats.deaths > vo.deaths) voSay(VO_RISE); vo.deaths = G.stats.deaths; }
       vo.gst = st;
     }
-    if (vo.qn > 0 && mus.ctx.currentTime >= vo.endAt && !G.paused) {
+    if (vo.qn > 0 && mus.ctx.currentTime >= vo.endAt + voGap() && !G.paused) {
       const p = vo.q[0];
       for (let k = 1; k < vo.qn; k++) vo.q[k - 1] = vo.q[k];
       vo.qn--;
@@ -8403,6 +8419,7 @@ const GLX = (function () {
       else if (G.banner === 'gSlash' && G.bannerT > 0 && !vo.gateSl) { vo.gateSl = 1; voSay((vo.slashN++ ? VO_S2K : VO_SK) + (touchUsed ? 1 : 0)); }
       if (room.exitOpen) voOnce(VO_H3);
     }
+    G.voBusy = cfg.FEATURES.pace1 && fe.voice > 0 && !mus.hidden && (vo.qn > 0 || mus.ctx.currentTime < vo.endAt + voGap());
     // MOVED: while the moved banner is up in a chamber, once the turn scene is over (the banner is set as the chamber is made, under the scene)
     if (first && st === 'room' && G.scene < 0 && G.banner === 'moved' && G.bannerT > 0 && !vo.said[VO_MOVED]) voOnce(VO_MOVED);
     // v02: the throne retaken (each start of the 'retake' scene, G.sceneN)
@@ -11217,7 +11234,7 @@ const GLX = (function () {
     }
     if (landed > tn.snd) { tn.snd = landed; sfxPlay(SX_TURN); }
     // voice1 WHAT: her line as the first traps go
-    if (!(tn.vo & 1) && u >= V.START - 0.5 && voFirst()) { tn.vo |= 1; voOnce(VO_WHAT); }
+    if (!(tn.vo & 1) && u >= V.START - 0.5 && voFirst()) { tn.vo |= 1; if (!(cfg.FEATURES.pace1 && G.gateOn)) voOnce(VO_WHAT); }
     if (held >= 0) S(K_GLOVE[core.ranger.i], hx + 4, hy + 2);
     // the tabs double
     const tb = (u - landAll) / V.TABS;
