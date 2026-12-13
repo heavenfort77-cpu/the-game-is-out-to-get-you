@@ -213,11 +213,19 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     // chamber 1: tut9 with the W A S D caps flashing, and the room's time runs while it is up
     await ev(pg, () => { const c = window.__game.core; c.G.scene = -1; c.goNext('climb'); c.player.inv = 99; });
     await pg.waitForTimeout(250);
-    const r0 = await ev(pg, () => ({ t: window.__game.core.room.t, line: window.__game.core.G.tut }));
-    const t9 = await tut(pg), f9 = t9 && t9.rect ? await flashAt(pg, t9.rect) : false;
-    if (r0.line !== 8 || !t9 || !inside(t9.rect, U.STICK[0] - 20, U.STICK[1] - 19, 40, 26) || !f9) barkBad.push('chamber 1 line ' + r0.line + ' caps rect ' + JSON.stringify(t9 && t9.rect) + ' flash ' + f9);
+    const r0 = await ev(pg, () => { const c = window.__game.core; return { t: c.room.t, line: c.G.tut, hold: !!c.room.hold, banner: c.G.banner, twistHold: !!c.cfg.FEATURES.twistHold }; });
+    // twist1 B (owner 2026-12-13 14:13, game changed on purpose): with twistHold chamber 1 opens with the held "moved your traps" banner
+    // and tut9 follows once the banner has gone (she stands still here: HOLD_MAX of game time); with the switch off tut9 opens the chamber
+    if (r0.twistHold) {
+      if (r0.line === 8 || !r0.hold || r0.banner !== 'moved') barkBad.push('chamber 1 opens with line ' + r0.line + ', hold ' + r0.hold + ', banner ' + r0.banner + ': want the held banner before tut9');
+    } else if (r0.line !== 8) barkBad.push('chamber 1 line ' + r0.line);
     await pg.waitForTimeout(1500);
     const r1 = await ev(pg, () => ({ t: window.__game.core.room.t, line: window.__game.core.G.tut, tt: window.__game.core.G.tutT }));
+    // waits on the game: the hold has ended and tut9 is up
+    await pg.waitForFunction(() => { const c = window.__game.core; return !c.room.hold && c.G.tut === 8; }, null, { timeout: 30000 }).catch(() => {});
+    const r9 = await ev(pg, () => ({ t: window.__game.core.room.t, line: window.__game.core.G.tut, hold: !!window.__game.core.room.hold }));
+    const t9 = await tut(pg), f9 = t9 && t9.rect ? await flashAt(pg, t9.rect) : false;
+    if (r9.line !== 8 || !t9 || !inside(t9.rect, U.STICK[0] - 20, U.STICK[1] - 19, 40, 26) || !f9) barkBad.push('chamber 1 tut9: line ' + r9.line + ' at room.t ' + r9.t.toFixed(2) + ' hold ' + r9.hold + ' caps rect ' + JSON.stringify(t9 && t9.rect) + ' flash ' + f9);
     // the fire bark: game time jumped to just before the fire (her shield on), the line comes within a few seconds
     await ev(pg, () => { const c = window.__game.core; c.player.inv = 99; c.room.t = c.cfg.FIRE_DELAY - 0.3; });
     await pg.waitForFunction(() => window.__game.core.G.tut === 11 || !(window.__game.core.G.state === 'room'), null, { timeout: 8000 }).catch(() => {});
@@ -228,8 +236,8 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
       arrBad.length === 0, arrBad.join(' | '));
     check('T1 barks (desktop, real input): tut1 at the build start reads Tap, then Click after a mouse move; a click on her box hushes it and places nothing; the event lines fire (tut3, tut7, tut8); Enter with a bark up opens LOCK & ARM; build part stored (' + stored + ')',
       barkBad.filter((x) => !/^chamber|^fire/.test(x)).length === 0 && stored === '1', barkBad.join(' | ') + ' | stored ' + stored);
-    check('T1 barks: chamber 1 opens with tut9 (caps flash) and its time runs while the bark is up (room.t ' + r0.t.toFixed(2) + ' -> ' + r1.t.toFixed(2) + ', line ' + r1.line + ' up ' + r1.tt.toFixed(2) + ' s); the fire line comes when the fire is lit',
-      r0.line === 8 && r1.t - r0.t > 1.0 && barkBad.filter((x) => /^chamber|^fire/.test(x)).length === 0, JSON.stringify({ r0, r1, r2 }) + ' ' + barkBad.join(' | '));
+    check('T1 barks: chamber 1 opens with ' + (r0.twistHold ? 'the held "moved your traps" banner, then tut9' : 'tut9') + ' (caps flash, at room.t ' + r9.t.toFixed(2) + ') and its time runs meanwhile (room.t ' + r0.t.toFixed(2) + ' -> ' + r1.t.toFixed(2) + ', line ' + r1.line + ' up ' + r1.tt.toFixed(2) + ' s); the fire line comes when the fire is lit',
+      (r0.twistHold ? r0.hold && r0.banner === 'moved' : r0.line === 8) && r9.line === 8 && r1.t - r0.t > 1.0 && barkBad.filter((x) => /^chamber|^fire/.test(x)).length === 0, JSON.stringify({ r0, r1, r9, r2 }) + ' ' + barkBad.join(' | '));
     const mon = await ev(pg, () => ({ hurt: window.__sR.hurtOnLine, off: window.__sR.lineOff, ex: window.__sR.ex, state: window.__game.core.G.state, hearts: window.__game.core.G.hearts }));
     check('E4d tutorial invariant (every frame of the new-player run): no heart lost in the first TUT.MIN_SHOW s of one of her chamber lines (' + mon.hurt + ') and no chamber line up outside the room (' + mon.off + ')',
       mon.hurt === 0 && mon.off === 0, JSON.stringify(mon));

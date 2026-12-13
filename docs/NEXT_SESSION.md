@@ -7,9 +7,20 @@ Notes with causes, numbers and what was changed on purpose: docs/arrow1/NOTES.md
 - cruelLeft: header "Cruelty left: 48" (counts down). With 6 room tabs the short form "Cruelty: {r}" (TEXT.cruelLeftTight) is used:
   the long form ran under ">" (found by tests/arrow1_browser.js). Owner has the samples (docs/arrow1/sample_*.png); no answer yet.
 - Checks local on 3f1398c8: run.js 132/133 (balance, known), arrow1_checks 3/3, arrow1_browser 4/4, gh1_browser 4/4, twist1_checks 8/8.
-- CI: suite 7 (run 49078872689, commit 116e116): run.txt 129/130 (balance); browser2 134/135, FAIL b5 "GPU light map = Canvas2D light
-  pool" 0.881% px (the same check failed in suite 4 at 0.894%; local runs pass it; cause not proven, not in docs/gh1/NOTES.md);
-  browser1 was still running at 15:20. A new suite for the arrow1 commit is dispatched after the push: read ci-out for it FIRST.
+- CI suite 8 (run 49082177865, commit b90bc2f, game 3f1398c8, ci-out suite/8/): run 132/133 (balance, known); browser1 101/105;
+  browser2 135/139. Every FAIL line, with what is known:
+  1. "T1 barks: chamber 1 opens with tut9" (both suites 7 and 8): twist1 leftover, the game changed on purpose (twistHold). FIXED in
+     the check (tests/e4d_checks.js: held banner at the open, waits on the game for tut9 + caps flash); local e4d_checks 14/14.
+  2. "desktop: mouse places pieces and a pillar" + 3. "LOCK & ARM opens a confirm window" (3 follows from 2: one trap short). In both
+     jobs of suite 8, not in suite 7. Local control, the check's own clicks with no wait between them, 3 runs each: game_before_arrow1
+     fails 2 of 3, the arrow1 game 3 of 3; with 150 ms between clicks both pass. So a tool or tile click is lost when clicks arrive
+     faster than frames, on the old build too. CAUSE NOT NAMED (the tap queue holds 8; where the click is lost is not found). Open item.
+  4. "E4c0 render on change" (browser1 only; browser2 of the same commit passes): the live-room clause, 10 draws / 7 frames in 1 s.
+     Same code, two VMs, two results: not proven.
+  5. "E4c0 frame cap" (browser2; also failed in suite 4, passed in suite 7): not proven.
+  6. "b5 GPU light map = Canvas2D light pool" 0.919% px (suite 7: 0.881%, suite 4: 0.894%; local 0.15-0.18% passes): on CI it fails
+     on commits before twist1 too; cause not proven (Project claude/CI_SUITE7_TWIST1_2026-12-13.md has the local numbers).
+- Suite 9 dispatched after the e4d check commit: read ci-out suite/9/ FIRST. No game change between suite 8 and 9 (game 3f1398c8).
 - NOT run: real GPU, real phone, a human.
 - Owner decides: the look of both (samples sent 2026-12-13); merge twist1 + arrow1 (then zips in the same reply).
 
