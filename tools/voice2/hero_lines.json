@@ -1,6 +1,7 @@
 {
- "_note": "The Hero's lines (Piper TTS en_US-john-medium, public domain data). h1 and h3 from gate1 2026-12-13 (chain not recorded; heard as written); h2 re-rendered 2026-12-14 (less1, no 'it'): length 1.0, rubberband pitch 1.08 formant preserved, highpass 120, treble +5 dB at 3 kHz, loudnorm -17 / -1.8 (matched to h1 by median pitch 109 Hz and centroid ~2.07 kHz)",
+ "_note": "The Hero's lines (Piper TTS en_US-john-medium, public domain data). h1 and h3 from gate1 2026-12-13 (chain not recorded; heard as written); h2 re-rendered 2026-12-14 (less1, no 'it'): length 1.0, rubberband pitch 1.08 formant preserved, highpass 120, treble +5 dB at 3 kHz, loudnorm -17 / -1.8 (matched to h1 by median pitch 109 Hz and centroid ~2.07 kHz); h2 and h4 re-rendered 2026-12-14 fix2b (owner-approved F1 words) with tools/fix2/render_hero.py, same chain; chain proven by re-rendering the old h2 (5.15 s / -18.2 LUFS vs shipped 5.11 s / -18.0)",
  "hero_h1": "Welcome home, Demon Lord. Your dungeon. Your traps. I moved them.",
- "hero_h2": "Every point of cruelty you spent is in your blade now. Go on. Swing.",
- "hero_h3": "Go on through that door. Climb your own cruelty."
+ "hero_h2": "Every point of cruelty you spent is in your slash now. And in every trap on the way up.",
+ "hero_h3": "Go on through that door. Climb your own cruelty.",
+ "hero_h4": "All that cruelty, Your Darkness. Every point stood between you and the throne."
 }

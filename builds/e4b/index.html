@@ -174,6 +174,8 @@ const CONFIG = {
   SKEL_RECOVER: 0.7,
   // owner 2026-12-03 10:46: below this cruelty the boss retry card says the gentle dungeon is why the slash is weak (half of the 60 budget)
   WEAK_BLADE_CRUELTY: 30,
+  // fix2b (owner F1 "Both" 2026-12-14): the Hero's jab shows on the first death in a chamber once she spent this share of her budget
+  CRUEL_JAB: 0.75,
   // exploit sweep 2026-12-03: seconds after entering a room in which nothing can hurt you (the 0.4 s tell rule; a saw near the entry hit a dash at 0.27 s)
   ENTRY_GRACE: 0.4,
   // kid1: nothing hurts for this long at the start of the first chamber in cycle 1 (owner 18:13: the kid died within seconds)
@@ -1078,7 +1080,7 @@ const CONFIG = {
   // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
   // in place of "Cruelty 12/60"; G.cruelty stays the points spent
   // cards1 (owner 2026-12-13 20:55): inPlace = batch A, cardScenes + fleeBanner = batch B (off = the old cards)
-  FEATURES: { gateSkip: true, less1: true, pace1: true, pactPlaques: true, inPlace: true, cardScenes: true, fleeBanner: true, keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { mapTable: true, bridgeRim: true, cruelJab: true, gateSkip: true, less1: true, pace1: true, pactPlaques: true, inPlace: true, cardScenes: true, fleeBanner: true, keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1160,6 +1162,13 @@ const CONFIG = {
     // hook1 turnScene (game time, seconds unless said): T whole length (in place of the caption's own); GLITCH the first twitch; START the
     // first trap goes; STEP between traps; FLY a trap's flight, HOP its height px; TWIN the copy's slide; TABS the room tabs' slide; STAMP
     // after the last trap lands the x2; IRIS the black closing on the door; FAR tiles a trap goes at least; MAX traps shown
+    // fix2d mapTable (owner approved sample 2026-12-14 12:53): the turn scene as his map table. ROOM_DIM alpha of DIM over her throne room;
+    // TOP px where the table starts; WOOD table, EDGE its lip, TOP_C the lip's shade, GRAIN its lines (GRAIN_N lines GRAIN_GAP px apart
+    // from GRAIN_Y); MAP_SH shadow under the map, MAP_RIM and MAP_IN its parchment border; MAP_TINT over her grid at MAP_TINT_A;
+    // GAUGE_SH, GAUGE_RIM the gauge plaque; CANDLE_X candle x px, CANDLE_Y wax top, WAX, FLAME, CORE the candle colours
+    TABLE: { ROOM_DIM: 0.62, DIM: '#07050a', TOP: 22, WOOD: '#4a2f1e', EDGE: '#7a5634', TOP_C: '#2e1c12', GRAIN: '#3e2717', GRAIN_N: 7, GRAIN_Y: 34,
+      GRAIN_GAP: 19, MAP_SH: '#1a100a', MAP_RIM: '#c9ad7c', MAP_IN: '#e3cf9f', MAP_TINT: '#b08a50', MAP_TINT_A: 0.22, GAUGE_SH: '#1a100a',
+      GAUGE_RIM: '#c9a24a', CANDLE_X: [330, 396], CANDLE_Y: 150, WAX: '#e8dcc0', FLAME: '#ffb347', CORE: '#fff2a8' },
     TURN: { T: 5.4, GLITCH: 0.5, START: 0.8, STEP: 0.15, FLY: 0.42, HOP: 24, TWIN: 0.3, TABS: 0.25, STAMP: 0.3, IRIS: 0.8, FAR: 4, MAX: 8 },
     // why1 bladeFed (after the turn's x2, inside its 5.4 s): AT s after the stamp the first pip leaves the Cruelty bar; PER Cruelty per pip
     // (a pip = +0.1 slash at CRUELTY_DMG 0.02); MAX pips; STEP s between pips; FLY a pip's flight s; HOP its arc px; ROW px between landed
@@ -1339,7 +1348,7 @@ const CONFIG = {
     // (LibriVox data, public domain), render chain in Project claude/VOICE1_PLAN_2026-12-13.md. Order = ids in voice1 (lesson 0-9, villain 10-19)
     // gate1 (17:15): ids 20-22 the Hero's lines outside the door (Piper en_US-john-medium, LibriVox, public domain)
     VOICE: ['kay_what', 'kay_why', 'kay_moved', 'kay_slash_key', 'kay_slash_touch', 'kay_slash2_key', 'kay_slash2_touch', 'kay_guards', 'kay_fire', 'kay_cruel',
-      'kay_v01', 'kay_v02', 'kay_v03', 'kay_v04', 'kay_v05', 'kay_v06', 'kay_v07', 'kay_v08', 'kay_v09', 'kay_v10', 'hero_h1', 'hero_h2', 'hero_h3', 'kay_again'],
+      'kay_v01', 'kay_v02', 'kay_v03', 'kay_v04', 'kay_v05', 'kay_v06', 'kay_v07', 'kay_v08', 'kay_v09', 'kay_v10', 'hero_h1', 'hero_h2', 'hero_h3', 'kay_again', 'hero_h4'],
     // voice file path ({k} = a name above)
     VOICE_PATH: 'voice/{k}.mp3',
     // voice bus trim, linear (files -16 LUFS, music near -24 LUFS)
@@ -1496,7 +1505,10 @@ const TEXT = {
   pactHow2: 'Press a pact to sign or unsign. SEAL when done.',
   // gate1 (owner 17:15): the three banners outside the door, plain words (you / your); the HUD name of the place
   gLand: 'Your dungeon. Your traps. The Hero moved them. Climb back to your throne.',
-  gWhy: 'Every point of Cruelty you spent is in your slash now.',
+  // fix2b (owner F1 "Both" 2026-12-14): the trade said out loud, both halves (was: '...is in your slash now.')
+  gWhy: 'Every point of Cruelty you spent is in your slash now. And in every trap on the way up.',
+  // fix2b: the Hero's jab on the death card, the first death in a chamber with CRUEL_JAB of the budget spent (his line hero_h4)
+  cruelJab: '"All that Cruelty, Your Darkness. Every point stood between you and the throne."',
   gSlash: 'The door is sealed. SLASH to break the seal.',
   gateHud: 'Outside',
   // f1 remixFlip: the remix chamber's banner ({n} = the room)
@@ -1975,7 +1987,7 @@ function createGame(cfg, text, seed) {
     // a counter the shell watches to save the continue point when it changes
     choiceKind: '', conts: 0, cruelPts: 0, contVer: 0,
     hearts: cfg.HEARTS, bossDeaths: 0, bossTry: 0, bossTryCi: -1, bossTryCycle: 0, climbTime: 0, banked: 0, lastScore: 0,
-    cardLines: [], cardNext: '', cardT: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, keepT: 0, keepX: 0, keepPx: 0, keepGoal: 0, keepFx: 1, stX: 0, stPx: 0, stGoal: 0, stFx: 1, stTile: -1, stLit: 0, stTo: -1, pactLast: -1, voBusy: false, fleeT: 0, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
+    cardLines: [], cardNext: '', cardT: 0, cruelJab: false, jabN: 0, banner: '', bannerT: 0, twistSeen: false, kept: false, keepT: 0, keepX: 0, keepPx: 0, keepGoal: 0, keepFx: 1, stX: 0, stPx: 0, stGoal: 0, stFx: 1, stTile: -1, stLit: 0, stTo: -1, pactLast: -1, voBusy: false, fleeT: 0, gateOn: false, gateDone: false, slashN: 0, slashAsk: 0, slashAgain: false, tutNew: false,
     lastSrc: '', lastName: '', lastVia: '', lastCursed: false, overYours: true, uiVersion: 0,
     // batch 8a: this climb's hits by source (your creations, the Hero, the bonfire); cleared when a climb starts
     climbHits: [0, 0, 0],
@@ -4010,6 +4022,11 @@ function createGame(cfg, text, seed) {
       ? [G.overYours ? text.overYours : text.overHero, ''].concat(outOfTries ? [text.bossOut, ''] : [], explainLines(true), cfg.FEATURES.plainDeath && G.cycle === 1 ? [''].concat(fell, [text.score + ': ' + score, '', text.rise]) : [''].concat(fell, [text.reached + ': ' + G.cycle, text.score + ': ' + score, '', text.rise]))
       : [G.overYours ? text.overYours : text.overHero, '',
         text.fatal + ': ' + text.names[G.lastName], text.reached + ': ' + G.cycle, text.score + ': ' + score, '', text.rise];
+    // fix2b cruelJab: his jab under the cause, the first chamber death with most of the budget spent
+    G.cruelJab = false;
+    if (cfg.FEATURES.cruelJab && cfg.FEATURES.deathCard && !G.jabN && (kd === 'plain' || kd === 'remix') && G.budget > 0 && G.cruelty >= cfg.CRUEL_JAB * G.budget) {
+      const at = G.cardLines.indexOf('', 2); G.cardLines.splice(at < 0 ? G.cardLines.length : at, 0, '', text.cruelJab); G.cruelJab = true; G.jabN = 1;
+    }
     G.cardNext = 'restart'; G.choiceKind = '';
     // f1 riseAgain: RISE AGAIN goes straight back into the climb with the same dungeon, REBUILD to the build screen (the last line's
     // prompt gives way to the buttons)
@@ -6792,7 +6809,7 @@ const GLX = (function () {
   // at start (own cap, one retry per file, fallback = the E4a drawing for that load). Every picture with text is drawn into 1x
   // offscreen canvases only when its inputs change; per frame only cached canvases, atlas blits and numeric indexes ----------
   const UI = cfg.UI, UIX = ART_INDEX.ui;
-  const uiS = { on: false, state: 'off', want: 0, got: 0, failed: '', timer: 0, ver: -1, bVer: -1, bPart: 3, pVer: -1, pTool: -1, pRoom: -1, beat: 0, bar: false, mid: '' };
+  const uiS = { on: false, state: 'off', want: 0, got: 0, failed: '', timer: 0, ver: -1, bVer: -1, bPart: 3, pVer: -1, pTool: -1, pRoom: -1, beat: 0, bar: false, mid: '', cruelX: 0 };
   const uiImg = [];
   const uiRetry = new Uint8Array(4);
   // image slots in ART_INDEX.ui.files order
@@ -7220,6 +7237,8 @@ const GLX = (function () {
       if (cfg.FEATURES.roomStep && W - 4 - uiTw(hudHead + hudCruel) < ui.stepR.x + ui.stepR.w + 3) hudCruel = TEXT.cruelLeftTight.replace('{r}', String(G.budget - G.cruelty));
     }
     uiText(g, hudHead + hudCruel, W - 4, 4, UI.TXT_BODY, 'right');
+    // fix2d mapTable: where the Cruelty words start (painted on change only), so the table's gauge plaque leaves out the cycle label
+    uiS.cruelX = W - 4 - uiTw(hudCruel);
     const bw = UI.CRUEL_W, bx = W - 4 - bw, fill = Math.floor((bw - 2) * Math.min(1, G.budget > 0 ? G.cruelty / G.budget : 0));
     uiR(g, bx, 18, bw, 4, UI.OUTLINE); uiR(g, bx + 1, 19, bw - 2, 2, UI.CRUEL_TRACK); uiR(g, bx + 1, 19, fill, 2, UI.CRUEL_FILL); uiR(g, bx + 1, 19, fill, 1, UI.CRUEL_HI);
     g.drawImage(uiGrid, 0, 0);
@@ -8314,7 +8333,7 @@ const GLX = (function () {
   // the one playing (a queue of VO_Q, in order, no line twice) and cuts a villain line short; a villain line (10-19) only into silence
   const VO_N = FE.VOICE.length, VO_WHAT = 0, VO_WHY = 1, VO_MOVED = 2, VO_SK = 3, VO_S2K = 5, VO_GUARDS = 7, VO_FIRE = 8, VO_CRUEL = 9;
   // villain ids: VO_V0 the first; v02 (throne retaken) and v09 (risen again) are tied to events; the rest a shuffled bag
-  const VO_Q = 4, VO_H1 = 20, VO_H2 = 21, VO_H3 = 22, VO_AGAIN = 23, VO_V0 = 10, VO_RETAKE = 11, VO_RISE = 18, VO_BAG = [10, 12, 13, 14, 15, 16, 17, 19];
+  const VO_Q = 4, VO_H1 = 20, VO_H2 = 21, VO_H3 = 22, VO_AGAIN = 23, VO_H4 = 24, VO_V0 = 10, VO_RETAKE = 11, VO_RISE = 18, VO_BAG = [10, 12, 13, 14, 15, 16, 17, 19];
   const vo = { state: 'off', buf: [], got: 0, tries: new Uint8Array(VO_N), gain: null, src: null, endAt: 0, cur: -1, q: new Int8Array(VO_Q), qn: 0, said: new Uint8Array(VO_N),
     logId: new Int16Array(64), logT: new Float32Array(64), logN: 0, tut: -2, bannerN: -2, slashN: 0, deaths: -1, gst: '', scene: -2,
     villLast: -1e9, villRoom: -1, gateSl: 0, rk: '', againCy: 0, calmAt: 0, bag: new Uint8Array(VO_BAG.length), bagI: VO_BAG.length, lastV: -1 };
@@ -8406,6 +8425,8 @@ const GLX = (function () {
       if (st === 'build' || st === 'title') vo.qn = 0;
       // v09: back in a chamber after a death
       if (st === 'room') { if (vo.deaths >= 0 && G.stats.deaths > vo.deaths) voSay(VO_RISE); vo.deaths = G.stats.deaths; }
+      // fix2b: the Hero's jab with its line on the death card
+      if (st === 'over' && G.cruelJab) voOnce(VO_H4);
       // less1: lines waiting from a chamber never play over a death, card or scene after it
       if (cfg.FEATURES.less1 && vo.gst === 'room') vo.qn = 0;
       vo.gst = st;
@@ -10679,7 +10700,14 @@ const GLX = (function () {
         // gate3: outside the door her side view (walk right / left, the roll out of the door)
         if (gate && gateSide) { const GT = cfg.GATE, cell = room.t < GT.ROLL ? 14 + ((room.t * GT.ROLL_FPS) | 0) % 4 : (d8 === 4 ? 7 : 0) + fi;
           if (cfg.FEATURES.footShadow) footShadow(px, feet);
-          ctx.drawImage(feImg[FE.SIDE_I], cell * 32, 0, 32, 32, Math.round(px - 16), Math.round(feet - hop - GT.SIDE_GROUND), 32, 32); drawCount++; }
+          const sx0 = Math.round(px - 16), sy0 = Math.round(feet - hop - GT.SIDE_GROUND);
+          // fix2d bridgeRim (owner approved 2026-12-14): her pale chamber rim (CROWD.RIM_*) as a 1 px outline on the side view too
+          if (cfg.FEATURES.bridgeRim && ctx.mark && !dim) {
+            ctx.mark(-6.5e7, cfg.CROWD.RIM_R, cfg.CROWD.RIM_G, cfg.CROWD.RIM_B);
+            for (let k = 0; k < 4; k++) { ctx.drawImage(feImg[FE.SIDE_I], cell * 32, 0, 32, 32, sx0 + (k === 0 ? -1 : k === 1 ? 1 : 0), sy0 + (k === 2 ? -1 : k === 3 ? 1 : 0), 32, 32); drawCount++; }
+            ctx.mark(0, 255, 255, 255);
+          }
+          ctx.drawImage(feImg[FE.SIDE_I], cell * 32, 0, 32, 32, sx0, sy0, 32, 32); drawCount++; }
         else charSpr(IMG_SPR, red ? 1 : 0, d8, fi, px, feet - hop, groundK);
         if (player.cursed) R(px - 3, py - cfg.ART.MARK_Y - hop, 6, 3, C.mystic);
         // youMark: a down arrow over her head at the start of each chamber (still while her lines hold the game time)
@@ -11232,11 +11260,32 @@ const GLX = (function () {
     const V = SC.TURN, L = core.layouts[G.buildRoom], col = core.ranger.col, B = cfg.BUILD_TILE, gx = core.ui.grid.ox, gy = core.ui.grid.oy, ph = uiS.beat < UI.BEAT * UI.BEAT_ON ? 0 : 1;
     const glitch = u < 0.12 || (u > V.GLITCH - 0.16 && u < V.GLITCH), landAll = V.START + Math.max(0, tn.n - 1) * V.STEP + V.FLY, stamp = landAll + V.STAMP;
     if (pvPend[ph * 4 + 2] > pvPend[ph * 4]) uiPhasePaint(ph);
-    R(0, 0, W, H, UI.BG);
-    if (!glitch) { ctx.drawImage(uiF[ph], 0, 0, W, H); drawCount++; }
-    else {
-      for (let i = 0; i < 13; i++) { const dx = (hashBits(i, (u * 24) | 0) % 11) - 5; ctx.drawImage(uiF[ph], 0, i * 16, W, 16, dx, i * 16, W, 16); drawCount++; }
-      ctx.globalAlpha = 0.28; R(0, 0, W, H, col); ctx.globalAlpha = 1;
+    // fix2d mapTable (owner approved 2026-12-14): her throne room dimmed, his table, her room as a parchment map on the table (the build grid
+    // only) and her Cruelty gauge on a plaque; no tabs list, trap list or buttons. Switch off: the whole build screen as before
+    if (cfg.FEATURES.mapTable) {
+      const TB = SC.TABLE, mx = cfg.BUILD_X, my = cfg.BUILD_Y, mw = cfg.BUILD_COLS * B, mh = cfg.BUILD_ROWS * B;
+      const gx0 = Math.min(W - 4 - UI.CRUEL_W, uiS.cruelX | 0) - 2, gw = W - 2 - gx0;
+      R(0, 0, W, H, UI.BG); if (feImg[3]) { ctx.drawImage(feImg[3], 0, 0); drawCount++; }
+      ctx.globalAlpha = TB.ROOM_DIM; R(0, 0, W, H, TB.DIM); ctx.globalAlpha = 1;
+      R(0, TB.TOP, W, H - TB.TOP, TB.TOP_C); R(0, TB.TOP, W, 2, TB.EDGE); R(0, TB.TOP + 2, W, H - TB.TOP - 2, TB.WOOD);
+      for (let i = 0; i < TB.GRAIN_N; i++) R(0, TB.GRAIN_Y + i * TB.GRAIN_GAP, W, 1, TB.GRAIN);
+      R(mx - 1, my - 2, mw + 6, mh + 6, TB.MAP_SH);
+      R(mx - 2, my - 3, mw + 4, mh + 4, TB.MAP_RIM); R(mx - 1, my - 2, mw + 2, mh + 2, TB.MAP_IN);
+      if (!glitch) { ctx.drawImage(uiF[ph], mx, my, mw, mh, mx, my, mw, mh); drawCount++; }
+      else for (let i = 0; i < 10; i++) { const dx = (hashBits(i, (u * 24) | 0) % 11) - 5; ctx.drawImage(uiF[ph], mx, my + i * 14, mw, 14, mx + dx, my + i * 14, mw, 14); drawCount++; }
+      ctx.globalAlpha = TB.MAP_TINT_A; R(mx, my, mw, mh, TB.MAP_TINT); ctx.globalAlpha = 1;
+      R(gx0 - 3, 3, gw + 6, 23, TB.GAUGE_SH); R(gx0 - 2, 4, gw + 4, 21, TB.GAUGE_RIM); R(gx0 - 1, 5, gw + 2, 19, UI.BG);
+      ctx.drawImage(uiF[ph], gx0, 6, gw, 17, gx0, 6, gw, 17); drawCount++;
+      // the cycle label's tail ("C1") left of the Cruelty words is covered: the plaque shows only her Cruelty
+      if ((uiS.cruelX | 0) - 1 > gx0) R(gx0, 6, (uiS.cruelX | 0) - 1 - gx0, 11, UI.BG);
+      for (let i = 0; i < TB.CANDLE_X.length; i++) { const cx = TB.CANDLE_X[i], cy = TB.CANDLE_Y; R(cx, cy, 5, 14, TB.WAX); R(cx + 1, cy - 6, 3, 5, TB.FLAME); R(cx + 2, cy - 8, 1, 3, TB.CORE); }
+    } else {
+      R(0, 0, W, H, UI.BG);
+      if (!glitch) { ctx.drawImage(uiF[ph], 0, 0, W, H); drawCount++; }
+      else {
+        for (let i = 0; i < 13; i++) { const dx = (hashBits(i, (u * 24) | 0) % 11) - 5; ctx.drawImage(uiF[ph], 0, i * 16, W, 16, dx, i * 16, W, 16); drawCount++; }
+        ctx.globalAlpha = 0.28; R(0, 0, W, H, col); ctx.globalAlpha = 1;
+      }
     }
     let held = -1, hx = 0, hy = 0, landed = 0;
     for (let i = 0; i < tn.n; i++) {
