@@ -84,5 +84,27 @@ function chamber1(mut) {
   const o = chamber1((f) => { f.FEATURES.less1 = false; });
   check('less1 off: chamber 1 after the gate shows the moved banner again (' + (o.ban.join(',') || 'none') + ')', o.ban.includes('moved'), JSON.stringify(o.ban));
 }
+// 7-8: fix2a gateSkip (panel major 3): a player who slashes from landing gets each banner SKIP_MIN s or more, the WHY one included,
+// the WHY one its full reading time, and the door well before the reading clock; switch off = early slashes move nothing (the times of check 1)
+function early(mut) {
+  const { c, cfg } = mk(41, mut), G = c.G, at = {}, up = []; let door = -1, gap = false, last = '', t0 = 0;
+  if (c.room.kind !== 'gate') return { kind: c.room.kind };
+  for (let n = 0; n < 60 * 60 && G.state === 'room' && c.room.kind === 'gate'; n++) {
+    if (n % 24 === 0) c.input.slash = true;
+    c.player.inv = 99; c.update(STEP); c.input.slash = false; c.input.tap = false;
+    if (G.bannerT > 0 && G.banner !== last) { if (last) up.push(+(c.room.t - t0).toFixed(2)); last = G.banner; t0 = c.room.t; if (at[G.banner] === undefined) at[G.banner] = +c.room.t.toFixed(2); }
+    if (at.gLand !== undefined && !c.room.exitOpen && !(G.bannerT > 0)) gap = true;
+    if (c.room.exitOpen && door < 0) { door = +c.room.t.toFixed(2); up.push(+(c.room.t - t0).toFixed(2)); }
+  }
+  return { kind: 'gate', at, up, gap, door, cfg };
+}
+{
+  const g = early(), S = P.SKIP_MIN;
+  check('fix2a early slash: banners at ' + [g.at.gLand, g.at.gWhy, g.at.gSlash].join(' / ') + ' s, each up ' + (g.up || []).join(' / ') + ' s (min ' + S + ', the WHY one its reading time ' + (r2 - r1).toFixed(1) + '), door at ' + g.door + ' s (reading clock ' + r2.toFixed(1) + ' s + a slash)',
+    g.kind === 'gate' && g.at.gWhy !== undefined && g.at.gSlash !== undefined && g.up.length === 3 && g.up[0] >= S - 0.02 && g.up[1] >= r2 - r1 - 0.05 && g.up[2] >= S - 0.02 && !g.gap && g.door > g.at.gSlash && g.door < r2, JSON.stringify(g));
+  const o = early((f) => { f.FEATURES.gateSkip = false; });
+  check('fix2a off: early slashes move no banner (' + [o.at.gWhy, o.at.gSlash].join(' / ') + ' s, want ' + r1.toFixed(2) + ' / ' + r2.toFixed(2) + ')',
+    near(o.at.gWhy, r1) && near(o.at.gSlash, r2) && o.door > o.at.gSlash, JSON.stringify(o.at));
+}
 console.log(pass + ' of ' + total + ' pace1 checks pass');
 process.exit(pass === total ? 0 : 1);
