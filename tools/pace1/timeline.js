@@ -61,7 +61,8 @@ const DUR = JSON.parse(fs.readFileSync(path.join(dir, 'voice/durations.json'), '
       if (q.done) break;
       if (q.gate && !held) { await pg.keyboard.down('ArrowRight'); await pg.keyboard.down('ArrowUp'); held = true; }
       if (!q.gate && held) { await pg.keyboard.up('ArrowRight'); await pg.keyboard.up('ArrowUp'); held = false; }
-      if (q.gate === 2 && n % 4 === 0) await pg.keyboard.press('e');
+      // fix2a: EAGER=1 = a player who slashes from landing (every ~0.6 s while outside the door), not only once the door asks
+      if ((q.gate === 2 || (process.env.EAGER && q.gate)) && n % 4 === 0) await pg.keyboard.press('e');
       await pg.waitForTimeout(150);
     }
     await pg.waitForFunction(() => window.__pace.done, null, { timeout: 200000, polling: 500 });
