@@ -1,11 +1,11 @@
 const fs=require('fs'),path=require('path');const R=path.join(__dirname,'../../builds/e4b/');
-const {makeBot}=require(R+'tests/bot.js');const html=fs.readFileSync(R+'index.html','utf8');
+const {makeBot}=require(R+'tests/bot.js');const html=fs.readFileSync(process.env.GAME||(R+'index.html'),'utf8');
 const src=html.slice(html.indexOf('/*CORE-START*/'),html.indexOf('/*CORE-END*/'));
 const B=new Function(src+'\nreturn { CONFIG, TEXT, createGame };')();
 const N=+process.argv[2]||72,S0=+process.argv[3]||500;
 const spots=[[5,5],[10,3],[15,7],[19,4],[8,8],[13,2]];
 const BUILDS={full:['spike','turret','skeleton','tar','laser','saw','lantern','drone'],cheap:['tar','tar','tar','skeleton','glyph'],none:'skip'};
-for(const b of (process.env.B||'full,cheap,none').split(','))for(const skill of ['good','mid','weak']){
+for(const b of (process.env.B||'full,cheap,none').split(','))for(const skill of (process.env.SK||'good,mid,weak').split(',')){
  const die={},by={},thr={reach:0,win:0,first:0,d:0};let clear=0,tm=[],dt=[],cr=0,ch=[],over1=0,tt=[],offer=0;
  for(let s=1;s<=N;s++){const cfg=JSON.parse(JSON.stringify(B.CONFIG));const M=JSON.parse(process.env.MUT||"{}");for(const k in M)typeof M[k]==="object"?Object.assign(cfg[k],M[k]):(cfg[k]=M[k]);const c=B.createGame(cfg,B.TEXT,s+S0),G=c.G;
   const bot=makeBot(c,{skill,seed:s+S0,build:BUILDS[b],spots,...(b==='none'?{noBuild:true}:{})});

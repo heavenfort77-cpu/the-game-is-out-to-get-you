@@ -52,9 +52,12 @@ const DUR = JSON.parse(fs.readFileSync(path.join(dir, 'voice/durations.json'), '
     }, TAIL);
     // real keys (the front end reads the keyboard each frame): outside the door hold right + up the bridge, tap E (slash) once the door
     // asks; in chamber 1 let go and stand still
-    let held = false;
+    let held = false, seen = 0; const SHOTS = process.env.SHOTS;
+    if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
     for (let n = 0; n < 1400; n++) {
-      const q = await pg.evaluate(() => ({ done: window.__pace.done, gate: window.__pace.gate }));
+      const q = await pg.evaluate(() => ({ done: window.__pace.done, gate: window.__pace.gate, ev: window.__pace.ev.filter((e) => e[1] !== 'voice' && e[2]).length }));
+      // judge1: SHOTS=<dir> saves what the screen shows at each new text, banner, scene line or room, 0.6 s after it appears
+      if (SHOTS && q.ev > seen) { seen = q.ev; await pg.waitForTimeout(600); await pg.screenshot({ path: path.join(SHOTS, String(seen).padStart(2, '0') + '.png') }); }
       if (q.done) break;
       if (q.gate && !held) { await pg.keyboard.down('ArrowRight'); await pg.keyboard.down('ArrowUp'); held = true; }
       if (!q.gate && held) { await pg.keyboard.up('ArrowRight'); await pg.keyboard.up('ArrowUp'); held = false; }
