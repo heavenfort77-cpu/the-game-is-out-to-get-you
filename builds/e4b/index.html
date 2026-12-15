@@ -3872,7 +3872,9 @@ function createGame(cfg, text, seed) {
     // twist1 D: a climb tutorial line still waiting when the chamber changes (or she dies) is due again
     if (lessAll()) G.barkSeen &= ~(G.barkPend & BARK_ROOM);
     G.tut = -1; G.barkPend = 0;
-    if (i === 0 && ch.kind === 'plain') bark(TUT_BUILD);
+    // exact2 (cause: the gate (12-13) moved chamber 1 to index 1, so "Walk to the door" and its move keys never fired for a new player;
+    // the gate shows only the SLASH key): chamber 1 is c1i(), as the 12-15 skill chain has chamber 1 teach moving
+    if (i === c1i() && ch.kind === 'plain') bark(TUT_BUILD);
     if (tutGuardDue()) bark(TUT_GUARD);
     if (room.counter === 'ispike') bark(T_SPIKE);
     // T1 batch 4: the Hero's taunts where they apply: what he learned and an empty fill in the first chamber, a room's fill in its plain
