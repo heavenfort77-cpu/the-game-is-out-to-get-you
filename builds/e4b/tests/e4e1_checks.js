@@ -146,7 +146,9 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
     await pg.screenshot({ path: path.join(dir, 'shots', 'e4e1_guard_banner.png') });
     // T1 barks (owner 2026-12-09, game changed on purpose): the line goes by itself after TUT.BARK_SHOW s of game time (no Enter)
     await ev(pg, () => { window.__game.core.player.inv = 99; });
-    await pg.waitForFunction(() => window.__game.core.G.tut === -1, null, { timeout: 9000 }).catch(() => {});
+    // exact2 (T1 batch 4 taunts, owner 2026-12-09, game changed on purpose: a Hero taunt can be waiting behind her line): wait for her
+    // line to go, not for an empty strip
+    await pg.waitForFunction(() => window.__game.core.G.tut !== window.__game.core.TUT_GUARD, null, { timeout: 9000 }).catch(() => {});
     const after = await ev(pg, () => ({ line: window.__game.core.G.tut, done: window.__game.core.G.tutDone }));
     // the next guard chamber: no line (plays once); a new page with the stored parts: no line either
     const again = await ev(pg, () => { const c = window.__game.core;
@@ -159,7 +161,7 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
     check('E4e1 guard chamber banner (owner 00:50): a chamber whose exit waits for the guards shows "' + GUARD_BANNER + '" after its entry banner (' + JSON.stringify(ban) + ', chamber ' + s0.kind + ' guards ' + s0.guards + ')',
       s0.guards > 0 && !s0.exit && ban.shown && ban.text === GUARD_BANNER && TEXT.guardBanner === GUARD_BANNER && !!ban.fit && ban.fit.length === 0, JSON.stringify({ s0, ban }));
     check('E4e1 guard line (owner 00:50): her line "' + GUARD_LINE + '" comes up once in the first guard chamber, flashes the exit (' + JSON.stringify(t1 && t1.rect) + ' frame ' + fl + '), goes after BARK_SHOW s, never comes back (next guard chamber line ' + again.line + ', stored ' + stored + ')',
-      !!t1 && t1.line === 13 && s0.before.every((l) => l === -1) && text1 === GUARD_LINE && TEXT.tut14 === GUARD_LINE && rectOk && fl && after.line === -1 && (after.done & 4) === 4 && again.guards > 0 && again.line === -1 && stored === '7',
+      !!t1 && t1.line === 13 && s0.before.every((l) => l === -1) && text1 === GUARD_LINE && TEXT.tut14 === GUARD_LINE && rectOk && fl && after.line !== 13 && (after.done & 4) === 4 && again.guards > 0 && again.line === -1 && stored === '7',
       JSON.stringify({ s0, text1, rect: t1 && t1.rect, fl, after, again, stored }));
   });
   // 2b. returning player with the parts stored (also from the previous release, '3'): no guard line
@@ -187,7 +189,9 @@ module.exports = async function e4e1Checks({ errors, check, GAME }) {
   await safe('chamber bark times', 1, async () => {
     const { pg, ctx, errs } = await open(DESK);
     await ev(pg, () => window.__game.core.goNext('build')); await pg.waitForTimeout(200);
-    await ev(pg, () => { const c = window.__game.core; c.G.tut = -1; c.G.tutDone = 1; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); c.G.scene = -1; c.goNext('climb'); });
+    await ev(pg, () => { const c = window.__game.core; c.G.tut = -1; c.G.tutDone = 1; for (let i = 0; i < 6; i++) c.setShape(i, 0); c.lockBuild(); c.G.scene = -1; c.goNext('climb');
+      // exact2 (the gate, owner 2026-12-13, game changed on purpose): a new player's climb opens outside the door; chamber 1 is c1i()
+      if (c.room.kind === 'gate') { c.G.ci = c.c1i() - 1; c.goNext('next'); } });
     // one record per logic step: the line up after the step, how long it has been up, room time before and after; her shield on (times, not the fight)
     await ev(pg, () => { const c = window.__game.core, o = window.__rec = [], u = c.update; c.update = function (dt) { c.player.inv = 99; const t0 = c.room.t, st = c.G.state, hs = c.G.hitStop > 1e-6; u(dt); if (o.length < 900 && st === 'room' && c.G.state === 'room' && !hs) o.push([c.G.tut, c.G.tutT, t0, c.room.t, dt]); }; });
     await pg.keyboard.down('KeyD');

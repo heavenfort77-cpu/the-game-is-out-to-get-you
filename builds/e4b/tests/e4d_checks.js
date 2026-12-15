@@ -211,12 +211,16 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     await pg.waitForFunction(() => { try { return localStorage.getItem('tgiootgy.tut') === '1'; } catch (e) { return true; } }, null, { timeout: 3000 }).catch(() => {});
     const stored = await ev(pg, () => { try { return localStorage.getItem('tgiootgy.tut'); } catch (e) { return 'err'; } });
     // chamber 1: tut9 with the W A S D caps flashing, and the room's time runs while it is up
-    await ev(pg, () => { const c = window.__game.core; c.G.scene = -1; c.goNext('climb'); c.player.inv = 99; });
+    // exact2 (the gate, owner 2026-12-13, game changed on purpose): a new player's climb opens outside the door; chamber 1 is c1i()
+    await ev(pg, () => { const c = window.__game.core; c.G.scene = -1; c.goNext('climb'); if (c.room.kind === 'gate') { c.G.ci = c.c1i() - 1; c.goNext('next'); } c.player.inv = 99; });
     await pg.waitForTimeout(250);
-    const r0 = await ev(pg, () => { const c = window.__game.core; return { t: c.room.t, line: c.G.tut, hold: !!c.room.hold, banner: c.G.banner, twistHold: !!c.cfg.FEATURES.twistHold }; });
+    const r0 = await ev(pg, () => { const c = window.__game.core; return { t: c.room.t, line: c.G.tut, hold: !!c.room.hold, banner: c.G.banner, twistHold: !!c.cfg.FEATURES.twistHold, less1: !!(c.cfg.FEATURES.less1 && c.G.gateOn) }; });
     // twist1 B (owner 2026-12-13 14:13, game changed on purpose): with twistHold chamber 1 opens with the held "moved your traps" banner
     // and tut9 follows once the banner has gone (she stands still here: HOLD_MAX of game time); with the switch off tut9 opens the chamber
-    if (r0.twistHold) {
+    // exact2: less1 (owner 2026-12-14 02:47, game changed on purpose): after the gate chamber 1 has no moved banner; tut9 still comes
+    if (r0.less1) {
+      if (r0.hold || r0.banner === 'moved') barkBad.push('chamber 1 after the gate opens with hold ' + r0.hold + ', banner ' + r0.banner + ': want no moved banner (less1)');
+    } else if (r0.twistHold) {
       if (r0.line === 8 || !r0.hold || r0.banner !== 'moved') barkBad.push('chamber 1 opens with line ' + r0.line + ', hold ' + r0.hold + ', banner ' + r0.banner + ': want the held banner before tut9');
     } else if (r0.line !== 8) barkBad.push('chamber 1 line ' + r0.line);
     await pg.waitForTimeout(1500);
@@ -236,8 +240,8 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
       arrBad.length === 0, arrBad.join(' | '));
     check('T1 barks (desktop, real input): tut1 at the build start reads Tap, then Click after a mouse move; a click on her box hushes it and places nothing; the event lines fire (tut3, tut7, tut8); Enter with a bark up opens LOCK & ARM; build part stored (' + stored + ')',
       barkBad.filter((x) => !/^chamber|^fire/.test(x)).length === 0 && stored === '1', barkBad.join(' | ') + ' | stored ' + stored);
-    check('T1 barks: chamber 1 opens with ' + (r0.twistHold ? 'the held "moved your traps" banner, then tut9' : 'tut9') + ' (caps flash, at room.t ' + r9.t.toFixed(2) + ') and its time runs meanwhile (room.t ' + r0.t.toFixed(2) + ' -> ' + r1.t.toFixed(2) + ', line ' + r1.line + ' up ' + r1.tt.toFixed(2) + ' s); the fire line comes when the fire is lit',
-      (r0.twistHold ? r0.hold && r0.banner === 'moved' : r0.line === 8) && r9.line === 8 && r1.t - r0.t > 1.0 && barkBad.filter((x) => /^chamber|^fire/.test(x)).length === 0, JSON.stringify({ r0, r1, r9, r2 }) + ' ' + barkBad.join(' | '));
+    check('T1 barks: chamber 1 opens with ' + (r0.less1 ? 'no moved banner (after the gate), then tut9' : r0.twistHold ? 'the held "moved your traps" banner, then tut9' : 'tut9') + ' (caps flash, at room.t ' + r9.t.toFixed(2) + ') and its time runs meanwhile (room.t ' + r0.t.toFixed(2) + ' -> ' + r1.t.toFixed(2) + ', line ' + r1.line + ' up ' + r1.tt.toFixed(2) + ' s); the fire line comes when the fire is lit',
+      (r0.less1 ? !r0.hold && r0.banner !== 'moved' : r0.twistHold ? r0.hold && r0.banner === 'moved' : r0.line === 8) && r9.line === 8 && r1.t - r0.t > 1.0 && barkBad.filter((x) => /^chamber|^fire/.test(x)).length === 0, JSON.stringify({ r0, r1, r9, r2 }) + ' ' + barkBad.join(' | '));
     const mon = await ev(pg, () => ({ hurt: window.__sR.hurtOnLine, off: window.__sR.lineOff, ex: window.__sR.ex, state: window.__game.core.G.state, hearts: window.__game.core.G.hearts }));
     check('E4d tutorial invariant (every frame of the new-player run): no heart lost in the first TUT.MIN_SHOW s of one of her chamber lines (' + mon.hurt + ') and no chamber line up outside the room (' + mon.off + ')',
       mon.hurt === 0 && mon.off === 0, JSON.stringify(mon));
@@ -253,17 +257,23 @@ module.exports = async function e4dChecks({ errors, check, GAME }) {
     await pg.waitForTimeout(200);
     await ev(pg, () => { const c = window.__game.core; c.G.tut = -1; c.G.tutDone |= 1; for (let i = 0; i < 6; i++) c.setShape(i, 0);
       for (let r = 0; r < c.G.nRooms; r++) { const L = c.layouts[r]; for (let i = L.np - 1; i >= 0; i--) if (!L.pieces[i].ok) c.placeAt(r, 'erase', L.pieces[i].c, L.pieces[i].r); }
-      c.lockBuild(); c.goNext('climb'); });
+      c.lockBuild(); c.goNext('climb'); if (c.room.kind === 'gate') { c.G.ci = c.c1i() - 1; c.goNext('next'); }
+      // exact2 (guardDrop, panel15, game changed on purpose: the guard line is dropped where no guard holds the door, and SAFE with it;
+      // she died in the 6 of 12 seeds whose chamber 1 has no guards, probe safe.js): on to the first chamber whose door waits for guards
+      for (let n = 0; n < 8 && !((c.room.kind === 'plain' || c.room.kind === 'remix') && c.room.guards > 0 && !c.room.exitOpen && c.room.fire); n++) {
+        let i = c.G.ci + 1; while (i < c.chambers.length - 1 && c.chambers[i].kind !== 'plain' && c.chambers[i].kind !== 'remix') i++; c.G.ci = i - 1; c.goNext('next'); } });
     await pg.waitForTimeout(300);
     await ev(pg, () => window.__game.setTimeScale(0));
     const arm = (safeOn) => ev(pg, (sOn) => { const c = window.__game.core, G = c.G, cfg = c.cfg, p = c.player; cfg.TUT.SAFE = sOn;
-      G.tut = c.TUT_GUARD; G.tutT = 0; G.barkPend = 0; G.hearts = 1; p.inv = 0; p.dashInv = 0; p.x = p.px = 1.5 * cfg.TILE;
-      c.room.t = cfg.FIRE_DELAY + 2 * cfg.FIRE_COL_TIME; window.__t0 = c.room.t; return { kind: c.room.kind, fire: c.fireCol(c.room.t), state: G.state }; }, safeOn);
+      // exact2 (cause of the flake: the fire line, the one line allowed to cut in (readAll), replaced the guard line in 6 of 12 seeds,
+      // probe safe.js; hearts kept either way): the fire line counts as seen, so the guard line stays up through MIN_SHOW
+      G.barkSeen |= 1 << 11; G.tut = c.TUT_GUARD; G.tutT = 0; G.barkPend = 0; G.hearts = 1; p.inv = 0; p.dashInv = 0; p.x = p.px = 1.5 * cfg.TILE;
+      c.room.t = cfg.FIRE_DELAY + 2 * cfg.FIRE_COL_TIME; window.__t0 = c.room.t; return { kind: c.room.kind, fire: c.fireCol(c.room.t), state: G.state, guards: c.room.guards }; }, safeOn);
     const read = () => ev(pg, () => { const c = window.__game.core; return { state: c.G.state, line: c.G.tut, hearts: c.G.hearts, dt: +(c.room.t - window.__t0).toFixed(2) }; });
     const step = () => ev(pg, () => { const c = window.__game.core; for (let k = 0; k < 400; k++) { if (c.G.state !== 'room' || c.room.t - window.__t0 >= c.cfg.TUT.MIN_SHOW - c.cfg.STEP / 2) break; c.update(c.cfg.STEP); } });
     const a0 = await arm(true); await step(); const a = await read();
     check('E4d tutorial safety: with TUT.SAFE on, standing in the fire through the first MIN_SHOW s of the guard line costs no heart, and the room time runs (' + JSON.stringify(a) + ')',
-      a0.state === 'room' && a0.fire >= 1 && a.state === 'room' && a.hearts === 1 && a.line === 13 && a.dt >= 1.1, JSON.stringify({ a0, a }));
+      a0.state === 'room' && a0.guards > 0 && a0.fire >= 1 && a.state === 'room' && a.hearts === 1 && a.line === 13 && a.dt >= 1.1, JSON.stringify({ a0, a }));
     const b0 = await arm(false); await step(); const bb = await read();
     await ev(pg, () => window.__game.setTimeScale(1));
     check('E4d tutorial safety: with TUT.SAFE off she dies in the fire and the guard line ends with the room (' + JSON.stringify(bb) + ')',

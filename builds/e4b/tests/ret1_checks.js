@@ -43,7 +43,10 @@ module.exports = async function ret1Checks({ errors, check, GAME }) {
       const card = G.state === 'card' && G.cardNext === 'cycle', cyc = G.cycle; G.cardT = c.cfg.CARD_MIN; c.input.confirm = true; c.update(1 / 60);
       return { card, state: G.state, cycle: G.cycle, was: cyc }; });
     res.d = 'scenes ' + r.scState + ', return index ' + ri + '; after the win: scene ' + r.cur + ' (still ' + mid + ' at 8.9 s), card under ' + r.next + '; scene end: victory card ' + after.card + ', then ' + after.state + ' cycle ' + after.cycle;
-    res.ok = r.fe === 0 && ri >= 0 && r.cur === ri && mid === ri && r.next === 'cycle' && after.card && after.state === 'build' && after.cycle === after.was + 1;
+    // exact2: keepScene (owner 2026-12-13, game changed on purpose): from cycle 2 the victory card leads to the keep-or-build choice in the
+    // throne room when a dungeon was kept (G.kept), then the build; otherwise straight to the build
+    const nextSt = await pg.evaluate(() => (window.__game.core.G.kept && window.__game.core.cfg.FEATURES.keepScene ? 'keep' : 'build'));
+    res.ok = r.fe === 0 && ri >= 0 && r.cur === ri && mid === ri && r.next === 'cycle' && after.card && after.state === nextSt && after.cycle === after.was + 1;
     await ctx.close();
   } catch (e) { res.d = 'error ' + String(e && e.message || e).slice(0, 200); }
   await browser.close(); srv.close();
