@@ -7,7 +7,7 @@
 - Embed: 832 x 416 (exact 2x of 416 x 208), Fullscreen button on, Mobile friendly on (landscape)
 - Cover: cover_630x500.png. Screenshots (spoiler-free): 01_title_menu, 02_intro_throne, 03_build_screen, 08_test_on_hero
 - Genre: Action. Tags: dungeon-builder, traps, top-down, pixel-art, dark-comedy, demon-lord, villain-protagonist, action, short, game-jam
-- AI disclosure: Yes. The music was generated with Google Gemini (Lyria). Code and art were made with AI assistance.
+- AI disclosure: Yes. The music was generated with Google Gemini (Lyria). The voices are text-to-speech (Kokoro TTS, Piper TTS). Code and art were made with AI assistance.
 
 ## Short description
 Build the cruellest dungeon you can. What could possibly go wrong?
@@ -37,4 +37,5 @@ Made for the jam theme "The game is out to get you". Inspired by Dazai's No Long
 - Effects: pixelfx by Patch (MIT), adapting Sprite Fusion by Hugo Duprez (MIT)
 - Engine: three.js r187 by the three.js authors (MIT), https://github.com/mrdoob/three.js
 - Music: "Smile for the Spikes" and "A Hollow Coronation", made by the developer with Google Gemini (Lyria)
+- Voices (text-to-speech): Kaymuse, Kokoro TTS voice af_nicole (Apache 2.0); the Hero, Piper TTS voice en_US-john-medium (trained on LibriVox public-domain recordings)
 - Made by heavenfort77
