@@ -120,6 +120,9 @@ function check(name, ok, detail) { results.push({ name, ok, detail: ok ? '' : de
     window.__game.setTimeScale(1);
     core.G.state = 'build'; core.startBuild(); for (let i = 0; i < 6; i++) core.setShape(i, 0);
     // 7c: your pieces pop up in the throne arena; the heaviest is a lantern-only dungeon (8 lanterns, the pool cap, 24 ring dots each)
+    // exact1 (cause: earlier climbs in this page reach cycle 2+, where keep1 restores last cycle's dungeon; its kept pieces shared the 9
+    // arena draws: 5-7 lanterns in 38 of 60 seeds, probe lan3.js; game right, keep1 on purpose): the kept pieces are erased first
+    for (let room = 0; room < core.G.nRooms; room++) { const L = core.layouts[room]; while (L.np) { const q = L.pieces[L.np - 1]; core.placeAt(room, 'erase', q.c, q.r); if (L.np && L.pieces[L.np - 1] === q) break; } }
     for (let room = 0; room < core.G.nRooms; room++) for (let r = 1; r < 11; r++) for (let c = 3; c < 23; c++) if (core.placeAt(room, 'lantern', c, r) === '') { const L = core.layouts[room]; if (!L.pieces[L.np - 1].ok) core.placeAt(room, 'erase', c, r); }
     core.lockBuild(); while (core.G.state === 'card') { core.G.cardT = 1; core.input.confirm = true; core.update(1 / 60); }
   });
