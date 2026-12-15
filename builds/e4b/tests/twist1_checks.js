@@ -65,9 +65,11 @@ function slashRun(off) {
   return { shows, returns, gap: +gap.toFixed(1), firstSlash: +firstSlash.toFixed(1), firstGuard: +firstGuard.toFixed(1), after, bothGuard: +bothGuard.toFixed(1), limit: cfg.TWIST.SLASH_EVERY + cfg.TWIST.C1_MIN + 0.2 };
 }
 {
+  // panel15 readAll (owner 2026-12-15): one line lasts C1_MIN or, if longer, a slow reader's time for the SLASH line
+  const oneLine = Math.max(cfg0.TWIST.C1_MIN, cfg0.FEATURES.readAll ? cfg0.TUT.READ_N + B.TEXT.tut10.split(' ').length / cfg0.TUT.READ_WPS : 0);
   const a = slashRun(null), o = slashRun('slashFirst');
   check('C slashFirst: for a player who never slashes the SLASH line returns while guards lock the door (' + a.returns + ' return, wait ' + a.gap + ' s, limit SLASH_EVERY + one line = ' + a.limit.toFixed(1) + ' s); the locked-door line is the next line after it (' + a.firstSlash + ' s, then ' + a.firstGuard + ' s) the "Guards first" banner still shows after the held banner (owner 2026-12-03 00:50, ' + a.bothGuard + ' s); after her first slash it does not return',
-    a.returns >= 1 && a.gap <= a.limit && a.firstSlash >= 0 && a.firstGuard > a.firstSlash && a.firstGuard - a.firstSlash <= cfg0.TWIST.C1_MIN + 0.2 && Math.abs(a.bothGuard - cfg0.BANNER_TIME) < 0.1 && a.after === 0, JSON.stringify(a));
+    a.returns >= 1 && a.gap <= a.limit && a.firstSlash >= 0 && a.firstGuard > a.firstSlash && a.firstGuard - a.firstSlash <= oneLine + 0.2 && Math.abs(a.bothGuard - cfg0.BANNER_TIME) < 0.1 && a.after === 0, JSON.stringify(a));
   check('C slashFirst off: the SLASH line never returns (' + o.returns + ') and the locked-door line is no longer next after it', o.returns === 0 && !(o.firstGuard > o.firstSlash && o.firstGuard - o.firstSlash <= cfg0.TWIST.C1_MIN + 0.2), JSON.stringify(o));
 }
 

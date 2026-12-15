@@ -461,8 +461,9 @@ const CONFIG = {
   BRUTAL_FROM: 6,
   // Brutal: set values, and x = multipliers on the normal value
   BRUTAL: { HEARTS: 3, ORB_CHANCE: 0, LEARN_CAP: 8, SIDE_PLAIN: 3, SIDE_REMIX: 4, SIDE_BOSS: 4, WALL_MAX: 2, IMP_COUNT: 3, IMP_BOSS: 3,
-    x: { IMP_SPEED: 1.3, GRAB_SPEED: 1.5, HERD_SPEED: 1.5, HERD_GAP: 0.7, SKEL_HP: 2, CRUS_HP: 2, WRAITH_HP: 2, SUMMONER_HP: 2, DRONE_HP: 2, SKEL_SPEED: 1.5, CRUS_SPEED: 1.5, WRAITH_SPEED: 1.5, DRONE_SPEED: 1.5,
-      FIREBALL_SPEED: 1.5, HERO_HP_P1: 2, HERO_HP_P2: 2, HERO_SPEED: 1.5, HOLY_GAP: 0.5, HOLY_RECOVER: 0.6, FIRE_COL_TIME: 0.7, SUMMON_GAP: 0.6, DRONE_GAP: 0.6, CRUELTY_DMG: 0.5 } },
+    // panel15 (owner 2026-12-15 "do all"): enemy speed multipliers capped at 1.4x (fairness cap; were 1.5)
+    x: { IMP_SPEED: 1.3, GRAB_SPEED: 1.4, HERD_SPEED: 1.4, HERD_GAP: 0.7, SKEL_HP: 2, CRUS_HP: 2, WRAITH_HP: 2, SUMMONER_HP: 2, DRONE_HP: 2, SKEL_SPEED: 1.4, CRUS_SPEED: 1.4, WRAITH_SPEED: 1.4, DRONE_SPEED: 1.4,
+      FIREBALL_SPEED: 1.4, HERO_HP_P1: 2, HERO_HP_P2: 2, HERO_SPEED: 1.4, HOLY_GAP: 0.5, HOLY_RECOVER: 0.6, FIRE_COL_TIME: 0.7, SUMMON_GAP: 0.6, DRONE_GAP: 0.6, CRUELTY_DMG: 0.5 } },
   // Gust pad: route tiles before your piece where the Hero puts it
   PAD_LEAD: 3,
   // Build screen: show the route dots only while the room has a red piece (owner 2026-12-02 00:12: "the dotted line useless as i am not restricted by it")
@@ -1079,8 +1080,10 @@ const CONFIG = {
   // trapped under half the budget, the arrow stands on a free tile of his path in the open room ("Spend 18 more") and goes to > only when
   // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
   // in place of "Cruelty 12/60"; G.cruelty stays the points spent
+  // panel15 (2026-12-15): tauntOne off, owner to decide: on, the betrayal lines, her Cruelty line and her stain line are dropped in later
+  // climbs (run.js T1 batch 4, fp2 cruelBark, fp2 ages fail); readAll alone stops lines being cut by the next one
   // cards1 (owner 2026-12-13 20:55): inPlace = batch A, cardScenes + fleeBanner = batch B (off = the old cards)
-  FEATURES: { mapTable: true, bridgeRim: true, cruelJab: true, gateSkip: true, less1: true, pace1: true, pactPlaques: true, inPlace: true, cardScenes: true, fleeBanner: true, keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  FEATURES: { guardDrop: true, readAll: true, tauntOne: false, c1NoWall: true, mapTable: true, bridgeRim: true, cruelJab: true, gateSkip: true, less1: true, pace1: true, pactPlaques: true, inPlace: true, cardScenes: true, fleeBanner: true, keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -1248,6 +1251,11 @@ const CONFIG = {
     BARK_BUILD: 8,
     // a bark waiting behind another replaces it once the one up has shown this long, s
     NEXT_MIN: 2.5,
+    // panel15 readAll (owner 2026-12-15 "do all"): every strip line stays up at least READ_N s + its words / READ_WPS (a slow reader,
+    // the instruction audit's measure) before it times out or a waiting line replaces it; the fire line still cuts in
+    READ_N: 0.4,
+    // panel15 readAll: words per second a slow reader reads
+    READ_WPS: 3,
     // E4e1 fix 3: the first part of a chamber bark, s of game time, during which SAFE applies (T1: only this window, the bark no
     // longer holds the room, so a whole-bark shield would make the fire line toothless)
     MIN_SHOW: 1.2,
@@ -2902,6 +2910,12 @@ function createGame(cfg, text, seed) {
     if (room.exitOpen && p.x >= GT.XDOOR) nextChamber();
   }
   // less1: how long the line up must stay, s (0 = no extra: outside a new player's chamber 1 after the gate, the fire line, switch off)
+  // panel15 readAll: a slow reader's time for strip line i (lesson line or taunt), s; 0 when the switch is off
+  function lineRead(i) {
+    if (!cfg.FEATURES.readAll || i < 0) return 0;
+    const t = i >= TAUNT0 ? G.tauntTx[i - TAUNT0] : TEXT['tut' + (i + 1)];
+    return t ? cfg.TUT.READ_N + t.split(' ').length / cfg.TUT.READ_WPS : 0;
+  }
   function tutRead() { return cfg.FEATURES.less1 && G.gateOn && G.state === 'room' && G.tut !== 11 && room.entryIndex === c1i() ? cfg.PACE.READ_MIN + tutWords(G.tut) / cfg.PACE.READ_WPS : 0; }
   // less1: words in strip line i
   function tutWords(i) { const t = TEXT['tut' + (i + 1)]; return t ? t.split(' ').length : 0; }
@@ -2947,7 +2961,7 @@ function createGame(cfg, text, seed) {
   // per step (build screen and chamber): the bark up times out; a waiting one shows when none is up or the one up has shown NEXT_MIN
   function barkStep(dt) {
     // less1: in a new player's chamber 1 after the gate a lesson line (not the fire line, 11) stays at least its reading time (PACE)
-    if (G.tut >= 0) { G.tutT += dt; if (G.tutT >= Math.max(cfg.FEATURES.barkLow && G.tut < TUT_BUILD ? cfg.TUT.BARK_BUILD : cfg.TUT.BARK_SHOW, tutRead())) G.tut = -1; }
+    if (G.tut >= 0) { G.tutT += dt; if (G.tutT >= Math.max(cfg.FEATURES.barkLow && G.tut < TUT_BUILD ? cfg.TUT.BARK_BUILD : cfg.TUT.BARK_SHOW, tutRead(), lineRead(G.tut))) G.tut = -1; }
     // f1: a build line whose step is already done is dropped: "place a trap" after a trap, "try TEST" after a test
     if (cfg.FEATURES.barkLow && G.state === 'build') {
       if (G.testRan) { G.barkPend &= ~64; if (G.tut === 6) G.tut = -1; }
@@ -2956,10 +2970,16 @@ function createGame(cfg, text, seed) {
     if (G.state === 'room') {
       slashAskStep(dt);
       // twist1 D: this chamber has had its taunts: the others wait (not marked seen, their events fire them again later)
-      if (room.tauntN >= cfg.TWIST.TAUNTS_PER_ROOM && lessAll()) G.barkPend &= ~(TAUNT_MASK | (1 << T_CRUEL) | (1 << T_AGE));
+      // panel15 guardDrop: the locked-door line is dropped once no guard holds the door (its step is done), never shown late
+      if (cfg.FEATURES.guardDrop && !tutGuardDue()) { G.barkPend &= ~(1 << TUT_GUARD); if (G.tut === TUT_GUARD) G.tut = -1; }
+      // panel15 tauntOne: one Hero taunt per chamber in every climb, not only the first (twist1 D)
+      if (room.tauntN >= cfg.TWIST.TAUNTS_PER_ROOM && (lessAll() || cfg.FEATURES.tauntOne)) G.barkPend &= ~(TAUNT_MASK | (1 << T_CRUEL) | (1 << T_AGE));
     }
     // the fire line is a hazard's line: it never waits the longer chamber 1 time, nor behind the held banner or another line
     const fire = G.state === 'room' && (G.barkPend & 2048) !== 0;
+    // panel15 readAll: a waiting line never replaces one a slow reader has not finished; only the fire line cuts in (fireOnly)
+    const fireOnly = G.tut >= 0 && G.tutT < lineRead(G.tut);
+    if (G.barkPend && !fire && fireOnly) return;
     if (!G.barkPend || (G.tut >= 0 && G.tutT < (G.tut === T_SPIKE ? cfg.TUT.BARK_SHOW : G.state === 'room' && !fire && (lessC1() || (lessAll() && G.tut < TUT_ALL)) ? cfg.TWIST.C1_MIN : cfg.TUT.NEXT_MIN))) return;
     // less1: in a new player's chamber 1 after the gate a lesson line also stays its reading time (PACE) and the next waits for the voice
     // to be quiet (GATE_MAX at most); the fire line never waits
@@ -2972,7 +2992,7 @@ function createGame(cfg, text, seed) {
     else if (G.state === 'room' && slashFirstOn() && ((G.barkPend >> TUT_GUARD) & 1) && !(G.barkSeen & 512)) { G.barkSeen |= 512; G.barkPend |= 512; }
     // twist1 C: while guards lock the door the order is SLASH, then the locked-door line, then the rest
     const gf = G.state === 'room' && slashFirstOn() && ((G.barkPend >> TUT_GUARD) & 1) === 1;
-    let i = G.barkPend & (1 << T_SPIKE) ? T_SPIKE : fire && (cfg.FEATURES.lessLessons || room.hold) ? 11 : held || ((gf || G.slashAgain) && (G.barkPend & 512)) ? 9 : gf ? TUT_GUARD : 0;
+    let i = fireOnly ? 11 : G.barkPend & (1 << T_SPIKE) ? T_SPIKE : fire && (cfg.FEATURES.lessLessons || room.hold) ? 11 : held || ((gf || G.slashAgain) && (G.barkPend & 512)) ? 9 : gf ? TUT_GUARD : 0;
     // a SLASH line asked for again goes before the lines still waiting
     if (i === 9) G.slashAgain = false;
     while (!(G.barkPend & (1 << i))) i++;
@@ -3751,7 +3771,8 @@ function createGame(cfg, text, seed) {
     const n = kind === 'plain' ? cfg.SIDE_PLAIN : (kind === 'remix' ? cfg.SIDE_REMIX : (boss ? cfg.SIDE_BOSS : 0));
     if (!boss) { mapScratch(); findRoute(climbRoute); }
     for (let i = 0; i < n; i++) {
-      let st = drawStyle(!boss && room.walls < cfg.WALL_MAX);
+      // panel15 c1NoWall: no Shield Wall in chamber 1 of a new player's first climb (fewer things to learn there, twist1 D)
+      let st = drawStyle(!boss && room.walls < cfg.WALL_MAX && !(cfg.FEATURES.c1NoWall && tutC1(room.entryIndex)));
       if (st === 'wall' && !placeWall()) st = drawStyle(false);
       if (st !== 'wall') { mapScratch(); findRoute(climbRoute); spawnSide(st, i, n, boss); }
       room.sideN++;
