@@ -17,6 +17,7 @@
     const F_BEAT_B = F.SPB | (F.JET || 0) | (F.ROD || 0), F_RIP = F.RIP || 0, F_VINE = F.VINE || 0;
     let seed = opts.seed || 1;
     function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    const plUsed = opts.planUsed || { n: 0 };
     let terr = 0, think = 0, mx = 0, my = 0, _r = -1, queue = [], lastRoom = -1, stuckT = 0, lastX = 0, lastProg = 0, bestD = 1e9, boldT = 0;
 
     function tileF(x, y) { return core.flagsAt(Math.floor(x / T), Math.floor(y / T)); }
@@ -235,8 +236,92 @@
       const v = hField[Math.floor(y / T) * cfg.COLS + Math.floor(x / T)];
       return (v >= 32767 ? 999 : v) * T + Math.hypot(tx - x, ty - y) * 0.3;
     }
+    // exact3 spike planner (owner 2026-12-15 22:52 "you are giving false readings"; referee probe: every Inverted Spike room had a route that
+    // never touched a raised spike or the fire, 13 of 13, while the good bot was hit in 9 and died in 4; it judged 0.2 s at a time). Near
+    // or on spike floor, like a person reading the beat: search the next PL_N steps of PL_DT s over (tile, dash cooldown): wait, walk one
+    // tile 4-way (PL_W steps, slower than she is), dash 3 tiles in a line (no harm, DASH_COOLDOWN); the first plan that ends off spike floor
+    // and 2 tiles further along her path gives this step's move. Times are as the bot sees them (terr, its skill's timing error); spikes
+    // and fire only (foes stay with decide). noSpikeDash: the bot as before (comparison)
+    const PL_DT = 0.05, PL_N = 60, PL_W = 4, PL_CD = Math.round(cfg.DASH_COOLDOWN / PL_DT), PL_S = NT * (PL_CD + 1);
+    const plSeen = new Uint8Array((PL_N + 1) * PL_S), plPar = new Int32Array((PL_N + 1) * PL_S), plList = new Int32Array((PL_N + 1) * PL_S), plCnt = new Int32Array(PL_N + 1), plAct = new Uint8Array((PL_N + 1) * PL_S);
+    const PL_D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], F_SPK = F.SPA | F_BEAT_B;
+    // safe as the bot sees it: its own hazard reading at that tile's centre at that time (spikes, lantern rings, lasers, fire, ...; foes left
+    // to decide), so the plan knows no more than the bot did (first try with spikes and fire only walked her into lanterns and saws)
+    // memo per plan (0 not read, 1 safe, 2 not): each tile and step read once
+    const plMemo = new Uint8Array(NT * (PL_N + 2));
+    function plSafe(k, n) {
+      const m = plMemo[n * NT + k];
+      if (m) return m === 1;
+      const c = k % cfg.COLS, r = (k / cfg.COLS) | 0;
+      const ok = !core.solid(c, r) && hazardAt((c + 0.5) * T, (r + 0.5) * T, 0, n * PL_DT, true) < 1;
+      plMemo[n * NT + k] = ok ? 1 : 2;
+      return ok;
+    }
+    function plSpk(k) { return (core.flagsAt(k % cfg.COLS, (k / cfg.COLS) | 0) & F_SPK) !== 0; }
+    // returns the first move [dx, dy, dash] or null (no plan: decide as before)
+    function plan(fld) {
+      const C = cfg.COLS, k0 = Math.floor(p.y / T) * C + Math.floor(p.x / T), f0 = fld[k0];
+      if (f0 < 0) return null;
+      // near spike floor: on it, or on one of the next 2 tiles down the path field
+      let near = plSpk(k0), kk = k0;
+      for (let st = 0; st < 2 && !near; st++) {
+        let bv = fld[kk], nk = kk;
+        for (const [dx, dy] of PL_D4) { const c = kk % C + dx, r = ((kk / C) | 0) + dy; if (c < 0 || r < 0 || c >= C || r >= cfg.ROWS) continue; const q = r * C + c, v = fld[q]; if (v >= 0 && v < bv) { bv = v; nk = q; } }
+        if (nk === kk) break; kk = nk; if (plSpk(kk)) near = true;
+      }
+      if (!near) return null;
+      plSeen.fill(0); plCnt.fill(0); plMemo.fill(0);
+      const cd0 = Math.min(PL_CD, Math.ceil(Math.max(0, p.dashCd) / PL_DT)), s0 = k0 * (PL_CD + 1) + cd0;
+      plSeen[s0] = 1; plPar[s0] = -1; plList[0] = s0; plCnt[0] = 1;
+      const put = (n, s, from, act) => { const g = n * PL_S + s; if (plSeen[g]) return; plSeen[g] = 1; plPar[g] = from; plAct[g] = act; plList[n * PL_S + plCnt[n]++] = s; };
+      for (let n = 0; n < PL_N; n++) {
+        for (let i = 0; i < plCnt[n]; i++) {
+          const s = plList[n * PL_S + i], k = (s / (PL_CD + 1)) | 0, cd = s % (PL_CD + 1), from = n * PL_S + s;
+          if (n > 0 && !plSpk(k) && fld[k] >= 0 && fld[k] <= f0 - 2) {
+            // back to the first move
+            let g = from, prev = -1;
+            while (plPar[g] >= 0) { prev = g; g = plPar[g]; }
+            if (prev < 0) return null;
+            // steer to the planned tile's centre (she is 10 px wide: a pure 4-way press off the tile's line caught a wall corner and stood,
+            // probe plan_dbg.js); waiting: hold still
+            const s1 = prev % PL_S, k1 = (s1 / (PL_CD + 1)) | 0;
+            if (k1 === k0) return [0, 0, false];
+            const ex = ((k1 % C) + 0.5) * T - p.x, ey = (((k1 / C) | 0) + 0.5) * T - p.y, el = Math.hypot(ex, ey) || 1;
+            return [ex / el, ey / el, plAct[prev] === 2];
+          }
+          const c = k % C, r = (k / C) | 0, cdn = (m) => Math.max(0, cd - m);
+          if (plSafe(k, n + 1)) put(n + 1, k * (PL_CD + 1) + cdn(1), from, 0);
+          for (const [dx, dy] of PL_D4) {
+            const c2 = c + dx, r2 = r + dy; if (c2 < 0 || r2 < 0 || c2 >= C || r2 >= cfg.ROWS || core.solid(c2, r2)) continue;
+            const k2 = r2 * C + c2;
+            // slow ground (tar, vines) takes longer to walk, as it does for her
+            const fs2 = core.flagsAt(c, r) | core.flagsAt(c2, r2), slow = (fs2 & F_VINE) ? cfg.VINE_SLOW : ((fs2 & F.TAR) ? cfg.TAR_SLOW : 1), W2 = Math.ceil(PL_W / slow);
+            if (n + W2 <= PL_N) {
+              let ok = plSafe(k, n) && plSafe(k2, n);
+              for (let j = 1; j <= W2 && ok; j++) ok = plSafe(k2, n + j) && (j > W2 / 2 || plSafe(k, n + j));
+              if (ok) put(n + W2, k2 * (PL_CD + 1) + cdn(W2), from, 1);
+            }
+            if (n + PL_W > PL_N) continue;
+            // (walk above: she can be anywhere in her tile, so the next tile is safe the whole move and from this moment (probe plan_dbg.js
+            // seed 2: on a tile's edge she stepped onto her spikes in their last 0.03 s up); her own tile the first half)
+            if (cd === 0) {
+              let ok = true, k3 = k;
+              for (let j = 1; j <= 3; j++) { const c3 = c + dx * j, r3 = r + dy * j; if (c3 < 0 || r3 < 0 || c3 >= C || r3 >= cfg.ROWS || core.solid(c3, r3)) { ok = false; break; } k3 = r3 * C + c3; }
+              if (ok && plSafe(k3, n + PL_W) && plSafe(k3, n + PL_W + 1)) put(n + PL_W, k3 * (PL_CD + 1) + (PL_CD - PL_W), from, 2);
+            }
+          }
+        }
+      }
+      return null;
+    }
     function decide() {
       const [tx, ty, mode] = target();
+      if (!opts.noSpikeDash && !hero.on) {
+        // the path field for this target (pathDist / exitDist build it), then the planner
+        if (mode === 'exit') exitDist(p.x, p.y); else pathDist(p.x, p.y, tx, ty);
+        const mv = plan(mode === 'exit' ? eField : fField);
+        if (mv) { mx = mv[0]; my = mv[1]; if (mv[2]) inp.dash = true; plUsed.n++; return 0; }
+      }
       const tf = tileF(p.x, p.y);
       const speed = cfg.PLAYER_SPEED * ((tf & F_VINE) ? cfg.VINE_SLOW : ((tf & F.TAR) ? cfg.TAR_SLOW : 1));
       let best = 1e9, bx = 0, by = 0, pd = 1e9, pdx = 0, pdy = 0;

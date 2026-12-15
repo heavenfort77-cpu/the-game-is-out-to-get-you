@@ -2060,7 +2060,11 @@ OLDFIGHT = false;
       errs.push('after CONTINUE: ' + c.G.state + ' cycle ' + c.G.cycle + ' banked ' + c.G.banked + ' (want ' + (k0.banked - pen) + ') cruelPts ' + c.G.cruelPts + ' conts ' + c.G.conts + ' bag ' + bagOk);
     // d) NEW RUN wipes everything
     const n = fin[1].core;
-    drive(n, (x) => x.G.state === 'over'); choose(n, 1); if (n.G.state === 'title') { n.input.sel = -1; n.input.confirm = true; n.update(step); }
+    // exact3 (the bot's spike planner, 2026-12-15: the weak bot of seed 5 no longer falls within the drive's 900 s): the death is dealt in a
+    // chamber, as in b) and c), so the check tests what NEW RUN wipes, not the bot's luck
+    drive(n, (x) => x.G.state === 'room');
+    if (n.G.state === 'room') { n.G.hearts = 1; n.player.inv = 0; n.player.dashInv = 0; n.room.t = 9; n.hurt('yours', 'spike', 1); }
+    choose(n, 1); if (n.G.state === 'title') { n.input.sel = -1; n.input.confirm = true; n.update(step); }
     let zero = true; for (const key of n.LEARN_KEYS) if (n.learnBag[key] !== 0) zero = false;
     if (n.G.state !== 'build' || n.G.cycle !== 1 || n.G.banked !== 0 || n.G.cruelPts !== 0 || n.G.conts !== 0 || n.cont.ok || !zero) errs.push('after NEW RUN: ' + n.G.state + ' cycle ' + n.G.cycle + ' banked ' + n.G.banked + ' cont ' + n.cont.ok + ' bag zero ' + zero);
   }

@@ -31,7 +31,8 @@ function play(skill, seed, build) {
   const cfg = JSON.parse(JSON.stringify(BASE.CONFIG)); Object.assign(cfg, MUT);
   const core = BASE.createGame(cfg, BASE.TEXT, seed), G = core.G;
   G.cycle = CYCLE;
-  const bot = makeBot(core, { skill, seed, build: BUILDS[build].plan, spots: BUILDS[build].spots });
+  // exact3: NOSD=1 plays the bot without the planned spike dash (the bot before 2026-12-15 22:52), for comparison
+  const bot = makeBot(core, { skill, seed, build: BUILDS[build].plan, spots: BUILDS[build].spots, noSpikeDash: !!process.env.NOSD });
   const out = { cleared: false, died: '', hits: { yours: 0, counter: 0, fire: 0, boss: 0 }, bossRestarts: 0, cruelty: 0, chamberHits: 0, time: 0, bossHitsIn: 0 };
   G.onDamage = (owner, name) => { const b = bucket(owner, name); const inBoss = core.room.kind === 'boss1' || core.room.kind === 'boss2'; if (inBoss) out.bossHitsIn++; else out.hits[b]++; if (inBoss && b === 'boss') out.hits.boss++; };
   G.onEvent = (ev) => { if (ev === 'lock') out.cruelty = G.cruelty; if (ev === 'over') out.died = G.lastSrc + ':' + G.lastName + '@' + G.ci + (core.room.counter ? '/' + core.room.counter : ''); };
