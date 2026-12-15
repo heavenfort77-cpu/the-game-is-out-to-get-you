@@ -1080,10 +1080,12 @@ const CONFIG = {
   // trapped under half the budget, the arrow stands on a free tile of his path in the open room ("Spend 18 more") and goes to > only when
   // that room is full; before, it stayed on > and pressing > spent nothing. cruelLeft = the build header counts down ("Cruelty left: 48")
   // in place of "Cruelty 12/60"; G.cruelty stays the points spent
-  // panel15 (2026-12-15): tauntOne off, owner to decide: on, the betrayal lines, her Cruelty line and her stain line are dropped in later
-  // climbs (run.js T1 batch 4, fp2 cruelBark, fp2 ages fail); readAll alone stops lines being cut by the next one
+  // exact1 (owner 2026-12-15 19:30 "your choices, in line with the game"): tauntOne on, pure mockery only (TAUNT_PURE). Lines that carry
+  // information (counters he added, imps, greed, corruption, her Cruelty and stain lines) are never dropped: the trade is said out loud
   // cards1 (owner 2026-12-13 20:55): inPlace = batch A, cardScenes + fleeBanner = batch B (off = the old cards)
-  FEATURES: { guardDrop: true, readAll: true, tauntOne: false, c1NoWall: true, mapTable: true, bridgeRim: true, cruelJab: true, gateSkip: true, less1: true, pace1: true, pactPlaques: true, inPlace: true, cardScenes: true, fleeBanner: true, keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
+  // exact1 pitNoBox (owner 2026-12-15 19:30 "your choices, in line with the game"; 12-13 "no card ... make it a scene"): the death, boss
+  // retry, rise and continue captions in the throne room drop their dark box and tap band; each line gets a 1 px outline instead
+  FEATURES: { pitNoBox: true, guardDrop: true, readAll: true, tauntOne: true, c1NoWall: true, mapTable: true, bridgeRim: true, cruelJab: true, gateSkip: true, less1: true, pace1: true, pactPlaques: true, inPlace: true, cardScenes: true, fleeBanner: true, keepDungeon: true, keepScene: true, gate: true, voice: true, singBuildOnly: true, bladeFed: true, arrowSpend: true, cruelLeft: true, twistHold: true, slashFirst: true, lessLessons: true, arrowWhy: true, dragAim: true, redOrb: true, monCC: true, bossTouch: false, clickAim: true, youLight: true, petSide: true, spikeWarn: true, hersLook: true, turnScene: true, moveArt: true, cardArt: true, roomArt: true, reclaim: true, rangerFights: true, noRebuild: true, revenge: true, cruelBark: true, ages: true, pits: true, brightRooms: true, youRim: true, tapFit: true, barkLow: true, arrowAll: true, remixFlip: true, riseAgain: true, deathScore: true, crowd: true, art2: true, oneStrip: true, bakeLight: false, throwFx: true, retakeFx: true, tellTop: true, taunts: true, ring1: true, hitTint: true, nextArrow: true, clickWords: true, roomStep: true, textCache: true, gridCache: true, tutBoxWarm: true, prepIdle: true, runWarm: true, renderWarm: true, inputBuf: true, corruptSwap: true, corruptCreep: true, corruptTake: true, fireLook: true, embers: true, placePop: true, wallFace: true, killFlash: true, chamberGrade: true, lightPool: true, footShadow: true, fireShader: true, fireRise: true, lockGuard: true, fitShow: true, removeHint: true, throneReturn: true, patchWalls: true, hitStop: true, trapFlash: true, rayPreview: true, monAvoid: true, monWait: true, slashKb: true, ghostRule: true, skelThrow: true, cont: true, ask: true, youMark: true, roomNudge: true, safeStart: true, sideTag: true, seenBanner: true, splitCards: true, plainDeath: true, keepBuild: true, phase3: true, manaCorruption: true, heroNewMoves: true, fire: true, rangers: true, learning: true, ending: true, sidekicks: true, imps: true, signature: true, multiverse: true, bossHeal: true, bossPieces: true, doubleDash: true, tempo: true, exitBeat: true, pincer: true, greed: true, pact: true, deathCard: true, scenes: true, tutorial: true, menu: true, art: true, ui: true },
   // Reclaim: every list below is by level 0-3; the level = how many of that trap she built this cycle, 3 at most
   RECLAIM: {
     // seconds the card waits before a tap or key picks (a thumb still on the stick must not pick)
@@ -2878,6 +2880,8 @@ function createGame(cfg, text, seed) {
   // then the fill of room 0-5; a taunt counts as seen when it shows (a death before then lets the retry fire it again)
   const TAUNT0 = 14, T_LEARN = 14, T_IMP = 15, T_GREED = 16, T_COR = 17, T_CORW = 18, T_NOFILL = 19, T_FILL = 20, TAUNT_N = 12,
     TAUNT_MASK = ((1 << TAUNT_N) - 1) << TAUNT0;
+  // exact1: the one Hero taunt with no information in it ("No empty rooms? How diligent. How doomed.")
+  const TAUNT_PURE = 1 << T_NOFILL;
   // fp2: after the taunts, two lines of her own made at run time: the slash line (26), the stain line (27)
   // fix1: the Hero's off-beat spikes (28), the one line that goes before every other and stays its full time
   const KAY0 = TAUNT0 + TAUNT_N, T_CRUEL = KAY0, T_AGE = KAY0 + 1, T_SPIKE = KAY0 + 2;
@@ -2972,8 +2976,10 @@ function createGame(cfg, text, seed) {
       // twist1 D: this chamber has had its taunts: the others wait (not marked seen, their events fire them again later)
       // panel15 guardDrop: the locked-door line is dropped once no guard holds the door (its step is done), never shown late
       if (cfg.FEATURES.guardDrop && !tutGuardDue()) { G.barkPend &= ~(1 << TUT_GUARD); if (G.tut === TUT_GUARD) G.tut = -1; }
-      // panel15 tauntOne: one Hero taunt per chamber in every climb, not only the first (twist1 D)
-      if (room.tauntN >= cfg.TWIST.TAUNTS_PER_ROOM && (lessAll() || cfg.FEATURES.tauntOne)) G.barkPend &= ~(TAUNT_MASK | (1 << T_CRUEL) | (1 << T_AGE));
+      // twist1 D: a new player's first climb keeps every line to one per chamber
+      if (room.tauntN >= cfg.TWIST.TAUNTS_PER_ROOM && lessAll()) G.barkPend &= ~(TAUNT_MASK | (1 << T_CRUEL) | (1 << T_AGE));
+      // exact1 tauntOne: later climbs drop only pure mockery once the chamber has had a line; information lines wait their turn
+      else if (room.tauntN >= cfg.TWIST.TAUNTS_PER_ROOM && cfg.FEATURES.tauntOne) G.barkPend &= ~TAUNT_PURE;
     }
     // the fire line is a hazard's line: it never waits the longer chamber 1 time, nor behind the held banner or another line
     const fire = G.state === 'room' && (G.barkPend & 2048) !== 0;
@@ -6485,7 +6491,10 @@ const GLX = (function () {
   }
   function roomDrawWarm() {
     const dc = drawCount, spc = sprCount, fgc = figCount;
-    ctx.begin(); drawRoomArt(0); roomWarm = 1 + ctx.pending(); ctx.begin();
+    // exact1 (cause: probe prof_b2.js, the cycle-2 keep entry frame made, rasterised and uploaded the four keep captions' text canvases:
+    // createElement, getContext, measureText, fillText, texSubImage2D; E4c0b build 2 at 3.4-4.1 ms): drawn once here too, so their
+    // canvases and textures exist before the first keep scene (the batch is thrown away as before; same strings, colours, alignment)
+    ctx.begin(); drawRoomArt(0); keepText(); roomWarm = 1 + ctx.pending(); ctx.begin();
     drawCount = dc; sprCount = spc; figCount = fgc;
   }
   const core = createGame(cfg, TEXT, window.__gameSeed >>> 0);
@@ -7105,6 +7114,8 @@ const GLX = (function () {
     return cv;
   }
   function uiTextMid(g, s, cx, cy, col) { uiText(g, s, cx, cy - 8, col, 'center'); }
+  // exact1 pitNoBox: the line in the outline colour 1 px left, right, up and down (the text drawn over it keeps its own shadow)
+  function uiTextRing(g, s, cx, cy) { const o = UI.OUTLINE; uiTextMid(g, s, cx - 1, cy, o); uiTextMid(g, s, cx + 1, cy, o); uiTextMid(g, s, cx, cy - 1, o); uiTextMid(g, s, cx, cy + 1, o); }
   function uiR(g, x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
   function uiBlit(g, key, x, y) { const r = UIX.atlas[key]; g.drawImage(uiImg[UI_ATLAS], r[0], r[1], r[2], r[3], x, y, r[2], r[3]); }
   // build_ui.slab(): stone slab with cut corners, outline, rim (upper half lit) and a 4-step face; drawn as same-colour runs per row
@@ -7709,9 +7720,10 @@ const GLX = (function () {
     placeTapY = Math.round(cardS.bottom + 9);
     if (k === 'place' && tap) y1 = placeTapY + 7 + pad;
     x0 = Math.max(0, Math.round(x0)); x1 = Math.min(W, Math.round(x1)); y0 = Math.max(0, Math.round(y0)); y1 = Math.min(H, Math.round(y1));
-    g.globalAlpha = k === 'place' ? P.ALPHA : S.ALPHA; uiR(g, x0, y0, x1 - x0, y1 - y0, k === 'place' ? P.BOX : S.BOX); g.globalAlpha = 1;
+    const nb = k === 'pit' && cfg.FEATURES.pitNoBox;
+    if (!nb) { g.globalAlpha = k === 'place' ? P.ALPHA : S.ALPHA; uiR(g, x0, y0, x1 - x0, y1 - y0, k === 'place' ? P.BOX : S.BOX); g.globalAlpha = 1; }
     if (k === 'place') { uiR(g, x0, y0, x1 - x0, 1, P.RIM); uiR(g, x0, y1 - 1, x1 - x0, 1, P.RIM); uiR(g, x0, y0, 1, y1 - y0, P.RIM); uiR(g, x1 - 1, y0, 1, y1 - y0, P.RIM); }
-    for (let i = 0; i < cardS.n; i++) if (cardTxt[i]) uiTextMid(g, cardTxt[i], cx, Math.round(cardS.y0 + i * cardS.sp), cardSrc[i] === 0 ? (s === 'over' ? C.you : C.hero) : C.text);
+    for (let i = 0; i < cardS.n; i++) if (cardTxt[i]) { const ty = Math.round(cardS.y0 + i * cardS.sp); if (nb) uiTextRing(g, cardTxt[i], cx, ty); uiTextMid(g, cardTxt[i], cx, ty, cardSrc[i] === 0 ? (s === 'over' ? C.you : C.hero) : C.text); }
     if (nx === 'choice') {
       for (let i = 0; i < 2; i++) {
         const sel = G.choice === i, lit = sel || G.choiceKind === 'lock' || G.choiceKind === 'test' || G.choiceKind === 'rise';
@@ -7721,7 +7733,7 @@ const GLX = (function () {
       }
     } else if (k === 'take') stageTake(g);
     else if (k === 'pact') stagePact(g);
-    else if (cardS.tap) { if (k !== 'place') stageTapBand(g); uiTextMid(g, cardTapText(), W / 2, cardTapY(), C.dim); }
+    else if (cardS.tap) { if (k !== 'place' && !nb) stageTapBand(g); if (nb) uiTextRing(g, cardTapText(), W / 2, cardTapY()); uiTextMid(g, cardTapText(), W / 2, cardTapY(), C.dim); }
   }
   // batch C captions: take = title, line, what the picked one gives; pact = title, line, the tile she stands on (or how)
   function takeCap() { const R2 = core.rc; return [TEXT.takeTitle, TEXT.takeSub, R2.optN ? TEXT.take[R2.opt[G.choice]] : '']; }
@@ -9661,6 +9673,11 @@ const GLX = (function () {
       else R(Math.round(x - 5), K.FEET_Y - 24, 10, 24, C.you);
     }
     ctx.globalAlpha = 0.75; R(0, 4, W, 14, C.card); R(0, H - 16, W, 14, C.card); ctx.globalAlpha = 1;
+    keepText();
+  }
+  // the keep scene's four captions (also drawn once by roomDrawWarm on the title, exact1)
+  function keepText() {
+    const K = cfg.KEEP, B = K.TABLE;
     txt(TEXT.keepAsk, W / 2, 11, C.you, 'center');
     txt(TEXT.keepWalkL, B[0] + B[2] / 2, B[1] - 8, C.text, 'center');
     txt(TEXT.keepWalkR, W - 26, K.FEET_Y - 34, C.text, 'center');
