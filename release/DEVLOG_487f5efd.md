@@ -15,7 +15,7 @@ My staff call this an update. I call this damage control.
 **Fewer cards, more scenes**
 - No more cards. Defeat, victory, pacts and choices play out in my throne room. I walk to my answers like a lady.
 - Pacts are plaques now. Press the one you want. Blood signatures were a liability.
-- The death screen lost its box. The bad news floats over my throne room instead, outlined, for drama.
+- The death screen lost the box. The bad news floats over my throne room instead, outlined, for drama.
 
 **Past LOCK & ARM**
 - No spoilers. I still have dignity. Barely.
